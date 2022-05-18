@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <style>
+    * {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        color: #333;
+    }
+
+    .title {
+        font-size: 18px;
+        color: #121212;
+        font-weight: bold;
+        margin-bottom: 10px;
+    }
+
+    .letter_block {
+        padding: 15px;
+    }
+
+    table tbody {
+        border: 1px solid #121212;
+    }
+
+    table a {
+        text-decoration: none;
+        color: #0856A6;
+    }
+
+    table.table_sty_g {
+        border-collapse: collapse;
+        width: 100%;
+        max-width: 900px;
+    }
+
+    table.table_sty_g th {
+        background-color: #0856A6;
+        color: #fff;
+        padding: 10px;
+        font-size: 16px;
+    }
+
+    table.table_sty_g td {
+        background-color: #fff;
+        padding: 10px;
+        text-align: left;
+        font-size: 16px;
+    }
+
+    table.table_sty_g tr {
+        background-color: #fff;
+    }
+
+    .prompt {
+        color: #e60012;
+    }
+
+    .footer {
+        color: #fff;
+        margin-top: 30px;
+        padding: 15px 10px;
+        background-color: #f2f2f2;
+        width: 100%;
+        max-width: 900px;
+        display:block;
+        box-sizing: border-box;
+    }
+
+    .footer ul>li {
+        color: #787878;
+        margin-bottom: 5px;
+    }
+    </style>
+</head>
+
+<body>
+    <div><img src="<?= $logo; ?>" width="100" height="auto"></div>
+    <div class="letter_block">
+        <p class="title"><?= $greetings; ?></p>
+        <br>
+        <div style="color: #121212;">
+            <?= $content; ?>
+        </div>
+<?php if(isset($table_topic) AND isset($table_content)) : ?>
+        <br>
+        <br>
+        <table class="table_sty_g">
+            <tr>
+                <th><?= $table_topic; ?></th>
+            </tr>
+<?php foreach($table_content as $value) : ?>
+            <tr>
+                <td><?= $value['topic'] != ''?$value['topic'].'：':''; ?><span><?= $value['content']; ?></span></td>
+            </tr>
+<?php endforeach; ?>
+        </table>
+<?php endif; ?>
+        <br>
+        <p class=""><?= $blessings; ?></p>
+        <br>
+
+        <p class="prompt">＊ 此信件為系統發出信件，請勿直接回覆，感謝您的配合！＊</p>
+        <br>

@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="HandheldFriendly" content="true" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, min-scale=1, max-scale=1, shrink-to-fit=no" />
+    <meta name="format-detection" content="telephone=no">
+    <!-- ICO -->
+    <link rel="icon" href="<?= $_favicon;?>" type="image/x-icon">
+    <!-- project_css -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Prompt:wght@200;500&family=Roboto+Mono:wght@100;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <!-- simplebar -->
+    <link rel="stylesheet" href="/plugin/simplebar/simplebar.css">
+    <!-- swiper -->
+    <link rel="stylesheet" href="https://unpkg.com/swiper/swiper-bundle.min.css"/>
+    <!-- main -->
+    <link rel="stylesheet" href="/assets/css/custom/obj_style.css?v=31">
+    <!-- ---------------------------------------- -->
+    <title>碩隆精密工業股份有限公司</title>
+    <!-- ---------------------------------------- -->
+</head>
+
+<body>
+
+    <!-- header -->
+    <header class="header d-flex js-layout-pd-monit">
+        <div class="container container-header d-flex header-inner">
+            <div class="col-left">
+                <a class="logo" href="/" title="返回首頁">
+                    <img class="pc-menu-logo-img" style="width: 281px;" src="/assets/images/logo/logo.svg">
+                    <img class="mobile-menu-logo-img" style="width: 281px;" src="/assets/images/logo/white_logo.svg">
+                </a>
+                <a href="javascript:;" class="close-menu mobile-close-menu"><i class="icon-close"></i></a>
+            </div>
+            <div class="col-right">
+                <!-- <a href="javascript:;" class="close-menu"><i class="icon-close"></i></a> -->
+                <ul class="menu-wrap">
+                    <li class="menu-item">
+                        <a href="/website/about_us"
+                            class="menu-item-link  <?php if($uri_second == 'about_us') { echo 'active'; } ?>"
+                            aria-hidden="true">
+                            ABOUT US
+                        </a>
+                    </li>
+                    <li class="menu-item">
+                        <a href="/website/product_list"
+                            class="menu-item-link  <?php if(($uri_second == 'product_list')||($uri_second == 'product_specs_list')||($uri_second == 'product_detailed')) { echo 'active'; } ?>"
+                            aria-hidden="true">
+                            PRODUCTS
+                        </a>
+                    </li>
+                    <li class="menu-item">
+                        <a href="/website/news_list"
+                            class="menu-item-link <?php if(($uri_second == 'news_list')||($uri_second == 'news_detailed')) { echo 'active'; } ?>"
+                            aria-hidden="true">
+                            NEWS
+                        </a>
+                    </li>
+                    <li class="menu-item">
+                        <a href="/website/e_catalog"
+                            class="menu-item-link <?php if($uri_second == 'e_catalog') { echo 'active'; } ?>"
+                            aria-hidden="true">
+                            E-CATALOG
+                        </a>
+                    </li>
+                    <li class="menu-item">
+                        <a href="/website/industrials_and_quality"
+                            class="menu-item-link <?php if($uri_second == 'industrials_and_quality') { echo 'active'; } ?>"
+                            aria-hidden="true">
+                            INDUSTRIALS & QUALITY
+                        </a>
+                    </li>
+                    <li class="menu-item">
+                        <a href="/website/contact_us"
+                            class="menu-item-link <?php if($uri_second == 'contact_us') { echo 'active'; } ?>"
+                            aria-hidden="true">
+                            CONTACT
+                        </a>
+                    </li>
+                    <li class="menu-icon-item">
+                        <a href="/website/compare"
+                            class="menu-item-link header-compare-icon-wrap <?php if($uri_second == 'compare') { echo 'active'; } ?>"
+                            aria-hidden="true"
+                            <?= $_compare_num>0?'data-num="'.$_compare_num.'"':''?>>
+                            <i class="icon-btn_compare"></i>
+                        </a>
+                        <a href="/website_shopping/cart_step1"
+                            class="menu-item-link header-inquiry-icon-wrap <?php if($uri_first == 'website_shopping') { echo 'active'; } ?>"
+                            aria-hidden="true"
+                            <?= $_shopping_cart_num>0?'data-num="'.$_shopping_cart_num.'"':''?>>
+                            <i class="icon-btn_Inquiry"></i>
+                        </a>
+                        <a href="javascript:;" class="menu-item-link" onclick="openWrap('#search')" aria-hidden="true">
+                            <i class="icon-btn_search"></i>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Bars -->
+            <!-- <i class="fa fa-bars" aria-hidden="true"></i> -->
+            <div class="hamburg-wrap">
+                <div class="hamburg">
+                    <span></span><span></span><span></span>
+                    <div class="other-bar"></div>
+                </div>
+            </div>
+        </div>
+        <div class="search-wrap" id="search">
+            <div class="container">
+                <form action="/website/product_list/" method="GET" class="form-style"
+                    id="product_search">
+                    <div class="search-input-wrap">
+                        <input type="text" name="search_keyword" value=""  id="header_keyword" placeholder="SEARCH" value="" required autocomplete="off">
+                        <button type="submit" aria-label="送出關鍵字查詢" id="header-send"
+                            class="search-btn"
+                            onclick="openWrap('#search')"
+                        >
+                            <i class="icon-btn_search"></i>
+                        </button>
+                    </div>
+                    <div class="keyword-wrapper">
+                        <strong class="keyword-wrapper-title">Key Words</strong>
+                        <?php foreach($keyword['result_data'] as $key => $val){ ?>
+                            <a href="javascript:;" class="skeyword-item"
+                                onclick="$('#header_keyword').val('<?=$val['title']?>');"><?=$val['title']?></a><!--$('#product_search').submit();-->
+                        <?php } ?>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </header>

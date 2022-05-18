@@ -1,0 +1,1458 @@
+<?php $this->load->view($_header);?>
+<!-- #左側選單 -->
+<?php $this->load->view($_menu);?>
+<div class="d-flex flex-column flex-row-fluid wrapper p-logo_set" id="kt_wrapper">
+    <!-- 頁首 -->
+    <?= $bread_html; ?>
+    <!--begin::Entry-->
+    <div class="d-flex flex-column-fluid">
+        <!--begin::Container-->
+        <div class="container">
+            <div class="page-content">
+                <div>
+                    <?= $product_step_html; ?>
+                </div>
+                <form action="<?= $check_pages_url; ?>" method="POST" class="form-horizontal" enctype="multipart/form-data" role="form" id="validation-form">
+                    <?php $this->load->view($_csrf);?>
+                    <!-- 產品ID -->
+                    <input type="hidden" name="product_id" value="<?= $product_id; ?>" />
+                    <!-- 步驟 -->
+                    <input type="hidden" name="finish_step" value="<?= $step; ?>" />
+                    <input type="hidden" name="is_finish" value="<?= $is_finish; ?>" />
+
+                    <input type="hidden" name="lang_code" value="<?= $lang_code; ?>" />                    
+                    <?php if($lang_code==''): ?>                                                                                        
+                    <!-- 第二層的數量 -->
+                    <input type="hidden" id="count_category_2" value="<?=count($product_category_2_data);?>">
+                    <!-- 第三層的數量 -->
+                    <input type="hidden" id="count_category_3" value="<?=count($product_category_3_data);?>">
+                    <!-- 第四層的數量 -->
+                    <input type="hidden" id="count_category_4" value="<?=count($product_category_4_data);?>">
+                    <?php if($form_list['sort_id']>0){?>
+                    <input type="hidden" name="old_sort" id="old_sort" value="<?= $form_list['sort_id']; ?>" />
+                    <?php } ?>
+                    <?php endif ?>
+
+
+                    <div class="card card-custom example example-compact">
+                        <div class="card-header">
+                            <div class="card-title">
+                                <h3 class="card-label">
+                                    <?= $own_pages_title; ?>
+                                </h3>
+                            </div>
+                            <div class="card-toolbar">
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <?php if($lang_code==''): ?>
+                            <!-- #form -->
+                            <div id="div_category_1" class="form-group row">
+                                <label class="col-3 required">產品主分類</label>
+                                <div class="col-9">
+                                    <div class="clearfix">
+                                        <select name="product_category_1" class="chosen-select form-control" onchange="get_next_category(1, this.value);">
+                                            <option value="">請選擇主分類</option>
+                                            <?php foreach ($product_category_1_data as $key => $value) : ?>
+                                            <option value="<?= $value['id']; ?>" <?php if ($value['id']==$form_list['category_id1']) { echo 'selected' ; } ?>>
+                                                <?= $value['category_name']; ?>
+                                            </option>
+                                            <?php endforeach; ?>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- #form -->
+                            <div id="div_category_2" class="form-group row" ">
+                                <label class=" col-3 ">產品分類2</label>
+                                <div class=" col-9">
+                                <div class="clearfix">
+                                    <select id="product_category_2" name="product_category_2" class="chosen-select form-control" onchange="get_next_category(2, this.value);">
+                                        <option value="">請選擇子分類</option>
+                                        <?php if (isset($product_category_2_data) && count($product_category_2_data)>0) { ?>
+                                        <?php foreach ($product_category_2_data as $key => $value) : ?>
+                                        <option value="<?= $value['id']; ?>" <?php if ($value['id']==$form_list['category_id2']) { echo 'selected' ; } ?>>
+                                            <?= $value['category_name']; ?>
+                                        </option>
+                                        <?php endforeach; ?>
+                                        <?php } ?>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- #form -->
+                        <div id="div_category_3" class="form-group row">
+                            <label class="col-3  ">產品分類3</label>
+                            <div class="col-9">
+                                <div class="clearfix">
+                                    <select id="product_category_3" name="product_category_3" class="chosen-select form-control" onchange="get_next_category(3, this.value);">
+                                        <option value="">請選擇子分類</option>
+                                        <?php if (isset($product_category_3_data) && count($product_category_3_data)>0) { ?>
+                                        <?php foreach ($product_category_3_data as $key => $value) : ?>
+                                        <option value="<?= $value['id']; ?>" <?php if ($value['id']==$form_list['category_id3']) { echo 'selected' ; } ?>>
+                                            <?= $value['category_name']; ?>
+                                        </option>
+                                        <?php endforeach; ?>
+                                        <?php } ?>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- #form -->
+                        <div id="div_category_4" class="form-group row">
+                            <label class="col-3  ">產品分類4</label>
+                            <div class="col-9">
+                                <div class="clearfix">
+                                    <select id="product_category_4" name="product_category_4" class="chosen-select form-control">
+                                        <option value="">請選擇子分類</option>
+                                        <?php if (isset($product_category_4_data) && count($product_category_3_data)>0) { ?>
+                                        <?php foreach ($product_category_4_data as $key => $value) : ?>
+                                        <option value="<?= $value['id']; ?>" <?php if ($value['id']==$form_list['category_id4']) { echo 'selected' ; } ?>>
+                                            <?= $value['category_name']; ?>
+                                        </option>
+                                        <?php endforeach; ?>
+                                        <?php } ?>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <?php endif ?>
+                        <!-- #form -->
+                        <div class="form-group row">
+                            <label class="col-3 required">產品名稱</label>
+                            <div class="col-9">
+                                <div class="clearfix">
+                                    <input type="text" name="product_name" value="<?= $form_list['product_name']; ?>" class="form-control" />
+                                </div>
+                            </div>
+                        </div>
+                        <!-- #form -->
+                        <?php if($lang_code==''){ ?>                        
+                        <div class="form-group row">
+                            <label class="col-3 required">產品英文名稱</label>
+                            <div class="col-9">
+                                <div class="clearfix">
+                                    <input type="text" name="product_name_en" value="<?= $form_list['product_name_en']; ?>" class="form-control" />
+                                </div>
+                            </div>
+                        </div>     
+                        <div class="form-group row">
+                            <label class="col-3">開啟修改路徑</label>
+                            <div class="col-3 clearfix d-flex flex-row">
+                                <span class="switch switch-outline switch-icon switch-success ">
+                                    <label>
+                                        <input name="path_edit" class="ace ace-switch ace-switch-3" type="checkbox" value="0">
+                                        <span class="lbl"></span>
+                                    </label>
+                                </span>
+                            </div>
+                            <label class="col-6">原路徑名稱: <?= $form_list['path_name']; ?></label>
+                        </div>
+
+                        <div class="form-group row">
+                            <label class="col-3 ">路徑名稱</label>
+                            <div class="col-9">
+                                <div class="clearfix">
+                                    <input type="text" name="path_name" id="path_name" class="form-control" readOnly />
+                                    <span>範例：/website/product_list/### 則填###, 請勿填入特殊符號(只接受底線符號)</span>
+                                </div>
+                            </div>
+                        </div>   
+                        <?php } else{ ?>
+                            <input name="path_edit" class="ace ace-switch ace-switch-3" type="checkbox" value="0" style="display:none">
+                            <input type="hidden" name="path_name" id="path_name" class="form-control" readOnly />
+                        <?php } ?>
+
+                        <!-- #form -->
+                        <div class="form-group row">
+                            <label class="col-3 required">產品型號</label>
+                            <div class="col-9">
+                                <div class="clearfix">
+                                    <input type="text" name="product_model" value="<?= $form_list['product_model']; ?>" class="form-control" />
+                                </div>
+                            </div>
+                        </div>
+                        <!-- #form -->
+                        <?php if($lang_code==''): ?>                                                
+                        <div class="form-group row">
+                            <label class="col-3 ">價格</label>
+                            <div class="col-9">
+                                <div class="clearfix">
+                                    <input type="number" name="price" value="<?= $form_list['price']; ?>" class="form-control" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <label class="col-3 required">庫存</label>
+                            <div class="col-9">
+                                <div class="clearfix">
+                                    <input type="number" name="stock" value="<?= $form_list['stock']; ?>" class="form-control" />
+                                </div>
+                            </div>
+                        </div>
+                        <?php endif ?>                                                
+                        <div class="form-group row">
+                            <label class="col-3 ">產品簡述</label>
+                            <div class="col-9">
+                                <div class="clearfix">
+                                    <textarea name="brief_description" class="form-control" rows="4"><?= $form_list['brief_description']; ?></textarea>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <label class="col-3 ">產品敘述</label>
+                            <div class="col-9">
+                                <div class="clearfix">
+                                    <textarea class="ce1 form-control" name="des1" rows="8">
+                                            <?= $form_list['des1']; ?>                                  
+                                        </textarea>
+                                </div>
+                            </div>
+                        </div>
+
+
+
+                        <div class="form-group row">
+                            <label class="col-3 ">檔案下載(網址)</label>
+                            <div class="col-9">
+                                <div class="clearfix">
+                                    <input type="text" name="file_url1" value="<?= $form_list['file_url1']; ?>" class="form-control" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <label class="col-3 ">使用說明(網址)</label>
+                            <div class="col-9">
+                                <div class="clearfix">
+                                    <input type="text" name="file_url2" value="<?= $form_list['file_url2']; ?>" class="form-control" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <label class="col-3 ">產品動畫(網址)</label>
+                            <div class="col-9">
+                                <div class="clearfix">
+                                    <input type="text" name="file_url3" value="<?= $form_list['file_url3']; ?>" class="form-control" />
+                                </div>
+                            </div>
+                        </div>
+
+
+
+                        <div class="form-group row">
+                            <label class="col-3 ">YouTube連結代碼</label>
+                            <label class="col-9 ">說明: 取watch?v=之後的連結代碼(紅字), YouTube網址範例: https://www.youtube.com/watch?v=<label style="color: red;">#######</label> </label>
+                        </div>
+                        <div class="form-group row">
+                            <label class="col-3 ">YouTube代碼-1</label>
+                            <div class="col-3">
+                                <div class="clearfix">
+                                    <input type="text" name="youtube_url1" value="<?= $form_list['youtube_url1']; ?>" class="form-control" />
+                                </div>
+                            </div>
+                            <label class="col-3 ">YouTube代碼-2</label>
+                            <div class="col-3">
+                                <div class="clearfix">
+                                    <input type="text" name="youtube_url2" value="<?= $form_list['youtube_url2']; ?>" class="form-control" />
+                                </div>
+                            </div>                            
+                        </div>
+                        <div class="form-group row">
+                            <label class="col-3 ">YouTube代碼-3</label>
+                            <div class="col-3">
+                                <div class="clearfix">
+                                    <input type="text" name="youtube_url3" value="<?= $form_list['youtube_url3']; ?>" class="form-control" />
+                                </div>
+                            </div>
+                            <label class="col-3 ">YouTube代碼-4</label>
+                            <div class="col-3">
+                                <div class="clearfix">
+                                    <input type="text" name="youtube_url4" value="<?= $form_list['youtube_url4']; ?>" class="form-control" />
+                                </div>
+                            </div>                            
+                        </div>
+                        <div class="form-group row">
+                            <label class="col-3 ">YouTube代碼-5</label>
+                            <div class="col-3">
+                                <div class="clearfix">
+                                    <input type="text" name="youtube_url5" value="<?= $form_list['youtube_url5']; ?>" class="form-control" />
+                                </div>
+                            </div>                          
+                        </div>
+
+<!--                         <div class="form-group row">
+                            <label class="col-3">附件下載</label>
+                            <div class="col-9">
+                                <div class="clearfix pt-1">
+                                    <input type="file" class="d-none" name="product_file" id="product_file" accept=".pdf" value="<?=$form_list['product_file']?>">
+                                    <button class="btn btn-primary btn-sm font-weight-bold" type="button" onclick="$('#product_file').click()"><strong>選擇檔案</strong></button>
+                                    檔名 :
+                                    <span id="product_file_name">
+                                        <?php if(isset($form_list['product_file_name'])){?>
+                                        <?=$form_list['product_file_name']?>
+                                        <?php }?>
+                                    </span>
+                                </div>
+                            </div>
+                        </div> -->
+                        <div class="form-group row">
+                            <label class="col-3 ">規格</label>
+                            <div class="col-9">
+                                <div class="clearfix">
+                                    <textarea class="ce1 form-control" name="des2" rows="8">
+                                            <?= $form_list['des2']; ?>                                  
+                                        </textarea>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <label class="col-3 ">特色</label>
+                            <div class="col-9">
+                                <div class="clearfix">
+                                    <textarea class="ce1 form-control" name="des3" rows="8">
+                                            <?= $form_list['des3']; ?>                                    
+                                        </textarea>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <label class="col-3 ">注意事項</label>
+                            <div class="col-9">
+                                <div class="clearfix">
+                                    <textarea class="ce1 form-control" name="des4" rows="8">
+                                            <?= $form_list['des4']; ?>                                 
+                                        </textarea>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group row">
+                            <label class="col-3 ">材質</label>
+                            <div class="col-9">
+                                <div class="clearfix">
+                                    <textarea name="des5" class="form-control" rows="1"><?= $form_list['des5']; ?></textarea>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <label class="col-3 ">用途</label>
+                            <div class="col-9">
+                                <div class="clearfix">
+                                    <textarea name="des6" class="form-control" rows="4"><?= $form_list['des6']; ?></textarea>
+                                </div>
+                            </div>
+                        </div>
+
+
+                        <div class="form-group row">
+                            <label class="col-3">內文圖片位置 1 -> 3</label>
+                            <div class="col-3">
+                                <select id="inner_pic_pos1" name="digital_spec1" class="chosen-select form-control">
+                                    <option value="">請選擇內文圖片1位置</option>
+                                    <?php foreach ($inner_pic_position as $key => $position) { ?>
+                                    <option value="<?= $key; ?>" <?php if ($key==$form_list['digital_spec1']) { echo 'selected' ; } ?>>
+                                        <?= $position; ?>
+                                    </option>
+                                    <?php } ?>
+                                </select>
+                            </div>
+                            <div class="col-3">
+                                <select id="inner_pic_pos2" name="digital_spec2" class="chosen-select form-control">
+                                    <option value="">請選擇內文圖片2位置</option>
+                                    <?php foreach ($inner_pic_position as $key => $position) { ?>
+                                    <option value="<?= $key; ?>" <?php if ($key==$form_list['digital_spec2']) { echo 'selected' ; } ?>>
+                                        <?= $position; ?>
+                                    </option>
+                                    <?php } ?>
+                                </select>
+                            </div> 
+                            <div class="col-3">
+                                <select id="inner_pic_pos3" name="digital_spec3" class="chosen-select form-control">
+                                    <option value="">請選擇內文圖片3位置</option>
+                                    <?php foreach ($inner_pic_position as $key => $position) { ?>
+                                    <option value="<?= $key; ?>" <?php if ($key==$form_list['digital_spec3']) { echo 'selected' ; } ?>>
+                                        <?= $position; ?>
+                                    </option>
+                                    <?php } ?>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group row">
+                            <label class="col-3">內文圖片 1 -> 3</label>
+                            <div class="col-3">
+                                <div class="clearfix" style="max-width: 400px;">
+                                    <input type="file" name="inner_pic1" id="inner_pic1" img="<?= $form_list['inner_pic1_url']; ?>" />
+                                </div>
+                            </div>
+                            <div class="col-3">
+                                <div class="clearfix" style="max-width: 400px;">
+                                    <input type="file" name="inner_pic2" id="inner_pic2" img="<?= $form_list['inner_pic2_url']; ?>" />
+                                </div>
+                            </div> 
+                            <div class="col-3">
+                                <div class="clearfix" style="max-width: 400px;">
+                                    <input type="file" name="inner_pic3" id="inner_pic3" img="<?= $form_list['inner_pic3_url']; ?>" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group row">
+                            <label class="col-3">內文圖片位置 4 -> 6</label>
+                            <div class="col-3">
+                                <select id="inner_pic_pos4" name="digital_spec4" class="chosen-select form-control">
+                                    <option value="">請選擇內文圖片4位置</option>
+                                    <?php foreach ($inner_pic_position as $key => $position) { ?>
+                                    <option value="<?= $key; ?>" <?php if ($key==$form_list['digital_spec4']) { echo 'selected' ; } ?>>
+                                        <?= $position; ?>
+                                    </option>
+                                    <?php } ?>
+                                </select>
+                            </div>
+                            <div class="col-3">
+                                <select id="inner_pic_pos5" name="digital_spec5" class="chosen-select form-control">
+                                    <option value="">請選擇內文圖片5位置</option>
+                                    <?php foreach ($inner_pic_position as $key => $position) { ?>
+                                    <option value="<?= $key; ?>" <?php if ($key==$form_list['digital_spec5']) { echo 'selected' ; } ?>>
+                                        <?= $position; ?>
+                                    </option>
+                                    <?php } ?>
+                                </select>
+                            </div> 
+                            <div class="col-3">
+                                <select id="inner_pic_pos6" name="digital_spec6" class="chosen-select form-control">
+                                    <option value="">請選擇內文圖片6位置</option>
+                                    <?php foreach ($inner_pic_position as $key => $position) { ?>
+                                    <option value="<?= $key; ?>" <?php if ($key==$form_list['digital_spec6']) { echo 'selected' ; } ?>>
+                                        <?= $position; ?>
+                                    </option>
+                                    <?php } ?>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group row">
+
+                            <label class="col-3">內文圖片 4 -> 6</label>
+                            <div class="col-3">
+                                <div class="clearfix" style="max-width: 400px;">
+                                    <input type="file" name="inner_pic4" id="inner_pic4" img="<?= $form_list['inner_pic4_url']; ?>" />
+                                </div> 
+                            </div>     
+                            <div class="col-3">
+                                <div class="clearfix" style="max-width: 400px;">
+                                    <input type="file" name="inner_pic5" id="inner_pic5" img="<?= $form_list['inner_pic5_url']; ?>" />
+                                </div>
+                            </div>            
+                            <div class="col-3">
+                                <div class="clearfix" style="max-width: 400px;">
+                                    <input type="file" name="inner_pic6" id="inner_pic6" img="<?= $form_list['inner_pic6_url']; ?>" />
+                                </div>
+                            </div> 
+                        </div>                                  
+
+                        <div class="form-group row">
+                            <label class="col-3">內文圖片位置 7 -> 9</label>
+                            <div class="col-3">
+                                <select id="inner_pic_pos7" name="digital_spec7" class="chosen-select form-control">
+                                    <option value="">請選擇內文圖片7位置</option>
+                                    <?php foreach ($inner_pic_position as $key => $position) { ?>
+                                    <option value="<?= $key; ?>" <?php if ($key==$form_list['digital_spec7']) { echo 'selected' ; } ?>>
+                                        <?= $position; ?>
+                                    </option>
+                                    <?php } ?>
+                                </select>
+                            </div>
+                            <div class="col-3">
+                                <select id="inner_pic_pos8" name="digital_spec8" class="chosen-select form-control">
+                                    <option value="">請選擇內文圖片8位置</option>
+                                    <?php foreach ($inner_pic_position as $key => $position) { ?>
+                                    <option value="<?= $key; ?>" <?php if ($key==$form_list['digital_spec8']) { echo 'selected' ; } ?>>
+                                        <?= $position; ?>
+                                    </option>
+                                    <?php } ?>
+                                </select>
+                            </div> 
+                            <div class="col-3">
+                                <select id="inner_pic_pos9" name="digital_spec9" class="chosen-select form-control">
+                                    <option value="">請選擇內文圖片9位置</option>
+                                    <?php foreach ($inner_pic_position as $key => $position) { ?>
+                                    <option value="<?= $key; ?>" <?php if ($key==$form_list['digital_spec9']) { echo 'selected' ; } ?>>
+                                        <?= $position; ?>
+                                    </option>
+                                    <?php } ?>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group row">
+                            <label class="col-3">內文圖片 7 -> 9</label>
+                            <div class="col-3">
+                                <div class="clearfix" style="max-width: 400px;">
+                                    <input type="file" name="inner_pic7" id="inner_pic7" img="<?= $form_list['inner_pic7_url']; ?>" />
+                                </div>
+                            </div>
+                            <div class="col-3">
+                                <div class="clearfix" style="max-width: 400px;">
+                                    <input type="file" name="inner_pic8" id="inner_pic8" img="<?= $form_list['inner_pic8_url']; ?>" />
+                                </div>
+                            </div>
+                            <div class="col-3">
+                                <div class="clearfix" style="max-width: 400px;">
+                                    <input type="file" name="inner_pic9" id="inner_pic9" img="<?= $form_list['inner_pic9_url']; ?>" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group row">
+                            <label class="col-3">內文圖片位置 10 -> 12</label>
+                            <div class="col-3">
+                                <select id="inner_pic_pos10" name="digital_spec10" class="chosen-select form-control">
+                                    <option value="">請選擇內文圖片10位置</option>
+                                    <?php foreach ($inner_pic_position as $key => $position) { ?>
+                                    <option value="<?= $key; ?>" <?php if ($key==$form_list['digital_spec10']) { echo 'selected' ; } ?>>
+                                        <?= $position; ?>
+                                    </option>
+                                    <?php } ?>
+                                </select>
+                            </div>
+                            <div class="col-3">
+                                <select id="inner_pic_pos11" name="digital_spec11" class="chosen-select form-control">
+                                    <option value="">請選擇內文圖片11位置</option>
+                                    <?php foreach ($inner_pic_position as $key => $position) { ?>
+                                    <option value="<?= $key; ?>" <?php if ($key==$form_list['digital_spec11']) { echo 'selected' ; } ?>>
+                                        <?= $position; ?>
+                                    </option>
+                                    <?php } ?>
+                                </select>
+                            </div> 
+                            <div class="col-3">
+                                <select id="inner_pic_pos12" name="digital_spec12" class="chosen-select form-control">
+                                    <option value="">請選擇內文圖片12位置</option>
+                                    <?php foreach ($inner_pic_position as $key => $position) { ?>
+                                    <option value="<?= $key; ?>" <?php if ($key==$form_list['digital_spec12']) { echo 'selected' ; } ?>>
+                                        <?= $position; ?>
+                                    </option>
+                                    <?php } ?>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group row">
+                            <label class="col-3">內文圖片 10 -> 12</label>
+                            <div class="col-3">
+                                <div class="clearfix" style="max-width: 400px;">
+                                    <input type="file" name="inner_pic10" id="inner_pic10" img="<?= $form_list['inner_pic10_url']; ?>" />
+                                </div>
+                            </div>
+                            <div class="col-3">
+                                <div class="clearfix" style="max-width: 400px;">
+                                    <input type="file" name="inner_pic11" id="inner_pic11" img="<?= $form_list['inner_pic11_url']; ?>" />
+                                </div>
+                            </div>
+                            <div class="col-3">
+                                <div class="clearfix" style="max-width: 400px;">
+                                    <input type="file" name="inner_pic12" id="inner_pic12" img="<?= $form_list['inner_pic12_url']; ?>" />
+                                </div>
+                            </div>  
+                        </div>            
+
+                        <div class="form-group row">
+                            <label class="col-3">內文圖片位置 13 -> 15</label>
+                            <div class="col-3">
+                                <select id="inner_pic_pos13" name="digital_spec13" class="chosen-select form-control">
+                                    <option value="">請選擇內文圖片13位置</option>
+                                    <?php foreach ($inner_pic_position as $key => $position) { ?>
+                                    <option value="<?= $key; ?>" <?php if ($key==$form_list['digital_spec13']) { echo 'selected' ; } ?>>
+                                        <?= $position; ?>
+                                    </option>
+                                    <?php } ?>
+                                </select>
+                            </div>
+                            <div class="col-3">
+                                <select id="inner_pic_pos14" name="digital_spec14" class="chosen-select form-control">
+                                    <option value="">請選擇內文圖片14位置</option>
+                                    <?php foreach ($inner_pic_position as $key => $position) { ?>
+                                    <option value="<?= $key; ?>" <?php if ($key==$form_list['digital_spec14']) { echo 'selected' ; } ?>>
+                                        <?= $position; ?>
+                                    </option>
+                                    <?php } ?>
+                                </select>
+                            </div> 
+                            <div class="col-3">
+                                <select id="inner_pic_pos15" name="digital_spec15" class="chosen-select form-control">
+                                    <option value="">請選擇內文圖片15位置</option>
+                                    <?php foreach ($inner_pic_position as $key => $position) { ?>
+                                    <option value="<?= $key; ?>" <?php if ($key==$form_list['digital_spec15']) { echo 'selected' ; } ?>>
+                                        <?= $position; ?>
+                                    </option>
+                                    <?php } ?>
+                                </select>
+                            </div>
+                        </div>   
+
+                        <div class="form-group row">
+                            <label class="col-3">內文圖片 13 -> 15</label>
+                            <div class="col-3">
+                                <div class="clearfix" style="max-width: 400px;">
+                                    <input type="file" name="inner_pic13" id="inner_pic13" img="<?= $form_list['inner_pic13_url']; ?>" />
+                                </div>
+                            </div>
+                            <div class="col-3">
+                                <div class="clearfix" style="max-width: 400px;">
+                                    <input type="file" name="inner_pic14" id="inner_pic14" img="<?= $form_list['inner_pic14_url']; ?>" />
+                                </div>
+                            </div>           
+                            <div class="col-3">
+                                <div class="clearfix" style="max-width: 400px;">
+                                    <input type="file" name="inner_pic15" id="inner_pic15" img="<?= $form_list['inner_pic15_url']; ?>" />
+                                </div>
+                            </div>  
+                        </div>  
+
+
+                        <?php foreach($product_files_type as $key => $filetype){ ?>
+                        <?php if($key!='') { ?>                        
+                        <div class="form-group row">
+                            <label class="col-3"><?= $filetype;?> 檔案上傳</label>
+                            <div class="col-9">
+                                <div class="clearfix pt-1">
+                                    <input type="file" class="d-none" name="product_file<?= $key;?>" id="product_file<?= $key;?>" accept="*" value="">
+                                    <button class="btn btn-primary btn-sm font-weight-bold" type="button" onclick="$('#product_file<?= $key;?>').click()"><strong>選擇檔案</strong></button>
+                                    檔名 :
+                                    <span id="product_file_name<?= $key;?>">
+                                        <?php if(isset($form_list['product_files_type'][$filetype]['name'])){?>
+                                        <?=$form_list['product_files_type'][$filetype]['name']?>
+                                        <?php }?>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        <?php } ?>
+                        <?php } ?>
+
+
+
+                        <?php if($lang_code==''): ?>                                                
+                        <!-- #form -->
+                        <div class="form-group row">
+                            <label class="col-3">順序</label>
+                            <div class="col-9">
+                                <div class="clearfix radio-inline">
+                                    <label class="radio">
+                                        <input type="radio" name="sort" value="1" class="ace">
+                                        <span></span> 第一筆
+                                    </label>
+                                    <label class="radio">
+                                        <input type="radio" name="sort" value="2" class="ace">
+                                        <span></span> 最後一筆
+                                    </label>
+                                    <label class="radio">
+                                        <input type="radio" name="sort" id="sort_custom" value="3" class="ace" checked>
+                                        <span></span> 自訂
+                                    </label>
+                                    <div class="form-inline">
+                                        <input type="text" size="3" name="sort_value" class="form-inine form-control" id="sort_value" value="<?= $max_sort ?>" onfocus="document.getElementById('sort_custom').checked=true;" onfocus="document.getElementById('sort_custom').checked=true;">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- #form -->
+                        <div class="form-group row">
+                            <label class="col-3 required">啟用狀態</label>
+                            <div class="col-9 clearfix d-flex flex-row">
+                                <span class="switch switch-outline switch-icon switch-success ">
+                                    <label>
+                                        <input name="status" class="ace ace-switch ace-switch-3" type="checkbox" value="1" <?php if ($form_list['status']==1){ echo 'checked' ;} ?>>
+                                        <span class="lbl"></span>
+                                    </label>
+                                </span>
+                            </div>
+                        </div>
+                        <?php endif ?>                                                
+
+                    </div>
+                    <div class="card-footer">
+                        <div class="row">
+                            <div class="col-lg-8 ml-lg-auto">
+                                <?php if ($_SESSION['go_back_page']['url'] != ''): ?>
+                                <a href="<?= $_SESSION['go_back_page']['url']; ?>" title="<?= $_SESSION['go_back_page']['name']; ?>" class="btn btn-light-primary btn-lg font-weight-bolder mr-2"><i class="ki ki-long-arrow-back icon-sm"></i>
+                                    返回</a>
+                                <?php endif ?>
+                                <div class="btn-group">
+                                    <button type="submit" id="send" class="btn btn-primary btn-lg font-weight-bolder btn-kt-form-submit">
+                                        儲存並下一步
+                                        <i class="ki ki-long-arrow-next icon-sm"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+            </div>
+            </form>
+        </div>
+        <!--end::Container-->
+    </div>
+    <!--end::Entry-->
+</div>
+<!-- 主內容 end -->
+</div>
+<?php $this->load->view($_footer_page);?>
+<?php $this->load->view($_footer);?>
+
+<!-- 上傳套件 -->
+<script src="/assets/js/ace_backstage/ace/elements.fileinput.js"></script>
+
+<!-- 日期選擇器JS -->
+<script src="/assets/js/ace_backstage/date-time/bootstrap-datepicker.js"></script>
+<script src="/plugin/ce1/ce1.js"></script>
+<script>
+$(document).ready(function() {
+    //還要再加上條件
+    // if($('#product_category_2').val()=='' && $('#count_category_2').val()<1 ){
+    //     $('#div_category_2').hide();
+    // }
+    // if($('#div_category_3').val()=='' &&  $('#count_category_3').val()<1  ){
+    //     $('#div_category_3').hide();
+    // }
+    // if($('#div_category_4').val()=='' &&  $('#count_category_4').val()<1  ){
+    //     $('#div_category_4').hide();
+    // }
+});
+// 選檔預覽
+$('#product_file').change(function(e) {
+    var url = URL.createObjectURL(this.files[0]);
+    $('#product_file_preview').attr('src', url)
+    $('#product_file_name').text(this.files[0].name)
+})
+
+$('#product_file1').change(function(e) {
+    var url = URL.createObjectURL(this.files[0]);
+    $('#product_file_preview').attr('src', url)
+    $('#product_file_name1').text(this.files[0].name)
+})
+$('#product_file2').change(function(e) {
+    var url = URL.createObjectURL(this.files[0]);
+    $('#product_file_preview').attr('src', url)
+    $('#product_file_name2').text(this.files[0].name)
+})
+$('#product_file3').change(function(e) {
+    var url = URL.createObjectURL(this.files[0]);
+    $('#product_file_preview').attr('src', url)
+    $('#product_file_name3').text(this.files[0].name)
+})
+$('#product_file4').change(function(e) {
+    var url = URL.createObjectURL(this.files[0]);
+    $('#product_file_preview').attr('src', url)
+    $('#product_file_name4').text(this.files[0].name)
+})
+$('#product_file5').change(function(e) {
+    var url = URL.createObjectURL(this.files[0]);
+    $('#product_file_preview').attr('src', url)
+    $('#product_file_name5').text(this.files[0].name)
+})
+$('#product_file6').change(function(e) {
+    var url = URL.createObjectURL(this.files[0]);
+    $('#product_file_preview').attr('src', url)
+    $('#product_file_name6').text(this.files[0].name)
+})
+
+
+
+
+
+
+
+
+// 取得下一層級分類
+function get_next_category(level, parent_id) {
+    // level 當層分類
+    // parent_id 當前分類ID
+    // 下一層level
+    var next_level = level + 1;
+    var csrf_test_name = $('.csrf_test_name').val();
+
+    // 根據層級清空後續分類
+    if (level == 1) {
+        // if (parent_id === "") {
+        //     // 如果第一層分類是空則隱藏23層分類
+
+        //     $('#div_category_2').hide();
+        //     $('#div_category_3').hide();
+        //     $('#div_category_4').hide();
+        // } else {
+        //     $('#div_category_2').show();
+        //     // 選擇第一個分類，就將23分類清空
+        //     $('#div_category_3').hide();
+        //     $('#div_category_4').hide();
+        // } 
+        $('select[name="product_category_2"] option:not(:first)').remove();
+        $('select[name="product_category_3"] option:not(:first)').remove();
+
+    } else if (level === 2) {
+        // if (parent_id === "") {
+        //     // 如果第一層分類是空則隱藏23層分類
+        //     $('#div_category_3').hide();
+        //     $('#div_category_4').hide();
+        // } else{
+        //      $('#div_category_3').show();
+        //      $('#div_category_4').hide();
+        // }
+
+        $('select[name="product_category_3"] option:not(:first)').remove();
+    } else if (level === 3) {
+        // if (parent_id === "") {
+        //     // 如果第一層分類是空則隱藏23層分類
+        //     $('#div_category_4').hide();
+        // } else{
+        //     $('#div_category_4').show();
+        // }
+
+        $('select[name="product_category_4"] option:not(:first)').remove();
+    }
+
+    // 下一層分類存在時執行
+    if ($('select[name="product_category_' + next_level + '"]').length > 0) {
+        // 取得下一層及分類資料
+        $.post('/ajax/ajax_product/ajax_get_product_category_child', { parent_id: parent_id, 'csrf_test_name': csrf_test_name }, function(res) {
+
+            //取得下一層分類
+            var category_value = res['result_data'];
+
+            var length = category_value.length;
+            // alert(length);
+            //取得下一層分類數量
+            $('#count_category_' + next_level).val(length);
+
+            //有數量才顯示
+            // if(length>0){
+            //      $('#div_category_'+next_level).show();
+            // }else{
+            //      $('#div_category_'+next_level).hide();
+
+            // }
+
+            // 加上下一層級分類選項
+            $.each(res['result_data'], function(key, value) {
+                $('select[name="product_category_' + next_level + '"]').append($("<option></option>").attr("value", value['id']).text(value['category_name']));
+            });
+
+            $('.csrf_test_name').val(res['csrf_data']['hash']);
+        }, 'json');
+    }
+}
+
+// 新增運費級距列數
+function add_rows() {
+    var rows = $('#rows').val();
+
+    // 定義運費級距新增HTML代碼
+    var product_content_html = '<tr id="product_content_area_' + rows + '">\
+                                                <td>\
+                                                    <input type="text" name="product_content[' + rows + '][topic]" value="" class="required  form-control" />\
+                                                </td>\
+                                                <td>\
+                                                    <input type="text" name="product_content[' + rows + '][content]" value="" class="required   form-control" />\
+                                                </td>\
+                                                <td>\
+                                                    <button type="button" class="btn btn-danger no-radius" onClick="delete_rows(' + rows + ');">\
+                                                        <i class="ace-icon fa fa-trash-o bigger-100"></i>刪除\
+                                                    </button>\
+                                                </td>\
+                                            </tr>';
+
+    var $tr = $("#product_content_table tr").eq(-1);
+    if ($tr.size() == 0) {
+        alert("指定的table id或行數不存在！");
+        return;
+    }
+    $tr.after(product_content_html);
+    $('#rows').val(parseInt(rows) + 1)
+}
+
+// 刪除運費級距列數
+function delete_rows(id) {
+    if (confirm('確定要刪除資料嗎？')) {
+        // if(!isNaN(id)) {
+        //     $('#product_content_area_' + id).hide();
+        //     $('input[name="product_content[' + id + '][is_del]"]').val(1);
+        // } else {
+        $('#product_content_area_' + id).remove();
+        // }
+
+    } else {
+        return false;
+    }
+}
+
+$(function() {
+    $('input[name="path_edit"]').change(function(e){
+        let path_name= document.getElementById("path_name");
+        if(this.checked) {
+            path_name.removeAttribute('readOnly');
+            $('#path_name').val("<?php echo $form_list['path_name'];?>");
+        }else{
+            $('#path_name').val("");
+            path_name.setAttribute('readOnly','true');
+        }
+    }); 
+
+    //inner_pic1圖片上傳
+    $('#inner_pic1').ace_file_input({
+        style: 'well',
+        btn_choose: '點擊選擇',
+        btn_change: null,
+        no_icon: 'ace-icon fa fa-picture-o',
+        no_file: '',
+        droppable: false, //拖拉功能
+        allowExt: ['jpg', 'jpeg', 'png', 'gif'], //允許檔案
+        allowMime: ['image/jpg', 'image/jpeg', 'image/png', 'image/gif'], //html5 browsers only
+        maxSize: 102400000, //檔案限制大小
+        defaultImg: $('#inner_pic1').attr("img"), //預設圖片
+        thumbnail: 'fit', //small | large | fit                                 //縮圖尺寸
+        //,icon_remove:null//set null, to hide remove/reset button,
+        preview_error: function (filename, error_code) {
+            //name of the file that failed
+            //error_code values
+            //1 = 'FILE_LOAD_FAILED',
+            //2 = 'IMAGE_LOAD_FAILED',
+            //3 = 'THUMBNAIL_FAILED'
+            //alert(error_code);
+        }
+
+    }).on('change', function () {
+        console.log($(this).data('ace_input_files'));
+        console.log($(this).data('ace_input_method'));
+    });
+
+    //inner_pic2圖片上傳
+    $('#inner_pic2').ace_file_input({
+        style: 'well',
+        btn_choose: '點擊選擇',
+        btn_change: null,
+        no_icon: 'ace-icon fa fa-picture-o',
+        no_file: '',
+        droppable: false, //拖拉功能
+        allowExt: ['jpg', 'jpeg', 'png', 'gif'], //允許檔案
+        allowMime: ['image/jpg', 'image/jpeg', 'image/png', 'image/gif'], //html5 browsers only
+        maxSize: 102400000, //檔案限制大小
+        defaultImg: $('#inner_pic2').attr("img"), //預設圖片
+        thumbnail: 'fit', //small | large | fit                                 //縮圖尺寸
+        //,icon_remove:null//set null, to hide remove/reset button,
+        preview_error: function (filename, error_code) {
+            //name of the file that failed
+            //error_code values
+            //1 = 'FILE_LOAD_FAILED',
+            //2 = 'IMAGE_LOAD_FAILED',
+            //3 = 'THUMBNAIL_FAILED'
+            //alert(error_code);
+        }
+
+    }).on('change', function () {
+        console.log($(this).data('ace_input_files'));
+        console.log($(this).data('ace_input_method'));
+    });
+
+    //inner_pic3圖片上傳
+    $('#inner_pic3').ace_file_input({
+        style: 'well',
+        btn_choose: '點擊選擇',
+        btn_change: null,
+        no_icon: 'ace-icon fa fa-picture-o',
+        no_file: '',
+        droppable: false, //拖拉功能
+        allowExt: ['jpg', 'jpeg', 'png', 'gif'], //允許檔案
+        allowMime: ['image/jpg', 'image/jpeg', 'image/png', 'image/gif'], //html5 browsers only
+        maxSize: 102400000, //檔案限制大小
+        defaultImg: $('#inner_pic3').attr("img"), //預設圖片
+        thumbnail: 'fit', //small | large | fit                                 //縮圖尺寸
+        //,icon_remove:null//set null, to hide remove/reset button,
+        preview_error: function (filename, error_code) {
+            //name of the file that failed
+            //error_code values
+            //1 = 'FILE_LOAD_FAILED',
+            //2 = 'IMAGE_LOAD_FAILED',
+            //3 = 'THUMBNAIL_FAILED'
+            //alert(error_code);
+        }
+
+    }).on('change', function () {
+        console.log($(this).data('ace_input_files'));
+        console.log($(this).data('ace_input_method'));
+    });
+
+    //inner_pic4圖片上傳
+    $('#inner_pic4').ace_file_input({
+        style: 'well',
+        btn_choose: '點擊選擇',
+        btn_change: null,
+        no_icon: 'ace-icon fa fa-picture-o',
+        no_file: '',
+        droppable: false, //拖拉功能
+        allowExt: ['jpg', 'jpeg', 'png', 'gif'], //允許檔案
+        allowMime: ['image/jpg', 'image/jpeg', 'image/png', 'image/gif'], //html5 browsers only
+        maxSize: 102400000, //檔案限制大小
+        defaultImg: $('#inner_pic4').attr("img"), //預設圖片
+        thumbnail: 'fit', //small | large | fit                                 //縮圖尺寸
+        //,icon_remove:null//set null, to hide remove/reset button,
+        preview_error: function (filename, error_code) {
+            //name of the file that failed
+            //error_code values
+            //1 = 'FILE_LOAD_FAILED',
+            //2 = 'IMAGE_LOAD_FAILED',
+            //3 = 'THUMBNAIL_FAILED'
+            //alert(error_code);
+        }
+
+    }).on('change', function () {
+        console.log($(this).data('ace_input_files'));
+        console.log($(this).data('ace_input_method'));
+    });
+
+    //inner_pic5圖片上傳
+    $('#inner_pic5').ace_file_input({
+        style: 'well',
+        btn_choose: '點擊選擇',
+        btn_change: null,
+        no_icon: 'ace-icon fa fa-picture-o',
+        no_file: '',
+        droppable: false, //拖拉功能
+        allowExt: ['jpg', 'jpeg', 'png', 'gif'], //允許檔案
+        allowMime: ['image/jpg', 'image/jpeg', 'image/png', 'image/gif'], //html5 browsers only
+        maxSize: 102400000, //檔案限制大小
+        defaultImg: $('#inner_pic5').attr("img"), //預設圖片
+        thumbnail: 'fit', //small | large | fit                                 //縮圖尺寸
+        //,icon_remove:null//set null, to hide remove/reset button,
+        preview_error: function (filename, error_code) {
+            //name of the file that failed
+            //error_code values
+            //1 = 'FILE_LOAD_FAILED',
+            //2 = 'IMAGE_LOAD_FAILED',
+            //3 = 'THUMBNAIL_FAILED'
+            //alert(error_code);
+        }
+
+    }).on('change', function () {
+        console.log($(this).data('ace_input_files'));
+        console.log($(this).data('ace_input_method'));
+    });
+
+
+
+    //inner_pic6圖片上傳
+    $('#inner_pic6').ace_file_input({
+        style: 'well',
+        btn_choose: '點擊選擇',
+        btn_change: null,
+        no_icon: 'ace-icon fa fa-picture-o',
+        no_file: '',
+        droppable: false, //拖拉功能
+        allowExt: ['jpg', 'jpeg', 'png', 'gif'], //允許檔案
+        allowMime: ['image/jpg', 'image/jpeg', 'image/png', 'image/gif'], //html5 browsers only
+        maxSize: 102400000, //檔案限制大小
+        defaultImg: $('#inner_pic6').attr("img"), //預設圖片
+        thumbnail: 'fit', //small | large | fit                                 //縮圖尺寸
+        //,icon_remove:null//set null, to hide remove/reset button,
+        preview_error: function (filename, error_code) {
+            //name of the file that failed
+            //error_code values
+            //1 = 'FILE_LOAD_FAILED',
+            //2 = 'IMAGE_LOAD_FAILED',
+            //3 = 'THUMBNAIL_FAILED'
+            //alert(error_code);
+        }
+
+    }).on('change', function () {
+        console.log($(this).data('ace_input_files'));
+        console.log($(this).data('ace_input_method'));
+    });
+
+    //inner_pic7圖片上傳
+    $('#inner_pic7').ace_file_input({
+        style: 'well',
+        btn_choose: '點擊選擇',
+        btn_change: null,
+        no_icon: 'ace-icon fa fa-picture-o',
+        no_file: '',
+        droppable: false, //拖拉功能
+        allowExt: ['jpg', 'jpeg', 'png', 'gif'], //允許檔案
+        allowMime: ['image/jpg', 'image/jpeg', 'image/png', 'image/gif'], //html5 browsers only
+        maxSize: 102400000, //檔案限制大小
+        defaultImg: $('#inner_pic7').attr("img"), //預設圖片
+        thumbnail: 'fit', //small | large | fit                                 //縮圖尺寸
+        //,icon_remove:null//set null, to hide remove/reset button,
+        preview_error: function (filename, error_code) {
+            //name of the file that failed
+            //error_code values
+            //1 = 'FILE_LOAD_FAILED',
+            //2 = 'IMAGE_LOAD_FAILED',
+            //3 = 'THUMBNAIL_FAILED'
+            //alert(error_code);
+        }
+
+    }).on('change', function () {
+        console.log($(this).data('ace_input_files'));
+        console.log($(this).data('ace_input_method'));
+    });
+
+    //inner_pic8圖片上傳
+    $('#inner_pic8').ace_file_input({
+        style: 'well',
+        btn_choose: '點擊選擇',
+        btn_change: null,
+        no_icon: 'ace-icon fa fa-picture-o',
+        no_file: '',
+        droppable: false, //拖拉功能
+        allowExt: ['jpg', 'jpeg', 'png', 'gif'], //允許檔案
+        allowMime: ['image/jpg', 'image/jpeg', 'image/png', 'image/gif'], //html5 browsers only
+        maxSize: 102400000, //檔案限制大小
+        defaultImg: $('#inner_pic8').attr("img"), //預設圖片
+        thumbnail: 'fit', //small | large | fit                                 //縮圖尺寸
+        //,icon_remove:null//set null, to hide remove/reset button,
+        preview_error: function (filename, error_code) {
+            //name of the file that failed
+            //error_code values
+            //1 = 'FILE_LOAD_FAILED',
+            //2 = 'IMAGE_LOAD_FAILED',
+            //3 = 'THUMBNAIL_FAILED'
+            //alert(error_code);
+        }
+
+    }).on('change', function () {
+        console.log($(this).data('ace_input_files'));
+        console.log($(this).data('ace_input_method'));
+    });
+
+    //inner_pic9圖片上傳
+    $('#inner_pic9').ace_file_input({
+        style: 'well',
+        btn_choose: '點擊選擇',
+        btn_change: null,
+        no_icon: 'ace-icon fa fa-picture-o',
+        no_file: '',
+        droppable: false, //拖拉功能
+        allowExt: ['jpg', 'jpeg', 'png', 'gif'], //允許檔案
+        allowMime: ['image/jpg', 'image/jpeg', 'image/png', 'image/gif'], //html5 browsers only
+        maxSize: 102400000, //檔案限制大小
+        defaultImg: $('#inner_pic9').attr("img"), //預設圖片
+        thumbnail: 'fit', //small | large | fit                                 //縮圖尺寸
+        //,icon_remove:null//set null, to hide remove/reset button,
+        preview_error: function (filename, error_code) {
+            //name of the file that failed
+            //error_code values
+            //1 = 'FILE_LOAD_FAILED',
+            //2 = 'IMAGE_LOAD_FAILED',
+            //3 = 'THUMBNAIL_FAILED'
+            //alert(error_code);
+        }
+
+    }).on('change', function () {
+        console.log($(this).data('ace_input_files'));
+        console.log($(this).data('ace_input_method'));
+    });
+
+    //inner_pic10圖片上傳
+    $('#inner_pic10').ace_file_input({
+        style: 'well',
+        btn_choose: '點擊選擇',
+        btn_change: null,
+        no_icon: 'ace-icon fa fa-picture-o',
+        no_file: '',
+        droppable: false, //拖拉功能
+        allowExt: ['jpg', 'jpeg', 'png', 'gif'], //允許檔案
+        allowMime: ['image/jpg', 'image/jpeg', 'image/png', 'image/gif'], //html5 browsers only
+        maxSize: 102400000, //檔案限制大小
+        defaultImg: $('#inner_pic10').attr("img"), //預設圖片
+        thumbnail: 'fit', //small | large | fit                                 //縮圖尺寸
+        //,icon_remove:null//set null, to hide remove/reset button,
+        preview_error: function (filename, error_code) {
+            //name of the file that failed
+            //error_code values
+            //1 = 'FILE_LOAD_FAILED',
+            //2 = 'IMAGE_LOAD_FAILED',
+            //3 = 'THUMBNAIL_FAILED'
+            //alert(error_code);
+        }
+
+    }).on('change', function () {
+        console.log($(this).data('ace_input_files'));
+        console.log($(this).data('ace_input_method'));
+    });
+
+
+
+    //inner_pic11圖片上傳
+    $('#inner_pic11').ace_file_input({
+        style: 'well',
+        btn_choose: '點擊選擇',
+        btn_change: null,
+        no_icon: 'ace-icon fa fa-picture-o',
+        no_file: '',
+        droppable: false, //拖拉功能
+        allowExt: ['jpg', 'jpeg', 'png', 'gif'], //允許檔案
+        allowMime: ['image/jpg', 'image/jpeg', 'image/png', 'image/gif'], //html5 browsers only
+        maxSize: 102400000, //檔案限制大小
+        defaultImg: $('#inner_pic11').attr("img"), //預設圖片
+        thumbnail: 'fit', //small | large | fit                                 //縮圖尺寸
+        //,icon_remove:null//set null, to hide remove/reset button,
+        preview_error: function (filename, error_code) {
+            //name of the file that failed
+            //error_code values
+            //1 = 'FILE_LOAD_FAILED',
+            //2 = 'IMAGE_LOAD_FAILED',
+            //3 = 'THUMBNAIL_FAILED'
+            //alert(error_code);
+        }
+
+    }).on('change', function () {
+        console.log($(this).data('ace_input_files'));
+        console.log($(this).data('ace_input_method'));
+    });
+
+    //inner_pic12圖片上傳
+    $('#inner_pic12').ace_file_input({
+        style: 'well',
+        btn_choose: '點擊選擇',
+        btn_change: null,
+        no_icon: 'ace-icon fa fa-picture-o',
+        no_file: '',
+        droppable: false, //拖拉功能
+        allowExt: ['jpg', 'jpeg', 'png', 'gif'], //允許檔案
+        allowMime: ['image/jpg', 'image/jpeg', 'image/png', 'image/gif'], //html5 browsers only
+        maxSize: 102400000, //檔案限制大小
+        defaultImg: $('#inner_pic12').attr("img"), //預設圖片
+        thumbnail: 'fit', //small | large | fit                                 //縮圖尺寸
+        //,icon_remove:null//set null, to hide remove/reset button,
+        preview_error: function (filename, error_code) {
+            //name of the file that failed
+            //error_code values
+            //1 = 'FILE_LOAD_FAILED',
+            //2 = 'IMAGE_LOAD_FAILED',
+            //3 = 'THUMBNAIL_FAILED'
+            //alert(error_code);
+        }
+
+    }).on('change', function () {
+        console.log($(this).data('ace_input_files'));
+        console.log($(this).data('ace_input_method'));
+    });
+
+    //inner_pic13圖片上傳
+    $('#inner_pic13').ace_file_input({
+        style: 'well',
+        btn_choose: '點擊選擇',
+        btn_change: null,
+        no_icon: 'ace-icon fa fa-picture-o',
+        no_file: '',
+        droppable: false, //拖拉功能
+        allowExt: ['jpg', 'jpeg', 'png', 'gif'], //允許檔案
+        allowMime: ['image/jpg', 'image/jpeg', 'image/png', 'image/gif'], //html5 browsers only
+        maxSize: 102400000, //檔案限制大小
+        defaultImg: $('#inner_pic13').attr("img"), //預設圖片
+        thumbnail: 'fit', //small | large | fit                                 //縮圖尺寸
+        //,icon_remove:null//set null, to hide remove/reset button,
+        preview_error: function (filename, error_code) {
+            //name of the file that failed
+            //error_code values
+            //1 = 'FILE_LOAD_FAILED',
+            //2 = 'IMAGE_LOAD_FAILED',
+            //3 = 'THUMBNAIL_FAILED'
+            //alert(error_code);
+        }
+
+    }).on('change', function () {
+        console.log($(this).data('ace_input_files'));
+        console.log($(this).data('ace_input_method'));
+    });
+
+    //inner_pic14圖片上傳
+    $('#inner_pic14').ace_file_input({
+        style: 'well',
+        btn_choose: '點擊選擇',
+        btn_change: null,
+        no_icon: 'ace-icon fa fa-picture-o',
+        no_file: '',
+        droppable: false, //拖拉功能
+        allowExt: ['jpg', 'jpeg', 'png', 'gif'], //允許檔案
+        allowMime: ['image/jpg', 'image/jpeg', 'image/png', 'image/gif'], //html5 browsers only
+        maxSize: 102400000, //檔案限制大小
+        defaultImg: $('#inner_pic14').attr("img"), //預設圖片
+        thumbnail: 'fit', //small | large | fit                                 //縮圖尺寸
+        //,icon_remove:null//set null, to hide remove/reset button,
+        preview_error: function (filename, error_code) {
+            //name of the file that failed
+            //error_code values
+            //1 = 'FILE_LOAD_FAILED',
+            //2 = 'IMAGE_LOAD_FAILED',
+            //3 = 'THUMBNAIL_FAILED'
+            //alert(error_code);
+        }
+
+    }).on('change', function () {
+        console.log($(this).data('ace_input_files'));
+        console.log($(this).data('ace_input_method'));
+    });
+
+    //inner_pic15圖片上傳
+    $('#inner_pic15').ace_file_input({
+        style: 'well',
+        btn_choose: '點擊選擇',
+        btn_change: null,
+        no_icon: 'ace-icon fa fa-picture-o',
+        no_file: '',
+        droppable: false, //拖拉功能
+        allowExt: ['jpg', 'jpeg', 'png', 'gif'], //允許檔案
+        allowMime: ['image/jpg', 'image/jpeg', 'image/png', 'image/gif'], //html5 browsers only
+        maxSize: 102400000, //檔案限制大小
+        defaultImg: $('#inner_pic15').attr("img"), //預設圖片
+        thumbnail: 'fit', //small | large | fit                                 //縮圖尺寸
+        //,icon_remove:null//set null, to hide remove/reset button,
+        preview_error: function (filename, error_code) {
+            //name of the file that failed
+            //error_code values
+            //1 = 'FILE_LOAD_FAILED',
+            //2 = 'IMAGE_LOAD_FAILED',
+            //3 = 'THUMBNAIL_FAILED'
+            //alert(error_code);
+        }
+
+    }).on('change', function () {
+        console.log($(this).data('ace_input_files'));
+        console.log($(this).data('ace_input_method'));
+    });
+
+
+
+
+
+
+    // 定義日期範圍選擇器
+    $('.input-daterange').datepicker({ autoclose: true, format: 'yyyy-mm-dd' });
+
+    // 表單驗證
+    $('#validation-form').validate({
+        errorElement: 'div',
+        errorClass: 'help-block',
+        focusInvalid: true,
+        ignore: '',
+        rules: {
+            product_name: {
+                required: true,
+            },
+            product_category_1: {
+                required: true,
+            },
+            product_model: {
+                required: true,
+            },
+            path_name: {
+                remote: {
+                    url: "/ajax/ajax_common/field_validate", //後台處理程序的url
+                    type: "post", //數據發送方式
+                    dataType: "html", //接受數據格式
+                    data: { //要傳遞的數據
+                        table: function () {
+                            return "product_list";
+                        },
+                        field: function () {
+                            return "path_name";
+                        },
+                        value: function () {
+                            return $("#path_name").val().replace(/[^A-Za-z0-9_]/g,'');
+                        },
+                        csrf_test_name: function () {
+                            return $('.csrf_test_name').val();
+                        }
+                    },
+                    dataFilter: function (data, type) {
+                        data = $.parseJSON(data);
+                        $('.csrf_test_name').val(data['csrf_data']['hash']);
+                        if (data['num_rows'] == 0) {
+                            return true;
+                        } else {
+                            return false;
+                        }
+                    }
+                }
+            },   
+
+            // product_category_2: {
+            //     required: function() {
+            //         if ($('#count_category_2').val()>0) {
+            //             return true;
+            //         } else {
+            //             return false;
+            //         }
+            //     }
+            // },
+            // product_category_3: {
+            //     required: function() {
+            //         if ($('#count_category_3').val()>0) {
+            //             return true;
+            //         } else {
+            //             return false;
+            //         }
+            //     }
+            // },
+        },
+
+        messages: {
+            path_name: {
+                remote: "路徑名稱不得重複"
+            }
+        },          
+
+        groups: {
+            date_group: 'start_date end_date'
+        },
+
+        highlight: function(e) {
+            $(e).closest('.form-group').removeClass('has-info').addClass('has-error');
+        },
+
+        success: function(e) {
+            $(e).closest('.form-group').removeClass('has-error'); //.addClass('has-info');
+            $(e).remove();
+        },
+
+        errorPlacement: function(error, element) {
+            var elementName = element.attr("name");
+            var lastInGroup = $.map(this.groups, function(fields, name) {
+                var fieldsArr;
+                if (fields.indexOf(elementName) >= 0) {
+                    fieldsArr = fields.split(" ");
+                    return fieldsArr[fieldsArr.length - 1];
+                } else {
+                    return null;
+                }
+            })[0];
+
+            if (element.is('input[type=checkbox]') || element.is('input[type=radio]')) {
+                var controls = element.closest('div[class*="col-"]');
+                if (controls.find(':checkbox,:radio').length > 1) controls.append(error);
+                else error.insertAfter(element.nextAll('.lbl:eq(0)').eq(0));
+            } else if (element.is('.select2')) {
+                error.insertAfter(element.siblings('[class*="select2-container"]:eq(0)'));
+            } else if (element.is('.chosen-select')) {
+                error.insertAfter(element.siblings('[class*="chosen-container"]:eq(0)'));
+            } else if (lastInGroup == 'end_date') {
+                if (elementName == 'start_date' || elementName == 'end_date') {
+                    error.insertAfter('#date_area');
+                } else {
+                    error.insertAfter(element);
+                }
+            } else error.insertAfter(element.parent());
+        },
+        submitHandler: function(form) {
+            $('#send').attr('disabled', 'disabled');
+            form.submit();
+        }
+    });
+});
+</script>
+
+<style>
+    .ace-file-input.ace-file-multiple {
+        width: 100%;
+    }
+</style>

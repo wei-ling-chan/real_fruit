@@ -1,0 +1,102 @@
+@font-face {
+  font-family: 'icomoon';
+  src:  url('fonts/icomoon.eot?j7z0yo');
+  src:  url('fonts/icomoon.eot?j7z0yo#iefix') format('embedded-opentype'),
+    url('fonts/icomoon.ttf?j7z0yo') format('truetype'),
+    url('fonts/icomoon.woff?j7z0yo') format('woff'),
+    url('fonts/icomoon.svg?j7z0yo#icomoon') format('svg');
+  font-weight: normal;
+  font-style: normal;
+  font-display: block;
+}
+
+[class^="icon-"], [class*=" icon-"] {
+  /* use !important to prevent issues with browser extensions that change fonts */
+  font-family: 'icomoon' !important;
+  speak: never;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+
+  /* Better Font Rendering =========== */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.icon-youtube:before {
+  content: "\e916";
+}
+.icon-download:before {
+  content: "\e912";
+}
+.icon-outofstock:before {
+  content: "\e913";
+}
+.icon-search:before {
+  content: "\e914";
+}
+.icon-map:before {
+  content: "\e915";
+}
+.icon-map2:before {
+  content: "\e917";
+}
+.icon-youtube2:before {
+  content: "\e918";
+}
+.icon-diamond:before {
+  content: "\e90d";
+}
+.icon-check:before {
+  content: "\e90e";
+}
+.icon-user:before {
+  content: "\e90b";
+}
+.icon-cart:before {
+  content: "\e90c";
+}
+.icon-twitter:before {
+  content: "\e900";
+}
+.icon-line:before {
+  content: "\e901";
+}
+.icon-fb:before {
+  content: "\e902";
+}
+.icon-mail:before {
+  content: "\e903";
+}
+.icon-necklace:before {
+  content: "\e90f";
+}
+.icon-bracelet:before {
+  content: "\e910";
+}
+.icon-bracelet1:before {
+  content: "\e911";
+}
+.icon-ring:before {
+  content: "\e904";
+}
+.icon-pendant:before {
+  content: "\e905";
+}
+.icon-earrings:before {
+  content: "\e906";
+}
+.icon-arrow-top:before {
+  content: "\e907";
+}
+.icon-arrow-right:before {
+  content: "\e908";
+}
+.icon-arrow-left:before {
+  content: "\e909";
+}
+.icon-arrow-down:before {
+  content: "\e90a";
+}

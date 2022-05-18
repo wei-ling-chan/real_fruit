@@ -1,0 +1,383 @@
+<?php $this->load->view($_header);?>
+<!-- ------------------------------------------------------------------------ -->
+<article>
+    <?php $this->load->view($_aside);?>
+    <main class="page-wrapper">
+        <section>
+            <header>
+                <h1>問卷</h1>
+            </header>
+            <ul>
+                <li><a href="#">application/core/MY_Controller.php</a> 置入 $this->data['_question'] = '/includes/question.html';</li>
+                <li>使用的 Database 為  question_list, question_block, question_block_item, question_block_related, question_reply</li>
+            </ul>
+            <p><a href="/mobile/f7_question" target="_blank" class="btn btn-info">APP DEMO</a>&nbsp;<a href="/website/questionnaire_list" target="_blank" class="btn btn-info">Website DEMO</a></p>
+            <p><a href="https://pouchen.muki001.com/" target="_blank" class="btn btn-info">案例 (寶成)</a></p>
+            <hr>
+            <table>
+                <theade>
+                    <tr>
+                        <th>參數名稱</th>
+                        <th>說明</th>
+                    </tr>
+                </theade>
+                <tbody>
+                    <tr>
+                        <td>question_data</td>
+                        <td>題目資料</td>
+                    </tr>
+                    <tr>
+                        <td>is_serial_number</td>
+                        <td>是否顯示題號</td>
+                    </tr>
+                    <tr>
+                        <td>related_json</td>
+                        <td>關連 JSON</td>
+                    </tr>
+                    <tr>
+                        <td>reply_json</td>
+                        <td>填寫 JSON</td>
+                    </tr>
+                </tbody>
+            </table>
+            <hr>
+            <table>
+                <theade>
+                    <tr>
+                        <th>畫面元件名稱</th>
+                        <th>說明</th>
+                    </tr>
+                </theade>
+                <tbody>
+                    <tr>
+                        <td>#validation-form</td>
+                        <td>表單 DOM ID</td>
+                    </tr>
+                    <tr>
+                        <td>#question_template</td>
+                        <td>題目範本 DOM ID</td>
+                    </tr>
+                    <tr>
+                        <td>.question_view</td>
+                        <td>單組題目 DOM 樣式</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+<hr>
+        <section>
+
+<h2>SQL Code:</h2>
+<pre><code>
+    CREATE TABLE `question_list` (
+     `id` int(11) NOT NULL AUTO_INCREMENT,
+     `topic` varchar(100) NOT NULL COMMENT '問卷名稱',
+     `description` varchar(500) NOT NULL COMMENT '問卷描述',
+     `start_date` datetime NOT NULL COMMENT '開始時間',
+     `end_date` datetime NOT NULL COMMENT '結束時間',
+     `is_serial_number` tinyint(4) NOT NULL COMMENT '是否顯示題號',
+     `pic` varchar(100) NOT NULL COMMENT '圖片',
+     `terms_content` text COMMENT '條款文字',
+     `thanks_content` text COMMENT '感謝文字',
+     `clicked_count` float(11,0) NOT NULL DEFAULT '0' COMMENT '點擊數',
+     `sort_id` mediumint(9) NOT NULL COMMENT '順序',
+     `status` tinyint(4) NOT NULL COMMENT '狀態: 0=>隱藏, 1=>顯示',
+     `modifier` varchar(100) NOT NULL COMMENT '編輯者',
+     `create_time` datetime NOT NULL COMMENT '建立時間',
+     `modify_time` datetime NOT NULL COMMENT '編輯時間',
+     PRIMARY KEY (`id`) USING BTREE
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 ROW_FORMAT=COMPACT COMMENT='問卷資料';
+
+    CREATE TABLE `question_block` (
+     `id` int(11) NOT NULL AUTO_INCREMENT,
+     `question_id` int(11) NOT NULL COMMENT 'FK: question_list',
+     `block_type` varchar(100) NOT NULL COMMENT '區塊類型',
+     `block_name` varchar(100) NOT NULL COMMENT '區塊名稱',
+     `block_description` text NOT NULL COMMENT '區塊描述',
+     `block_set` text NOT NULL COMMENT '區塊設定',
+     `is_required` tinyint(4) NOT NULL COMMENT '是否必填',
+     `sort_id` mediumint(9) NOT NULL COMMENT '順序',
+     `status` tinyint(4) NOT NULL COMMENT '狀態: 0=>隱藏, 1=>顯示',
+     `modifier` varchar(100) NOT NULL COMMENT '編輯者',
+     `create_time` datetime NOT NULL COMMENT '建立時間',
+     `modify_time` datetime NOT NULL COMMENT '編輯時間',
+     PRIMARY KEY (`id`) USING BTREE,
+     KEY `question_id` (`question_id`) USING BTREE
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 ROW_FORMAT=COMPACT COMMENT='問卷區塊資料';
+
+    CREATE TABLE `question_block_item` (
+     `id` int(11) NOT NULL AUTO_INCREMENT,
+     `question_id` int(11) NOT NULL COMMENT 'FK: question_list',
+     `block_id` int(11) NOT NULL COMMENT 'FK: question_block',
+     `item_content` varchar(300) NOT NULL COMMENT '項目內容',
+     `item_min` varchar(100) NOT NULL COMMENT '項目最小值',
+     `item_max` varchar(100) NOT NULL COMMENT '項目最大值',
+     `item_unit` varchar(100) NOT NULL COMMENT '項目區間單位',
+     `is_other` tinyint(4) NOT NULL COMMENT '是否為「其他」文字方塊',
+     `sort_id` mediumint(9) NOT NULL COMMENT '順序',
+     `status` tinyint(4) NOT NULL COMMENT '狀態: 0=>隱藏, 1=>顯示',
+     `modifier` varchar(100) NOT NULL COMMENT '編輯者',
+     `create_time` datetime NOT NULL COMMENT '建立時間',
+     `modify_time` datetime NOT NULL COMMENT '編輯時間',
+     PRIMARY KEY (`id`) USING BTREE,
+     KEY `question_id` (`question_id`) USING BTREE,
+     KEY `block_id` (`block_id`) USING BTREE
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 ROW_FORMAT=COMPACT COMMENT='問卷區塊項目';
+
+    CREATE TABLE `question_block_related` (
+     `question_id` int(11) NOT NULL,
+     `block_id` int(11) NOT NULL,
+     `block_item_id` int(11) NOT NULL,
+     `related_list` text NOT NULL
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 ROW_FORMAT=COMPACT COMMENT='問卷區塊關聯';
+
+    CREATE TABLE `question_reply` (
+     `id` int(11) NOT NULL AUTO_INCREMENT,
+     `serial_number` varchar(100) NOT NULL COMMENT '回覆流水號',
+     `member_id` int(11) NOT NULL DEFAULT '0' COMMENT 'FK: member_list',
+     `question_id` int(11) NOT NULL COMMENT 'FK: question_list',
+     `question_block_id` int(11) NOT NULL COMMENT 'FK: question_block',
+     `question_block_item_id` int(11) NOT NULL COMMENT 'FK: question_block_item',
+     `block_type` varchar(100) NOT NULL COMMENT '區塊類型',
+     `question` varchar(100) NOT NULL COMMENT '問題',
+     `answer` text NOT NULL COMMENT '回覆',
+     `status` tinyint(4) NOT NULL COMMENT '狀態: 0=>隱藏, 1=>顯示',
+     `modifier` varchar(100) NOT NULL COMMENT '編輯者',
+     `create_time` datetime NOT NULL COMMENT '建立時間',
+     `modify_time` datetime NOT NULL COMMENT '編輯時間',
+     PRIMARY KEY (`id`) USING BTREE,
+     KEY `member_id` (`member_id`) USING BTREE
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 ROW_FORMAT=COMPACT COMMENT='問卷回覆資料';
+</code></pre>
+
+        </section>
+<hr>
+        <section>
+
+<pre><code>
+$(function() {
+    var $question = new FrontQuestion('#validation-form', '#question_template', '.question_view', '&lt;?= $is_serial_number; ?&gt;', '&lt;?= $related_json; ?&gt;'); // < 頁面要先執行這個產生第一筆
+});
+</code></pre>
+
+<pre><code>
+function question_add(){
+    //生成下一個 section
+    $('#validation-form').find('section').last().after('&lt;section class="content-wrap shadow"&gt;&lt;/div&gt;');
+    //建立
+    $question.create($('#validation-form').find('section').last());
+}
+function question_del(){
+    //取得要刪除的 section
+    //刪除
+    $question.remove($('#validation-form').find('section').last());
+}
+//新增問卷
+$('.question_add_btn').unbind().on('click', function() {
+    question_add();
+});
+//刪除問卷
+$('.question_del_btn').unbind().on('click', function() {
+    question_del();
+});
+</code></pre>
+
+<pre><code>
+    //填入作答資料
+    var reply_data = JSON.parse('&lt;?= $reply_json; ?&gt;');
+    var reply_count = Object.keys(reply_data).length;
+    if(reply_count &gt; 1){
+        for(var i=1; i&lt;reply_count; i++){
+            question_add();
+        }
+    }
+    $question.setReplyData('&lt;?= $reply_json; ?&gt;');
+</code></pre>
+
+        </section>
+        <section>
+<h2>Methods:</h2>
+<pre><code>
+    $question = new FrontQuestion();
+
+    /**
+     * 建立表單
+     * @param String target 目標名稱 (ID或樣式)
+     * @return
+     */
+    $question.create(target);
+
+    /**
+     * 移除表單
+     * @param String target 目標名稱 (ID或樣式)
+     * @return
+     */
+    $question.remove(target);
+
+    /**
+     * 區塊初始化
+     * @param Object main_el 單一表單對象 (可在此進行開關及功能彙整)
+     * @return
+     */
+    $question.blockInit(main_el);
+
+    /**
+     * 設置題號
+     * @return
+     */
+    $question.setSerialNumber();
+
+    /**
+     * 必填處理
+     * @return
+     */
+    $question.getRequired();
+
+    /**
+     * 單選題
+     * @param Object main_el 單一表單對象
+     * @return
+     */
+    $question.setRadio(main_el);
+
+    /**
+     * 單選題關聯
+     * @param Boolean is_chk 是否選取
+     * @param Object form_idx 表單位置
+     * @param Object chk_key 關聯索引
+     * @param Object chk_data 關聯資料
+     * @return
+     */
+    $question.getRelated(is_chk, form_idx, chk_key, chk_data);
+
+    /**
+     * 多選題
+     * @param Object main_el 單一表單對象
+     * @return
+     */
+    $question.setCheck(main_el);
+
+    /**
+     * 數字滑桿
+     * @param Object main_el 單一表單對象
+     * @return
+     */
+    $question.setSlider(main_el);
+
+    /**
+     * 星級評分
+     * @param Object main_el 單一表單對象
+     * @return
+     */
+    $question.setStar(main_el);
+
+    /**
+     * 其他處理
+     * @param Object main_el 單一表單對象
+     * @return
+     */
+    $question.setOther(main_el);
+
+    /**
+     * 驗證處理
+     * @return
+     */
+    $question.validation();
+
+    /**
+     * 提交表單
+     * @param Object form 表單
+     * @param Function call_back 回傳方法
+     * @return
+     */
+    $question.submit(form, call_back);
+
+    /**
+     * 代入表單填寫資料
+     * @param Object reply_json 填寫資料
+     * @return
+     */
+    $question.setReplyData(reply_json);
+</code></pre>
+        </section>
+
+        <hr>
+        <section>
+
+<h2>Framework7:</h2>
+<pre><code>
+    //進入權限
+    function question_permission(){
+        return new Promise(function(resolve, reject) {
+            var send_data = {
+                'csrf_test_name': $('.csrf_test_name').val()
+            }
+            //送出資料
+            $.post('&lt;?= $permission_pages_url; ?&gt;', send_data, function(res) {
+                $('.csrf_test_name').val(res['csrf_data']['hash']);
+                if(res['result'] == 1){
+                    resolve();
+                }
+                else{
+                    _alert_custom('提示', res['message'], function() {
+                        setTimeout(function(){
+                            _back_page('/f7_question');
+                        }, 100);
+                    });
+                }
+            }, 'json');
+        });
+    }
+
+    //確定送出
+    $('.send_btn').unbind().on('click', function(){
+        $('#question-form').submit();
+    });
+
+    //檢查權限
+    question_permission().then(function(){
+        //啟用
+        var $question = new Framework7Question('#question-form', '#question_template', '.question_view', '&lt;?= $is_serial_number; ?&gt;', '&lt;?= $related_json; ?&gt;', function(form){
+            var that = this;
+            var formData = that.getFormData(app.form.convertToData('#question-form'));
+            var send_data = formData;
+            send_data['csrf_test_name'] = $('.csrf_test_name').val();
+            //檢查權限
+            question_permission(question_id).then(function(){
+                //送出資料
+                _loading_start();
+                $.post('&lt;?= $check_pages_url; ?&gt;', send_data, function(res) {
+                    _loading_stop();
+                    $('.csrf_test_name').val(res['csrf_data']['hash']);
+                    if(res['result'] == 1){
+                        _alert_custom('提示', res['message'], function() {
+                            setTimeout(function(){
+                                _back_page('/f7_question');
+                            }, 100);
+                        });
+                    }
+                }, 'json');
+            });
+        });
+    });
+</code></pre>
+
+<h2>Methods:</h2>
+<pre><code>
+    $question = new Framework7Question();
+</code></pre>
+        </section>
+
+        <a href="#">assets/js/libs/muki_question.js</a>
+    </main>
+</article>
+<!-- ------------------------------------------------------------------------ -->
+<?php $this->load->view($_footer);?>
+<?php $this->load->view($_footer_js);?>
+<!-- ------------------------------------------------------------------------ -->
+<script>
+    hljs.configure({
+      tabReplace: '    ', // 4 spaces
+    })
+    hljs.initHighlightingOnLoad();
+</script>

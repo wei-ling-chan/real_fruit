@@ -1,0 +1,181 @@
+<?php $this->load->view($_csrf);?>
+<?php if(isset($block_list)){ ?>
+<div id="question_template" class="d-none">
+<!--預設資料-->
+<input type="hidden" name="member_info[mainIdx][related_id]">
+<li class="item-content item-input">
+    <div class="item-inner">
+        <div class="item-title item-label">*會員名稱</div>
+        <div class="item-input-wrap">
+            <input type="text" class="form-control" name="member_info[mainIdx][member_name]" placeholder="請輸入會員名稱">
+            <span class="input-clear-button"></span>
+        </div>
+    </div>
+</li>
+<li class="item-content item-input">
+    <div class="item-inner">
+        <div class="item-title item-label">*E-mail</div>
+        <div class="item-input-wrap">
+            <input type="email" class="form-control" name="member_info[mainIdx][email]" placeholder="請輸入信箱">
+            <span class="input-clear-button"></span>
+        </div>
+    </div>
+</li>
+<!--生成資料-->
+<?php foreach($block_list as $key => $info){ ?>
+
+<?php if($info['block_type'] == 'topic'){ ?><!-- 標題描述 -->
+    <li class="item-content item-input form-row" data-block_type="<?= $info['block_type']; ?>" data-id="<?= $info['id']; ?>" data-key="<?= $key; ?>" data-is_required="<?= $info['is_required']; ?>" data-is_related="<?= $info['is_related']; ?>">
+        <div class="item-inner">
+            <label class="item-title item-label question_title" for="block_mainIdx_<?= $info['id']; ?>"><?= $info['block_name']; ?></label>
+            <div class="item-input-wrap" id="block_mainIdx_<?= $info['id']; ?>">
+                <?= nl2br(urldecode($info['block_description'])); ?>
+            </div>
+        </div>
+    </li>
+<?php } ?>
+
+<?php if($info['block_type'] == 'text'){ ?><!-- 單行文字 -->
+    <li class="item-content item-input form-row" data-block_type="<?= $info['block_type']; ?>" data-id="<?= $info['id']; ?>" data-key="<?= $key; ?>" data-is_required="<?= $info['is_required']; ?>" data-is_related="<?= $info['is_related']; ?>">
+        <div class="item-inner">
+            <label class="item-title item-label question_title <?= $info['is_required'] == 1?'required_star':''; ?>" for="block_mainIdx_<?= $info['id']; ?>"><span class="serial_number"></span><?= $info['block_name']; ?></label>
+            <div class="item-input-wrap">
+                <input type="text" class="form-control" id="block_mainIdx_<?= $info['id']; ?>" placeholder="請輸入" name="block_mainIdx[<?= $info['id']; ?>]">
+                <span class="input-clear-button"></span>
+            </div>
+        </div>
+    </li>
+<?php } ?>
+
+<?php if($info['block_type'] == 'textarea'){ ?><!-- 多行文字 -->
+    <li class="item-content item-input form-row" data-block_type="<?= $info['block_type']; ?>" data-id="<?= $info['id']; ?>" data-key="<?= $key; ?>" data-is_required="<?= $info['is_required']; ?>" data-is_related="<?= $info['is_related']; ?>">
+        <div class="item-inner">
+            <label class="item-title item-label question_title <?= $info['is_required'] == 1?'required_star':''; ?>" for="block_mainIdx_<?= $info['id']; ?>"><span class="serial_number"></span><?= $info['block_name']; ?></label>
+            <div class="item-input-wrap">
+                <textarea class="form-control" id="block_mainIdx_<?= $info['id']; ?>" placeholder="請輸入" name="block_mainIdx[<?= $info['id']; ?>]"></textarea>
+            </div>
+        </div>
+    </li>
+<?php } ?>
+
+<?php if($info['block_type'] == 'radio'){ ?><!-- 單選題 -->
+    <li class="item-content item-input form-row" data-block_type="<?= $info['block_type']; ?>" data-id="<?= $info['id']; ?>" data-key="<?= $key; ?>" data-is_required="<?= $info['is_required']; ?>" data-is_related="<?= $info['is_related']; ?>">
+        <div class="item-inner">
+            <label class="item-title item-label question_title <?= $info['is_required'] == 1?'required_star':''; ?>" for="block_mainIdx_<?= $info['id']; ?>"><span class="serial_number"></span><?= $info['block_name']; ?></label>
+            <div class="item-input-wrap">
+                <div class="list radio-group">
+                    <ul>
+                        <?php foreach($info['item_list'] as $key => $value){ ?>
+                        <li>
+                            <label class="item-radio item-content">
+                                <input type="radio" id="block_<?= $value['id']; ?>_mainIdx_<?= $key; ?>" name="block_mainIdx[<?= $info['id']; ?>]" value="<?= $value['id']; ?>">
+                                <i class="icon icon-radio"></i>
+                                <div class="item-inner">
+                                    <label class="item-title <?= $value['is_other'] == 1?'ipt_other':''; ?>" for="block_<?= $value['id']; ?>_mainIdx_<?= $key; ?>">
+                                        <?= $value['is_other'] == 0?$value['item_content']:'<span class="other_label">其他</span>'; ?>
+                                    </label>
+                                </div>
+                            </label>
+                        </li>
+                        <?php } ?>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </li>
+<?php } ?>
+
+<?php if($info['block_type'] == 'checkbox'){ ?><!-- 多選題 -->
+    <li class="item-content item-input form-row" data-block_type="<?= $info['block_type']; ?>" data-id="<?= $info['id']; ?>" data-key="<?= $key; ?>" data-is_required="<?= $info['is_required']; ?>" data-is_related="<?= $info['is_related']; ?>" data-maxlength="<?= $info['block_set']; ?>">
+        <div class="item-inner">
+            <label class="item-title item-label question_title <?= $info['is_required'] == 1?'required_star':''; ?>" for="block_mainIdx_<?= $info['id']; ?>"><span class="serial_number"></span><?= $info['block_name']; ?></label>
+            <?php if($info['block_set'] != ''){ ?>
+            <span class="question_tip">( 最多可選擇 <?= $info['block_set']; ?> 項 )</span>
+            <?php } ?>
+             <div class="item-input-wrap checkbox-group">
+                <div class="list">
+                    <ul>
+                        <?php foreach($info['item_list'] as $key => $value){ ?>
+                        <li>
+                            <label class="item-checkbox item-content">
+                                <input type="checkbox" id="block_<?= $value['id']; ?>_mainIdx_<?= $key; ?>" name="block_mainIdx[<?= $info['id']; ?>][]" value="<?= $value['id']; ?>">
+                                <i class="icon icon-checkbox"></i>
+                                <div class="item-inner">
+                                    <label class="item-title <?= $value['is_other'] == 1?'ipt_other':''; ?>" for="block_<?= $value['id']; ?>_mainIdx_<?= $key; ?>"><?= $value['is_other'] == 0?$value['item_content']:'<span class="other_label">其他</span>'; ?></label>
+                                </div>
+                            </label>
+                        </li>
+                        <?php } ?>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </li>
+<?php } ?>
+
+<?php if($info['block_type'] == 'select'){ ?><!-- 下拉選單 -->
+    <li class="item-content item-input form-row" data-block_type="<?= $info['block_type']; ?>" data-id="<?= $info['id']; ?>" data-key="<?= $key; ?>" data-is_required="<?= $info['is_required']; ?>" data-is_related="<?= $info['is_related']; ?>">
+        <div class="item-inner">
+            <label class="item-title item-label question_title <?= $info['is_required'] == 1?'required_star':''; ?>" for="block_mainIdx_<?= $info['id']; ?>"><span class="serial_number"></span><?= $info['block_name']; ?></label>
+            <div class="item-input-wrap">
+                <input type="text" placeholder="請選擇" readonly="readonly" id="block_mainIdx_<?= $info['id']; ?>" name="block_mainIdx[<?= $info['id']; ?>]" data-picker="<?= urlencode(json_encode($info['item_list'])); ?>">
+                <span class="input-clear-button"></span>
+            </div>
+        </div>
+    </li>
+<?php } ?>
+
+<?php if($info['block_type'] == 'slider'){ ?><!-- 數字滑桿 -->
+    <li class="item-content item-input form-row" data-block_type="<?= $info['block_type']; ?>" data-id="<?= $info['id']; ?>" data-key="<?= $key; ?>" data-is_required="<?= $info['is_required']; ?>" data-is_related="<?= $info['is_related']; ?>">
+        <div class="item-inner">
+            <label class="item-title item-label question_title <?= $info['is_required'] == 1?'required_star':''; ?>" for="block_mainIdx_<?= $info['id']; ?>"><span class="serial_number"></span><?= $info['block_name']; ?></label>
+            <?php foreach($info['item_list'] as $key => $value){ ?>
+            <div class="item-input-wrap ranger-slider-group">
+                <div class="item-cell"><?= $value['item_min']; ?></div>
+                <div class="item-cell slider">
+                    <div class="slider_bar" id="block_mainIdx_<?= $info['id']; ?>" data-name="block_mainIdx[<?= $info['id']; ?>]" data-min="<?= $value['item_min']; ?>" data-max="<?= $value['item_max']; ?>" data-step="<?= $value['item_unit']; ?>">
+                    </div>
+                </div>
+                <div class="item-cell"><?= $value['item_max']; ?></div>
+                <input type="number" class="form-control" name="block_mainIdx[<?= $info['id']; ?>]" min="<?= $value['item_min']; ?>" max="<?= $value['item_max']; ?>" step="<?= $value['item_unit']; ?>" />
+            </div>
+            <?php } ?>
+        </div>
+    </li>
+<?php } ?>
+
+<?php if($info['block_type'] == 'star'){ ?><!-- 星級評分 -->
+    <li class="item-content item-input form-row" data-block_type="<?= $info['block_type']; ?>" data-id="<?= $info['id']; ?>" data-key="<?= $key; ?>" data-is_required="<?= $info['is_required']; ?>" data-is_related="<?= $info['is_related']; ?>">
+        <div class="item-inner">
+            <label class="item-title item-label question_title <?= $info['is_required'] == 1?'required_star':''; ?>" for="block_mainIdx_<?= $info['id']; ?>"><span class="serial_number"></span><?= $info['block_name']; ?></label>
+            <div class="item-input-wrap rating-star-group">
+            <?php foreach($info['item_list'] as $key => $value){ ?>
+                <?php for($i=$value['item_min']; $i<=$value['item_max']; $i++){ ?>
+                <input class="form-check-input" type="checkbox" id="block_mainIdx_<?= $info['id']; ?>_<?= $i; ?>" name="block_mainIdx[<?= $info['id']; ?>][]" value="<?= $i; ?>" />
+                <label class="form-check-label fa fa-star-o star_<?= $i; ?>" for="block_mainIdx_<?= $info['id']; ?>_<?= $i; ?>" data-rating="<?= $i; ?>"></label>
+                <?php } ?>
+            <?php } ?>
+                <input type="hidden" name="block_mainIdx[<?= $info['id']; ?>]" class="rating_value" />
+            </div>
+        </div>
+    </li>
+<?php } ?>
+
+<?php if($info['block_type'] == 'number'){ ?><!-- 數字框 -->
+    <li class="item-content item-input form-row" data-block_type="<?= $info['block_type']; ?>" data-id="<?= $info['id']; ?>" data-key="<?= $key; ?>" data-is_required="<?= $info['is_required']; ?>" data-is_related="<?= $info['is_related']; ?>">
+        <div class="item-inner">
+            <label class="item-title item-label question_title <?= $info['is_required'] == 1?'required_star':''; ?>" for="block_mainIdx_<?= $info['id']; ?>"><span class="serial_number"></span><?= $info['block_name']; ?></label>
+            <?php foreach($info['item_list'] as $key => $value){ ?>
+            <div class="item-input-wrap">
+                <input type="number" class="form-control" id="block_mainIdx_<?= $info['id']; ?>" name="block_mainIdx[<?= $info['id']; ?>]" placeholder="請輸入" min="<?= $value['item_min']; ?>" max="<?= $value['item_max']; ?>">
+                <span class="input-clear-button"></span>
+                <span class="ml-2"><?= $value['item_unit']; ?></span>
+            </div>
+            <?php } ?>
+        </div>
+    </li>
+<?php } ?>
+
+<?php } ?>
+</div>
+<?php } ?>

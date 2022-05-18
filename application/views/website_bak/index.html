@@ -1,0 +1,343 @@
+<?php $this->load->view($_header);?>
+<style type="text/css">
+#section-service {
+    /*padding: 20px;*/
+    /*padding-bottom: 80px;*/
+    min-height: 32vw;
+    position: relative;
+    z-index: 4;
+}
+
+#section-service:after {
+    content: '';
+    display: block;
+    background-image: url(../../images/service_bg.png);
+    background-position: center top;
+    background-size: cover;
+    position: absolute;
+    z-index: -1;
+    width: 100%;
+    height: calc(100% + 140px);
+    top: 0px;
+}
+
+#section-service .container {
+    /* margin-bottom: 6vmax; */
+    padding-top: 3vmax;
+}
+
+@media (max-width: 575.98px) {
+    #section-service .container {
+        margin-bottom: 8vmax;
+        padding-top: 8vmax;
+    }
+}
+
+#section-service .service-list {
+    margin-top: 40px;
+    padding-bottom: 60px;
+    display: flex;
+    justify-content: space-between;
+}
+
+
+
+.service-item .service-img {
+    width: 100%;
+    height: 0;
+    padding-bottom: 60.3%;
+    overflow: hidden;
+    position: relative;
+    background-size: cover;
+    background-position: center;
+    border-radius: 1.4rem;
+}
+
+.service-item .title-tw,
+.service-item .wrap-text {
+    width: 100%;
+    margin: 0 auto;
+    padding: 0;
+    text-align: center;
+    margin-top: 10px;
+}
+
+.service-item .title-tw {
+    font-size: 1.5rem;
+    padding-top: 30px;
+    color: #252525;
+}
+
+.service-item .wrap-text {
+    color: #2f2f2f;
+}
+
+#section-service .service-list .swiper-pagination-bullet {
+    opacity: 1;
+    border: 1px #c8c8c9 solid;
+    width: 14px;
+    height: 14px;
+    position: relative;
+    background: rgba(0, 0, 0, 0);
+}
+
+#section-service .service-list .swiper-pagination-bullet:after {
+    content: '';
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    background: transparent;
+    border-radius: 50%;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    margin: auto;
+}
+
+#section-service .service-list .swiper-pagination-bullet+.swiper-pagination-bullet:before {
+    content: '';
+    display: block;
+    width: 8px;
+    position: absolute;
+    left: -8px;
+    top: 5px;
+    height: 1px;
+    background: #c8c8c9;
+}
+
+#section-service .service-list .swiper-pagination-bullet.swiper-pagination-bullet-active:after {
+    background: #c30d23;
+}
+
+@media (max-width: 575.98px) {
+    #section-service .service-list {
+        flex-wrap: wrap;
+    }
+
+    #section-service .service-list .service-item {
+        width: 90%;
+        margin: 0 auto;
+    }
+}
+
+.service-item {
+    padding: 2em;
+}
+
+.section-header {
+    position: relative;
+}
+
+.section-header.center {
+    text-align: center;
+}
+
+.section-header.center:after {
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.title-tw {
+    font-size: 1rem;
+    color: #3a3a3a;
+    font-family: '蘋果儷中黑', '微軟正黑體', '黑體', '蘋果儷中黑', serif;
+    font-weight: 600;
+    letter-spacing: 5px;
+    position: relative;
+    z-index: 2;
+    padding-left: 0rem;
+}
+
+.title-en {
+    font-size: 2.25rem;
+    color: #007aff;
+    letter-spacing: 0.225rem;
+    font-family: 'Barlow Semi Condensed', serif;
+    font-weight: 700;
+    letter-spacing: 2px;
+    position: relative;
+    z-index: 2;
+    padding-left: 0rem;
+}
+
+.about_us {
+    padding: 25px 10px;
+}
+
+
+.about_us_box {
+    margin: 20px;
+    display: -webkit-box;
+    display: -ms-flexbox;
+    display: flex;
+    border-radius: 5px;
+    overflow: hidden;
+    /*-webkit-box-shadow: 1px 3px 5px #eee;*/
+    /*box-shadow: 1px 3px 10px #eee;*/
+}
+
+.about_us_box .pic {
+    background: #fff;
+    height: 100%;
+    width: auto;
+}
+
+
+.about_us_box .inf {
+    background: #fff;
+    width: 65%;
+    padding: 30px;
+    color: #555;
+    line-height: 1.5;
+}
+
+.container2 {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 15px;
+}
+
+
+@media screen and (max-width: 990px) {
+    .container2 {
+        padding: 0 15px;
+    }
+}
+</style>
+<section id="section-bn">
+    <?php /* ==== 多圖輪播 ==== */ ?>
+    <?php if(isset($banner['banner'])){?>
+    <div class="bnSwiper swiper" id="bnSwiper-swiper">
+        <div class="swiper-wrapper">
+            <?php foreach($banner['banner'] as $key => $val){ ?>
+            <div class="swiper-slide">
+                <a href="<?=$val['url_link'];?>" class="swiper-slide-btn" target="<?=($val['is_open_another']==1)?'_blank':'';?>" style="background-image: url(<?=$banner_src.$val['pic_pc2']?>);">
+                    <div class="pro-img" style="background-image: url(<?=$banner_src.$val['pic_pc']?>);"></div>
+                    <div class="container">
+                        <div class="wrap-text">
+                            <div class="wrap-text-center">
+                                <h3 class="sub-title">
+                                    <?=$val['topic']?>
+                                </h3>
+                                <div class="bn-text">
+                                    <?=$val['subtopic']?>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            <?php } ?>
+        </div>
+    </div>
+    <?php } ?>
+</section>
+<section id="section-service" class=" pt-0">
+    <div class="container" style="text-align: center;">
+        <header class="section-header">
+            <div class="title-en">SERVICE</div>
+            <div class="title-tw">提供給您最好的服務</div>
+        </header>
+
+        <div class="row" style="margin-top:3em">
+            <?php foreach($block_list as $block){ ?>
+            <?php if($block['group_code']=='SERVICE' ){ ?>            
+            <div class="col-lg-3 service-item">
+                <!-- src="./assets/images/home_service4.png" -->
+                <img src="/assets/uploads/ori/<?= $block['pic'];?>">
+                <h2 class="title-tw">
+                    <?= $block['title']?>
+                </h2>
+                <div class="wrap-text">
+                    <?= $block['content']?>
+                </div>
+            </div><!-- /.col-lg-4 -->
+            <?php } ?>
+            <?php } ?>            
+        </div>
+
+    </div>
+</section>
+<section style="margin-bottom: 2em;">
+    <header class="section-header" style="text-align: center;  background: transparent;">
+        <div class="title-en">ABOUT US</div>
+        <div class="title-tw">關於言青行銷</div>
+    </header>
+    <div class="container2 about_us" style="text-align: center;background: transparent; margin-top: 3em;">
+        <div class="row featurette" style="text-align: center;">
+            <?php foreach($block_list as $block){ ?>
+            <?php if($block['group_code']=='ABOUT' ){ ?>                
+            <div class="col-md-7 ">
+                <div class="pic" style="background:transparent;">
+                    <!-- /assets/images/home_about.png -->
+                    <img src="/assets/uploads/ori/<?= $block['pic'];?>" alt="">
+                </div>
+            </div>
+            <div class="col-md-5 " style="text-align: center;">
+                <h4 style="margin-top: 5rem;margin-bottom: 2rem;"><?= $block['title']?><h4>
+                        <p class="title-tw"><?= $block['content']?></p>
+            </div>
+            <?php } ?>
+            <?php } ?>             
+        </div>
+    </div>
+</section>
+<?php $this->load->view($_footer);?>
+<?php $this->load->view($_footer_js);?>
+<!-- jQuery -->
+<script src="https://code.jquery.com/jquery-3.6.0.js" integrity="sha256-H+K7U5CnXl1h5ywQfKtSj8PCmoN9aaq30gDh27Xc0jk=" crossorigin="anonymous"></script>
+<!-- Bootstrap -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.12.9/umd/popper.min.js" integrity="sha384-ApNbgh9B+Y1QKtv3Rn7W3mgPxhU9K/ScQsAP7hUibX39j7fakFPskvXusvfa0b4Q" crossorigin="anonymous"></script>
+<script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/js/bootstrap.min.js" integrity="sha384-JZR6Spejh4U02d8jOt6vLEHfe/JQGiRRSQQxSfFWpi1MquVdAyjUar5+76PVCmYl" crossorigin="anonymous"></script>
+<!-- 滾動視差 -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/wow/1.1.2/wow.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/paroller.js/1.4.1/jquery.paroller.min.js"></script>
+<script type="text/javascript" src="/assets/js/custom/main.js"></script>
+<!-- 輪播 -->
+<link rel="stylesheet" href="https://unpkg.com/swiper/swiper-bundle.min.css" />
+<script src="https://unpkg.com/swiper/swiper-bundle.min.js"></script>
+<script src="/assets/js/main.js"></script>
+<script>
+var bnSwiper = new Swiper(".bnSwiper", {
+    slidesPerView: 1,
+    spaceBetween: 0,
+    autoplay: {
+        delay: 6000,
+    },
+    loop: false,
+});
+var hotSwiper = new Swiper('.hotSwiper', {
+    slidesPerView: 4,
+    spaceBetween: 0,
+    loop: false,
+    navigation: {
+        nextEl: ".hotSwiper .swiper-button-next",
+        prevEl: ".hotSwiper .swiper-button-prev",
+    },
+    pagination: {
+        el: ".hotSwiper .swiper-pagination",
+        clickable: true,
+    },
+    breakpoints: {
+        0: {
+            slidesPerView: 1,
+        },
+        440: {
+            slidesPerView: 2,
+        },
+        // when window width is >= 768
+        768: {
+            slidesPerView: 2,
+        },
+        // when window width is >= 768
+        1025: {
+            slidesPerView: 4,
+        },
+    },
+})
+</script>
+</body>
+
+</html>

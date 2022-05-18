@@ -1,0 +1,288 @@
+<?php $this->load->view($_header);?>
+<!-- ------------------------------------------------------------------------ -->
+<article>
+    <?php $this->load->view($_aside);?>
+    <main class="page-wrapper">
+        <section>
+            <header>
+                <h1>LoginByFacebook: 從 Facebook 登入</h1>
+            </header>
+            <hr>
+            <table>
+                <theade>
+                    <tr>
+                        <th colspan="3">參數</th>
+                        <th>範例</th>
+                        <th colspan="3">回傳</th>
+                    </tr>
+                </theade>
+                <tbody>
+                    <tr>
+                        <td rowspan="2">login_type</td>
+                        <td rowspan="2">String</td>
+                        <td rowspan="2">登入方式</td>
+                        <td>login</td>
+                        <td>email</td>
+                        <td>mukiann924@gmail.com</td>
+                        <td>信箱</td>
+                    </tr>
+                    <tr>
+                        <td>bind</td>
+                        <td>id</td>
+                        <td></td>
+                        <td>登入令牌</td>
+                    </tr>
+                    <tr>
+                        <td>member_type</td>
+                        <td>String</td>
+                        <td>使用者類型</td>
+                        <td>member</td>
+                        <td>name</td>
+                        <td>鈺雯</td>
+                        <td>使用者名稱</td>
+                    </tr>
+                    <tr>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td>picture</td>
+                        <td></td>
+                        <td>頭像圖片路徑</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section>
+<h2>Methods:</h2>
+<pre><code>
+    _login_facebook(login_type, member_type); //從 Facebook 登入
+</code></pre>
+
+<h2>JS Code:</h2>
+<pre><code>
+    /**
+     * 從 Facebook 登入
+     * @param  String login_type  登入方式: login(登入), bind(綁定)
+     * @param  String member_type 會員類型
+     * @return
+     */
+    var loginFacebook_res = null;
+    function _login_facebook(login_type, member_type){
+        if(typeof login_type === 'undefined'){
+            login_type = 'login';
+        }
+        if(typeof member_type === 'undefined'){
+            member_type = 'member';
+        }
+        loginFacebook_res = function(res_data) {
+            var id = res_data['id'].length > 0?res_data['id']:'';
+            var name = res_data['name'].length > 0?res_data['name']:'';
+            var picture = res_data['picture'].length > 0?res_data['picture']:'';
+            var email = res_data['email'].length > 0?res_data['email']:'';
+
+            var send_data = {
+                csrf_test_name: $('.csrf_test_name').val(),
+                member_type: member_type,
+                id: id,
+                name: name,
+                picture: picture,
+                email: email
+            }
+            //綁定
+            if(login_type == 'bind'){
+                var ajax_url = '/ajax/ajax_common/bind_facebook';
+            }
+            //登入
+            else{
+                var ajax_url = '/ajax/ajax_common/login_facebook';
+            }
+            $.post(ajax_url, send_data, function(res) {
+                $('.csrf_test_name').val(res['csrf_data']['hash']);
+                //綁定
+                if(login_type == 'bind'){
+                    if(res['result'] == 1){
+                        _alert_custom(res['message'], '', function(){
+                            _refresh_page(res['result_data']['url_link']);
+                        }, 200);
+                    }
+                    else{
+                        _alert_custom(res['message'], '', function(){
+                            //_direct_page(res['result_data']['url_link']);
+                        }, 200);
+                    }
+                }
+                //登入
+                else{
+                    if(res['result'] == 1){
+                        _alert_custom(res['message'], '', function(){
+                            _direct_url(res['result_data']['url_link']);
+                        }, 200);
+                    }
+                    else if(res['result'] == -1){
+                        _alert_custom(res['message'], '', function(){
+                            _direct_page(res['result_data']['url_link']);
+                        }, 200);
+                    }
+                    else{
+                        _alert_custom(res['message']);
+                    }
+                }
+            }, 'json');
+        };
+        var $loginFacebook = new LoginByFacebook(loginFacebook_res);
+        $loginFacebook.website = function() {
+            //_direct_url('/website/'+login_type+'_facebook/'+member_type);
+            _alert_custom('請使用APP開啟');
+        }
+        $loginFacebook.action();
+    }
+</code></pre>
+
+<h2>PHP Code:</h2>
+<pre><code>
+    //從 Facebook 登入
+    public function login_facebook()
+    {
+        $post_data = $this->security->xss_clean($this->input->post());
+
+        // 整理回傳陣列
+        $_SESSION['facebook_info'] = array(
+            'registration_code' => $post_data['id'],
+            'member_name'       => $post_data['name'],
+            'email'             => (isset($post_data['email']))?($post_data['email']):(''),
+            'pic1'              => (isset($post_data['picture']))?($post_data['picture']):(''),
+        );
+
+        $member_type = $post_data['member_type'];
+        switch ($member_type) {
+            case 'member':
+                $this->load->model('website_member_model');
+                $search_data = array('facebook_code'=>$_SESSION['facebook_info']['registration_code']);
+                $result_data = $this->website_member_model->get_member_data($search_data);
+                if ($result_data['num_rows'] > 0 && $_SESSION['facebook_info']['registration_code'] != ''){//已註冊
+                    $member_data = $result_data['result_data'];
+
+                    $this->website_member_model->process_session($member_data);
+
+                    $result = 1;
+                    $message = 'Facebook 登入成功';
+                    $url_link = '/';
+                }
+                //未註冊
+                else{
+                    $result = -1;
+                    $message = '請填寫資料完成註冊';
+                    $url_link = '/register_step1';
+                }
+                break;
+
+            default:
+                //刪除 facebook_info
+                if (isset($_SESSION['facebook_info'])) unset($_SESSION['facebook_info']);
+
+                $result = -2;
+                $message = 'Facebook 登入失敗';
+                $url_link = '/login';
+                break;
+        }
+
+        $this->data['response_data']['result'] = $result;
+        $this->data['response_data']['message'] = $message;
+        $this->data['response_data']['result_data']['url_link'] = $url_link;
+
+        echo json_encode($this->data['response_data']);
+    }
+
+    //Facebook 綁定
+    public function bind_facebook()
+    {
+        $post_data = $this->security->xss_clean($this->input->post());
+
+        // 整理回傳陣列
+        $_SESSION['facebook_info'] = array(
+            'registration_code' => $post_data['id'],
+            'member_name'       => $post_data['name'],
+            'email'             => (isset($post_data['email']))?($post_data['email']):(''),
+            'pic1'              => (isset($post_data['picture']))?($post_data['picture']):(''),
+        );
+
+        $member_type = $post_data['member_type'];
+        switch ($member_type) {
+            case 'member':
+                $this->load->model('website_member_model');
+                $search_data = array('facebook_code'=>$_SESSION['facebook_info']['registration_code']);
+                $result_data = $this->website_member_model->get_member_data($search_data);
+                if ($result_data['num_rows'] == 0){//未綁定
+                    $member_id = $_SESSION['member_info']['id'];
+
+                    //修改會員資料
+                    $input_data = array(
+                        'facebook_code'  => $_SESSION['facebook_info']['registration_code'],
+                        'modify_time' => date('Y-m-d H:i:s'),
+                        'modifier'    => $_SESSION['member_info']['account'],
+                    );
+                    $cond = array('id' => $member_id);
+                    $res = $this->website_member_model->update_member_data($input_data, $cond);
+
+                    $search_data = array('id' => $member_id);
+                    $result_data = $this->website_member_model->get_member_data($search_data);
+                    $member_data = $result_data['result_data'];
+
+                    $this->website_member_model->process_session($member_data);
+
+                    $result = 1;
+                    $message = 'Facebook 綁定成功';
+                    $url_link = '/member';
+                }
+                //已綁定
+                else{
+                    //刪除 facebook_info
+                    if (isset($_SESSION['facebook_info'])) unset($_SESSION['facebook_info']);
+
+                    $result = -1;
+                    $message = 'Facebook 已綁定過';
+                    $url_link = '/member';
+                }
+                break;
+
+            default:
+                //刪除 facebook_info
+                if (isset($_SESSION['facebook_info'])) unset($_SESSION['facebook_info']);
+
+                $result = -2;
+                $message = 'Facebook 綁定失敗';
+                $url_link = '/member';
+                break;
+        }
+
+        $this->data['response_data']['result'] = $result;
+        $this->data['response_data']['message'] = $message;
+        $this->data['response_data']['result_data']['url_link'] = $url_link;
+
+        echo json_encode($this->data['response_data']);
+    }
+</code></pre>
+
+<h2>HTML Code:</h2>
+<pre><code>
+    &lt;a class="link social-facebook d-none" href="javascript:;" onclick="_login_facebook();"&gt;
+        登入 Facebook
+    &lt;/a&gt;
+</code></pre>
+        </section>
+
+        <a href="#">assets/js/libs/muki_login.js</a>
+    </main>
+</article>
+<!-- ------------------------------------------------------------------------ -->
+<?php $this->load->view($_footer);?>
+<?php $this->load->view($_footer_js);?>
+<!-- ------------------------------------------------------------------------ -->
+<script>
+hljs.configure({
+    tabReplace: '    ', // 4 spaces
+})
+hljs.initHighlightingOnLoad();
+</script>

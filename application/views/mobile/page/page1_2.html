@@ -1,0 +1,54 @@
+
+<article class="page p-page no-toolbar" data-name="page">
+    
+    <div class="navbar">
+        <div class="navbar-inner">
+            <div class="left">
+                <a href="#" class="link back" data-panel="left">
+                    <i class="fa fa-angle-left" aria-hidden="true"></i>
+                </a>
+            </div>
+            <div class="title">產品名稱</div>
+            <div class="right">
+                <a href="#" class="link share_btn" data-panel="right" style="color: #fff;">
+                    <i class="fa fa-share-alt" aria-hidden="true"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+    <div class="fab fab-center-bottom">
+        <a href="javascript:;" style="background: #ff6a00; width:80vw;" onclick="open_pro_buy_popup(1);">
+            購買產品
+        </a>
+    </div>
+    <div class="page-content">
+        <img src="https://water.muki001.com/assets/uploads/800x600/product_picture_20200420175646615100.jpg">
+        <div class="block">
+            <p>產品名稱</p>
+            <img src="https://img2.momoshop.com.tw/expertimg/0005/196/029/lo800-K.jpg?t=1528002182021">
+        </div>
+    </div>
+    <style>
+        .ios .navbar, .md .navbar{
+            background: #333;
+        }
+        .col-50 a{
+            display: block;
+            margin-bottom: 20px;
+        }
+        .popup.modal-in{
+            display: block;
+            background: rgba(0,0,0,0.75);
+        }
+    </style>
+    <script>
+        $('.share_btn').unbind().on('click', function() {
+            _open_share('<?= base_url("/mobile/push_url?link=page1_2&id=&page_name=page1"); ?>');
+        });
+        _loading_stop();
+        //導向推播連結
+        <?php if(isset($_push_url) && $_push_url != ''){ ?>
+            console.log('page2')
+        <?php } ?>
+    </script>
+</article>

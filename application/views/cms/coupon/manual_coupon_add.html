@@ -1,0 +1,466 @@
+<?php $this->load->view($_header);?>
+<!-- #左側選單 -->
+<?php $this->load->view($_menu);?>
+<div class="d-flex flex-column flex-row-fluid wrapper p-logo_set" id="kt_wrapper">
+	<!-- 頁首 -->
+	<?= $bread_html; ?>
+	<!--begin::Entry-->
+	<div class="d-flex flex-column-fluid">
+		<!--begin::Container-->
+		<div class="container">
+			<div class="page-content">
+				<form action="<?= $check_pages_url; ?>" method="POST" class="form-horizontal" role="form" id="validation-form">
+					<?php $this->load->view($_csrf);?>
+					<div class="card card-custom example example-compact">
+						<div class="card-header">
+							<div class="card-title">
+								<h3 class="card-label">
+									<?= $own_pages_title; ?>
+								</h3>
+							</div>
+							<div class="card-toolbar">
+							</div>
+						</div>
+						<div class="card-body">
+							<!-- #form -->
+							<div class="form-group row">
+								<label class="col-3 required">標題</label>
+								<div class="col-9">
+                                    <div class="clearfix">
+                                        <input type="text" name="topic" class="form-control" />
+                                    </div>
+                                </div>
+							</div>
+							<!-- #form -->
+							<div class="form-group row">
+								<label class="col-3 required">序號前綴</label>
+								<div class="col-9">
+                                    <div class="clearfix">
+                                        <input type="text" name="prefix_code" id="prefix_code" class="form-control" />
+                                    </div>
+                                </div>
+							</div>
+							<!-- #form -->
+							<div class="form-group row">
+								<label class="col-3 required">發送類型</label>
+								<div class="col-9">
+                                    <div class="clearfix">
+                                        <select name="send_type" id="send_type" class="form-control">
+                                            <option value="">請選擇</option>
+                                            <?php foreach ($send_type_label as $key => $value): ?>
+                                            <option value="<?= $key; ?>"><?= $value; ?></option>
+                                            <?php endforeach ?>
+                                        </select>
+                                    </div>
+                                </div>
+							</div>
+							<!-- #form -->
+							<div id="select_member_area" class="form-group row hidden">
+								<label class="col-3 required">選擇會員</label>
+								<div class="col-9">
+                                    <div class="clearfix">
+                                        <a href="<?= $select_member_url; ?>" class="btn btn-primary iframe-box" data-box-width="1200">選擇會員</a>
+                                        <div id="select_member_list"></div>
+                                    </div>
+                                </div>
+							</div>
+							<!-- #form -->
+							<div id="import_member_area" class="form-group hidden row">
+								<label class="col-3 required">匯入會員</label>
+								<div class="col-9">
+                                    <div class="clearfix">
+                                        <a href="<?= $import_member_url; ?>" class="btn btn-primary iframe-box" data-box-width="1200">匯入會員</a>
+                                        <div id="import_member_list"></div>
+                                    </div>
+                                </div>
+							</div>
+							<!-- #form -->
+							<div class="form-group row">
+								<label class="col-3 required">發送時間</label>
+								<div class="col-9">
+                                    <div class="input-group">
+                                        <input type="text" name="send_time" id="send_time" class="form-control form-control-date" autocomplete="off" style="max-width: 213px;">
+                                        <span class="input-group-addon">
+                                            <i class="fa fa-calendar bigger-110"></i>
+                                        </span>
+                                    </div>
+                                </div>
+							</div>
+							<!-- #form -->
+							<div class="form-group row">
+								<label class="col-3 required">有效日期</label>
+								<div class="col-9">
+                                    <div class="clearfix">
+                                        <div class="input-daterange input-group">
+                                            <input type="text" name="start_date" class="input-sm form-control" autocomplete="off" style="max-width: 110px;">
+                                            <div class="input-group-prepend">
+                                                <span class="input-group-text"><i class=" fa fa-chevron-right"></i></span>
+                                            </div>
+
+                                            <input type="text" name="end_date" class="input-sm form-control" autocomplete="off" style="max-width: 110px;">
+                                        </div>
+                                    </div>
+                                </div>
+							</div>
+							<!-- #form -->
+							<div class="form-group row">
+								<label class="col-3 required">消費滿額</label>
+								<div class="col-9">
+                                    <div class="clearfix">
+                                        <input type="text" name="achieve_price" id="achieve_price" class="form-control" />
+                                    </div>
+                                </div>
+							</div>
+							<!-- #form -->
+							<div class="form-group row">
+								<label class="col-3 required">折扣</label>
+								<div class="col-9">
+                                    <div class="clearfix">
+                                        <input type="text" name="discount_price" class="form-control" />
+                                    </div>
+
+                                    <div class="discount_explanation">
+                                        <p class="text-danger">單位: %</p>
+                                        <p class="text-danger">說明: 輸入80即為打8折</p>
+                                    </div>
+
+                                    <div class="discount_explanation" style="display: none;">
+                                        <p class="text-danger">單位: 金額</p>
+                                        <p class="text-danger">說明: 輸入1000即為抵扣1000</p>
+                                    </div>
+                                </div>
+							</div>
+							<!-- #form -->
+							<div class="form-group row">
+								<label class="col-3">折扣類型</label>
+								<div class="col-9">
+                                    <div class="clearfix radio-inline">
+                                        <?php foreach($discount_type_label as $key => $value) : ?>
+                                        <label class="radio">
+                                            <input type="radio" name="discount_type" value="<?= $key; ?>" class="ace" <?php if($key == 1) { echo 'checked'; } ?>>
+                                            <span></span> <?= $value; ?>
+                                        </label>
+                                        <?php endforeach; ?>
+                                    </div>
+                                </div>
+							</div>
+							<!-- #form -->
+							<div class="form-group row">
+								<label class="col-3 required">電子郵件標題</label>
+								<div class="col-9">
+                                    <div class="clearfix">
+                                        <input type="text" name="email_subject" class="form-control" />
+                                    </div>
+                                </div>
+							</div>
+							<!-- #form -->
+							<div class="form-group row">
+								<label class="col-3 required">電子郵件內容</label>
+								<div class="col-9">
+                                    <div class="clearfix">
+                                        <div class="clearfix">
+                                        <textarea class="ce1 form-control" id="email_content" name="email_content" rows="16"></textarea>
+                                        <?php if ($coupon_label['mail']): // coupon 電子郵件標籤不為空才顯示 ?>
+                                        <div style="margin-top: 10px;">
+                                            <?php foreach ($coupon_label['mail'] as $key => $value): ?>
+                                            <span class="label label-inline label-lg label-white middle" style="cursor: pointer;" data-val="<?= $key; ?>" onclick="writeLabelBytextarea($(this).data('val'),'email_content','plugin');">
+                                                <?= $value; ?>
+                                            </span>
+                                            <?php endforeach ?>
+                                        </div>
+                                        <?php endif ?>
+                                    </div>
+                                    </div>
+                                </div>
+							</div>
+							<!-- #form -->
+							<div class="form-group row">
+								<label class="col-3">是否傳送簡訊</label>
+								<div class="col-9 clearfix d-flex flex-row">
+                                    <span class="switch switch-outline switch-icon switch-success ">
+                                        <label>
+                                            <input name="sms_send_status" id="sms_send_status" class="ace ace-switch ace-switch-3" type="checkbox" value="1">
+                                            <span class="lbl"></span>
+                                        </label>
+                                    </span>
+                                </div>
+							</div>
+							<!-- #form -->
+							<div id="sms_area" class="form-group row d-none">
+								<label class="col-3 required">簡訊內容</label>
+								<div class="col-9">
+                                    <div class="clearfix">
+                                        <div class="clearfix">
+                                        <textarea class="form-control" name="sms_content" rows="5"></textarea>
+                                        <?php if ($coupon_label['sms']): // coupon 簡訊標籤不為空才顯示 ?>
+                                        <div style="margin-top: 10px;">
+                                            <?php foreach ($coupon_label['sms'] as $key => $value): ?>
+                                            <span class="label label-inline label-lg label-white middle" style="cursor: pointer;" data-val="<?= $key; ?>" onclick="writeLabelBytextarea($(this).data('val'),'sms_content','general');">
+                                                <?= $value; ?>
+                                            </span>
+                                            <?php endforeach ?>
+                                        </div>
+                                        <?php endif ?>
+                                    </div>
+                                    </div>
+                                </div>
+							</div>
+							<!-- #form -->
+							<div class="form-group row">
+								<label class="col-3">啟用狀態</label>
+								<div class="col-9 clearfix d-flex flex-row">
+                                    <span class="switch switch-outline switch-icon switch-success ">
+                                        <label>
+                                            <input name="status" class="ace ace-switch ace-switch-3" type="checkbox" value="1"
+                                            checked>
+                                            <span class="lbl"></span>
+                                        </label>
+                                    </span>
+                                </div>
+							</div>
+						</div>
+						<div class="card-footer">
+							<div class="row">
+								<div class="col-lg-8 ml-lg-auto">
+									<?php if ($_SESSION['go_back_page']['url'] != ''): ?>
+									<a href="<?= $_SESSION['go_back_page']['url']; ?>"
+										title="<?= $_SESSION['go_back_page']['name']; ?>"
+										class="btn btn-light-primary btn-lg font-weight-bolder mr-2"><i
+											class="ki ki-long-arrow-back icon-sm"></i>
+										返回</a>
+									<?php endif ?>
+									<div class="btn-group">
+										<button type="submit" id="send"
+											class="btn btn-primary btn-lg font-weight-bolder btn-kt-form-submit">
+											<i class="ki ki-check icon-sm"></i>
+											送出
+										</button>
+									</div>
+
+								</div>
+							</div>
+						</div>
+					</div>
+				</form>
+			</div>
+			<!--end::Container-->
+		</div>
+		<!--end::Entry-->
+	</div>
+	<!-- 主內容 end -->
+
+</div>
+<?php $this->load->view($_footer_page);?>
+<?php $this->load->view($_footer);?>
+
+
+<!-- 日期時間選擇器JS -->
+<script src="/assets/js/ace_backstage/date-time/bootstrap-datetimepicker.js"></script>
+<!-- 日期選擇器JS -->
+<script src="/assets/js/ace_backstage/date-time/bootstrap-datepicker.js"></script>
+<!-- 文字編輯器 -->
+<script src="/plugin/ce1/ce1.js"></script>
+<script>
+    $(function(){
+        // 日期時間選擇器
+        if(!ace.vars['old_ie']) $('#send_time').datetimepicker({
+            format: 'YYYY/MM/DD HH:mm:ss',      // 日期時間格式
+            minDate: new Date(),
+            icons: {                            // 按鈕樣式
+                time: 'fa fa-clock-o',
+                date: 'fa fa-calendar',
+                up: 'fa fa-chevron-up',
+                down: 'fa fa-chevron-down',
+                previous: 'fa fa-chevron-left',
+                next: 'fa fa-chevron-right',
+                today: 'fa fa-arrows ',
+                clear: 'fa fa-trash',
+                close: 'fa fa-times'
+            }
+        })
+        // 點擊圖標時顯示選擇器
+        .next().on(ace.click_event, function(){
+            $(this).prev().focus();
+        });
+
+        // 定義日期範圍選擇器
+        $('.input-daterange').datepicker({autoclose:true,format:'yyyy-mm-dd'});
+
+        // 根據傳送類型
+        $('#send_type').change(function() {
+            var that = $(this).val();
+            if(that == 'custom_member') {
+                $('#import_member_area').addClass('hidden');
+                $('#import_member_list').empty();
+
+                $('#select_member_area').removeClass('hidden');
+            } else if(that == 'import_member') {
+                $('#select_member_area').addClass('hidden');
+                $('#select_member_list').empty();
+
+                $('#import_member_area').removeClass('hidden');
+            } else {
+                console.log('test')
+                $('#select_member_area, #import_member_area').addClass('hidden');
+                $('#select_member_list, #import_member_list').empty();
+            }
+        });
+
+        // 取得折扣類型切換時處理
+        $('input[name="discount_type"]').change(function() {
+            var discount_type = $(this).val();
+
+            // 依據取得折扣類型顯示不同的折扣規則說明
+            $('.discount_explanation').toggle();
+        });
+
+        // 是否傳送簡訊為是時顯示簡訊內容
+        $('#sms_send_status').click(function() {
+            $('#sms_area').toggleClass('d-none');
+        });
+
+        // 表單驗證
+        $('#validation-form').validate({
+            errorElement: 'div',
+            errorClass: 'help-block',
+            focusInvalid: true,
+            ignore: '',
+            rules: {
+                topic: {
+                    required: true
+                },
+                prefix_code: {
+                    required: true,
+                    remote:{
+                        url:"/ajax/ajax_common/field_validate",         //後台處理程序
+                        type:"post",                                    //數據發送方式
+                        dataType:"html",                                //接受數據格式
+                        data:{                                          //要傳遞的數據
+                            table:function(){return 'coupon';},
+                            field:function(){return 'prefix_code';},
+                            value:function(){return $("#prefix_code").val();},
+                            csrf_test_name: function(){return $('.csrf_test_name').val();}
+                        },
+                        dataFilter: function(data, type) {
+                            data = $.parseJSON(data);
+                            $('.csrf_test_name').val(data['csrf_data']['hash']);
+
+                            if(data['num_rows'] == 0) {
+                                return true;
+                            } else {
+                                return false;
+                            }
+                        }
+                    }
+                },
+                start_date: {
+                    required: true
+                },
+                end_date: {
+                    required: true
+                },
+                use_num: {
+                    required: true,
+                    digits:true,
+                    maxlength: 9,
+                    min: 1
+                },
+                achieve_price: {
+                    required: achieve_price,
+                    digits:true,
+                    maxlength: 9,
+                    min: 1
+                },
+                discount_price: {
+                    required: true,
+                    digits:true,
+                    maxlength: 9,
+                    range: function() {
+                        if($('input[name="discount_type"]:checked').val() == 1) {
+                            return '[1,100]';
+                        } else {
+                            return '[1,999999999]';
+                        }
+                    }
+                },
+                email_subject: {
+                    required: true
+                },
+                email_content: {
+                    required: function() {
+                        ce1.instances.email_content.updateElement();
+                    }
+                },
+                sms_content: {
+                    required: function() {
+                        if($('#sms_send_status').prop('checked')) {
+                            return true;
+                        } else {
+                            return false;
+                        }
+                    }
+                },
+            },
+            messages: {
+                prefix_code: {
+                    remote: "序號前綴不得重複"
+                }
+            },
+            groups: {
+                date_group: "start_date end_date",
+            },
+
+            highlight: function (e) {
+                $(e).closest('.form-group').removeClass('has-info').addClass('has-error');
+            },
+
+            success: function (e) {
+                $(e).closest('.form-group').removeClass('has-error');//.addClass('has-info');
+                $(e).remove();
+            },
+
+            errorPlacement: function (error, element) {
+                var elementName = element.attr("name");
+                var lastInGroup = $.map(this.groups, function(fields, name) {
+                    var fieldsArr;
+                    if (fields.indexOf(elementName) >= 0) {
+                        fieldsArr = fields.split(" ");
+                        return fieldsArr[fieldsArr.length - 1];
+                    } else {
+                        return null;
+                    }
+                })[0];
+
+                if(element.is('input[type=checkbox]') || element.is('input[type=radio]')) {
+                    var controls = element.closest('div[class*="col-"]');
+                    if(controls.find(':checkbox,:radio').length > 1) controls.append(error);
+                    else error.insertAfter(element.nextAll('.lbl:eq(0)').eq(0));
+                }
+                else if(element.is('.select2')) {
+                    error.insertAfter(element.siblings('[class*="select2-container"]:eq(0)'));
+                }
+                else if(element.is('.chosen-select')) {
+                    error.insertAfter(element.siblings('[class*="chosen-container"]:eq(0)'));
+                }
+                else if (lastInGroup == 'end_date') {
+                    if(elementName == 'start_date' || elementName == 'end_date') {
+                        error.insertAfter($('#date_validate'));
+                    } else {
+                        error.insertAfter(element);
+                    }
+                }
+                else error.insertAfter(element.parent());
+            },
+            submitHandler: function (form)
+            {
+                $('#send').attr('disabled', 'disabled');
+                form.submit();
+            }
+        });
+    });
+
+    // 刪除選取會員
+    function remove_member(member_id) {
+        $('#member_' + member_id).remove();
+    }
+</script>

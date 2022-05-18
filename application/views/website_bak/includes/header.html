@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="HandheldFriendly" content="true" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, min-scale=1, max-scale=1, shrink-to-fit=no" />
+    <meta name="format-detection" content="telephone=no" />
+    <!-- SEO -->
+    <meta name="keywords" content="<?=$_SESSION['seo_array']['keyword']?>">
+    <meta name="description" content="<?=$_SESSION['seo_array']['desc']?>" />
+    <!-- og 社群相關 tag -->
+    <meta property="og:title" content="<?=$_SESSION['seo_array']['title']?>">
+    <meta name="og:description" content="<?=$_SESSION['seo_array']['desc']?>" />
+    <meta name="og:image" content="<?= $_base_url; ?>assets/uploads/ori/<?=$_SESSION['seo_array']['og_image']?>" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@700&display=swap" rel="stylesheet" />
+    <link rel="shortcut icon" href="<?= $_favicon;?>" />
+    <!-- project_css -->
+    <link rel="stylesheet" href="/assets/icomoon/style.css" />
+    <link rel="stylesheet" href="/assets/css/custom/style.css?" />
+    <!-- ---------------------------------------- -->
+    <link rel="stylesheet" href="/assets/js/slick-1.8.1/slick/slick.css" />
+    <link rel="stylesheet" href="/assets/js/slick-1.8.1/slick/slick-theme.css" />
+    <link rel="stylesheet" href="/assets/css/fontawesome-free-5.13.0-web/css/all.min.css" />
+    <link rel="stylesheet" href="/assets/css/layout.css" />
+    <link rel="stylesheet" href="/assets/css/activity.css" />
+    <title>
+        <?=$_SESSION['seo_array']['title']?>
+    </title>
+    <!-- ---------------------------------------- -->
+</head>
+<style type="text/css">
+  @media (min-width: 1370px) {
+
+      #header-top-container {
+          margin: 0;
+          width: 100%;
+          padding-left: 100px;
+          padding-right: 150px;
+      }
+
+      #wrap-logo {
+          padding-left: 100px;
+      }
+
+      #wrap-logo-001 {
+          padding-left: 150px;
+      }
+
+      #icon-wrap001 {
+          padding-right: 150px;
+      }
+
+      #header-top .sub-nav {
+          width: calc(100% + 100px) !important;
+
+      }
+  }
+
+  @media (max-width: 1369px) {
+      #header-top .nav .wrap-nav-list {
+          max-width: 100%;
+          width: 100%;
+      }
+
+      #header-top .sub-nav {
+          border: none !important;
+          background: none;
+      }
+
+      #header-top .sub-nav {
+          width: 100%;
+      }
+
+      #header-top .wrap-nav {
+          padding-top: 70px;
+      }
+
+
+  }
+
+
+  #header-top a.sub-nav-btn:after {
+      border-style: none;
+  }
+
+  #header-top .nav-btn {
+      background: none;
+  }
+</style>
+
+<body class="<?=($uri_second=='home')?'':'main-page';?>">
+    <header id="header-top">
+        <div id="" class="" style="
+          display: flex;
+          width: 100%;
+          justify-content: space-between;
+          align-items: center;
+          padding: 20px 40px;
+          background: #fff;
+          box-shadow: -12px 12px 20px 20px rgb(0 0 0 / 9%);
+          height: 80px;
+        ">
+            <div id="wrap-logo-001" class="wrap-logo">
+                <h2 class="logo">
+                    <a href="/" class="logo-btn"> <img src="<?=$_logo;?>" /></a>
+                </h2>
+            </div>
+            <input id="menu-7" type="checkbox" onchange="hiddenScroll(this)" />
+            <label for="menu-7">
+                <div class="menu">
+                    <div class="menu_part"></div>
+                    <div class="menu_part"></div>
+                </div>
+            </label>
+            <nav class="nav">
+                <div class="wrap-nav">
+                    <ul class="wrap-nav-list">
+                        <?php if($company['num_rows']>0){ ?>
+                        <li class="has-sub">
+                            <a href="/website/about/" class="btn nav-btn">關於言青</a>
+                            <ul class="sub-nav">
+                                <?php if($company['num_rows']>2){ ?>
+                                <?php foreach($company['result_data'] as $key =>$val){ ?>
+                                <li class="sub-nav-item">
+                                    <a href="/website/about/<?=$val['id'];?>" class="btn sub-nav-btn">
+                                        <?=$val['title'];?></a>
+                                </li>
+                                <?php } ?>
+                                <?php } ?>
+                            </ul>
+                        </li>
+                        <?php } ?>
+                        <?php if($tech['num_rows']>0){ ?>
+                        <li class="has-sub">
+                            <a href="javascript:;" class="btn nav-btn">網路行銷</a>
+                            <ul class="sub-nav" style="">
+                                <?php foreach($tech['result_data'] as $key =>$val){ ?>
+                                <?php if($val['list_show']>0 AND $val['status']>0){ ?>
+                                <li class="sub-nav-item">
+                                    <a href="/website/tech/<?=$val['id'];?>" class="btn sub-nav-btn">
+                                        <?=$val['title'];?></a>
+                                </li>
+                                <?php } ?>
+                                <?php } ?>
+                            </ul>
+                        </li>
+                        <?php } ?>
+                        <!-- <li class="has-sub">
+                <a href="/website/yello_pages/" class="btn nav-btn">言青黃頁</a>
+                <ul class="sub-nav">
+                  <li class="sub-nav-item">
+                    <a href="" class="btn sub-nav-btn">
+                      包裝機械
+                    </a>
+                  </li>
+                </ul>
+              </li> -->
+                        <li class="has-sub">
+                            <a href="/website/product_list/" class="btn nav-btn">言選商城</a>
+                            <!--                 <ul class="sub-nav">
+                  <?php foreach($product_category1 as $key =>
+                  $val){?>
+                  <?php if($val['id']!=1){
+                    $pic_src=$product_category_src.$val['pic'];?>
+                  <li class="sub-nav-item">
+                    <a
+                      href="/website/product_list/<?=$val['id'];?>"
+                      class="btn sub-nav-btn"
+                    >
+                      <?=$val['category_name']?>
+                    </a>
+                  </li>
+                  <?php } ?>
+                  <?php } ?>
+                </ul> -->
+                        </li>
+                        <!-- <li>
+                <a href="" class="btn nav-btn no-arrow">成功案例</a>
+              </li>
+
+              <li>
+                <a href="" class="btn nav-btn no-arrow">最新消息</a>
+              </li> -->
+                        <li>
+                            <a href="/website/contact_us" class="btn nav-btn no-arrow">立即諮詢</a>
+                        </li>
+                    </ul>
+                </div>
+                <div class="wrap-nav">
+                    <div class="icon-wrap">
+                        <a href="/website_shopping/cart_step1" class="btn nav-icon-btn">
+                            <span class="icon-cart"></span>
+                            <?php if(isset($_SESSION['buy_array'])){ ?>
+                            <span id="num_rows">
+                                <?= count($_SESSION['buy_array'])?></span>
+                            <?php }else{ ?>
+                            <span id="num_rows">0</span>
+                            <?php } ?>
+                        </a>
+                    </div>
+                    <div class="icon-wrap">
+                        <?php if(!isset($_SESSION['member_info'])){ ?>
+                        <a href="/website/login" class="btn nav-icon-btn"><span class="icon-user"></span></a>
+                        <?php }else{ ?>
+                        <a href="/website_member/member_profile" class="btn nav-icon-btn"><span class="icon-user"></span></a>
+                    </div>
+                    <div class="icon-wrap">
+                        <a href="/website/logout" class="btn nav-btn">登出</a>
+                        <?php } ?>
+                    </div>
+                </div>
+            </nav>
+        </div>
+    </header>
+    <script type="text/javascript">
+    function aa(base_url) {
+        Swal.fire({
+            title: "搜尋產品",
+            input: "text",
+            inputAttributes: {
+                autocapitalize: "off",
+            },
+            showCancelButton: true,
+            confirmButtonText: "確認",
+            cancelButtonText: "取消",
+            showLoaderOnConfirm: true,
+            preConfirm: (input) => {
+                Swal.close();
+                var loc = "<?=base_url();?>website/product_list_search/" + input;
+
+                location.href = loc;
+            },
+            allowOutsideClick: () => !Swal.isLoading(),
+        }).then((result) => {
+            if (result.isConfirmed) {}
+        });
+    }
+    </script>

@@ -1,0 +1,92 @@
+<?php $this->load->view($_header);?>
+<!-- ------------------------------------------------------------------------ -->
+<!-- Main Content -->
+<div id="" class="page p-credit js-menu-target">
+    <div class="container ">
+
+        <div class="breadcrumbs-simple">
+            <ul>
+                <li><a href="/"><i class="fa fa-home" aria-hidden="true"></i> 首頁</a></li>
+                <li><a href="/website_member/information">會員中心</a></li>
+                <li>我的購物金</li>
+            </ul>
+        </div>
+
+        <div class="wrap">
+            <!-- 側邊攔 -->
+            <?php $this->load->view($_member_left_menu);?>
+
+            <!-- 主內容區 -->
+            <article class="wrap-right col-lg-9 context-block">
+
+                <div class="wrap-right-title" data-sup="">
+                    我的購物金
+                </div>
+
+                <!-- 購物金列表 -->
+                <ul class="list-simple lists-credit shadow">
+                    <li class="list-title" data-title="購物金列表">
+                        <div class="item item-name">
+                            購物金名稱
+                        </div>
+                        <div class="item item-threshold">
+                            滿額
+                        </div>
+                        <div class="item item-value">
+                            折扣金額
+                        </div>
+                        <div class="item item-deadline">
+                            使用期限
+                        </div>
+                        <div class="item item-status">
+                            使用狀態
+                        </div>
+                    </li>
+                    <?php foreach($list_data as $key => $value) : ?>
+                    <li class="list-item">
+                        <div class="item item-name" data-title="購物金名稱">
+                            <?= $value['topic']; ?>
+                        </div>
+                        <div class="item item-threshold" data-title="滿額">
+                            <div class="num"><?= $value['achieve_price_format']; ?></div>
+                        </div>
+                        <div class="item item-value" data-title="折扣金額">
+                            <?php if($value['discount_type'] == 2) : // 折扣類型為2(固定金額)時險顯示 ?>
+                            <span class="dollor">$</span>
+                            <?php endif;?>
+                            <span class="num"><?= $value['discount_price_format']; ?></span>
+                        </div>
+                        <div class="item item-deadline" data-title="使用期限">
+                            <div class="deadline-date">
+                                 <?= $value['end_date_format']; ?>
+                            </div>
+                            <?php if($value['soon_status'] == 1) : ?>
+                            <span class="badge badge-danger"><?= $value['soon_status_str']; ?></span>
+                            <?php endif; ?>
+                        </div>
+                        <div class="item item-status" data-title="使用狀態">
+                            <?= $value['use_status_str']; ?>
+                        </div>
+                    </li>
+                    <?php endforeach; ?>
+                </ul>
+                <!-- 購物金列表(end) -->
+
+                <!-- Pagination -->
+                <div class="paginations-simple">
+                    <nav class="pagination mk-pagination">
+                        <ol>
+                            <?= $this->pagination->create_links(); ?>
+                        </ol>
+                    </nav>
+                </div>
+            </article><!-- 主內容區 -->
+
+        </div>
+
+    </div>
+</div>
+<!-- ------------------------------------------------------------------------ -->
+<?php $this->load->view($_footer);?>
+<?php $this->load->view($_footer_js);?>
+<!-- ------------------------------------------------------------------------ -->

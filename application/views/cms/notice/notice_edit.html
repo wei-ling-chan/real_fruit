@@ -1,0 +1,448 @@
+<?php $this->load->view($_header);?>
+<!-- #左側選單 -->
+<?php $this->load->view($_menu);?>
+<div class="d-flex flex-column flex-row-fluid wrapper p-logo_set" id="kt_wrapper">
+	<!-- 頁首 -->
+	<?= $bread_html; ?>
+	<!--begin::Entry-->
+	<div class="d-flex flex-column-fluid">
+		<!--begin::Container-->
+		<div class="container">
+			<div class="page-content">
+				<form action="<?= $check_pages_url; ?>" method="POST" enctype="multipart/form-data" class="form-horizontal" role="form" id="validation-form">
+					<?php $this->load->view($_csrf);?>
+					<input type="hidden" name="id" value="<?php echo $id; ?>">
+					<input type="hidden" name="send_type" value="<?php echo $form_list['send_type']; ?>">
+					<div class="card card-custom example example-compact">
+						<div class="card-header">
+							<div class="card-title">
+								<h3 class="card-label">
+									<?= $own_pages_title; ?>
+								</h3>
+							</div>
+							<div class="card-toolbar">
+							</div>
+						</div>
+						<div class="card-body">
+							<!-- #form -->
+							<div class="form-group row">
+								<label class="col-3 required">訊息名稱</label>
+								<div class="col-9">
+									<div class="clearfix">
+										<input type="text" name="topic" value="<?php echo $form_list['topic']; ?>" class="form-control" />
+									</div>
+								</div>
+							</div>
+							<!-- #form -->
+							<div class="form-group row">
+								<label class="col-3 required">發送類型</label>
+								<div class="col-9">
+									<div class="clearfix"><label><?php echo $form_list['send_type_str']; ?></label></div>
+								</div>
+							</div>
+							<!-- #form -->
+							<div  id="select_member_area" class="form-group row hidden">
+								<label class="col-3 required">會員清單</label>
+								<div class="col-9">
+									<div class="clearfix">
+										<div id="select_member_list" class="member_list">
+											<?php foreach ($form_list['member_list'] as $key1 => $val1){ ?>
+											<div>
+												<label><?php echo $val1['member_name']; ?></label>
+											</div>
+											<?php } ?>
+										</div>
+									</div>
+								</div>
+							</div>
+							<!-- #form -->
+							<div class="form-group row">
+								<label class="col-3">發送目標</label>
+								<div class="col-9">
+									<div class="clearfix">
+										<div class="clearfix checkbox-inline">
+											<?php foreach ($notice_type_label as $key1 => $val1){ ?>
+											<label class="checkbox">
+												  <input type="checkbox" name="notice_type_list[<?php echo $key1; ?>]" value="<?php echo $key1; ?>" onclick="display_bk(this);" class="ace" data-notice_type="<?php echo $key1; ?>" <?php if (isset($form_list['notice_type_list'][$key1])){ echo 'checked'; } ?>>
+	                                              <span class="lbl"></span> <?= $val1; ?>
+											</label>
+											<?php } ?>
+										</div>
+									</div>
+								</div>
+							</div>
+							<!-- #form -->
+							<div class="form-group row">
+								<label class="col-3">啟用狀態</label>
+								<div class="col-9 clearfix d-flex flex-row">
+									<span class="switch switch-outline switch-icon switch-success ">
+										<label>
+											<input name="status" class="ace ace-switch ace-switch-3" type="checkbox" value="1" checked>
+											<span class="lbl"></span>
+										</label>
+									</span>
+								</div>
+							</div>
+
+							<!-- 站內信 -->
+							<div id="website_bk" style="<?= !isset($form_list['notice_type_list']['website'])?'display: none;':''; ?>">
+								<div class="widget-box transparent">
+									<div class="widget-header widget-header-flat">
+										<h4 class="widget-title lighter">站內信</h4>
+
+										<div class="widget-toolbar">
+											<a href="#" data-action="collapse">
+												<i class="ace-icon fa fa-chevron-up"></i>
+											</a>
+										</div>
+									</div>
+
+									<div class="widget-body">
+										<div class="widget-main padding-4">
+											<div class="form-group row">
+												<label class="col-3 required">標題</label>
+												<div class="col-9">
+													<div class="clearfix">
+														<input type="text" name="website_topic" value="<?= isset($form_list['website_topic'])?$form_list['website_topic']:''; ?>" class="form-control" />
+													</div>
+												</div>
+											</div>
+											<div class="form-group row">
+												<label class="col-3 required">內容</label>
+												<div class="col-9">
+													<div class="clearfix">
+														<textarea class="ce1 form-control" id="website_content" name="website_content" rows="16"><?= isset($form_list['website_content'])?$form_list['website_content']:''; ?></textarea>
+														<?php if ($website_label): ?>
+														<div style="margin-top: 10px;">
+															<?php foreach ($website_label as $key => $value): ?>
+															<span class="label label-inline label-lg label-white middle" style="cursor: pointer;" data-val="<?= $key; ?>" onclick="writeLabelBytextarea($(this).data('val'),'website_content','plugin');">
+																<?= $value; ?>
+															</span>
+															<?php endforeach ?>
+														</div>
+														<?php endif ?>
+													</div>
+												</div>
+											</div>
+											<div class="form-group row">
+												<label class="col-3 required">發送時間</label>
+												<div class="col-9">
+													<div class="clearfix">
+														<div class="input-group">
+															<input type="text" name="website_public_time" value="<?= isset($form_list['website_public_time'])?$form_list['website_public_time']:''; ?>" id="website_public_time" class="form-control public_time" autocomplete="off" style="width:150px;">
+															<span class="input-group-addon">
+																<i class="fa fa-calendar bigger-110"></i>
+															</span>
+														</div>
+													</div>
+												</div>
+											</div>
+										</div><!-- /.widget-main -->
+									</div><!-- /.widget-body -->
+								</div>
+							</div>
+							<!-- 推播 -->
+							<div id="fcm_bk" style="<?= !isset($form_list['notice_type_list']['fcm'])?'display: none;':''; ?>">
+								<div class="widget-box transparent">
+									<div class="widget-header widget-header-flat">
+										<h4 class="widget-title lighter">推播</h4>
+
+										<div class="widget-toolbar">
+											<a href="#" data-action="collapse">
+												<i class="ace-icon fa fa-chevron-up"></i>
+											</a>
+										</div>
+									</div>
+
+									<div class="widget-body" style="display: block;">
+										<div class="widget-main padding-4">
+											<div class="form-group row">
+												<label class="col-3 required">標題</label>
+												<div class="col-9">
+													<div class="clearfix">
+														<input type="text" name="fcm_topic" value="<?= isset($form_list['fcm_topic'])?$form_list['fcm_topic']:''; ?>" class="form-control" />
+													</div>
+												</div>
+											</div>
+											<div class="form-group row">
+												<label class="col-3 required">內容</label>
+												<div class="col-9">
+													<div class="clearfix">
+														<textarea class="form-control" id="fcm_content" name="fcm_content" rows="3"><?= isset($form_list['fcm_content'])?$form_list['fcm_content']:''; ?></textarea>
+														<?php if ($fcm_label): ?>
+														<div style="margin-top: 10px;">
+															<?php foreach ($fcm_label as $key => $value): ?>
+															<span class="label label-inline label-lg label-white middle" style="cursor: pointer;" data-val="<?= $key; ?>" onclick="writeLabelBytextarea($(this).data('val'),'fcm_content','general');">
+																<?= $value; ?>
+															</span>
+															<?php endforeach ?>
+														</div>
+														<?php endif ?>
+													</div>
+												</div>
+											</div>
+											<div class="form-group row">
+												<label class="col-3 required">發送時間</label>
+												<div class="col-9">
+													<div class="clearfix">
+														<div class="input-group">
+															<input type="text" name="fcm_public_time" value="<?= isset($form_list['fcm_public_time'])?$form_list['fcm_public_time']:''; ?>" id="fcm_public_time" class="form-control form-control-date public_time" autocomplete="off" style="width:150px;">
+															<span class="input-group-addon">
+																<i class="fa fa-calendar bigger-110"></i>
+															</span>
+														</div>
+													</div>
+												</div>
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+							<!-- 簡訊 -->
+							<div id="sms_bk" style="<?= !isset($form_list['notice_type_list']['sms'])?'display: none;':''; ?>">
+								<div class="widget-box transparent">
+									<div class="widget-header widget-header-flat">
+										<h4 class="widget-title lighter">簡訊</h4>
+
+										<div class="widget-toolbar">
+											<a href="#" data-action="collapse">
+												<i class="ace-icon fa fa-chevron-up"></i>
+											</a>
+										</div>
+									</div>
+
+									<div class="widget-body" style="display: block;">
+										<div class="widget-main padding-4">
+											<div class="form-group row">
+												<label class="col-3 required">標題</label>
+												<div class="col-9">
+													<div class="clearfix">
+														<input type="text" name="sms_topic" value="<?= isset($form_list['sms_topic'])?$form_list['sms_topic']:''; ?>" class="form-control" />
+													</div>
+												</div>
+											</div>
+											<div class="form-group row">
+												<label class="col-3 required">內容</label>
+												<div class="col-9">
+													<div class="clearfix">
+														<textarea class="form-control" id="sms_content" name="sms_content" rows="3"><?= isset($form_list['sms_content'])?$form_list['sms_content']:''; ?></textarea>
+														<?php if ($sms_label): ?>
+														<div style="margin-top: 10px;">
+															<?php foreach ($sms_label as $key => $value): ?>
+															<span class="label label-inline label-lg label-white middle" style="cursor: pointer;" data-val="<?= $key; ?>" onclick="writeLabelBytextarea($(this).data('val'),'sms_content','general');">
+																<?= $value; ?>
+															</span>
+															<?php endforeach ?>
+														</div>
+														<?php endif ?>
+													</div>
+												</div>
+											</div>
+											<div class="form-group row">
+												<label class="col-3 required">發送時間</label>
+												<div class="col-9">
+													<div class="clearfix">
+														<div class="input-group">
+															<input type="text" name="sms_public_time" value="<?= isset($form_list['sms_public_time'])?$form_list['sms_public_time']:''; ?>" id="sms_public_time" class="form-control form-control-date public_time" autocomplete="off" style="width:150px;">
+															<span class="input-group-addon">
+																<i class="fa fa-calendar bigger-110"></i>
+															</span>
+														</div>
+													</div>
+												</div>
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+						<div class="card-footer">
+							<div class="row">
+								<div class="col-lg-8 ml-lg-auto">
+									<?php if ($_SESSION['go_back_page']['url'] != ''): ?>
+									<a href="<?= $_SESSION['go_back_page']['url']; ?>"
+										title="<?= $_SESSION['go_back_page']['name']; ?>"
+										class="btn btn-light-primary btn-lg font-weight-bolder mr-2"><i
+											class="ki ki-long-arrow-back icon-sm"></i>
+										返回</a>
+									<?php endif ?>
+									<div class="btn-group">
+										<button type="submit" id="send"
+											class="btn btn-primary btn-lg font-weight-bolder btn-kt-form-submit">
+											<i class="ki ki-check icon-sm"></i>
+											送出
+										</button>
+									</div>
+
+								</div>
+							</div>
+						</div>
+					</div>
+				</form>
+			</div>
+			<!--end::Container-->
+		</div>
+		<!--end::Entry-->
+	</div>
+	<!-- 主內容 end -->
+
+</div>
+<?php $this->load->view($_footer_page);?>
+<?php $this->load->view($_footer);?>
+<!-- 日期時間選擇器CSS -->
+<link rel="stylesheet" href="/assets/css/ace_backstage/bootstrap-datetimepicker.css" />
+<link href="/assets/js/ace_backstage/date-time/bootstrap-datetimepicker-standalone.css" rel="stylesheet">
+
+<!-- 日期時間選擇器JS -->
+<script src="/assets/js/ace_backstage/date-time/bootstrap-datetimepicker.js"></script>
+<!-- 下拉選單可搜尋JS -->
+<script src="/assets/js/ace_backstage/chosen.jquery.js"></script>
+<!-- 文字編輯器 -->
+<script src="/plugin/ce1/ce1.js"></script>
+<script>
+	function display_bk(obj){
+		if ($(obj).val() == 'website'){
+			if ($(obj).prop('checked') == true) $('#website_bk').show();
+			else $('#website_bk').hide();
+		}
+		else if ($(obj).val() == 'fcm'){
+			if ($(obj).prop('checked') == true) $('#fcm_bk').show();
+			else $('#fcm_bk').hide();
+		}
+		else if ($(obj).val() == 'sms'){
+			if ($(obj).prop('checked') == true) $('#sms_bk').show();
+			else $('#sms_bk').hide();
+		}
+	}
+
+	$(function() {
+		// 日期時間選擇器
+		if(!ace.vars['old_ie']) $('.public_time').datetimepicker({
+			format: 'YYYY/MM/DD HH:mm:ss',		// 日期時間格式
+			//minDate: new Date(),
+			icons: {							// 按鈕樣式
+				time: 'fa fa-clock-o',
+				date: 'fa fa-calendar',
+				up: 'fa fa-chevron-up',
+				down: 'fa fa-chevron-down',
+				previous: 'fa fa-chevron-left',
+				next: 'fa fa-chevron-right',
+				today: 'fa fa-arrows ',
+				clear: 'fa fa-trash',
+				close: 'fa fa-times'
+			}
+		})
+		// 點擊圖標時顯示選擇器
+		.next().on(ace.click_event, function(){
+			$(this).prev().focus();
+		});
+
+		// 下拉選單可搜尋
+		if(!ace.vars['touch']) {
+			$('.chosen-select').chosen({allow_single_deselect:true});
+			//resize the chosen on window resize
+
+			$(window)
+			.off('resize.chosen')
+			.on('resize.chosen', function() {
+				$('.chosen-select').each(function() {
+						var $this = $(this);
+						$this.next().css({'width': $this.parent().width()});
+				})
+			}).trigger('resize.chosen');
+			//resize chosen on sidebar collapse/expand
+			$(document).on('settings.ace.chosen', function(e, event_name, event_val) {
+				if(event_name != 'sidebar_collapsed') return;
+				$('.chosen-select').each(function() {
+						var $this = $(this);
+						$this.next().css({'width': $this.parent().width()});
+				})
+			});
+		}
+
+		// 表單驗證
+		$('#validation-form').validate({
+			errorElement: 'div',
+			errorClass: 'help-block',
+			focusInvalid: false,
+			ignore: '',
+			rules: {
+
+			},
+
+			highlight: function (e) {
+				$(e).closest('.form-group').removeClass('has-info').addClass('has-error');
+			},
+
+			success: function (e) {
+				$(e).closest('.form-group').removeClass('has-error');//.addClass('has-info');
+				$(e).remove();
+			},
+
+			errorPlacement: function (error, element) {
+				var elementName = element.attr("name");
+				var lastInGroup = $.map(this.groups, function(fields, name) {
+					var fieldsArr;
+					if (fields.indexOf(elementName) >= 0) {
+						fieldsArr = fields.split(" ");
+						return fieldsArr[fieldsArr.length - 1];
+					} else {
+						return null;
+					}
+				})[0];
+
+				if(element.is('input[type=checkbox]') || element.is('input[type=radio]')) {
+					var controls = element.closest('div[class*="col-"]');
+					if(controls.find(':checkbox,:radio').length > 1) controls.append(error);
+					else error.insertAfter(element.nextAll('.lbl:eq(0)').eq(0));
+				}
+				else if(element.is('.select2')) {
+					error.insertAfter(element.siblings('[class*="select2-container"]:eq(0)'));
+				}
+				else if(element.is('.chosen-select')) {
+					error.insertAfter(element.siblings('[class*="chosen-container"]:eq(0)'));
+				}
+				else if (lastInGroup == 'address') {
+					if(elementName == 'zip_code' || elementName == 'city_name' || elementName == 'area_name' || elementName == 'address') {
+						error.insertAfter($('#address'));
+					} else {
+						error.insertAfter(element);
+					}
+				}
+				else error.insertAfter(element.parent());
+			},
+			submitHandler: function (form)
+			{
+				if($('#send_type').val() == 'custom_member' && $('#select_member_list').html() == '') {
+					alert_custom('請先選擇會員');
+				} else {
+					$('#send').attr('disabled', 'disabled');
+					form.submit();
+				}
+			}
+		});
+	});
+
+	// 根據傳送類型
+	$('#send_type').change(function() {
+		if($(this).val() == 'custom_member') {
+			$('#import_member_area').addClass('hidden');
+			$('#import_member_list').empty();
+
+			$('#select_member_area').removeClass('hidden');
+		} else if($(this).val() == 'import_member') {
+			$('#select_member_area').addClass('hidden');
+			$('#select_member_list').empty();
+
+			$('#import_member_area').removeClass('hidden');
+		} else {
+			$('#select_member_area').addClass('hidden');
+			$('#select_member_list').empty();
+		}
+	});
+
+	// 移除會員
+	function remove_member(member_id){
+		$('#member_'+member_id).remove();
+	}
+</script>

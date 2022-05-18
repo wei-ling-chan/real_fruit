@@ -1,0 +1,91 @@
+<?php $this->load->view($_header);?>
+<!-- ------------------------------------------------------------------------ -->
+<article>
+    <?php $this->load->view($_aside);?>
+    <main class="page-wrapper">
+        <section>
+            <header>
+                <h1>OpenScan: 開啟 QR Code 掃描器</h1>
+            </header>
+            <p>掃描 QR Code 圖片。</p>
+            <hr>
+            <table>
+                <theade>
+                    <tr>
+                        <th colspan="3">參數</th>
+                        <th>範例</th>
+                        <th colspan="3">回傳</th>
+                    </tr>
+                </theade>
+                <tbody>
+                    <tr>
+                        <td>topic</td>
+                        <td>String</td>
+                        <td>畫面顯示文字</td>
+                        <td>掃描圖片</td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td>logo</td>
+                        <td>String</td>
+                        <td>畫面顯示圖片路徑</td>
+                        <td>公司 Logo</td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section>
+<h2>Methods:</h2>
+<pre><code>
+    //開啟 QR Code 掃描器
+    _open_scan(topic, logo, function(scan_data){
+        var $scan_code = scan_data['scanStr'];
+    });
+</code></pre>
+
+<pre><code>
+    /**
+     * 開啟 QR Code 掃描器
+     * @param  String topic     畫面顯示文字
+     * @param  String logo      畫面顯示圖片路徑
+     * @param  Function call_back 回調方法
+     * @return
+     */
+    var open_scan_res = null;
+    function _open_scan(topic, logo, call_back) {
+        var config = {
+            show_data : {
+                'topic': topic,
+                'img_url': window.location.origin + logo,
+            }
+        };
+        open_scan_res = function(res_data) {
+            if(typeof call_back === 'function'){
+                call_back(res_data);
+            }
+        }
+        var $openScan = new OpenScan(open_scan_res);
+        $openScan.action(config);
+    }
+</code></pre>
+        </section>
+
+        <a href="#">assets/js/libs/muki_attach.js</a>
+    </main>
+</article>
+<!-- ------------------------------------------------------------------------ -->
+<?php $this->load->view($_footer);?>
+<?php $this->load->view($_footer_js);?>
+<!-- ------------------------------------------------------------------------ -->
+<script>
+    hljs.configure({
+      tabReplace: '    ', // 4 spaces
+    })
+    hljs.initHighlightingOnLoad();
+</script>

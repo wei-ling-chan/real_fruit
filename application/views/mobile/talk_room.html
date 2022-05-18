@@ -1,0 +1,174 @@
+<div class="page p-talk-room no-toolbar" data-name="p-talk-room" id="chat_info">
+    <div class="navbar">
+        <div class="navbar-inner">
+            <div class="left">
+                <a href="#" class="link back">
+                    <i class="fa fa-angle-left" aria-hidden="true"></i>
+                </a>
+            </div>
+            <div class="title" id="chat_name"></div>
+            <div class="right"></div>
+        </div>
+    </div>
+    <!-- 對話輸入框 -->
+    <div class="toolbar messagebar messagebar-style">
+        <div class="toolbar-inner">
+            <a class="link select-image select_image_btn" href="javascript:;">
+                <i class="fa fa-file-image-o" aria-hidden="true"></i>
+            </a>
+            <!-- <a class="link select-image select_photo_btn" href="javascript:;">
+                <i class="fa fa-camera" aria-hidden="true"></i>
+            </a> -->
+            <div class="messagebar-area">
+                <textarea class="resizable" placeholder="Message" id="chat_ipt"></textarea>
+            </div>
+            <a class="link send-link" href="javascript:;" id="chat_send_btn">
+                <i class="fa fa-paper-plane " aria-hidden="true"></i>
+            </a>
+        </div>
+    </div>
+    <!-- 對話內容 -->
+    <div class="page-content messages-content messages-content-style">
+        <div class="messages" id="chat_content">
+        <?php /* ?>
+            <!-- Date stamp -->
+            <div class="messages-title">2019-11-22</div>
+
+            <!-- Sent message (by default - green and on right side) -->
+            <div class="message message-sent">
+                <div class="message-content">
+                    <!-- Bubble with text -->
+                    <div class="message-bubble">
+                        <div class="message-text">嗨, 丁小雨</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Another sent message -->
+            <div class="message message-sent">
+                <div class="message-content">
+                    <div class="message-bubble">
+                        <div class="message-text">Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod
+                        tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam,
+                        quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo
+                        consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse
+                        cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non
+                        proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Another sent message -->
+            <div class="message message-sent">
+                <div class="message-content">
+                    <div class="message-bubble">
+                        <div class="message-text">Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod
+                        tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam,
+                        quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo
+                        consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse
+                        cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non
+                        proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Another sent message -->
+            <div class="message message-sent">
+                <div class="message-content">
+                    <div class="message-bubble">
+                        <div class="message-text">Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod
+                        tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam,
+                        quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo
+                        consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse
+                        cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non
+                        proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Received message (by default - grey on left side) -->
+            <div class="message message-received">
+                <!-- Sender name -->
+                <div class="message-avatar" style="background-image:url(/assets/images-m/profile/headshot.jpg)"></div>
+                <div class="message-content">
+                    <!-- Sender name -->
+                    <div class="message-name">丁小雨</div>
+                    <!-- Bubble with text -->
+                    <div class="message-bubble">
+                        <div class="message-text">你好!</div>
+                    </div>
+                </div>
+            </div>
+        <?php */ ?>
+        </div>
+        <style>
+            .ios .messages, .ios .messages-content,.md .messages, .md .messages-content {
+                background:transparent;
+            }
+            .message:not(.message-last) .message-avatar{
+                opacity: 1;
+                box-shadow: 0 0 0 3px rgba(255,255,255,0.2);
+            }
+            .ios .message-sent .message-bubble,.md .message-sent .message-bubble{
+                background:#0da598;
+            }
+            .ios .messagebar-style, .md .messagebar-style {
+                background: #222225;
+                height: 48px;
+            }
+            .md .messagebar {
+                font-size: 16px;
+            }
+            .toolbar.messagebar {
+                -webkit-transform: translate3d(0, 0, 0);
+                transform: translate3d(0, 0, 0);
+                background: #fff;
+                height: auto;
+            }
+            .md .messagebar, .md .toolbar-bottom-md {
+                top: auto !important;
+                bottom: 0 !important;
+            }
+            .scrolling .navbar{
+                background: -webkit-gradient(linear, left top, right top, from(rgba(0, 0, 0, 0.5)), to(rgba(30, 30, 30, 0.5)));
+                background: linear-gradient(90deg, rgba(0, 0, 0, 0.5), rgba(30, 30, 30, 0.5));
+                -webkit-backdrop-filter: saturate(180%) blur(20px);
+                backdrop-filter: saturate(180%) blur(20px);
+                -webkit-box-shadow: 0 0 20px rgba(0, 0, 0, 0.2);
+                box-shadow: 0 0 20px rgba(0, 0, 0, 0.2);
+            }
+            .ios .messagebar.toolbar a.link, .md .messagebar.toolbar a.link{
+                transform: none;
+                width: 44px;
+                color: #fff;
+            }
+            .ios .messagebar-style, .md .messagebar-style{
+                background: rgba(11, 0, 70, 0.8);
+            }
+            .ios .messagebar-style textarea, .md .messagebar-style textarea{
+                color: #000;
+            }
+
+        </style>
+        <script>
+            $('.page-current .page-content').unbind().on('load scroll', function(e) {
+                // 向下滾動時，增加 NAVBAR 底色
+                var top = $(this).scrollTop();
+                if (top > 20) {
+                    $('.view').addClass('scrolling');
+                } else {
+                    $('.view').removeClass('scrolling');
+                }
+            });
+
+            //啟用聊聊
+            chat_el = $('#chat_info');
+            chat_id = 0;
+            chat_data = {
+                database_id: 2,
+                database_name: 'member_list'
+            };
+            _open_chat_window(chat_data, page);
+        </script>
+    </div>
+</div>

@@ -1,0 +1,9 @@
+<?php if(isset($_SESSION['SYSTEM_CODE']) AND isset($_SESSION['SYSTEM_MESSAGE'])) : ?>
+   <div class="<?= ($_SESSION['SYSTEM_CODE'] == '1') ? 'alert alert-block alert-success' : 'alert alert-danger'; ?>">
+		<button type="button" class="close" data-dismiss="alert">
+			<i class="ace-icon fa fa-times"></i>
+		</button>
+		<i class="<?= ($_SESSION['SYSTEM_CODE'] == '1') ? 'ace-icon fa fa-check green' : 'ace-icon fa fa-times'; ?>"></i>
+		<strong><?= $_SESSION['SYSTEM_MESSAGE']; ?></strong>
+	</div>
+<?php endif; ?>

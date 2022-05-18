@@ -1,0 +1,357 @@
+<?php if(isset($_SESSION['member_info'])){ ?>
+<script src="/assets/js/libs/muki_firebase.js"></script>
+<script>
+    //定義參數
+    var chat_pic_src = '<?= isset($_SESSION['member_info']['pic_src'])?$_SESSION['member_info']['pic_src']:''; ?>';
+    var chat_website_pic_src = '/assets/images/default/avatar_100x100.png';
+    var chat_mobile_pic_src = '/assets/images-m/profile/headshot.jpg';
+    var chat_related_data = new Object();
+    var chat_id = 0;
+    var chat_el = $('#chat_info');
+    var chat_data = new Object();
+    var chat_msg_el = $('.msg-modal');
+
+    //宣告及初始化
+    var $chat_firebase = new Firebase();
+    var chat_init = 0;
+    function _auto_chat_notice(){
+        var csrf_test_name = $('.csrf_test_name').val();
+        $.post('/ajax/ajax_chat/auto_chat_notice', {
+            'csrf_test_name': csrf_test_name
+        }, function(res) {
+            $('.csrf_test_name').val(res['csrf_data']['hash']);
+        }, 'json');
+    }
+    function _load_chat_firebase(){
+        $chat_firebase.ready().then(function(){
+            window.firebase.database().ref('chat').on('value', function(snapshot) {
+                //即時推播
+                //_auto_chat_notice();
+                if(chat_init == 1){
+                    // firebase 回應後執行
+                    _get_chat_list().then(function(){
+                        _get_chat_content().then(function(){
+                            chat_el.find('#chat_ipt').removeAttr('disabled');
+                            _set_scroll_to_bottom();
+                        });
+                    });
+                }
+                chat_init = 1;
+            });
+        });
+    }
+    function _save_chat_firebase(){
+        var id = chat_el.find('#chat_send_btn').attr('data-chat_id');
+        if(typeof id !== 'undefined'){
+            var post_time = new Date().getTime();
+            $chat_firebase.setItem('chat', id, post_time);
+        }
+    }
+
+    //開啟聊聊視窗
+    function _open_chat_window(related_info, page){
+        chat_related_data = typeof related_info !== 'undefined'?related_info:{};
+        //設定聊聊視窗的元件事件
+        function _set_chat_window(){
+            //選取圖片
+            chat_el.find('.select_image_btn').unbind().on('click', function(){
+                _upload_picture(function(upload_info){
+                    var upload_file = upload_info['file'];
+                    chat_el.find('#chat_ipt').attr('disabled', 'disabled');
+                    _submit_chat_picture(upload_file['name']);
+                });
+            });
+            //送出訊息
+            chat_el.find('#chat_send_btn').unbind().on('click', function(){
+                chat_el.find('#chat_ipt').attr('disabled', 'disabled');
+                _submit_chat();
+            });
+            //電腦版
+            if(chat_msg_el.length > 0){
+                //搜尋連絡人
+                if(chat_el.find('#chat_keyword').length > 0){
+                    chat_el.find('#chat_keyword').unbind().on('blur', function(){ _get_chat_list(); });
+                    chat_el.find('#chat_keyword').keydown(function(event) {
+                        if (event.which == 13) {
+                            event.preventDefault();
+                            _get_chat_list();
+                        }
+                    });
+                }
+                //輸入訊息
+                chat_el.find('#chat_ipt').keydown(function(event) {
+                    if (event.which == 13) {
+                        event.preventDefault();
+                        chat_el.find('#chat_send_btn').click();
+                    }
+                });
+                chat_msg_el.addClass('show');
+            }
+            else{
+                _load_chat_firebase();
+            }
+        }
+        _get_chat_list(page).then(function(){
+            _get_chat_content().then(function(){
+                _set_chat_window();
+                _set_scroll_to_bottom();
+            });
+        });
+    }
+    //取得聊聊全部/未讀狀態
+    function _get_chat_read_status(el){
+        chat_el.find('.member-status-tab').removeClass('active');
+        $(el).addClass('active');
+        _get_chat_list();
+    }
+    //選取聊聊對象
+    function _chat_select_target(el){
+        chat_el.find('#chat_list').find('.member-tab').removeClass('msg-current');
+        $(el).addClass('msg-current');
+        if($(el).hasClass('msg-unread')){
+            $(el).removeClass('msg-unread');
+        }
+        _get_chat_content().then(function(){
+            _set_scroll_to_bottom();
+        });
+    }
+    //取得聊聊連絡人清單
+    function _get_chat_list(page){
+        var chat_keyword = '';
+        var read_status = 1;
+        if(chat_msg_el.length > 0){
+            chat_keyword = chat_el.find('#chat_keyword').val();
+            read_status = '';
+            for(var i=0; i<chat_el.find('.member-status-tab').length; i++){
+                if(chat_el.find('.member-status-tab').eq(i).hasClass('active')){
+                    read_status = chat_el.find('.member-status-tab').eq(i).attr('data-read_status');
+                }
+            }
+        }
+        return new Promise(function(resolve, reject) {
+            var csrf_test_name = $('.csrf_test_name').val();
+            var send_data = chat_related_data;
+            send_data['keyword'] = chat_keyword;
+            send_data['read_status'] = read_status;
+            send_data['csrf_test_name'] = csrf_test_name;
+            $.post('/ajax/ajax_chat/get_chat_list', send_data, function(res) {
+                $('.csrf_test_name').val(res['csrf_data']['hash']);
+                chat_data = new Object();
+                if(res['result'] == 1){
+                    for(key in res['result_data']){
+                        var value = res['result_data'][key];
+                        chat_id = value['id'];
+                        chat_data[value['id']] = value;
+                    }
+                }
+                //導航欄
+                var idx = 0;
+                for(var key in chat_data){
+                    idx++;
+                    if(idx == 1){
+                        //framework7
+                        if(typeof page === 'undefined'){
+                            chat_el.find('#chat_name').html(chat_data[key]['chat_name']);
+                        }
+                        else{
+                            page.$navbarEl.find('#chat_name').html(chat_data[key]['chat_name']);
+                        }
+                    }
+                }
+                //留言清單
+                if(chat_el.find('#chat_list').length > 0){
+                    var html = '';
+                    for(var key in chat_data){
+                        html+= '<a href="javascript:;" class="member-tab'+(value['read_status'] == 0?' msg-unread':'')+(chat_id == value['id']?' msg-current':'')+'" id="chat_target_'+value['id']+'" data-chat_id="'+value['id']+'" onclick="_chat_select_target(this);">';
+                            html+= '<div class="member-avatar">';
+                                html+= '<div class="img-hidden">';
+                                    html+= '<img src="'+(value['pic'] != ''?value['pic_src']:chat_website_pic_src)+'" alt="">';
+                                html+= '</div>';
+                            html+= '</div>';
+                            html+= '<p class="member-account">'+value['chat_account']+'</p>';
+                        html+= '</a>';
+                    }
+                    chat_el.find('#chat_list').html(html);
+                }
+            }, 'json').fail(function(xhr, status, errorThrown) { console.log('status', status); })
+            .always(function(){ setTimeout(function(){resolve();},100); });
+        });
+    }
+    //取得聊聊訊息內容
+    function _get_chat_content(){
+        return new Promise(function(resolve, reject) {
+            var csrf_test_name = $('.csrf_test_name').val();
+            $.post('/ajax/ajax_chat/get_chat_content', {
+                'chat_id': chat_id,
+                'csrf_test_name': csrf_test_name
+            }, function(res) {
+                $('.csrf_test_name').val(res['csrf_data']['hash']);
+                chat_el.find('#chat_content').html('');
+                var is_reverse = 0;
+                if(res['result'] == 1){
+                    for(var key in res['result_data']){
+                        var value = res['result_data'][key];
+                        is_reverse = value['is_reverse'];
+                        if(value['target_type'] == 1){
+                            _append_chat_send_info(value);
+                        }
+                        else{
+                            _append_chat_receive_info(value);
+                        }
+                    }
+                }
+                chat_el.find('#chat_send_btn').attr({'data-chat_id': chat_id, 'data-is_reverse': is_reverse});
+            }, 'json').fail(function(xhr, status, errorThrown) { console.log('status', status); })
+            .always(function(){ setTimeout(function(){resolve();},100); });
+        });
+    }
+    //送出訊息
+    function _submit_chat(){
+        var content = chat_el.find('#chat_ipt').val();
+        //content = content.replace(/\n/g, '<br>').trim();
+        chat_el.find('#chat_ipt').val('');
+        if(content != ''){
+            var now = new Date();
+            var value = {
+                'content': content,
+                'time': '',
+                'send_info': {'pic_src': chat_pic_src},
+            };
+            _save_chat_detail_data(1, value['content'], value['time']);
+        }
+    }
+    //送出圖片訊息
+    function _submit_chat_picture(pic_src){
+        if(pic_src != ''){
+            var now = new Date();
+            var value = {
+                'content': '<img src="/assets/uploads/ori/' + pic_src + '">',
+                'time': '',
+                'send_info': {'pic_src': chat_pic_src},
+            };
+            _save_chat_detail_data(2, pic_src, value['time']);
+        }
+    }
+    //儲存聊聊訊息資料
+    function _save_chat_detail_data(content_type, content, create_time){
+        var is_reverse = chat_el.find('#chat_send_btn').attr('data-is_reverse');
+        var target_type = is_reverse == 0?1:2;
+        chat_id = chat_el.find('#chat_send_btn').attr('data-chat_id');
+        var csrf_test_name = $('.csrf_test_name').val();
+        var send_data = {
+            'chat_data': chat_data[chat_id],
+            'chat_id': chat_id,
+            'target_type': target_type,
+            'content_type': content_type,
+            'content': content,
+            'create_time': create_time,
+            'csrf_test_name': csrf_test_name
+        };
+        $.post('/ajax/ajax_chat/save_chat_detail_data', send_data, function(res) {
+            $('.csrf_test_name').val(res['csrf_data']['hash']);
+            if(chat_id == 0){
+                chat_id = res['result_data']['chat_id'];
+                chat_el.find('#chat_send_btn').attr('data-chat_id', chat_id);
+            }
+            chat_el.find('#chat_ipt').removeAttr('disabled');
+        }, 'json')
+        .always(function(){ setTimeout(function(){_save_chat_firebase();},100); });
+    }
+    //新增送出訊息
+    function _append_chat_send_info(value){
+        var html = '';
+        //framework7
+        if(chat_msg_el.length == 0){
+            var pic_src = value['send_info']['pic'] != ''?value['send_info']['pic_src']:chat_mobile_pic_src;
+            html+='<div class="message message-sent" data-id="'+value['id']+'">';
+                html+='<div class="message-content">';
+                    html+='<div class="message-bubble" data-time="'+value['time']+'" data-pic_src="'+pic_src+'">';
+                        html+='<div class="message-text '+(value['content_type'] == 2?'img-dialog':'')+'" id="text_editor_block_'+value['id']+'">'+_nl2br(value['content'])+'</div>';
+                    html+='</div>';
+                html+='</div>';
+            html+='</div>';
+        }
+        else{
+            var pic_src = value['send_info']['pic'] != ''?value['send_info']['pic_src']:chat_website_pic_src;
+            html+='<div class="chat_msg member-send" data-id="'+value['id']+'">';
+                html+='<div class="member-content-block">';
+                    html+='<div class="member-content">';
+                        html+='<div class="text_editor_block" id="text_editor_block_'+value['id']+'">'+_nl2br(value['content'])+'</div>';
+                    html+='</div>';
+                    html+='<div class="receive-date">'+value['time']+'</div>';
+                html+='</div>';
+                html+='<div class="member-avatar">';
+                    html+='<div class="img-hidden">';
+                        html+='<img src="'+pic_src+'" alt="">';
+                    html+='</div>';
+                html+='</div>';
+            html+='</div>';
+        }
+        chat_el.find('#chat_content').append(html);
+        if(value['content_type'] == 2){
+            var img_el = chat_el.find('#chat_content').find('#text_editor_block_'+value['id']);
+            var img = img_el.find('img').attr('src');
+            //點圖放大的燈箱
+            //img_el.attr({'data-toggle':'modal','data-target':'#mediaModal','data-img':img});
+        }
+    }
+    //新增接收訊息
+    function _append_chat_receive_info(value){
+        var html = '';
+        //framework7
+        if(chat_msg_el.length == 0){
+            var pic_src = value['receive_info']['pic'] != ''?value['receive_info']['pic_src']:chat_mobile_pic_src;
+            html+='<div class="message message-received" data-id="'+value['id']+'">';
+                html+='<div class="message-avatar" style="background-image:url('+pic_src+');opacity: 1;"></div>';
+                html+='<div class="message-content">';
+                    html+='<div class="message-name">'+value['receive_info']['chat_name']+'</div>';
+                    html+='<div class="message-bubble" data-time="'+value['time']+'">';
+                        html+='<div class="message-text '+(value['content_type'] == 2?'img-dialog':'')+'" id="text_editor_block_'+value['id']+'">'+_nl2br(value['content'])+'</div>';
+                    html+='</div>';
+                html+='</div>';
+            html+='</div>';
+        }
+        else{
+            var pic_src = value['receive_info']['pic'] != ''?value['receive_info']['pic_src']:chat_website_pic_src;
+            html+='<div class="chat_msg member-receive" data-id="'+value['id']+'">';
+                html+='<div class="member-avatar">';
+                    html+='<div class="img-hidden">';
+                        html+='<img src="'+pic_src+'" alt="">';
+                    html+='</div>';
+                html+='</div>';
+                html+='<div class="member-content-block">';
+                    html+='<div class="member-content">';
+                        html+='<div class="text_editor_block" id="text_editor_block_'+value['id']+'">'+_nl2br(value['content'])+'</div>';
+                    html+='</div>';
+                    html+='<div class="receive-date">'+value['time']+'</div>';
+                html+='</div>';
+            html+='</div>';
+        }
+        chat_el.find('#chat_content').append(html);
+        if(value['content_type'] == 2){
+            var img_el = chat_el.find('#chat_content').find('#text_editor_block_'+value['id']);
+            var img = img_el.find('img').attr('src');
+            //點圖放大的燈箱
+            //img_el.attr({'data-toggle':'modal','data-target':'#mediaModal','data-img':img});
+        }
+    }
+    //控制 scroll bar 到最底部
+    function _set_scroll_to_bottom(){
+        //framework7
+        if(chat_msg_el.length == 0){
+            setTimeout(function(){
+                chat_el.find('.page-content').animate({scrollTop: chat_el.find('#chat_content').height() }, 0);
+            }, 300);
+            /*var mainHeight = $('.page-current .page-content').height(); // Get position of the body
+            $('.page-current .page-content').animate({
+                scrollTop: mainHeight
+            },300);*/
+        }
+        else{
+            setTimeout(function(){
+                chat_el.find('.msg-chat').animate({scrollTop: chat_el.find('#chat_content').height() }, 0);
+            }, 300);
+        }
+    }
+</script>
+<?php } ?>

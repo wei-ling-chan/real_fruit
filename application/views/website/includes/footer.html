@@ -1,0 +1,54 @@
+
+    <footer>
+        <div class="footer-wrap">
+            <div class="footer-logo">
+                <a href="/" class="footer-logo-btn"><img src="<?= $footer_logo; ?>"></a>
+            </div>
+            <div class="info-wrap">
+                <ul>
+                    <li>TEL <?=$connection_info['connection_tel']?></li>
+                    <li>FAX <?=$connection_info['fax']?></li>
+                    <li><a href="mailto:hfcoltd@ms64.hinet.net" target="_blank">hfcoltd@ms64.hinet.net</a></li>
+                    <li>ADD <?=$connection_info['address']?></li>
+                </ul>
+            </div>
+
+            <div class="link-wrap">
+                <ul class="nav-list">
+                    <li class="list-item ">
+                        <a href="/website/about/" class="nav-btn">關於我們</a>
+                    </li>
+                    <li class="list-item ">
+                        <a href="/website/product_list/" class="nav-btn">產品介紹</a>
+                    </li>
+                    <li class="list-item ">
+                        <a href="/website/news_list/breaking_news" class="nav-btn">最新消息</a>
+                    </li>
+<!--                     <li class="list-item ">
+                        <a href="/website/tech/" class="nav-btn">專利證書</a>
+                    </li> -->
+                    <li class="list-item ">
+                        <a href="/website/contact_us/" class="nav-btn">聯絡我們</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+        <div class="copyright-wrap">
+            <div class="copyright-inner">
+                <div class="copyright-txt">
+                    <span>Copyright © 有限公司. All rights reserved.</span>
+                </div>
+                <div class="link-other">
+                    <a href="<?=$connection_info['facebook']?>" target="_blank" class="fb-btn"><img src="/assets/images/fb.png"></a>
+                    <a href="<?=$connection_info['youtube']?>" target="_blank" class="youtube-btn"><img src="/assets/images/youtube.png"></a>
+
+                    <!-- <a target="_blank" href="<?=$connection_info['line']?>" class="btn nav-btn"><span class="icon-line"></span></a>                      
+                    <a target="_blank" href="mailto:<?=$connection_info['connection_email']?>" class="btn nav-btn"><span class="icon-mail"></span></a> -->
+                    <!--<a href="javascript:;" class="quicky-btn btn-search" onclick="aa( );"><span class="icon-search"></span></a>-->
+                    <!-- <a target="_blank" href="<?=$connection_info['twitter']?>" class="btn nav-btn"><span class="icon-twitter"></span></a> -->
+
+                </div>
+            </div>
+        </div>
+    </footer>
+

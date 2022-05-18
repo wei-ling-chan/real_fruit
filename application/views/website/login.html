@@ -1,0 +1,303 @@
+<?php $this->load->view($_header);?>
+<link rel="icon" href="/assets/images/ico.png" type="image/x-icon" />
+<!-- project_css -->
+<link rel="stylesheet" href="/assets/css/custom/obj_style.css?v=1.5" />
+<!-- ------------------------------------------------------------------------ -->
+<!-- Main Content -->
+<section id="section-bn">
+  <div class="wrap-scroll">
+    <a href="javascript:;" class="scroll-link">SCROLL</a>
+  </div>
+</section>
+<br />
+<br />
+<div id="" class="page p-login js-menu-target">
+  <div class="container">
+    <div class="portal-panel row" style="border: 1px solid #d0d0d0; z-index: 1">
+      <!-- 左側資訊區塊 -->
+      <div class="m-portal-side">
+        <img
+          src="/assets/images/dec/portal_panel_stars.png"
+          alt=""
+          class="stars"
+        />
+        <img
+          src="/assets/images/dec/portal_panel_side_up.png"
+          alt=""
+          class="shape-up"
+        />
+        <img
+          src="/assets/images/dec/portal_panel_side_down.png"
+          alt=""
+          class="shape-down"
+        />
+        <img src="/assets/n_images/logo.png" alt="" class="logo" />
+        <div class="text" style="font-size: 28px">會員登入</div>
+      </div>
+      <!-- 右側填寫區 -->
+      <div class="m-portal-main">
+        <form action="<?= $check_url; ?>" method="post" id="validation-form">
+          <?php $this->load->view($_csrf); ?>
+          <div class="form-row row-name px-2 mb-4">
+            <div class="input-group input-group-icon">
+              <div class="input-group-prepend">
+                <div class="input-group-title"><i class="fa fa-user"></i></div>
+              </div>
+              <input
+                type="text"
+                class="form-control border-left-0"
+                style="color: black"
+                id="account"
+                name="account"
+                value="<?= $account; ?>"
+                placeholder="請輸入帳號"
+              />
+            </div>
+          </div>
+          <div class="form-row row-password px-2 mb-4">
+            <div class="input-group input-group-icon">
+              <div class="input-group-prepend">
+                <div class="input-group-title">
+                  <i class="fa fa-key" aria-hidden="true"></i>
+                </div>
+              </div>
+              <input
+                type="password"
+                required
+                class="form-control border-left-0"
+                id="password"
+                name="password"
+                placeholder="請輸入密碼"
+              />
+            </div>
+          </div>
+          <div class="form-row row-name px-2 mb-4">
+            <div class="input-group input-group-icon">
+              <div class="input-group-prepend">
+                <div class="input-group-title">
+                  <i class="fa fa-lock col-icon"></i>
+                </div>
+                <!-- <p>此處需顯示驗證碼</p> -->
+                <input
+                  type="text"
+                  name="captcha"
+                  id="captcha"
+                  style="color: black"
+                  class="form-control border-left-0"
+                  placeholder="請輸入驗證碼"
+                  aria-describedby="helpId"
+                  required=""
+                />
+                <img class="verify-img" src="<?=$captcha_url ?>" alt="" />
+              </div>
+            </div>
+          </div>
+          <!-- <?php if($captcha_input_show_res) : // 輸入到一定次數的錯誤才顯示驗證碼?>
+                        <div class="form-row row-name px-2 mb-4">
+                            <div class="input-group input-group-icon">
+                                <p>此處需顯示驗證碼</p>
+                            </div>
+                        </div>
+
+                    <?php endif; ?> -->
+          <div class="form-row row-options">
+            <div class="col-md-12 d-flex justify-content-between">
+              <div
+                class="options-remember context custom-control custom-control-lg custom-checkbox"
+              >
+                <input type="checkbox" class="custom-control-input"
+                id="remember" name="remember" value="1"
+                <?php if($account !='' ) { echo 'checked' ; } ?>>
+                <label class="custom-control-label" for="remember"
+                  >記住帳號</label
+                >
+              </div>
+              <div class="options-extra">
+                <!-- <a href="<?= $forget_password_url; ?>" class="link-forgot-pwd">忘記密碼？</a> -->
+                <a href="<?= $register_url; ?>" class="link-register"
+                  >立即註冊</a
+                >
+              </div>
+            </div>
+          </div>
+          <!-- 按鈕 -->
+          <button
+            type="submit"
+            id="send"
+            class="btn btn-warning"
+            style="
+              background-color: #075ead;
+              color: white;
+              border-color: #075ead;
+            "
+          >
+            登　　入
+          </button>
+          <div class="sect-divider">
+            <div class="divider-line"></div>
+            <!-- <span class="divider-text"> or </span> -->
+          </div>
+          <!-- 社群 -->
+          <!-- <div class="sect-social">
+                        <a href="<?= $facebook_login_url; ?>" class="icon-fb">
+                            <img src="/assets/images/icon/icon-fb.png" alt="" >
+                        </a>
+                        <a href="<?= $line_login_url; ?>" class="icon-line">
+                            <img src="/assets/images/icon/icon-line.png" alt="" >
+                        </a>
+                    </div> -->
+        </form>
+      </div>
+    </div>
+    <div class="portal-shadow">
+      <img
+        src="/assets/images/dec/portal_panel_shadow.png"
+        alt=""
+        class="shadow-img"
+      />
+    </div>
+  </div>
+</div>
+<!-- ------------------------------------------------------------------------ -->
+<?php $this->load->view($_footer);?>
+<!-- <?php $this->load->view($_footer_js);?> -->
+<!-- ------------------------------------------------------------------------ -->
+<!-- lazyload -->
+<script src="/plugin/lazyloading/lazyload.min.js"></script>
+<!-- jQuery -->
+<script
+  type="text/javascript"
+  src="/assets/js/custom/introduce/jquery.js"
+></script>
+<!-- jQuery UI -->
+<script src="/plugin/jquery-ui-1.12.1.custom/jquery-ui.min.js"></script>
+<script
+  src="/plugin/jquery-ui-1.12.1.custom/jquery.ui.touch-punch.min.js"
+  defer
+></script>
+<!-- Bootstrap -->
+<script src="/assets/js/custom/introduce/bootstrap4/js/popper.min.js"></script>
+<script src="/assets/js/custom/introduce/bootstrap4/js/bootstrap.min.js"></script>
+<!-- simplebar -->
+<script src="/plugin/simplebar/simplebar.min.js"></script>
+<!-- Scrollbar -->
+<script src="/plugin/mCustomScrollbar/jquery.mCustomScrollbar.js"></script>
+<script src="/plugin/mCustomScrollbar/jquery.mCustomScrollbar.concat.min.js"></script>
+<!-- common scripts -->
+<script type="text/javascript" src="/assets/js/common/common.js"></script>
+<script
+  type="text/javascript"
+  src="/assets/js/common/website_common.js"
+></script>
+<script src="/assets/js/libs/muki_core.js"></script>
+<script src="/assets/js/libs/muki_basic.js"></script>
+<script src="/assets/js/libs/muki_location.js"></script>
+<script src="/assets/js/libs/muki_picture.js"></script>
+<script src="/assets/js/libs/muki_file.js"></script>
+<script src="/assets/js/libs/muki_offline.js"></script>
+<script src="/assets/js/libs/muki_storage.js"></script>
+<script src="/assets/js/libs/muki_attach.js"></script>
+<script src="/assets/js/libs/muki_login.js"></script>
+<script src="/assets/js/libs/muki_share.js"></script>
+<script src="/assets/js/custom/website.js"></script>
+<!-- custom scripts -->
+<script
+  type="text/javascript"
+  src="/assets/js/custom/introduce/bootstrap4/js/bootstrap.min.js"
+  async="async"
+></script>
+<script
+  type="text/javascript"
+  src="/plugin/sweetAlert2/core.js"
+  defer="defer"
+></script>
+<script
+  type="text/javascript"
+  src="/plugin/sweetAlert2/sweetalert2.min.js"
+></script>
+<script
+  type="text/javascript"
+  src="/plugin/sweetAlert2/es6-promise.min.js"
+  defer="defer"
+></script>
+<script
+  type="text/javascript"
+  src="/plugin/OwlCarousel2-2.3.4/owl.carousel.min.js"
+  defer="defer"
+></script>
+<script
+  type="text/javascript"
+  src="/assets/js/custom/main.js"
+  defer="defer"
+></script>
+<!-- date-picker -->
+<script src="/plugin/bootstrap-date-picker/bootstrap-datepicker.min.js"></script>
+<script
+  src="/plugin/bootstrap-date-picker/bootstrap-datepicker.zh-TW.min.js"
+  charset="UTF-8"
+></script>
+<!-- validate -->
+<script
+  type="text/javascript"
+  src="/assets/js/ace_backstage/jquery.validate.js"
+></script>
+<script
+  type="text/javascript"
+  src="/assets/js/common/jquery.validate.custom.js"
+  defer="defer"
+></script>
+<!-- TWzipcode -->
+<script src="/plugin/zipcode/twzipcode.js"></script>
+<script>
+  $(function () {
+    // 表單驗證
+    $("#validation-form").validate({
+      errorElement: "span",
+      errorClass: "help-block",
+      focusInvalid: true,
+      ignore: "",
+      rules: {
+        account: {
+          required: true,
+        },
+        password: {
+          required: true,
+          regex: "^[\\w]{6,20}$",
+        },
+        captcha: {
+          required: true,
+        },
+      },
+      messages: {
+        password: {
+          regex:
+            "密碼為 6~20個字元的英文字母、數字、底線混合，但不含空白鍵及特殊符號",
+        },
+      },
+
+      highlight: function (e) {
+        $(e).addClass("error");
+      },
+
+      success: function (e) {
+        $(e).removeClass("error");
+        $(e).remove();
+      },
+
+      errorPlacement: function (error, element) {
+        var element_name = $(element).attr("name");
+
+        if (element_name == "captcha") {
+          error.insertAfter("#captcha");
+        } else {
+          error.insertAfter(element.parent());
+        }
+      },
+
+      submitHandler: function (form) {
+        $("#send").attr("disabled", "disabled");
+        form.submit();
+      },
+    });
+  });
+</script>

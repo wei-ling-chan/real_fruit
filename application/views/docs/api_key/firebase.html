@@ -1,0 +1,58 @@
+<?php $this->load->view($_header);?>
+<!-- ------------------------------------------------------------------------ -->
+<article>
+    <?php $this->load->view($_aside);?>
+    <main class="page-wrapper">
+        <section>
+            <header>
+                <h1>Firebase</h1>
+            </header>
+            <p>主控台: <a href="https://console.firebase.google.com/" target="_blank">https://console.firebase.google.com/</a></p>
+            <p>
+                <ul>
+                    <li>需要先請英豪登入開發帳號: mukicloud@gmail.com，進入主控台</li>
+                    <li>聊聊主要是使用: Realtime Database</li>
+                    <li>將設定內容複製進去: <a href="#">/assets/js/libs/muki_firebase.js</a> 取代</li>
+                    <pre><code>
+                        Firebase.prototype.initialize = function() {
+                            this._firebaseConfig = {
+                                apiKey: "AIzaSyAQHgrlVwiCJV-w5CWPvsuohqmYbG6wBTM",
+                                authDomain: "mukiimb.firebaseapp.com",
+                                databaseURL: "https://mukiimb.firebaseio.com",
+                                projectId: "mukiimb",
+                                storageBucket: "mukiimb.appspot.com",
+                                messagingSenderId: "814997111075",
+                                appId: "1:814997111075:web:ce5e1f1f08b27dfd044c96",
+                                measurementId: "G-MD44B6NMCV"
+                            };
+                            this._firebase_link = 'https://www.gstatic.com/firebasejs/7.8.0/';
+                            this._firebase_id = 0;
+                        }
+                    </code></pre>
+                </ul>
+            </p>
+        </section>
+        <hr>
+        <section>
+<p>規則: </p>
+<pre><code>
+{
+  "rules": {
+    ".read": true,
+    ".write": true
+  }
+}
+</code></pre>
+        </section>
+    </main>
+</article>
+<!-- ------------------------------------------------------------------------ -->
+<?php $this->load->view($_footer);?>
+<?php $this->load->view($_footer_js);?>
+<!-- ------------------------------------------------------------------------ -->
+<script>
+    hljs.configure({
+      tabReplace: '    ', // 4 spaces
+    })
+    hljs.initHighlightingOnLoad();
+</script>

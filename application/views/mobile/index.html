@@ -1,0 +1,132 @@
+<?php $this->load->view($_header); ?>
+<!-- ------------------------------------------------------------------------ -->
+<div id="app">
+    <div class="view view-main dark">
+        <article class="page no-navbar p-index" data-name="index">
+            <!-- 滾動頁面內容 -->
+            <div class="page-content">
+                <div class="hrader">
+                    <img src="/assets/images-m/demo/p2.png" class="p2" style="height: 20%">
+                    <img src="/assets/images-m/logo/mukilogo.svg" class="logo">
+                    <img src="/assets/images-m/demo/p1.png" class="p1" style="height: 53%">
+                </div>
+                <ul class="nav-list">
+                    <li class="nav-item"><a href="/f7_page" class="link nav-btn"><span class="nav-txt">各式頁面</span></a></li>
+                    <li class="nav-item"><a href="/f7_module" class="link nav-btn"><span class="nav-txt">組件</span></a></li>
+                    <li class="nav-item"><a href="/f7_map" class="link nav-btn" ><span class="nav-txt">地圖相關</span></a></li>
+                    <li class="nav-item"><a href="/f7_picture" class="link nav-btn"><span class="nav-txt">圖片相關</span></a></li>
+                    <li class="nav-item"><a href="/talk_room" class="link nav-btn"><span class="nav-txt">聊聊</span></a></li>
+                    <li class="nav-item"><a href="/mobile/f7_question" class="link nav-btn external"><span class="nav-txt">問卷</span></a></li>
+                    <li class="nav-item"><a href="/f7_test" class="link nav-btn"><span class="nav-txt">其他</span></a></li>
+                </ul>
+            </div>
+
+        </article>
+    </div>
+</div>
+<!-- ------------------------------------------------------------------------ -->
+<?php $this->load->view($_popup); ?>
+<?php $this->load->view($_footer); ?>
+<?php $this->load->view($_chat); ?>
+<script type="text/javascript" src="https://maps.googleapis.com/maps/api/js?key=AIzaSyAWbft7akiyJB-HgyND1VZH1_SehvHILSQ"></script>
+<script type="text/javascript" src="/assets/js/common/markerclusterer.js"></script>
+<script type="text/javascript" src="/assets/js/libs/muki_map.js"></script>
+<script type="text/javascript" src="/assets/js/custom/jquery-ui.min.js"></script>
+<script type="text/javascript" src="/assets/js/custom/jquery.ui.touch-punch.js"></script>
+<style>
+    .page-content{
+        max-width: 100vw;
+        overflow-x: hidden;
+        padding-bottom: 60px;
+    }
+    .md .page,.ios .page{
+        background: url(/assets/images-m/demo/bg.png) no-repeat center top #25b7aa;
+        background-size: 170% auto;
+    }
+    .hrader{
+        position: relative;
+        height: 60vh;
+    }
+    .p1{
+        position: absolute;
+        right:0;
+        bottom:50%;
+        animation:p1 13s ease 0s infinite alternate;
+    }
+    .p2{
+        position: absolute;
+        left:5%;
+        top:10%;
+        animation:p2 8s ease 2s infinite alternate;
+    }
+    .logo{
+        position: absolute;
+        left: 0;
+        right:0;
+        margin:auto;
+        top:50px;
+    }
+    @keyframes p1{
+        0% {bottom:0%; right:0;}
+      50% { bottom:5%; right:5%;}
+      100% {bottom:0%;  right:0;}
+    }
+    @keyframes p2{
+        0% {top:10%;}
+      50% { top:5%;}
+      100% {top:10%;}
+    }
+    .nav-list{
+        display: flex;
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+    .nav-item{
+        flex: 33%;
+        max-width: 33%;
+        text-align: center;
+    }
+    .nav-btn{
+        display: block;
+        width: 80%;
+        margin: auto;
+        height: 0;
+        padding-bottom: 80%;
+        position: relative;
+        transition: 0.5s;
+    }
+    .nav-btn:after{
+        content: '';
+        display: block;
+        height: 100%;
+        width: 100%;
+        background: rgba(255,255,255,0.8);
+        border-radius: 38% 62% 63% 37% / 41% 44% 56% 59%;
+        animation: nav_btn 6s linear infinite;
+        transform: rotate(360deg);
+        position: absolute;
+        z-index: -1;
+    }
+    .nav-item:nth-child(2n+1) .nav-btn:after{
+        border-radius: 58% 42% 53% 40% / 38% 60% 45% 55%;
+    }
+    .nav-item:nth-child(3n+1) .nav-btn:after{
+        border-radius: 48% 32% 43% 30% / 28% 50% 35% 35%;
+    }
+    .nav-btn .nav-txt{
+        position: absolute;
+        width: 100%;
+        text-align: center;
+        left: 0;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 16px;
+        font-weight: bold;
+    }
+
+    @keyframes nav_btn{
+        0% {transform: rotate(360deg);}
+        100% {transform: rotate(0deg);}
+    }
+</style>

@@ -1,0 +1,204 @@
+<?php $this->load->view($_header); ?>
+<!-- ------------------------------------------------------------------------ -->
+<div id="app">
+    <div class="view view-main ">
+        <article class="page p-start" data-name="f7_start">
+            <div class="navbar">
+                <div class="navbar-inner">
+                    <div class="left">
+                        <a href="/mobile" class="link external" data-panel="left">
+                            <i class="fa fa-angle-left" aria-hidden="true"></i>
+                        </a>
+                    </div>
+                    <div class="title">問卷</div>
+                    <div class="right"></div>
+                </div>
+            </div>
+            <!-- 滾動頁面內容 -->
+            <div class="page-content ques-page-content">
+                <div class="card demo-card-header-pic">
+                <?php foreach($question_list as $key => $value){ ?>
+                    <div style="background-image:url('<?= $value['pic_src']; ?>');" class="card-header align-items-flex-end"><?= $value['topic']; ?></div>
+                    <div class="card-content card-content-padding">
+                        <p class="date">問卷發布日期：<?= $value['date_format']; ?></p>
+                        <p><?= $value['description']; ?></p>
+                    </div>
+                    <div class="card-footer">
+                    <?php if(isset($value['is_complete']) && $value['is_complete'] == 1){ ?>
+                        <a href="javascript:;" class="link question_modify_btn" data-id="<?= $value['id']; ?>">已填寫</a>
+                    <?php }else if(isset($value['is_instead']) && $value['is_instead'] == 1){ ?>
+                        <a href="javascript:;" class="link ">已填寫</a>
+                    <?php }else{ ?>
+                        <?php if($value['period_status'] == 0){ ?>
+                        <a href="javascript:;" class="link question_detailed_btn" data-period_status="<?= $value['period_status']; ?>">填寫問卷</a>
+                        <?php }else if($value['period_status'] == 2){ ?>
+                        <a href="javascript:;" class="link ">已過期</a>
+                        <?php }else{ ?>
+                        <a href="javascript:;" class="link question_btn" data-id="<?= $value['id']; ?>">填寫問卷</a>
+                        <?php } ?>
+                    <?php } ?>
+                    </div>
+                <?php } ?>
+                </div>
+            </div>
+            <script>
+                //框架頁才需要這樣寫
+                if(typeof page !== 'undefined'){
+                    //填寫問卷
+                    $('.question_detailed_btn').unbind().on('click', function() {
+                        var period_status = $(this).data('period_status');
+                        if(period_status == 0){
+                            alert_custom('尚未開放填寫');
+                        }
+                    });
+                    //填寫
+                    $('.question_btn').unbind().on('click', function() {
+                        var id = $(this).data('id');
+                        _direct_page('/question_detailed?id='+id, true);
+                    });
+                    //修改
+                    $('.question_modify_btn').unbind().on('click', function() {
+                        var id = $(this).data('id');
+                        _direct_page('/question_modify?id='+id, true);
+                    });
+                }
+            </script>
+        </article>
+    </div>
+</div>
+<!-- ------------------------------------------------------------------------ -->
+<?php $this->load->view($_popup); ?>
+<?php $this->load->view($_footer); ?>
+<style>
+.ques-page-content {
+    max-width: 100vw;
+    overflow-x: hidden;
+    padding-bottom: 60px;
+}
+
+.md .page,
+.ios .page {
+    background: url(/assets/images-m/demo/bg.png) no-repeat center top #25b7aa;
+    background-size: 170% auto;
+}
+
+.hrader {
+    position: relative;
+    height: 60vh;
+}
+
+.demo-card-header-pic .card-header {
+    height: 40vw;
+    background-size: cover;
+    background-position: center;
+    color: #fff;
+}
+
+.demo-card-header-pic .card-content-padding .date {
+    color: #8e8e93;
+}
+</style>
+<script>
+    //填寫問卷
+    $('.question_detailed_btn').unbind().on('click', function() {
+        var period_status = $(this).data('period_status');
+        if(period_status == 0){
+            alert_custom('尚未開放填寫');
+        }
+    });
+    //填寫
+    $('.question_btn').unbind().on('click', function() {
+        var id = $(this).data('id');
+        _direct_page('/question_detailed?id='+id, true);
+    });
+    //修改
+    $('.question_modify_btn').unbind().on('click', function() {
+        var id = $(this).data('id');
+        _direct_page('/question_modify?id='+id, true);
+    });
+</script>
+<script>
+    
+    // 圖片上傳
+    var pic_max = 8; // 最多張數，為 1 時將不限張數
+    var pic_idx = 0;
+    var pic_size = "600x300"; // 圖片尺寸，中間的 x 記得用小寫
+    var pic_size_info = pic_size.split('x');
+    //取得已上傳圖片
+    function get_pic_data() {
+        var pic_json = JSON.parse('<?= $pic_json; ?>');
+        var pic_data = new Object();
+        for(var key in pic_json){
+            pic_data[pic_json[key]['sort_id']] = pic_json[key];
+        }
+        for(var key in pic_data){
+            var upload_file = pic_data[key];
+            if(parseInt(pic_idx) < pic_max){
+                pic_idx++;
+                var pic_src = '/assets/uploads/ori/' + upload_file['name'];
+                var template = $('#template-upload-media').find('.photo-item').clone();
+                //填入圖片路徑
+                $(template).find('img').attr('src', pic_src);
+                //填入資料
+                $(template).find('[data-name]').attr('name', 'pic['+pic_idx+'][name]').val(upload_file['name']);
+                $(template).find('[data-url]').attr('name', 'pic['+pic_idx+'][url]').val(upload_file['url']);
+                $(template).find('[data-sort_id]').attr('name', 'pic['+pic_idx+'][sort_id]');
+                //設定刪除圖片事件
+                $(template).find('.remove-btn').removeAttr('onclick').attr('onclick', "pic_del('update', this)");
+                //顯示圖片
+                $('#pic_list').find('.add-new-photo').parent().before($(template));
+            }
+        }
+        reset_pic_sort_id();
+    }
+    //上傳圖片
+    function upload_pic() {
+        var idx = $('#pic_list').find('.picture').length;
+        var max_idx = pic_max - parseInt(idx);
+        if(max_idx > 0 || pic_max == 1){
+            var count = 0;
+            _multi_upload_picture(pic_size_info[0], pic_size_info[1], max_idx, function (upload_info) {
+                count++;
+                max_idx--;
+                if(max_idx >= 0 || pic_max == 1){
+                    var upload_file = upload_info['file'];
+                    pic_idx++;
+                    var pic_src = '/assets/uploads/ori/' + upload_file['name'];
+                    var template = $('#template-upload-media').find('.photo-item').clone();
+                    //填入圖片路徑
+                    $(template).find('img').attr('src', pic_src);
+                    //填入資料
+                    $(template).find('[data-name]').attr('name', 'pic['+pic_idx+'][name]').val(upload_file['name']);
+                    $(template).find('[data-url]').attr('name', 'pic['+pic_idx+'][url]').val(upload_file['url']);
+                    $(template).find('[data-sort_id]').attr('name', 'pic['+pic_idx+'][sort_id]');
+                    //設定刪除圖片事件
+                    $(template).find('.remove-btn').removeAttr('onclick').attr('onclick', "pic_del('insert', this)");
+                    //顯示圖片
+                    $('#pic_list').find('.add-new-photo').parent().before($(template));
+                    //呼叫排序圖片
+                    reset_pic_sort_id();
+                }
+                else{
+                    //最後一次執行
+                    if(count == upload_info['upload_length']){
+                        _alert_custom('已達上傳限制，最多上傳' + pic_max + '張圖片');
+                    }
+                }
+            });
+        }
+        else{
+            _alert_custom('已達上傳限制，最多上傳' + pic_max + '張圖片');
+        }
+    }
+    //排序圖片
+    function reset_pic_sort_id() {
+        for(var i=0; i<$('#pic_list').find('[data-sort_id]').length; i++){
+            $('#pic_list').find('[data-sort_id]').eq(i).val(parseInt(i)+1);
+        }
+    }
+    //刪除圖片
+    function pic_del(del_type, el) {
+        $(el).parents('.photo-item').remove();
+        reset_pic_sort_id();
+    }
+</script>

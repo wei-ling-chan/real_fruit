@@ -1,0 +1,399 @@
+<?php $this->load->view($_header);?>
+	<!-- 日期時間選擇器CSS -->
+	<link rel="stylesheet" href="/assets/css/ace_backstage/bootstrap-datetimepicker.css" />
+	<link href="/assets/js/ace_backstage/date-time/bootstrap-datetimepicker-standalone.css" rel="stylesheet">
+
+	<body class="no-skin">
+		<!-- #頂部功能列 -->
+		<?php $this->load->view($_toolbar);?>
+		<!-- /頂部功能列 -->
+		<div class="main-container" id="main-container">
+			<!-- #左側選單 -->
+			<?php $this->load->view($_menu);?>
+			<!-- /左側選單 -->
+			<div class="main-content">
+				<div class="main-content-inner">
+					<!-- #麵包屑 -->
+					<?= $bread_html; ?>
+					<!-- /麵包屑 -->
+
+					<div class="page-content">
+						<!-- #頁面標頭 -->
+						<div class="page-header">
+							<h1 class="clearfix">
+								<span><?= $own_pages_title; ?></span>
+								<div class="table_perv">
+								<?php if ($_SESSION['go_back_page']['url'] != ''): ?>
+									<a href="<?= $_SESSION['go_back_page']['url']; ?>" title="<?= $_SESSION['go_back_page']['name']; ?>" class="btn btn-s-md btn-primary">上一頁</a>
+								<?php endif ?>
+			                    </div>
+							</h1>
+
+						</div>
+						<!-- /頁面標頭 -->
+
+						<div class="row">
+							<div class="col-xs-12">
+								<!-- 頁面內容 -->
+								<form action="<?= $check_pages_url; ?>" method="POST" enctype="multipart/form-data" class="form-horizontal" role="form" id="validation-form">
+									<?php $this->load->view($_csrf);?>
+									<!-- #form -->
+									<div class="form-group row">
+										<label class="col-3 required">訊息名稱</label>
+										<div class="col-9">
+											<div class="clearfix">
+												<input type="text" name="message_name" class="form-control" />
+											</div>
+										</div>
+									</div>
+									<div class="form-group row">
+										<label class="col-3 required">發送類型</label>
+										<div class="col-9">
+											<div class="clearfix">
+												<select name="send_type" id="send_type">
+													<option value="">請選擇</option>
+													<?php foreach ($send_type_label as $key => $value): ?>
+													<option value="<?= $key; ?>"><?= $value; ?></option>
+													<?php endforeach ?>
+												</select>
+											</div>
+										</div>
+									</div>
+									<div id="select_member_area" class="form-group hidden">
+										<label class="col-3 required" for="form-field-1-1">選擇會員</label>
+										<div class="col-xs-12 col-sm-10 padding_top-7">
+											<div class="clearfix">
+												<a href="<?= $member_select_url; ?>" class="btn btn-primary iframe-box" data-box-width="1200">選擇會員</a>
+												<div id="select_member_list"></div>
+											</div>
+										</div>
+									</div>
+									<div class="form-group row">
+										<label class="col-3 required">發送時間</label>
+										<div class="col-9">
+											<div class="clearfix">
+												<div class="input-group col-xs-7 col-sm-3 col-md-3 col-lg-2">
+													<input type="text" name="send_time" id="send_time" class="form-control" autocomplete="off">
+													<span class="input-group-addon">
+														<i class="fa fa-calendar bigger-110"></i>
+													</span>
+												</div>
+											</div>
+										</div>
+									</div>
+									<div class="form-group row">
+										<label class="col-3 required">電子郵件標題</label>
+										<div class="col-9">
+											<div class="clearfix">
+												<input type="text" name="email_subject" class="form-control" />
+											</div>
+										</div>
+									</div>
+									<?php if ($common_reply_email_list): // 常用電子郵件回覆內容不為空才顯示 ?>
+									<div class="form-group row">
+										<label class="col-3">電子郵件常用回覆</label>
+										<div class="col-9">
+											<div class="clearfix">
+												<select id="common_reply_email_sel" class="form-control chosen-select" data-placeholder="請選擇">
+													<option value="">請選擇</option>
+													<?php foreach ($common_reply_email_list as $key => $value): ?>
+													<option value="<?= $value['id']; ?>"><?= $value['topic']; ?></option>
+													<?php endforeach ?>
+												</select>
+											</div>
+										</div>
+									</div>
+									<?php endif ?>
+									<div class="form-group row">
+										<label class="col-3 required">電子郵件內容</label>
+										<div class="col-9">
+											<div class="clearfix">
+												<textarea class="ce1 form-control" id="email_content" name="email_content" rows="16"></textarea>
+												<?php if ($mail_label): ?>
+												<div style="margin-top: 10px;">
+													<?php foreach ($mail_label as $key => $value): ?>
+													<span class="label label-inline label-lg label-white middle" style="cursor: pointer;" data-val="<?= $key; ?>" onclick="writeLabelBytextarea($(this).data('val'),'email_content','plugin');">
+														<?= $value; ?>
+													</span>
+													<?php endforeach ?>
+												</div>
+												<?php endif ?>
+											</div>
+										</div>
+									</div>
+									<div class="form-group">
+				                      	<label class="col-3" for="form-field-1-1">是否傳送簡訊</label>
+				                      	<div class="col-9">
+				                      		<div class="clearfix">
+					                      		<div class="col-xs-3">
+													<label>
+														<input name="sms_send_status" id="sms_send_status" class="ace ace-switch ace-switch-3" type="checkbox" value="1">
+														<span class="lbl"></span>
+													</label>
+												</div>
+					                    	</div>
+				                      	</div>
+				                    </div>
+				                    <div id="sms_area" class="hidden">
+					                    <?php if ($common_reply_sms_list): // 常用簡訊回覆內容不為空才顯示 ?>
+										<div class="form-group">
+											<label class="col-3">簡訊常用回覆</label>
+											<div class="col-9">
+												<div class="clearfix">
+													<select id="common_reply_sms_sel" class="form-control chosen-select" data-placeholder="請選擇">
+														<option value="">請選擇</option>
+														<?php foreach ($common_reply_sms_list as $key => $value): ?>
+														<option value="<?= $value['id']; ?>"><?= $value['topic']; ?></option>
+														<?php endforeach ?>
+													</select>
+												</div>
+											</div>
+										</div>
+										<?php endif ?>
+					                    <div class="form-group">
+											<label class="col-3 required" for="form-field-1-1">簡訊內容</label>
+											<div class="col-9">
+												<div class="clearfix">
+													<textarea class="form-control" name="sms_content" id="sms_content" rows="5"></textarea>
+													<?php if ($sms_label): ?>
+													<div style="margin-top: 10px;">
+														<?php foreach ($sms_label as $key => $value): ?>
+														<span class="label label-inline label-lg label-white middle" style="cursor: pointer;" data-val="<?= $key; ?>" onclick="writeLabelBytextarea($(this).data('val'),'sms_content','general');">
+															<?= $value; ?>
+														</span>
+														<?php endforeach ?>
+													</div>
+													<?php endif ?>
+												</div>
+											</div>
+										</div>
+									</div>
+				                    <div class="form-group row">
+				                      	<label class="col-3">啟用狀態</label>
+				                      	<div class="col-9">
+				                      		<div class="clearfix">
+						                      	<div class="col-xs-3">
+													<label>
+														<input name="status" class="ace ace-switch ace-switch-3" type="checkbox" value="1" checked>
+														<span class="lbl"></span>
+													</label>
+												</div>
+					                    	</div>
+				                      	</div>
+				                    </div>
+									<div class="clearfix form-actions">
+										<div class="col-md-offset-2 col-md-9">
+											<button class="btn btn-info" type="submit" id="send">
+												<i class="ace-icon fa fa-check bigger-110"></i>
+												送出
+											</button>
+											<button class="btn" type="reset">
+												<i class="ace-icon fa fa-undo bigger-110"></i>
+												重設
+											</button>
+										</div>
+									</div>
+								</form><!-- /form -->
+							</div><!-- /.col -->
+						</div><!-- /.row -->
+					</div><!-- /.page-content -->
+				</div><!-- /.main-content-inner -->
+			</div><!-- /.main-content -->
+
+			<a href="#" id="btn-scroll-up" class="btn-scroll-up btn btn-sm btn-inverse">
+				<i class="ace-icon fa fa-angle-double-up icon-only bigger-110"></i>
+			</a>
+		</div><!-- /.main-container -->
+		<?php $this->load->view($_footer);?>
+		<!-- basic scripts -->
+		<!-- 日期時間選擇器JS -->
+		<script src="/assets/js/ace_backstage/date-time/bootstrap-datetimepicker.js"></script>
+		<!-- 下拉選單可搜尋JS -->
+		<script src="/assets/js/ace_backstage/chosen.jquery.js"></script>
+		<!-- 文字編輯器 -->
+		<script src="/plugin/ce1/ce1.js"></script>
+		<script>
+			$(function() {
+				// 日期時間選擇器
+				if(!ace.vars['old_ie']) $('#send_time').datetimepicker({
+				 	format: 'YYYY/MM/DD HH:mm:ss',		// 日期時間格式
+				 	minDate: new Date(),
+				 	icons: {							// 按鈕樣式
+						time: 'fa fa-clock-o',
+						date: 'fa fa-calendar',
+						up: 'fa fa-chevron-up',
+						down: 'fa fa-chevron-down',
+						previous: 'fa fa-chevron-left',
+						next: 'fa fa-chevron-right',
+						today: 'fa fa-arrows ',
+						clear: 'fa fa-trash',
+						close: 'fa fa-times'
+				 	}
+				})
+				// 點擊圖標時顯示選擇器
+				.next().on(ace.click_event, function(){
+					$(this).prev().focus();
+				});
+
+				// 下拉選單可搜尋
+				if(!ace.vars['touch']) {
+					$('.chosen-select').chosen({allow_single_deselect:true});
+					//resize the chosen on window resize
+
+					$(window)
+					.off('resize.chosen')
+					.on('resize.chosen', function() {
+						$('.chosen-select').each(function() {
+							 var $this = $(this);
+							 $this.next().css({'width': $this.parent().width()});
+						})
+					}).trigger('resize.chosen');
+					//resize chosen on sidebar collapse/expand
+					$(document).on('settings.ace.chosen', function(e, event_name, event_val) {
+						if(event_name != 'sidebar_collapsed') return;
+						$('.chosen-select').each(function() {
+							 var $this = $(this);
+							 $this.next().css({'width': $this.parent().width()});
+						})
+					});
+				}
+
+				// 選擇常用回覆
+				$('#common_reply_email_sel, #common_reply_sms_sel').change(function() {
+					var this_id = $(this).attr('id');
+					var csrf_test_name = $('.csrf_test_name').val();
+
+					$.post('/ajax/ajax_cms/ajax_get_message_common_reply', {id: $(this).val(), 'csrf_test_name':csrf_test_name}, function(res) {
+
+						if(this_id == 'common_reply_email_sel') {
+							editorInsertValue($('#email_content'),res['content'],'html');
+						} else {
+							$('#sms_content').text(res['content']);
+						}
+
+						$('.csrf_test_name').val(res['csrf_data']['hash']);
+					},'json').fail(function(res){console.log(res);});
+				});
+
+				// 開啟簡訊傳送狀態時顯示簡訊內容
+				$('#sms_send_status').click(function() {
+					$('#sms_area').toggleClass('hidden');
+
+					// 判斷簡訊區域是否顯示，顯示的話就將簡訊常用回覆寬度自動化
+					if($("#sms_area").is(":visible")){
+						var field = 'common_reply_sms_sel';
+						$field = $('#' + field);
+						var $chosen_container = $( '#' + field + '_chosen' );
+						if( $chosen_container && $chosen_container.width() === 0 ){
+						    $chosen_container.css( 'width', '100%' );
+						}
+
+						$field.trigger( 'chosen:updated' );
+					}
+				});
+
+				// 根據傳送類型
+				$('#send_type').change(function() {
+					if($(this).val() == 'custom_member') {
+						$('#select_member_area').removeClass('hidden');
+					} else {
+						$('#select_member_area').addClass('hidden');
+						$('#select_member_list').empty();
+					}
+				});
+
+			   	// 表單驗證
+				$('#validation-form').validate({
+			  		errorElement: 'div',
+					errorClass: 'help-block',
+					focusInvalid: true,
+					ignore: '',
+					rules: {
+						message_name: {
+							required: true
+						},
+						send_type: {
+							required: true,
+						},
+						send_time: {
+							required: true,
+						},
+						email_subject: {
+							required: true
+						},
+						email_content: {
+							required: function() {
+	                         	ce1.instances.email_content.updateElement();
+	                        }
+						},
+						sms_content: {
+							required: function() {
+								if($('#sms_send_status').prop('checked')) {
+	                         		return true;
+								} else {
+									return false;
+								}
+	                        }
+						}
+					},
+
+					highlight: function (e) {
+						$(e).closest('.form-group').removeClass('has-info').addClass('has-error');
+					},
+
+					success: function (e) {
+						$(e).closest('.form-group').removeClass('has-error');//.addClass('has-info');
+						$(e).remove();
+					},
+
+					errorPlacement: function (error, element) {
+						var elementName = element.attr("name");
+		                var lastInGroup = $.map(this.groups, function(fields, name) {
+		                    var fieldsArr;
+		                    if (fields.indexOf(elementName) >= 0) {
+		                        fieldsArr = fields.split(" ");
+		                        return fieldsArr[fieldsArr.length - 1];
+		                    } else {
+		                        return null;
+		                    }
+		                })[0];
+
+						if(element.is('input[type=checkbox]') || element.is('input[type=radio]')) {
+							var controls = element.closest('div[class*="col-"]');
+							if(controls.find(':checkbox,:radio').length > 1) controls.append(error);
+							else error.insertAfter(element.nextAll('.lbl:eq(0)').eq(0));
+						}
+						else if(element.is('.select2')) {
+							error.insertAfter(element.siblings('[class*="select2-container"]:eq(0)'));
+						}
+						else if(element.is('.chosen-select')) {
+							error.insertAfter(element.siblings('[class*="chosen-container"]:eq(0)'));
+						}
+						else if (lastInGroup == 'address') {
+		                    if(elementName == 'zip_code' || elementName == 'city_name' || elementName == 'area_name' || elementName == 'address') {
+		                        error.insertAfter($('#address'));
+		                    } else {
+		                        error.insertAfter(element);
+		                    }
+		                }
+						else error.insertAfter(element.parent());
+					},
+				    submitHandler: function (form)
+				    {
+			          	if($('#send_type').val() == 'custom_member' && $('#select_member_list').html() == '') {
+				    		alert_custom('請先選擇會員');
+				    	} else {
+				    		$('#send').attr('disabled', 'disabled');
+			          		form.submit();
+				    	}
+				    }
+			  	});
+			});
+
+			// 移除會員
+			function remove_member(member_id){
+				$('#member_'+member_id).remove();
+			}
+		</script>
+	</body>
+</html>

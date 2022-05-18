@@ -1,0 +1,573 @@
+<?php $this->load->view($_header);?>
+
+<body class="no-skin">
+    <div class="main-container" id="main-container">
+        <div class="main-content">
+            <div class="main-content-inner">
+                <div class="page-content">
+                    <!-- #頁面標頭 -->
+                    <div class="page-header">
+                        <h1 class="clearfix">
+                            <span>
+                                <?= $own_pages_title; ?></span>
+                        </h1>
+                    </div>
+                    <!-- /頁面標頭 -->
+                    <div class="row">
+                        <div class="col-xs-12">
+                            <!-- 頁面內容 -->
+                            <form action="<?= $check_pages_url; ?>" method="POST" enctype="multipart/form-data" class="form-horizontal" role="form" id="validation-form">
+                                <?php $this->load->view($_csrf);?>
+                                <input type="hidden" name="id" id="id" value="<?= $form_list['id']; ?>" />
+                                <input type="hidden" name="product_id" id="product_id" value="<?= $form_list['product_id']; ?>" />
+                                <input type="hidden" name="old_sort" id="old_sort" value="<?= $form_list['sort_id']; ?>" />
+                                <!-- #form -->
+                                <div class="form-group row">
+                                    <label class="col-3">附件名稱</label>
+                                    <div class="col-9">
+                                        <div class="clearfix">
+                                            <input type="text" name="name" id="name" value="<?= $form_list['name']; ?>" class="form-control" />
+                                            <!-- <p class="blue">未輸入檔案名稱時，將以上傳檔案名稱為主</p> -->
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group row required">
+                                    <label class="col-3">連結</label>
+                                    <div class="col-9">
+                                        <div class="clearfix">
+                                            <input type="text" name="file_url" value="<?= $form_list['file_url']; ?>" class="form-control"  />
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="form-group row">
+                                    <label class="col-3">欄位1</label>
+                                    <div class="col-9">
+                                        <div class="clearfix">
+                                            <input type="text" name="col1" class="form-control" value="<?= $form_list['col1']; ?>"/>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-3">欄位2</label>
+                                    <div class="col-9">
+                                        <div class="clearfix">
+                                            <input type="text" name="col2" class="form-control" value="<?= $form_list['col2']; ?>"/>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-3">欄位3</label>
+                                    <div class="col-9">
+                                        <div class="clearfix">
+                                            <input type="text" name="col3" class="form-control" value="<?= $form_list['col3']; ?>"/>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-3">欄位4</label>
+                                    <div class="col-9">
+                                        <div class="clearfix">
+                                            <input type="text" name="col4" class="form-control" value="<?= $form_list['col4']; ?>"/>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-3">欄位5</label>
+                                    <div class="col-9">
+                                        <div class="clearfix">
+                                            <input type="text" name="col5" class="form-control" value="<?= $form_list['col5']; ?>"/>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-3">欄位6</label>
+                                    <div class="col-9">
+                                        <div class="clearfix">
+                                            <input type="text" name="col6" class="form-control" value="<?= $form_list['col6']; ?>"/>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-3">欄位7</label>
+                                    <div class="col-9">
+                                        <div class="clearfix">
+                                            <input type="text" name="col7" class="form-control" value="<?= $form_list['col7']; ?>"/>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-3">欄位8</label>
+                                    <div class="col-9">
+                                        <div class="clearfix">
+                                            <input type="text" name="col8" class="form-control" value="<?= $form_list['col8']; ?>"/>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-3">欄位9</label>
+                                    <div class="col-9">
+                                        <div class="clearfix">
+                                            <input type="text" name="col9" class="form-control" value="<?= $form_list['col9']; ?>"/>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-3">欄位10</label>
+                                    <div class="col-9">
+                                        <div class="clearfix">
+                                            <input type="text" name="col10" class="form-control" value="<?= $form_list['col1']; ?>/>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-3">欄位11</label>
+                                    <div class="col-9">
+                                        <div class="clearfix">
+                                            <input type="text" name="col11" class="form-control" value="<?= $form_list['col1']; ?>/>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-3">欄位12</label>
+                                    <div class="col-9">
+                                        <div class="clearfix">
+                                            <input type="text" name="col12" class="form-control" value="<?= $form_list['col1']; ?>/>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-3">欄位13</label>
+                                    <div class="col-9">
+                                        <div class="clearfix">
+                                            <input type="text" name="col13" class="form-control" value="<?= $form_list['col1']; ?>/>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-3">欄位14</label>
+                                    <div class="col-9">
+                                        <div class="clearfix">
+                                            <input type="text" name="col14" class="form-control" value="<?= $form_list['col1']; ?>/>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-3">欄位15</label>
+                                    <div class="col-9">
+                                        <div class="clearfix">
+                                            <input type="text" name="col15" class="form-control" value="<?= $form_list['col1']; ?>/>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-3">欄位16</label>
+                                    <div class="col-9">
+                                        <div class="clearfix">
+                                            <input type="text" name="col16" class="form-control" value="<?= $form_list['col1']; ?>/>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-3">欄位17</label>
+                                    <div class="col-9">
+                                        <div class="clearfix">
+                                            <input type="text" name="col17" class="form-control" value="<?= $form_list['col1']; ?>/>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-3">欄位18</label>
+                                    <div class="col-9">
+                                        <div class="clearfix">
+                                            <input type="text" name="col18" class="form-control" value="<?= $form_list['col1']; ?>/>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-3">欄位19</label>
+                                    <div class="col-9">
+                                        <div class="clearfix">
+                                            <input type="text" name="col19" class="form-control" value="<?= $form_list['col1']; ?>/>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-3">欄位20</label>
+                                    <div class="col-9">
+                                        <div class="clearfix">
+                                            <input type="text" name="col20" class="form-control" value="<?= $form_list['col20']; ?>/>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-3">欄位21</label>
+                                    <div class="col-9">
+                                        <div class="clearfix">
+                                            <input type="text" name="col21" class="form-control" value="<?= $form_list['col21']; ?>"/>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-3">欄位22</label>
+                                    <div class="col-9">
+                                        <div class="clearfix">
+                                            <input type="text" name="col22" class="form-control" value="<?= $form_list['col22']; ?>"/>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-3">欄位23</label>
+                                    <div class="col-9">
+                                        <div class="clearfix">
+                                            <input type="text" name="col23" class="form-control" value="<?= $form_list['col23']; ?>"/>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-3">欄位24</label>
+                                    <div class="col-9">
+                                        <div class="clearfix">
+                                            <input type="text" name="col24" class="form-control" value="<?= $form_list['col24']; ?>"/>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-3">欄位25</label>
+                                    <div class="col-9">
+                                        <div class="clearfix">
+                                            <input type="text" name="col25" class="form-control" value="<?= $form_list['col25']; ?>"/>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-3">欄位26</label>
+                                    <div class="col-9">
+                                        <div class="clearfix">
+                                            <input type="text" name="col26" class="form-control" value="<?= $form_list['col26']; ?>"/>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-3">欄位27</label>
+                                    <div class="col-9">
+                                        <div class="clearfix">
+                                            <input type="text" name="col27" class="form-control" value="<?= $form_list['col27']; ?>"/>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-3">欄位28</label>
+                                    <div class="col-9">
+                                        <div class="clearfix">
+                                            <input type="text" name="col28" class="form-control" value="<?= $form_list['col28']; ?>"/>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-3">欄位29</label>
+                                    <div class="col-9">
+                                        <div class="clearfix">
+                                            <input type="text" name="col29" class="form-control" value="<?= $form_list['col29']; ?>"/>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-3">欄位30</label>
+                                    <div class="col-9">
+                                        <div class="clearfix">
+                                            <input type="text" name="col30" class="form-control" value="<?= $form_list['col30']; ?>"/>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-3">欄位31</label>
+                                    <div class="col-9">
+                                        <div class="clearfix">
+                                            <input type="text" name="col31" class="form-control" value="<?= $form_list['col31']; ?>"/>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-3">欄位32</label>
+                                    <div class="col-9">
+                                        <div class="clearfix">
+                                            <input type="text" name="col32" class="form-control" value="<?= $form_list['col32']; ?>"/>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-3">欄位33</label>
+                                    <div class="col-9">
+                                        <div class="clearfix">
+                                            <input type="text" name="col33" class="form-control" value="<?= $form_list['col33']; ?>"/>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-3">欄位34</label>
+                                    <div class="col-9">
+                                        <div class="clearfix">
+                                            <input type="text" name="col34" class="form-control" value="<?= $form_list['col34']; ?>"/>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-3">欄位35</label>
+                                    <div class="col-9">
+                                        <div class="clearfix">
+                                            <input type="text" name="col35" class="form-control" value="<?= $form_list['col35']; ?>"/>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-3">欄位36</label>
+                                    <div class="col-9">
+                                        <div class="clearfix">
+                                            <input type="text" name="col36" class="form-control" value="<?= $form_list['col36']; ?>"/>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-3">欄位37</label>
+                                    <div class="col-9">
+                                        <div class="clearfix">
+                                            <input type="text" name="col37" class="form-control" value="<?= $form_list['col37']; ?>"/>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-3">欄位38</label>
+                                    <div class="col-9">
+                                        <div class="clearfix">
+                                            <input type="text" name="col38" class="form-control" value="<?= $form_list['col38']; ?>"/>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-3">欄位39</label>
+                                    <div class="col-9">
+                                        <div class="clearfix">
+                                            <input type="text" name="col39" class="form-control" value="<?= $form_list['col39']; ?>"/>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-3">欄位40</label>
+                                    <div class="col-9">
+                                        <div class="clearfix">
+                                            <input type="text" name="col40" class="form-control" value="<?= $form_list['col40']; ?>"/>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-3">欄位41</label>
+                                    <div class="col-9">
+                                        <div class="clearfix">
+                                            <input type="text" name="col41" class="form-control" value="<?= $form_list['col41']; ?>"/>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-3">欄位42</label>
+                                    <div class="col-9">
+                                        <div class="clearfix">
+                                            <input type="text" name="col42" class="form-control" value="<?= $form_list['col42']; ?>"/>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-3">欄位43</label>
+                                    <div class="col-9">
+                                        <div class="clearfix">
+                                            <input type="text" name="col43" class="form-control" value="<?= $form_list['col43']; ?>"/>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-3">欄位44</label>
+                                    <div class="col-9">
+                                        <div class="clearfix">
+                                            <input type="text" name="col44" class="form-control" value="<?= $form_list['col44']; ?>"/>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-3">欄位45</label>
+                                    <div class="col-9">
+                                        <div class="clearfix">
+                                            <input type="text" name="col45" class="form-control" value="<?= $form_list['col45']; ?>"/>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-3">欄位46</label>
+                                    <div class="col-9">
+                                        <div class="clearfix">
+                                            <input type="text" name="col46" class="form-control" value="<?= $form_list['col46']; ?>"/>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-3">欄位47</label>
+                                    <div class="col-9">
+                                        <div class="clearfix">
+                                            <input type="text" name="col47" class="form-control" value="<?= $form_list['col47']; ?>"/>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-3">欄位48</label>
+                                    <div class="col-9">
+                                        <div class="clearfix">
+                                            <input type="text" name="col48" class="form-control" value="<?= $form_list['col48']; ?>"/>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-3">欄位49</label>
+                                    <div class="col-9">
+                                        <div class="clearfix">
+                                            <input type="text" name="col49" class="form-control" value="<?= $form_list['col49']; ?>"/>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-3">欄位50</label>
+                                    <div class="col-9">
+                                        <div class="clearfix">
+                                            <input type="text" name="col50" class="form-control" value="<?= $form_list['col50']; ?>"/>
+                                        </div>
+                                    </div>
+                                </div>
+                                <hr>
+                                <!-- 									<div class="form-group row">
+										<label class="col-3">上傳檔案</label>
+										<div class="col-9">
+											<div class="clearfix">
+												<input type="file" name="files" class="uploads_file" />
+												<?php if($form_list['files'] != "") : ?>
+												<a href="<?= $form_list['files']; ?>" target="_blank">檔案</a>
+												<?php endif; ?>
+											</div>
+										</div>
+									</div> -->
+                                <div class="form-group row">
+                                    <label class="col-3">順序</label>
+                                    <div class="col-9">
+                                        <div class="clearfix">
+                                            <div class="radio-inline">
+                                                <label>
+                                                    <input type="radio" name="sort" value="1" class="ace">
+                                                    <span class="lbl"> 第一筆</span>
+                                                </label>
+                                            </div>
+                                            <div class="radio-inline">
+                                                <label>
+                                                    <input type="radio" name="sort" value="2" class="ace">
+                                                    <span class="lbl"> 最後一筆</span>
+                                                </label>
+                                            </div>
+                                            <div class="radio-inline">
+                                                <label>
+                                                    <input type="radio" name="sort" id="sort_custom" value="3" class="ace" checked>
+                                                    <span class="lbl"> 自訂</span>
+                                                </label>
+                                            </div>
+                                            <input type="text" size="3" name="sort_value" id="sort_value" value="<?= $form_list['sort_id']; ?>" onfocus="document.getElementById('sort_custom').checked=true;" onfocus="document.getElementById('sort_custom').checked=true;">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-3">啟用狀態</label>
+                                    <div class="col-9">
+                                        <div class="clearfix">
+                                            <div class="col-xs-3">
+                                                <label>
+                                                    <input name="status" class="ace ace-switch ace-switch-3" type="checkbox" value="1" <?php if($form_list['status']=="1" ) { echo "checked" ; } ?>>
+                                                    <span class="lbl"></span>
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="clearfix form-actions">
+                                    <div class="col-md-offset-2 col-md-9">
+                                        <button class="btn btn-info" type="submit" id="send">
+                                            <i class="ace-icon fa fa-check bigger-110"></i>
+                                            送出
+                                        </button>
+                                        <button class="btn" type="reset">
+                                            <i class="ace-icon fa fa-undo bigger-110"></i>
+                                            重設
+                                        </button>
+                                    </div>
+                                </div>
+                            </form><!-- /form -->
+                        </div><!-- /.col -->
+                    </div><!-- /.row -->
+                </div><!-- /.page-content -->
+            </div><!-- /.main-content-inner -->
+        </div><!-- /.main-content -->
+        <a href="#" id="btn-scroll-up" class="btn-scroll-up btn btn-sm btn-inverse">
+            <i class="ace-icon fa fa-angle-double-up icon-only bigger-110"></i>
+        </a>
+    </div><!-- /.main-container -->
+    <?php $this->load->view($_footer);?>
+    <!-- basic scripts -->
+    <!-- 上傳套件 -->
+    <script src="/assets/js/ace_backstage/ace/elements.fileinput.js"></script>
+    <script>
+    $(function() {
+        $('.uploads_file').ace_file_input({ //創建上傳區域
+            no_file: '沒有檔案 ...',
+            btn_choose: '選擇檔案',
+            btn_change: '選擇檔案',
+            droppable: false,
+            onchange: null,
+            thumbnail: false //| true | large
+        });
+
+        // 表單驗證
+        $('#validation-form').validate({
+            errorElement: 'div',
+            errorClass: 'help-block',
+            focusInvalid: false,
+            ignore: '',
+            rules: {
+                sort_value: {
+                    required: true,
+                    digits: true
+                }
+            },
+
+            highlight: function(e) {
+                $(e).closest('.form-group').removeClass('has-info').addClass('has-error');
+            },
+
+            success: function(e) {
+                $(e).closest('.form-group').removeClass('has-error'); //.addClass('has-info');
+                $(e).remove();
+            },
+
+            errorPlacement: function(error, element) {
+                if (element.is('input[type=checkbox]') || element.is('input[type=radio]')) {
+                    var controls = element.closest('div[class*="col-"]');
+                    if (controls.find(':checkbox,:radio').length > 1) controls.append(error);
+                    else error.insertAfter(element.nextAll('.lbl:eq(0)').eq(0));
+                } else if (element.is('.select2')) {
+                    error.insertAfter(element.siblings('[class*="select2-container"]:eq(0)'));
+                } else if (element.is('.chosen-select')) {
+                    error.insertAfter(element.siblings('[class*="chosen-container"]:eq(0)'));
+                } else error.insertAfter(element.parent());
+            },
+            submitHandler: function(form) {
+                $('#send').attr('disabled', 'disabled');
+                form.submit();
+            }
+        });
+    });
+    </script>
+</body>
+
+</html>

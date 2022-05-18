@@ -1,0 +1,665 @@
+<?php $this->load->view($_header);?>
+<!-- ------------------------------------------------------------------------ -->
+<article>
+    <?php $this->load->view($_aside);?>
+    <main class="page-wrapper">
+        <section>
+            <header>
+                <h1>地圖</h1>
+            </header>
+            <p>正式使用時須設定成客戶申請的 API KEY，測試時均使用 AIzaSyAWbft7akiyJB-HgyND1VZH1_SehvHILSQ。</p>
+            <ul>
+                <li><a href="#">application/helpers/common_helper.php</a> function muki_get_coordinates() 置入 $url.="&key=AIzaSyAWbft7akiyJB-HgyND1VZH1_SehvHILSQ";</li>
+                <li>使用的資料欄位須包含 地址(address)、經度(longitude)、latitude(緯度)。</li>
+            </ul>
+            <p><a href="/mobile/" target="_blank" class="btn btn-info">APP DEMO</a>&nbsp;<a href="/website/map" target="_blank" class="btn btn-info">Website DEMO</a></p>
+            <p><a href="http://ivendor.muki001.com/website/map" target="_blank" class="btn btn-info">Website 案例 (ivendor)</a></p>
+            <hr>
+            <table>
+                <theade>
+                    <tr>
+                        <th>參數名稱</th>
+                        <th>說明</th>
+                    </tr>
+                </theade>
+                <tbody>
+                    <tr>
+                        <td>coordinate_data</td>
+                        <td>座標資料</td>
+                    </tr>
+                    <tr>
+                        <td>$mapGoogle</td>
+                        <td>地圖物件</td>
+                    </tr>
+                    <tr>
+                        <td>$markerCluster</td>
+                        <td>座標叢集物件</td>
+                    </tr>
+                    <tr>
+                        <td>is_init</td>
+                        <td>是否完成初始化</td>
+                    </tr>
+                </tbody>
+            </table>
+            <hr>
+            <table>
+                <theade>
+                    <tr>
+                        <th>畫面元件名稱</th>
+                        <th>說明</th>
+                    </tr>
+                </theade>
+                <tbody>
+                    <tr>
+                        <td>.map-favorite</td>
+                        <td>收藏 DOM 樣式</td>
+                    </tr>
+                    <tr>
+                        <td>.map-gps</td>
+                        <td>重新定位 DOM 樣式</td>
+                    </tr>
+                    <tr>
+                        <td>.map-plus</td>
+                        <td>地圖放大 DOM 樣式</td>
+                    </tr>
+                    <tr>
+                        <td>.map-less</td>
+                        <td>地圖縮小 DOM 樣式</td>
+                    </tr>
+                    <tr>
+                        <td>.map-search-input</td>
+                        <td>搜尋關鍵字輸入框的 DOM 樣式</td>
+                    </tr>
+                    <tr>
+                        <td>.map-btn-close</td>
+                        <td>清除搜尋結果的 DOM 樣式</td>
+                    </tr>
+                    <tr>
+                        <td>.map-btn-search</td>
+                        <td>送出搜尋結果的 DOM 樣式</td>
+                    </tr>
+                    <tr>
+                        <td>.map-info-none</td>
+                        <td>查無搜尋結果的 DOM 樣式</td>
+                    </tr>
+                    <tr>
+                        <td>.map-info-list</td>
+                        <td>資料清單的 DOM 樣式</td>
+                    </tr>
+                    <tr>
+                        <td>.map-info-txt</td>
+                        <td>單筆資料的 DOM 樣式</td>
+                    </tr>
+                    <tr>
+                        <td>.map-info-add</td>
+                        <td>開啟地圖的 DOM 樣式</td>
+                    </tr>
+                    <tr>
+                        <td>.item-favorite</td>
+                        <td>收藏單筆資料的 DOM 樣式</td>
+                    </tr>
+                    <tr>
+                        <td>.map-btn-item</td>
+                        <td>切換分類的 DOM 樣式</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+<hr>
+        <section>
+
+<h2>SQL Code:</h2>
+<pre><code>
+    CREATE TABLE `coordinate_category` (
+     `id` int(11) NOT NULL AUTO_INCREMENT,
+     `category_name` varchar(100) NOT NULL COMMENT '分類名稱',
+     `sort_id` mediumint(9) NOT NULL COMMENT '順序',
+     `status` tinyint(1) NOT NULL COMMENT '狀態 0:隱藏  1:顯示',
+     `modifier` varchar(100) NOT NULL COMMENT '編輯者',
+     `create_time` datetime NOT NULL COMMENT '建立時間',
+     `modify_time` datetime NOT NULL COMMENT '編輯時間',
+     PRIMARY KEY (`id`) USING BTREE
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 ROW_FORMAT=COMPACT COMMENT='座標分類資料表';
+
+    CREATE TABLE `coordinate_list` (
+     `id` int(11) NOT NULL AUTO_INCREMENT,
+     `category_id` int(11) NOT NULL COMMENT '分類ID',
+     `topic` varchar(100) NOT NULL COMMENT '標題',
+     `content` text NOT NULL COMMENT '內容',
+     `description` text NOT NULL COMMENT '描述',
+     `zip_code` varchar(200) NOT NULL COMMENT '區碼',
+     `city_name` varchar(200) NOT NULL COMMENT '縣市',
+     `area_name` varchar(200) NOT NULL COMMENT '地區',
+     `address` varchar(200) NOT NULL COMMENT '地址',
+     `latitude` double NOT NULL COMMENT '緯度',
+     `longitude` double NOT NULL COMMENT '經度',
+     `sort_id` mediumint(9) NOT NULL COMMENT '順序',
+     `status` tinyint(4) NOT NULL COMMENT '狀態:0隱藏1:顯示',
+     `modifier` varchar(100) NOT NULL COMMENT '編輯者',
+     `create_time` datetime NOT NULL COMMENT '建立時間',
+     `modify_time` datetime NOT NULL COMMENT '編輯時間',
+     PRIMARY KEY (`id`) USING BTREE,
+     KEY `category_id` (`category_id`) USING BTREE,
+     CONSTRAINT `coordinate_list_ibfk_1` FOREIGN KEY (`category_id`) REFERENCES `coordinate_category` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 ROW_FORMAT=COMPACT COMMENT='座標資料表';
+</code></pre>
+
+<pre><code>
+$(function() {
+    get_marker_data(0); // < 頁面要先執行這個產生地圖
+});
+</code></pre>
+
+<pre><code>
+var coordinate_data = JSON.parse('&lt;?= $coordinate_json; ?&gt;');
+var $mapGoogle = new Object();
+var $markerCluster = new Object();
+var is_init = false;
+/**
+ * 取得座標資料
+ * @param  Boolean is_favorite 資料選取對象是否為收藏資料
+ * @return
+ */
+function get_marker_data(is_favorite){
+    /**
+     * 設定座標資料
+     * @param JSON center_data 中心點座標資料
+     */
+    function set_marker_data(center_data){
+        /**
+         * 定義地圖元件渲染完成後的事件
+         */
+        function set_event(){
+            /**
+             * 重新定位
+             */
+            $('.map-gps').unbind().on('click', function(){
+                _get_location(function(res_data){
+                    $mapGoogle.setCenter({ lat: res_data['latitude'], lng: res_data['longitude'] }, 1);
+                    set_marker_data(res_data);
+                });
+            });
+            /**
+             * 地圖放大
+             */
+            $('.map-plus').unbind().on('click', function(){
+                var zoom = $mapGoogle.getZoom();
+                zoom++;
+                $mapGoogle.setZoom(zoom);
+            });
+            /**
+             * 地圖縮小
+             */
+            $('.map-less').unbind().on('click', function(){
+                var zoom = $mapGoogle.getZoom();
+                zoom--;
+                $mapGoogle.setZoom(zoom);
+            });
+            /**
+             * 列表收藏按鈕
+             */
+            $('.item-favorite').unbind().on('click', function(){
+                //改變收藏狀態
+                $(this).toggleClass('active');
+                //收藏對象ID
+                var favorite_id = $(this).parents('.map-info-txt').data('id');
+                //新的收藏狀態
+                var is_favorite = $(this).hasClass('active')?1:0;
+                //異動資料
+                for(var key in coordinate_data) {
+                    if(coordinate_data[key]['id'] == favorite_id){
+                        coordinate_data[key]['is_favorite'] = is_favorite;
+                    }
+                }
+                //頁面目前是否只顯示收藏
+                var is_only_favorite = $('.map-favorite').hasClass('active')?1:0;
+                //重新設定資料
+                get_marker_data(is_only_favorite);
+                //異動收藏資料
+                $.post('/ajax/ajax_common/ajax_favorite', {
+                    'favorite_type': 'map',
+                    'favorite_id': favorite_id,
+                    'is_favorite': is_favorite,
+                });
+            });
+            /**
+             * 開啟地圖按鈕
+             */
+            $('.map-info-add').unbind().on('click', function(){
+                var latitude = $(this).data('lat');
+                var longitude = $(this).data('lng');
+                _open_map(latitude, longitude);
+            });
+        }
+        /**
+         * 以距離排序
+         * @param  JSON data 座標資料
+         * @return JSON data 排序過後的資料
+         */
+        function sort_distance(data){
+            data = data.sort(function (a, b) {
+                return a.distance &gt; b.distance ? 1 : -1;
+            });
+            return data;
+        }
+        /**
+         * 取得兩點距離
+         * @param  Float lat1 起始點緯度
+         * @param  Float lng1 起始點經度
+         * @param  Float lat2 終點點緯度
+         * @param  Float lng2 起始點緯度
+         * @return Float distance 距離
+         */
+        function get_distance(lat1, lng1, lat2, lng2){
+            function getRad(d){
+                var PI = Math.PI;
+                return d*PI/180.0;
+            }
+
+            var EARTH_RADIUS = 6378137.0;
+            lat1 = parseFloat(lat1);
+            lng1 = parseFloat(lng1);
+            lat2 = parseFloat(lat2);
+            lng2 = parseFloat(lng2);
+
+            var f = getRad((lat1 + lat2)/2);
+            var g = getRad((lat1 - lat2)/2);
+            var l = getRad((lng1 - lng2)/2);
+
+            var sg = Math.sin(g);
+            var sl = Math.sin(l);
+            var sf = Math.sin(f);
+
+            var s,c,w,r,d,h1,h2;
+            var a = EARTH_RADIUS;
+            var fl = 1/298.257;
+
+            sg = sg*sg;
+            sl = sl*sl;
+            sf = sf*sf;
+
+            s = sg*(1-sl) + (1-sf)*sl;
+            c = (1-sg)*(1-sl) + sf*sl;
+
+            w = Math.atan(Math.sqrt(s/c));
+            r = Math.sqrt(s*c)/w;
+            d = 2*w*a;
+            h1 = (3*r -1)/2/c;
+            h2 = (3*r +1)/2/s;
+
+            return d*(1 + fl*(h1*sf*(1-sg) - h2*(1-sf)*sg));
+        }
+        //整理資料
+        var coordinate = new Array();
+        var favorite = new Array();
+        for (var key in coordinate_data) {
+            var info = coordinate_data[key];
+            info['lat'] = coordinate_data[key]['latitude'];
+            info['lng'] = coordinate_data[key]['longitude'];
+            info['title'] = coordinate_data[key]['topic'];
+            //圖示
+            info['icon'] = $mapGoogle._iconPath + 'map.png';
+            //重新計算距離
+            if(typeof center_data !== 'undefined'){
+                info['distance'] = get_distance(center_data['latitude'], center_data['longitude'], info['lat'], info['lng']);
+            }
+            coordinate.push(info);
+            if(coordinate_data[key]['is_favorite'] == 1){
+                favorite.push(info);
+            }
+        }
+        //選擇顯示資料
+        var data = coordinate; //全部資料
+        if(is_favorite == 1){
+            data = favorite; //收藏資料
+        }
+        data = sort_distance(data);
+        //將資料顯示出來
+        var html = '';
+        $mapGoogle.allMarker(1,1);
+        for(var key in data){
+            var value = data[key];
+            html+='&lt;div class="map-info-txt" data-id="'+value['id']+'"&gt;';
+                html+='&lt;h2 class="map-info-title"&gt;&lt;strong&gt;&lt;span class="bg-selected"&gt;&lt;/span&gt;'+value['topic']+'&lt;/strong&gt;&lt;span class=""&gt;&lt;/span&gt;&lt;/h2&gt;';
+                html+='&lt;div class="map-info-tag"&gt;&lt;span&gt;公司資訊&lt;/span&gt;&lt;/div&gt;';
+                html+='&lt;div class="map-info-add" data-lat="'+value['latitude']+'" data-lng="'+value['longitude']+'"&gt;';
+                    html+='&lt;span class="bg-selected"&gt;&lt;/span&gt;'+value['full_address'];
+                html+='&lt;/div&gt;';
+                html+='&lt;a href="javascript:;" class="item-favorite '+(value['is_favorite'] == 1?'active':'')+'"&gt;&lt;i class="fa fa-heart"&gt;&lt;/i&gt;&lt;/a&gt;';
+            html+='&lt;/div&gt;';
+            if(is_favorite == 1){
+                value['icon'] = $mapGoogle._iconPath + 'map_favorite.png';
+            }
+            $mapGoogle.addMarker(value);
+        }
+        if(html != ''){
+            $('.map-page-content').html('&lt;div class="map-info-list"&gt;&lt;div class="map-info-item"&gt;'+html+'&lt;/div&gt;&lt;/div&gt;');
+        }
+        else{
+            $('.map-page-content').html('&lt;div class="map-info-none"&gt;查無搜尋結果&lt;/div&gt;');
+        }
+        if(is_init){
+            $markerCluster.clearMarkers();
+        }
+        is_init = true;
+        $markerCluster = new MarkerClusterer($mapGoogle._main, $mapGoogle._markers, { minimumClusterSize: 1, maxZoom: 13, imagePath: $mapGoogle._iconPath + 'm' });
+        set_event();
+    }
+    //執行
+    if(!is_init){
+        _get_location(function(res_data){
+            $mapGoogle = new GoogleMap();
+            var config = {
+                element: 'map',
+                zoom: 16,
+                minZoom: 1,
+                maxZoom: 30,
+            };
+            $mapGoogle.resetConfig(config);
+            $mapGoogle.create();
+            $mapGoogle.setCenter({ lat: res_data['latitude'], lng: res_data['longitude'] }, 1);
+            //更換圖示路徑
+            $mapGoogle._iconPath = '/assets/images-m/map/';
+            set_marker_data(res_data);
+        });
+    }
+    else{
+        set_marker_data();
+    }
+}
+</code></pre>
+
+        </section>
+        <section>
+<h2>Methods:</h2>
+<pre><code>
+    $mapGoogle = new GoogleMap();
+
+    /**
+     * 重設設定
+     * @param Object config
+     * @return
+     */
+    $mapGoogle.resetConfig(config);
+
+    /**
+     * 更新設定
+     * @param Object config
+     * @return
+     */
+    $mapGoogle.updateConfig(config);
+
+    /**
+     * 重設樣式
+     * @param Object styles
+     * @return
+     */
+    $mapGoogle.resetStyles(styles);
+
+    /**
+     * 清除地圖
+     * @return
+     */
+    $mapGoogle.clear();
+
+    /**
+     * 建立地圖
+     * @return
+     */
+    $mapGoogle.create();
+
+    /**
+     * 計算中心點座標
+     * @return Object center
+     */
+    $mapGoogle.windowCenter();
+
+    /**
+     * 取得地圖大小
+     * @return
+     */
+    $mapGoogle.getZoom();
+
+    /**
+     * 設定地圖大小
+     * @param Integer zoom 地圖大小
+     */
+    $mapGoogle.setZoom(zoom);
+
+    /**
+     * 改變地圖時的事件 (可客製調整複寫)
+     * @return
+     */
+    $mapGoogle.zoomMap();
+
+    /**
+     * 拖動地圖結束時的事件 (可客製調整複寫)
+     * @return
+     */
+    $mapGoogle.dragEndMap();
+
+    /**
+     * 地圖異動時的事件 (可客製調整複寫)
+     * @return
+     */
+    $mapGoogle.changedMap();
+
+    /**
+     * 重設樣式
+     * @param Object coordinate 座標
+     * @param Boolean is_show_center 是否顯示座標，預設為 0
+     * @return
+     */
+    $mapGoogle.setCenter(coordinate, is_show_center);
+
+    /**
+     * 設定座標資訊視窗 (可客製調整複寫)
+     * @param Object obj 座標資料
+     * @return
+     */
+    $mapGoogle.setInfoWindow(obj);
+
+    /**
+     * 開啟座標資訊視窗時的事件 (可客製調整複寫)
+     * @param Object obj 座標資料
+     * @return
+     */
+    $mapGoogle.openInfoWindow(obj);
+
+    /**
+     * 關閉座標資訊視窗時的事件 (可客製調整複寫)
+     * @param Object obj 座標資料
+     * @return
+     */
+    $mapGoogle.closeInfoWindow(obj);
+
+    /**
+     * 在地圖上加入座標
+     * @param Object marker_info 座標資料
+     * @param Integer z_index 座標顯示層級
+     * @return
+     */
+    $mapGoogle.addMarker(marker_info, z_index);
+
+    /**
+     * 點擊座標時的事件 (可客製調整複寫，目前會呼叫座標資訊視窗)
+     * @param Object marker 座標資料
+     * @return
+     */
+    $mapGoogle.clickMarker(marker);
+
+    /**
+     * 顯示單一座標
+     * @param Integer key 索引
+     * @return
+     */
+    $mapGoogle.showMarker(key);
+
+    /**
+     * 隱藏單一座標
+     * @param Integer key 索引
+     * @return
+     */
+    $mapGoogle.hideMarker(key);
+
+    /**
+     * 清除座標
+     * @return
+     */
+    $mapGoogle.clearMarker();
+
+    /**
+     * 所有座標
+     * @param Boolean is_hide 是否隱藏座標
+     * @param Boolean is_clear 是否清除座標
+     * @return
+     */
+    $mapGoogle.allMarker(is_hide, is_clear);
+
+    /**
+     * 在地圖上加入直線
+     * @param Object line_info 兩點座標資料
+     * @return
+     */
+    $mapGoogle.addLine(line_info);
+
+    /**
+     * 點擊直線時的事件 (可客製調整複寫)
+     * @param Object line 座標資料
+     * @return
+     */
+    $mapGoogle.clickLine(line);
+
+    /**
+     * 顯示單一直線
+     * @param Integer key 索引
+     * @return
+     */
+    $mapGoogle.showLine(key);
+
+    /**
+     * 隱藏單一直線
+     * @param Integer key 索引
+     * @return
+     */
+    $mapGoogle.hideLine(key);
+
+    /**
+     * 清除直線
+     * @return
+     */
+    $mapGoogle.clearLine();
+
+    /**
+     * 所有直線
+     * @param Boolean is_hide 是否隱藏直線
+     * @param Boolean is_clear 是否清除直線
+     * @return
+     */
+    $mapGoogle.allLine(is_hide, is_clear);
+
+    /**
+     * 在地圖上加入圓
+     * @param Object circle_info 圓資料
+     * @return
+     */
+    $mapGoogle.addCircle(circle_info);
+
+    /**
+     * 點擊圓時的事件 (可客製調整複寫)
+     * @param Object circle 圓資料
+     * @return
+     */
+    $mapGoogle.clickCircle(circle);
+
+    /**
+     * 顯示單一圓
+     * @param Integer key 索引
+     * @return
+     */
+    $mapGoogle.showCircle(key);
+
+    /**
+     * 隱藏單一圓
+     * @param Integer key 索引
+     * @return
+     */
+    $mapGoogle.hideCircle(key);
+
+    /**
+     * 清除圓
+     * @return
+     */
+    $mapGoogle.clearCircle();
+
+    /**
+     * 所有圓
+     * @param Boolean is_hide 是否隱藏圓
+     * @param Boolean is_clear 是否清除圓
+     * @return
+     */
+    $mapGoogle.allCircle(is_hide, is_clear);
+
+    /**
+     * 在地圖上加入方
+     * @param Object square_info 方資料
+     * @return
+     */
+    $mapGoogle.addSquare(square_info);
+
+    /**
+     * 點擊方時的事件 (可客製調整複寫)
+     * @param Object square 方資料
+     * @return
+     */
+    $mapGoogle.clickSquare(square);
+
+    /**
+     * 顯示單一方
+     * @param Integer key 索引
+     * @return
+     */
+    $mapGoogle.showSquare(key);
+
+    /**
+     * 隱藏單一方
+     * @param Integer key 索引
+     * @return
+     */
+    $mapGoogle.hideSquare(key);
+
+    /**
+     * 清除方
+     * @return
+     */
+    $mapGoogle.clearSquare();
+
+    /**
+     * 所有方
+     * @param Boolean is_hide 是否隱藏方
+     * @param Boolean is_clear 是否清除方
+     * @return
+     */
+    $mapGoogle.allSquare(is_hide, is_clear);
+
+    /**
+     * 叢集
+     * @return
+     */
+    $markerCluster = new MarkerClusterer($mapGoogle._main, $mapGoogle._markers, { minimumClusterSize: 1, maxZoom: 13, imagePath: $mapGoogle._iconPath + 'm' });
+</code></pre>
+        </section>
+
+        <a href="#">assets/js/libs/muki_map.js</a>
+    </main>
+</article>
+<!-- ------------------------------------------------------------------------ -->
+<?php $this->load->view($_footer);?>
+<?php $this->load->view($_footer_js);?>
+<!-- ------------------------------------------------------------------------ -->
+<script>
+    hljs.configure({
+      tabReplace: '    ', // 4 spaces
+    })
+    hljs.initHighlightingOnLoad();
+</script>

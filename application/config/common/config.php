@@ -1,0 +1,31 @@
+<?php
+defined('BASEPATH') OR exit('No direct script access allowed');
+
+/*
+| -------------------------------------------------------------------
+| 定義公用變數
+| -------------------------------------------------------------------
+| 專案中沒有用到的變數請註解掉，減少變數量
+|
+| -------------------------------------------------------------------
+*/
+
+// SMTP參數--------------------------------------------------------------------------------
+
+$config['protocol'] = 'smtp';							//電子郵件協定，可設定mail、sendmail、 smtp
+$config['smtp_crypto'] = '';							//簡單郵件傳輸(SMTP)加密
+$config['smtp_host'] = 'ssl://smtp.gmail.com:465';					//SMTP 伺服器位址
+$config['smtp_user'] = 'a0900546350@gmail.com';				//SMTP 使用者帳號
+$config['smtp_pass'] = 'Aa90442098';						//SMTP 使用者密碼
+$config['smtp_port'] = '465';							//SMTP 連接埠
+$config['smtp_timeout'] = '5';							//SMTP 逾時(秒)
+$config['charset'] = 'utf-8';							//字元集 (utf-8，iso-8859-1，等.)
+$config['newline'] = "\r\n";							//換行符號
+$config['sender_name'] = '後台管理系統';			// 發送者名稱
+
+// 網頁資訊--------------------------------------------------------------------------------
+
+$config['sys_name']	= '後台管理系統';
+
+// 資料庫加密KEY(亂數產生器: http://lab.sp88.com.tw/genpass/)----------------------------------------------------
+$config['database_encryption_key'] = 'muki.module.shopping@mmKK123123';

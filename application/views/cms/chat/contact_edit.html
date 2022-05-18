@@ -1,0 +1,240 @@
+<?php $this->load->view($_header);?>
+	<body class="no-skin">
+		<!-- #頂部功能列 -->
+		<?php $this->load->view($_toolbar);?>
+		<!-- /頂部功能列 -->
+		<div class="main-container" id="main-container">
+			<!-- #左側選單 -->
+			<?php $this->load->view($_menu);?>
+			<!-- /左側選單 -->
+			<div class="main-content">
+				<div class="main-content-inner">
+					<!-- #麵包屑 -->
+					<?= $bread_html; ?>
+					<!-- /麵包屑 -->
+
+					<div class="page-content">
+
+						<!-- #頁面標頭 -->
+						<div class="page-header">
+							<h1 class="clearfix">
+								<span><?= $own_pages_title; ?></span>
+								<div class="table_perv">
+								<?php if ($_SESSION['go_back_page']['url'] != ''): ?>
+									<a href="<?= $_SESSION['go_back_page']['url']; ?>" title="<?= $_SESSION['go_back_page']['name']; ?>" class="btn btn-s-md btn-primary">上一頁</a>
+								<?php endif ?>
+			                    </div>
+							</h1>
+						</div>
+						<!-- /頁面標頭 -->
+
+						<div class="row">
+							<div class="col-xs-12">
+								<!-- 頁面內容 -->
+								<form action="<?= $check_pages_url; ?>" method="POST" class="form-horizontal" role="form" id="validation-form">
+									<?php $this->load->view($_csrf);?>
+									<input type="hidden" name="id"  id="id" value="<?= $form_list['id']; ?>" />
+									<!-- #form -->
+									<div class="form-group row">
+										<label class="col-3">姓名</label>
+										<div class="col-9">
+											<div class="clearfix padding_top-7">
+												<?= $form_list['contact_name']; ?>
+											</div>
+										</div>
+									</div>
+									<div class="form-group row">
+										<label class="col-3">E-mail</label>
+										<div class="col-9">
+											<div class="clearfix padding_top-7">
+												<?= $form_list['email']; ?>
+											</div>
+										</div>
+									</div>
+									<div class="form-group row">
+										<label class="col-3">電話</label>
+										<div class="col-9">
+											<div class="clearfix padding_top-7">
+												<?= $form_list['mobile']; ?>
+											</div>
+										</div>
+									</div>
+								<div style="display: none;">
+									<div class="form-group row">
+										<label class="col-3">聯絡地址</label>
+										<div class="col-9">
+											<div class="clearfix padding_top-7">
+												<?= $form_list['full_address']; ?>
+											</div>
+										</div>
+									</div>
+								</div>
+									<div class="form-group row">
+										<label class="col-3">主旨</label>
+										<div class="col-9">
+											<div class="clearfix padding_top-7">
+												<?= $form_list['subject']; ?>
+											</div>
+										</div>
+									</div>
+									<div class="form-group row">
+										<label class="col-3">留言內容</label>
+										<div class="col-9">
+											<div class="clearfix padding_top-7">
+												<?= $form_list['content']; ?>
+											</div>
+										</div>
+									</div>
+								<div style="display: none;">
+									<div class="form-group row">
+										<label class="col-3">回覆內容</label>
+										<div class="col-9">
+											<div class="clearfix">
+												<textarea class="ce1 form-control" name="re_content" rows="16"><?= $form_list['re_content']; ?></textarea>
+											</div>
+										</div>
+									</div>
+								</div>
+									<div class="form-group">
+				                    	<label class="col-3">回覆狀態</label>
+				                      	<div class="col-9">
+				                      		<div class="clearfix">
+												<?php foreach ($status_label as $key => $value): ?>
+												<div class="radio-inline">
+						                          <label>
+						                            <input type="radio" name="status" value="<?= $key; ?>" class="ace" <?php if($key == $form_list['status']) { echo "checked"; } ?>>
+						                            <span class="lbl"> <?= $value; ?></span>
+						                          </label>
+						                        </div>
+												<?php endforeach ?>
+					                  		</div>
+				                      	</div>
+				                    </div>
+
+									<div class="clearfix form-actions">
+										<div class="col-md-offset-2 col-md-9">
+											<button class="btn btn-info" type="submit" id="send">
+												<i class="ace-icon fa fa-check bigger-110"></i>
+												送出
+											</button>
+											<button class="btn" type="reset">
+												<i class="ace-icon fa fa-undo bigger-110"></i>
+												重設
+											</button>
+										</div>
+									</div>
+								</form><!-- /form -->
+							</div><!-- /.col -->
+						</div><!-- /.row -->
+						<div class="hr hr-double dotted"></div>
+						<div class="page-header">
+							<h1>修改紀錄</h1>
+						</div>
+						<div class="row">
+							<div class="col-12">
+								<table id="simple-table" class="table table-striped table-bordered table-hover">
+									<thead>
+										<tr>
+											<td class="col-lg-2 col-sm-3 col-xs-5">修改時間</td>
+											<td class="col-lg-2 col-sm-3 col-xs-5">修改人</td>
+											<td class="col-lg-1 col-sm-1 col-md-1 col-xs-2">操作</td>
+											<td class="hidden-sm hidden-xs">&nbsp;</td>
+										</tr>
+									</thead>
+									<tbody>
+									<?php if ($logs_num > 0): ?>
+										<?php foreach($logs_list as $value) : ?>
+										<tr>
+											<td><?= $value['create_time']; ?></td>
+											<td><?= $value['modifier']; ?></td>
+											<td>
+												<div class="hidden-sm hidden-xs btn-group">
+													<a href="<?= $value['view_url']; ?>" class="btn btn-primary no-radius iframe-box" data-box-width="1200">
+														<i class="ace-icon glyphicon glyphicon-search bigger-100"></i>查看
+													</a>
+												</div>
+												<div class="hidden-md hidden-lg">
+													<div class="inline pos-rel">
+														<button class="btn btn-minier btn-primary dropdown-toggle" data-toggle="dropdown" data-position="auto">
+															<i class="ace-icon glyphicon glyphicon-search bigger-110"></i>
+														</button>
+
+														<ul class="dropdown-menu dropdown-only-icon dropdown-yellow dropdown-menu-right dropdown-caret dropdown-close">
+															<li>
+																<a href="<?= $value['view_url']; ?>" class="tooltip-success iframe-box" data-box-width="1200" data-rel="tooltip" title="查看">
+																	<span class="green">
+																		<i class="ace-icon fa fa-pencil-square-o bigger-120"></i>
+																	</span>
+																</a>
+															</li>
+														</ul>
+													</div>
+												</div>
+											</td>
+											<td class="hidden-sm hidden-xs">&nbsp;</td>
+										<?php endforeach; ?>
+									<?php endif ?>
+									</tbody>
+								</table>
+							</div><!-- /.col -->
+						</div><!-- /.row -->
+					</div><!-- /.page-content -->
+				</div><!-- /.main-content-inner -->
+			</div><!-- /.main-content -->
+
+			<a href="#" id="btn-scroll-up" class="btn-scroll-up btn btn-sm btn-inverse">
+				<i class="ace-icon fa fa-angle-double-up icon-only bigger-110"></i>
+			</a>
+		</div><!-- /.main-container -->
+		<?php $this->load->view($_footer);?>
+		<!-- basic scripts -->
+		<script src="/plugin/ce1/ce1.js"></script>
+		<script>
+			$(function(){
+			   	// 表單驗證
+			  	$('#validation-form').validate({
+				  	errorElement: 'div',
+					errorClass: 'help-block',
+					focusInvalid: false,
+					ignore: '',
+					rules: {
+						/*re_content: {
+							required: function() {
+								ce1.instances.re_content.updateElement();
+							}
+						}*/
+					},
+
+					highlight: function (e) {
+						$(e).closest('.form-group').removeClass('has-info').addClass('has-error');
+					},
+
+					success: function (e) {
+						$(e).closest('.form-group').removeClass('has-error');//.addClass('has-info');
+						$(e).remove();
+					},
+
+					errorPlacement: function (error, element) {
+						if(element.is('input[type=checkbox]') || element.is('input[type=radio]')) {
+							var controls = element.closest('div[class*="col-"]');
+							if(controls.find(':checkbox,:radio').length > 1) controls.append(error);
+							else error.insertAfter(element.nextAll('.lbl:eq(0)').eq(0));
+						}
+						else if(element.is('.select2')) {
+							error.insertAfter(element.siblings('[class*="select2-container"]:eq(0)'));
+						}
+						else if(element.is('.chosen-select')) {
+							error.insertAfter(element.siblings('[class*="chosen-container"]:eq(0)'));
+						}
+						else error.insertAfter(element.parent());
+					},
+				    submitHandler: function (form)
+				    {
+			          	$('#send').attr('disabled', 'disabled');
+			          	form.submit();
+				    }
+			  	});
+			});
+		</script>
+	</body>
+</html>

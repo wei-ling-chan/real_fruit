@@ -1,0 +1,378 @@
+<?php $this->load->view($_header);?>
+<!-- #左側選單 -->
+<?php $this->load->view($_menu);?>
+<div class="d-flex flex-column flex-row-fluid wrapper p-logo_set" id="kt_wrapper">
+	<!-- 頁首 -->
+	<?= $bread_html; ?>
+	<!--begin::Entry-->
+	<div class="d-flex flex-column-fluid">
+		<!--begin::Container-->
+		<div class="container">
+			<div class="page-content">
+				<form action="<?= $check_pages_url; ?>" method="POST" class="form-horizontal" role="form" id="validation-form">
+                    <?php $this->load->view($_csrf);?>
+                    <input type="hidden" name="id"  id="id" value="<?= $freight_location_data['id']; ?>" />
+                    <input type="hidden" name="old_sort" id="old_sort" value="<?= $freight_location_data['sort_id']; ?>" />
+					<div class="card card-custom example example-compact">
+						<div class="card-header">
+							<div class="card-title">
+								<h3 class="card-label">
+									<?= $own_pages_title; ?>
+								</h3>
+							</div>
+							<div class="card-toolbar">
+							</div>
+						</div>
+						<div class="card-body">
+							<!-- #form -->
+							<div class="form-group row">
+								<label class="col-3 required">標題</label>
+								<div class="col-9">
+									<div class="clearfix">
+										<input type="text" name="topic" value="<?= $freight_location_data['topic']; ?>" class="form-control" />
+									</div>
+								</div>
+							</div>
+							<!-- #form -->
+							<div class="form-group row">
+								<label class="col-3">順序</label>
+								<div class="col-9">
+									<div class="clearfix radio-inline">
+										<label class="radio">
+											<input type="radio" name="sort" value="1" class="ace">
+											<span></span> 第一筆
+										</label>
+										<label class="radio">
+											<input type="radio" name="sort" value="2" class="ace">
+											<span></span> 最後一筆
+										</label>
+										<label class="radio">
+											<input type="radio" name="sort" id="sort_custom" value="3" class="ace" checked>
+											<span></span> 自訂
+										</label>
+										<div class="form-inline">
+											<input type="text" size="3" name="sort_value" id="sort_value" class="form-control" value="<?= $freight_location_data['sort_id']; ?>" onfocus="document.getElementById('sort_custom').checked=true;" onfocus="document.getElementById('sort_custom').checked=true;">
+										</div>
+									</div>
+								</div>
+							</div>
+							<!-- #form -->
+							<div class="form-group row">
+								<label class="col-3">啟用狀態</label>
+								<div class="col-9 clearfix d-flex flex-row">
+									<span class="switch switch-outline switch-icon switch-success ">
+										<label>
+											<input name="status" class="ace ace-switch ace-switch-3" type="checkbox" value="1"
+											<?php if($freight_location_data['status'] == "1") { echo "checked"; } ?>>
+											<span class="lbl"></span>
+										</label>
+									</span>
+								</div>
+                            </div>
+                            <div class="widget-header widget-header-flat">
+                                <h4 class="widget-title lighter">運費級距</h4>
+                            </div>
+                            <?php foreach($freight_class_interval_data as $main_key => $main_value) : ?>
+                            <div class="form-group row">
+                                <label class="col-3" for="form-field-1-1"><?= $main_value['topic']; ?></label>
+                                <div class="col-9">
+                                    <div class="clearfix">
+                                        <table id="freight_class_interval_table_<?= $main_key; ?>" class="table table-striped table-bordered table-hover align-middle">
+                                            <thead>
+                                                <tr>
+                                                    <th class="">開始門檻金額</th>
+                                                    <th class="">結束門檻金額</th>
+                                                    <th class="">運費</th>
+                                                    <th class="">操作</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <?php foreach($main_value['detail_data'] as $detail_key => $detail_value) : ?>
+                                                <tr id="freight_class_interval_area_<?= $detail_value['temperature_level']; ?>_<?= $detail_value['id']; ?>">
+                                                    <input type="hidden" name="freight_class_interval[<?= $detail_value['id']; ?>][id]" id="id_<?= $detail_value['id']; ?>" value="<?= $detail_value['id']; ?>" />
+                                                    <input type="hidden" name="freight_class_interval[<?= $detail_value['id']; ?>][freight_location_id]" id="freight_location_id_<?= $detail_value['id']; ?>" value="<?= $detail_value['freight_location_id']; ?>" />
+                                                    <input type="hidden" name="freight_class_interval[<?= $detail_value['id']; ?>][temperature_level]" id="temperature_level_<?= $detail_value['id']; ?>" value="<?= $detail_value['temperature_level']; ?>" />
+                                                    <input type="hidden" name="freight_class_interval[<?= $detail_value['id']; ?>][sort_id]" id="sort_id_<?= $detail_value['id']; ?>" value="<?= $detail_value['sort_id']; ?>" />
+                                                    <input type="hidden" name="freight_class_interval[<?= $detail_value['id']; ?>][is_del]" id="is_del_<?= $detail_value['id']; ?>" value="0" />
+
+                                                    <td>
+                                                        <input type="hidden" name="freight_class_interval[<?= $detail_value['id']; ?>][start_achieve_price]" id="start_achieve_price_value_<?= $detail_value['id']; ?>" value="<?= $detail_value['start_achieve_price']; ?>" />
+                                                        <span id="start_achieve_price_show_<?= $detail_value['id']; ?>"><?= $detail_value['start_achieve_price']; ?></span>
+                                                    </td>
+                                                    <td>
+                                                        <?php if($detail_key != (count($main_value['detail_data']) - 1)) : // 不為最後一筆才可輸入結束門檻金額 ?>
+                                                        <input type="text" name="freight_class_interval[<?= $detail_value['id']; ?>][end_achieve_price]" id="end_achieve_price_<?= $detail_value['id']; ?>" value="<?= $detail_value['end_achieve_price']; ?>" class="freight_class_interval_group required digits form-control" onchange="check_end_achieve_price('<?= $detail_value['id']; ?>', '<?= $detail_value['temperature_level']; ?>');" />
+                                                        <?php else : ?>
+                                                        <input type="hidden" name="freight_class_interval[<?= $detail_value['id']; ?>][end_achieve_price]" value="<?= $detail_value['end_achieve_price']; ?>" />
+                                                        <span>開始門檻金額以上</span>
+                                                        <?php endif; ?>
+                                                    </td>
+                                                    <td>
+                                                        <input type="text" name="freight_class_interval[<?= $detail_value['id']; ?>][freight]" id="freight_<?= $detail_value['id']; ?>" value="<?= $detail_value['freight']; ?>" class="freight_class_interval_group required digits form-control" />
+                                                    </td>
+                                                    <td>
+                                                        <?php if($detail_key != 0 AND $detail_key != (count($main_value['detail_data']) - 1)) : // 不為第一筆及最後一筆才可顯示刪除按鈕 ?>
+                                                        <button type="button" class="btn btn-danger no-radius" onClick="delete_rows('<?= $detail_value['temperature_level']; ?>', '<?= $detail_value['id']; ?>');">
+                                                            <i class="ace-icon fa fa-trash-o bigger-100"></i>刪除
+                                                        </button>
+                                                        <?php endif; ?>
+                                                    </td>
+                                                </tr>
+                                                <?php endforeach; ?>
+
+                                            </tbody>
+                                        </table>
+                                        <div class="align-right">
+                                            <button type="button" class="btn btn-info no-radius" onClick="add_rows(<?= $main_key; ?>);">
+                                                <i class="ace-icon glyphicon glyphicon-plus bigger-100"></i>新增
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <?php endforeach; ?>
+						</div>
+						<div class="card-footer">
+							<div class="row">
+								<div class="col-lg-8 ml-lg-auto">
+									<?php if ($_SESSION['go_back_page']['url'] != ''): ?>
+									<a href="<?= $_SESSION['go_back_page']['url']; ?>"
+										title="<?= $_SESSION['go_back_page']['name']; ?>"
+										class="btn btn-light-primary btn-lg font-weight-bolder mr-2"><i
+											class="ki ki-long-arrow-back icon-sm"></i>
+										返回</a>
+									<?php endif ?>
+									<div class="btn-group">
+										<button type="submit" id="send"
+											class="btn btn-primary btn-lg font-weight-bolder btn-kt-form-submit">
+											<i class="ki ki-check icon-sm"></i>
+											送出
+										</button>
+									</div>
+
+								</div>
+							</div>
+						</div>
+					</div>
+				</form>
+			</div>
+			<!--end::Container-->
+		</div>
+		<!--end::Entry-->
+	</div>
+	<!-- 主內容 end -->
+
+</div>
+<?php $this->load->view($_footer_page);?>
+<?php $this->load->view($_footer);?>
+
+<script>
+    // 檢查結束門檻金額
+    function check_end_achieve_price(id, temperature_level){
+        var start_achieve_price = parseInt($('#start_achieve_price_value_' + id).val());
+        var end_achieve_price = parseInt($('#end_achieve_price_' + id).val());
+
+        if (end_achieve_price < start_achieve_price){
+            alert_custom('不可小於開始價格');
+            $('#end_achieve_price_' + id).focus();
+        } else{
+            freight_calculation(id, temperature_level);
+        }
+    }
+
+    // 運費計算
+    function freight_calculation(id, temperature_level){
+        // 取得結束門檻金額
+        var end_achieve_price = $('#end_achieve_price_' + id).val();
+
+        // 定義ID行數
+        var id_rows = 0;
+
+        $('tr[id^="freight_class_interval_area_' +temperature_level +'_"]').each(function(key, value) {
+            // 取得當前ID
+            var current_id = $(this).find('input[id^="id_"]').val();
+
+            // 當前ID同傳入ID時就做紀錄ID行數
+            if(current_id == id) {
+                id_rows = key;
+            }
+        });
+
+        $('tr[id^="freight_class_interval_area_' +temperature_level +'_"]').each(function(key, value) {
+            // 取得當前ID
+            var current_id = $(this).find('input[id^="id_"]').val();
+
+            // 取得當前ID
+            var current_is_del = $(this).find('input[id^="is_del_"]').val();
+
+            // 取得當前ID行數
+            var current_id_rows = key;
+
+            // 當前ID行數大於傳入ID行數時處理運費門檻金額
+            if(current_id_rows > id_rows && current_is_del == 0) {
+
+                // 結束門檻金額+1
+                end_achieve_price++;
+
+                // 帶入門檻金額
+                $(this).find('#start_achieve_price_value_' + current_id).val(end_achieve_price);
+                $(this).find('#start_achieve_price_show_' + current_id).text(end_achieve_price);
+                $(this).find('#end_achieve_price_' + current_id).val(end_achieve_price);
+            }
+
+            // 重排順序
+            $(this).find('input[id^="sort_id_"]').val(key + 1);
+        });
+    }
+
+    // 設定運費級距新增數量
+    var freight_class_interval_add_num = 0;
+
+    // 新增運費級距列數
+    function add_rows(temperature_level) {
+        // 運費級距新增數量+1
+        freight_class_interval_add_num++;
+
+        // 運費級距名稱
+        var freight_class_interval_name = 'new_' + freight_class_interval_add_num;
+
+        // 定義運費級距新增HTML代碼
+        var freight_class_interval_html = '<tr id="freight_class_interval_area_' + temperature_level + '_' + freight_class_interval_name + '">\
+                                                <input type="hidden" name="freight_class_interval[' + freight_class_interval_name + '][id]" id="id_' + freight_class_interval_name + '" value="' + freight_class_interval_name + '" />\
+                                                <input type="hidden" name="freight_class_interval[' + freight_class_interval_name + '][freight_location_id]" id="freight_location_id_' + freight_class_interval_name + '" value="<?= $freight_location_data['id']; ?>" />\
+                                                <input type="hidden" name="freight_class_interval[' + freight_class_interval_name + '][temperature_level]" id="temperature_level_' + freight_class_interval_name + '" value="' + temperature_level + '" />\
+                                                <input type="hidden" name="freight_class_interval[' + freight_class_interval_name + '][sort_id]" id="sort_id_' + freight_class_interval_name + '" value="0" />\
+                                                <input type="hidden" name="freight_class_interval[' + freight_class_interval_name + '][is_del]" id="is_del_' + freight_class_interval_name + '" value="0" />\
+                                                <td>\
+                                                    <input type="hidden" name="freight_class_interval[' + freight_class_interval_name + '][start_achieve_price]" id="start_achieve_price_value_' + freight_class_interval_name + '" value="0" />\
+                                                    <span id="start_achieve_price_show_' + freight_class_interval_name + '"><?= $detail_value['start_achieve_price']; ?></span>\
+                                                </td>\
+                                                <td>\
+                                                    <input type="text" name="freight_class_interval[' + freight_class_interval_name + '][end_achieve_price]" id="end_achieve_price_' + freight_class_interval_name + '" value="0" class="freight_class_interval_group required digits form-control" onchange="check_end_achieve_price(\'' + freight_class_interval_name + '\', \'' + temperature_level + '\');" />\
+                                                </td>\
+                                                <td>\
+                                                    <input type="text" name="freight_class_interval[' + freight_class_interval_name + '][freight]" id="freight_' + freight_class_interval_name + '" value="0" class="freight_class_interval_group required digits  form-control" />\
+                                                </td>\
+                                                <td>\
+                                                    <button type="button" class="btn btn-danger no-radius" onClick="delete_rows(' + temperature_level + ',\'' + freight_class_interval_name + '\');">\
+                                                        <i class="ace-icon fa fa-trash-o bigger-100"></i>刪除\
+                                                    </button>\
+                                                </td>\
+                                            </tr>';
+
+        // 定義前一筆ID
+        var prev_id = 0;
+        $('tr[id^="freight_class_interval_area_' +temperature_level +'_"]').each(function(key, value) {
+            // 取得當前ID
+            var current_id = $(this).find('input[id^="id_"]').val();
+
+            // 取得結束門檻金額
+            var end_achieve_price = $('#end_achieve_price_' + current_id).val();
+
+            // 取得當前資料是否被刪除
+            var current_is_del = $(this).find('input[id^="is_del_"]').val();
+
+            // 結束門檻金額大於0且當前資料未被刪除才處理
+            if((key == 0 || (key != 0 && end_achieve_price > 0)) && current_is_del == 0) {
+                // 紀錄前一筆ID
+                prev_id = current_id;
+            }
+        });
+
+        // 將新增資料顯示出來
+        $('#freight_class_interval_table_' + temperature_level + ' tbody').find('tr:nth-last-child(2)').after(freight_class_interval_html);
+
+        // 運費計算
+        freight_calculation(prev_id, temperature_level);
+    }
+
+    // 刪除運費級距列數
+    function delete_rows(temperature_level, id) {
+        if(confirm('確定要刪除資料嗎？')){
+            if(!isNaN(id)) {
+                $('#freight_class_interval_area_' + temperature_level + '_' + id).hide();
+                $('input[name="freight_class_interval[' + id + '][is_del]"]').val(1);
+
+                // 取得當前ID
+                var prev_id = find_prev_id(temperature_level, id);
+            } else {
+                $('#freight_class_interval_area_' + temperature_level + '_' + id).remove();
+
+                // 取得前一筆ID
+                var prev_id = $('#freight_class_interval_table_' + temperature_level + ' tbody').find('tr:nth-last-child(2)').prev().find('input[id^="id_"]').val();
+            }
+
+            // 運費計算
+            freight_calculation(prev_id, temperature_level);
+        } else {
+            return false;
+        }
+    }
+
+    // 尋找前一筆ID
+    function find_prev_id(temperature_level, id) {
+        // 取得前一筆ID
+        var prev_id = $('#freight_class_interval_area_' + temperature_level + '_' + id).prev().find('input[id^="id_"]').val();
+
+        // 取得當前資料是否被刪除
+        var current_is_del = $('#is_del_' + prev_id).val();
+
+        // 如果是已刪除資料就跳過再往前找
+        if(current_is_del == 1) {
+            prev_id = find_prev_id(temperature_level, prev_id);
+        }
+
+        return prev_id;
+    }
+
+    $(function(){
+        // 表單驗證
+        $('#validation-form').validate({
+            errorElement: 'div',
+            errorClass: 'help-block',
+            focusInvalid: true,
+            ignore: '',
+            rules: {
+                topic: {
+                    required: true
+                },
+                sort_value: {
+                    required: true,
+                    digits : true
+                }
+            },
+
+            highlight: function (e) {
+                $(e).closest('.form-group').removeClass('has-info').addClass('has-error');
+            },
+
+            success: function (e) {
+                $(e).closest('.form-group').removeClass('has-error');//.addClass('has-info');
+                $(e).remove();
+            },
+
+            errorPlacement: function (error, element) {
+                if(element.is('input[type=checkbox]') || element.is('input[type=radio]')) {
+                    var controls = element.closest('div[class*="col-"]');
+                    if(controls.find(':checkbox,:radio').length > 1) controls.append(error);
+                    else error.insertAfter(element.nextAll('.lbl:eq(0)').eq(0));
+                }
+                else if(element.is('.select2')) {
+                    error.insertAfter(element.siblings('[class*="select2-container"]:eq(0)'));
+                }
+                else if(element.is('.chosen-select')) {
+                    error.insertAfter(element.siblings('[class*="chosen-container"]:eq(0)'));
+                }
+                else if(element.is('.freight_class_interval_group')) {
+                    error.insertAfter(element);
+                }
+                else error.insertAfter(element.parent());
+            },
+            submitHandler: function (form)
+            {
+                $('#send').attr('disabled', 'disabled');
+                form.submit();
+            }
+        });
+    });
+</script>

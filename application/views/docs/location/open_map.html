@@ -1,0 +1,78 @@
+<?php $this->load->view($_header);?>
+<!-- ------------------------------------------------------------------------ -->
+<article>
+    <?php $this->load->view($_aside);?>
+    <main class="page-wrapper">
+        <section>
+            <header>
+                <h1>OpenMap: 開啟地圖導航</h1>
+            </header>
+            <p>用已知經緯度資料導向地圖 APP。</p>
+            <hr>
+            <table>
+                <theade>
+                    <tr>
+                        <th colspan="3">參數</th>
+                        <th>範例</th>
+                        <th colspan="3">回傳</th>
+                    </tr>
+                </theade>
+                <tbody>
+                    <tr>
+                        <td>latitude</td>
+                        <td>String</td>
+                        <td>緯度</td>
+                        <td>24.1619656</td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td>longitude</td>
+                        <td>String</td>
+                        <td>經度</td>
+                        <td>120.65157</td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section>
+<h2>Methods:</h2>
+<pre><code>
+    _open_map(latitude, longitude); //開啟地圖導航
+</code></pre>
+
+<pre><code>
+    /**
+     * 開啟地圖導航
+     * @param  Double latitude 緯度, Double longitude 經度
+     * @return
+     */
+    function _open_map(latitude, longitude) {
+        var config = {
+            latitude : latitude,
+            longitude : longitude
+        };
+        var $openMap = new OpenMap();
+        $openMap.action(config);
+    }
+</code></pre>
+        </section>
+
+        <a href="#">assets/js/libs/muki_location.js</a>
+    </main>
+</article>
+<!-- ------------------------------------------------------------------------ -->
+<?php $this->load->view($_footer);?>
+<?php $this->load->view($_footer_js);?>
+<!-- ------------------------------------------------------------------------ -->
+<script>
+    hljs.configure({
+      tabReplace: '    ', // 4 spaces
+    })
+    hljs.initHighlightingOnLoad();
+</script>

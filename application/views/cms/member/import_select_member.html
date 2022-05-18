@@ -1,0 +1,108 @@
+<?php $this->load->view($_header);?>
+<style>
+    *, body, h1, h2, h3, h4, h5, div, p, th, td, li { font-family: 'Microsoft JhengHei'; }
+    #footer { display: none; }
+</style>
+<body class="no-skin">
+    <div class="main-container" id="main-container">
+        <div class="main-content">
+            <div class="main-content-inner">
+<?php $this->load->view($_includes);?>
+                <div class="page-content">
+                    <div class="page-header">
+                        <h1>匯入撥款處理</h1>
+                    </div><!-- /.page-header -->
+                    <div class="row">
+                        <div class="col-12">
+                            <h4 class="page-header"><a href="<?= $excel_url; ?>" class="btn btn-success">下載範例文件</a></h4>
+							<!-- PAGE CONTENT BEGINS -->
+							<div class="row">
+								<div class="col-12">
+                                    <form action="<?= $check_pages_url; ?>" method="POST" class="form-horizontal" id="validation-form" enctype="multipart/form-data">
+                                        <?php $this->load->view($_csrf); ?>
+                                        <div class="form-group row">
+                                            <div class="col-8 col-sm-8">
+                                                <input type="file" name="import_file" id="id-input-file-1" accept="application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" class="form-control" />
+                                            </div>
+                                            <div class="col-4 col-sm-4">
+                                                <button type="submit" id="send" class="btn btn-primary">匯入</button>
+                                            </div>
+                                        </div>
+                                        <div class="form-group">
+                                            <div class="col-12 col-sm-12">
+                                                <p class="form-control-static">※ 上傳檔案類型應為 .xls .xlsx 檔案 (Excel檔)</p>
+                                            </div>
+                                        </div>
+                                    </form>
+								</div><!-- /.span -->
+							</div><!-- /.row -->
+						</div><!-- /.col -->
+					</div><!-- /.row -->
+				</div><!-- /.page-content -->
+			</div>
+		</div><!-- /.main-content -->
+		<a href="#" id="btn-scroll-up" class="btn-scroll-up btn btn-sm btn-inverse">
+			<i class="ace-icon fa fa-angle-double-up icon-only bigger-110"></i>
+		</a>
+<?php $this->load->view($_footer);?>
+	</div><!-- /.main-container -->
+<script src="/assets/js/ace_backstage/plugins/ace-elements.js"></script>
+<script src="/assets/js/ace_backstage/plugins/elements.fileinput.js"></script>
+<script>
+    $(function() {
+        $('#id-input-file-1').ace_file_input({
+            no_file:'請選擇檔案',
+            btn_choose:'瀏覽',
+            btn_change:'更改',
+            droppable:false,
+            onchange:null,
+            thumbnail:false,
+            allowExt:['xls','xlsx'],
+            allowMime:['application/vnd.ms-excel','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'],
+        });
+
+        // 表單驗證
+        $('#validation-form').validate({
+            errorElement: 'div',
+            errorClass: 'help-block',
+            focusInvalid: true,
+            ignore: '',
+            rules: {
+                import_file : {
+                    required : true
+                }
+            },
+
+            highlight: function (e) {
+                $(e).closest('.form-group').removeClass('has-info').addClass('has-error');
+            },
+
+            success: function (e) {
+                $(e).closest('.form-group').removeClass('has-error');//.addClass('has-info');
+                $(e).remove();
+            },
+
+            errorPlacement: function (error, element) {
+                if(element.is('input[type=checkbox]') || element.is('input[type=radio]')) {
+                    var controls = element.closest('div[class*="col-"]');
+                    if(controls.find(':checkbox,:radio').length > 1) controls.append(error);
+                    else error.insertAfter(element.nextAll('.lbl:eq(0)').eq(0));
+                }
+                else if(element.is('.select2')) {
+                    error.insertAfter(element.siblings('[class*="select2-container"]:eq(0)'));
+                }
+                else if(element.is('.chosen-select')) {
+                    error.insertAfter(element.siblings('[class*="chosen-container"]:eq(0)'));
+                }
+                else error.insertAfter(element.parent());
+            },
+            submitHandler: function (form)
+            {
+              $('#send').attr('disabled', 'disabled');
+              form.submit();
+            }
+        });
+    });
+</script>
+</body>
+</html>

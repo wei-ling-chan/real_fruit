@@ -1,0 +1,255 @@
+<?php $this->load->view($_header);?>
+<!-- #左側選單 -->
+<?php $this->load->view($_menu);?>
+<!-- 日期選擇器CSS -->
+<link rel="stylesheet" href="/assets/css/ace_backstage/datepicker.css">
+
+<style type="text/css">
+caption
+{
+caption-side:top;
+}
+</style>
+
+<div class="d-flex flex-column flex-row-fluid wrapper p-logo_set" id="kt_wrapper">
+    <!-- 頁首 -->
+    <?= $bread_html; ?>
+    <!--begin::Entry-->
+    <div class="d-flex flex-column-fluid">
+        <!--begin::Container-->
+        <div class="container">
+            <div class="page-content">
+
+                <form action="<?= $check_pages_url; ?>" method="POST" class="form-horizontal" role="form" id="validation-form"  enctype="multipart/form-data">
+                    <?php $this->load->view($_csrf);?>
+                    <div class="card card-custom example example-compact">
+                        <div class="card-header">
+                            <div class="card-title">
+                                <h3 class="card-label">
+                                    匯入產品資料
+                                </h3>
+                            </div>
+                            <div class="card-toolbar">
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <!-- 頁面內容 -->
+                            <div class="form-group row">
+
+
+                                <label class="col-2 text-right required">產品資料匯入</label>
+                                <div class="col-4">
+                                    <input type="file" class="d-none" name="import_file" id="import_file" accept=".csv,.xls,.xlsx" value="">
+                                    <button class="btn btn-primary btn-sm font-weight-bold" type="button" onclick="$('#import_file').click()"><strong>選擇檔案</strong></button>
+                                    <span id="import_file_name"></span>
+                                </div>
+
+                            </div>
+                            <div>                                
+                                <p class="tip">請留意檔案格式</p>
+                                <p class="tip"></p>
+                            </div>
+                        </div>
+
+                        <div class="card-footer">
+                            <div class="row">
+                                <div class="col-lg-8 ml-lg-auto">
+                                    <?php if ($_SESSION['go_back_page']['url'] != ''): ?>
+                                    <a href="<?= $_SESSION['go_back_page']['url']; ?>" title="<?= $_SESSION['go_back_page']['name']; ?>" class="btn btn-light-primary btn-lg font-weight-bolder mr-2"><i class="ki ki-long-arrow-back icon-sm"></i>
+                                        上一頁</a>
+                                    <?php endif ?>
+                                    <div class="btn-group">
+                                        <button type="submit" id="send" class="btn btn-primary btn-lg font-weight-bolder btn-kt-form-submit">
+                                            <i class="ki ki-check icon-sm"></i>
+                                            上傳資料
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+                <br>
+
+                <div class="card card-custom example example-compact">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <h3 class="card-label">
+                                匯出產品資料
+                            </h3>
+                        </div>
+                        <div class="card-toolbar">
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <!-- 頁面內容 -->
+                        <div class="form-group row">
+
+
+                            <label class="col-2 text-right">匯出選項</label>
+                            <div class="col-10">
+                                <table data-toggle="table" class="table table-hover table-bordered" style="white-space: nowrap; table-layout:fixed;">
+                                    <thead>            
+                                        <tr>
+                                            <th scope="col" colspan="2" style="text-align: center;">產品匯出</th>  
+                                            <th scope="col" colspan="4" style="text-align: center;">商城匯出(尚未啟用)</th>
+                                        </tr>   
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td scope="row" style="text-align: center;">
+                                                <a href="/cms_product/product_export/schema" >
+                                                    <button class="btn btn-warning btn-sm font-weight-bold" type="button">
+                                                        <strong>匯出空表單</strong>
+                                                    </button>
+                                                </a>
+                                            </td>
+                                            <td scope="row" style="text-align: center;">                                            
+                                                <a href="/cms_product/product_export/all" >
+                                                    <button class="btn btn-warning btn-sm font-weight-bold" type="button">
+                                                        <strong>匯出所有資料</strong>
+                                                    </button>
+                                                </a>
+                                            </td>
+                                            <td scope="row" style="text-align: center;">
+                                                <a href="#" >
+                                                    <button class="btn btn-outline-secondary btn-sm font-weight-bold" type="button">
+                                                        <strong><!-- 匯出FB --></strong>
+                                                    </button>
+                                                </a>                                                
+                                            </td>
+                                            <td scope="row" style="text-align: center;">
+                                                <a href="#" >
+                                                    <button class="btn btn-outline-secondary btn-sm font-weight-bold" type="button">
+                                                        <strong><!-- 匯出蝦皮 --></strong>
+                                                    </button>
+                                                </a>                                                
+                                            </td>  
+                                            <td scope="row" style="text-align: center;">
+                                                <a href="#" >
+                                                    <button class="btn btn-outline-secondary btn-sm font-weight-bold" type="button">
+                                                        <strong></strong>
+                                                    </button>
+                                                </a>                                                
+                                            </td>  
+                                            <td scope="row" style="text-align: center;">
+                                                <a href="#" >
+                                                    <button class="btn btn-outline-secondary btn-sm font-weight-bold" type="button">
+                                                        <strong></strong>
+                                                    </button>
+                                                </a>                                                
+                                            </td>                                              
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                    </div>                
+                    <div class="card-footer">
+                        <div class="row">
+                            <div class="col-lg-8 ml-lg-auto">
+                            </div>
+                        </div>
+                    </div>                
+                </div>
+                <br>
+
+
+
+
+                <!-- 初始建立產品類別時的匯入,當已完成即可註解掉 Category form -->
+                <!-- <form action="<?= $category_check_pages_url; ?>" method="POST" class="form-horizontal" role="form" id="validation-form"  enctype="multipart/form-data">
+                    <?php $this->load->view($_csrf);?>
+                    <div class="card card-custom example example-compact">
+                        <div class="card-header">
+                            <div class="card-title">
+                                <h3 class="card-label">
+                                    Import product category
+                                </h3>
+                            </div>
+                            <div class="card-toolbar">
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="form-group row">
+                                <label class="col-2 text-right required">Import EXCEL file</label>
+                                <input class="col-3 form-control" type="file" name="import_file" accept=".csv,.xls,.xlsx" />                              
+                            </div>
+                            <div>                                
+                                <p class="tip">1. Do not modify the column name of the top row.</p>
+                                <p class="tip">2. If you want to ignore some columns for uploading, please set the content of the column as "-".</p>
+                            </div>
+                        </div>
+
+                        <div class="card-footer">
+                            <div class="row">
+                                <div class="col-lg-8 ml-lg-auto">
+                                    <?php if ($_SESSION['go_back_page']['url'] != ''): ?>
+                                    <a href="<?= $_SESSION['go_back_page']['url']; ?>" title="<?= $_SESSION['go_back_page']['name']; ?>" class="btn btn-light-primary btn-lg font-weight-bolder mr-2"><i class="ki ki-long-arrow-back icon-sm"></i>
+                                        Back</a>
+                                    <?php endif ?>
+                                    <div class="btn-group">
+                                        <button type="submit" id="send" class="btn btn-primary btn-lg font-weight-bolder btn-kt-form-submit">
+                                            <i class="ki ki-check icon-sm"></i>
+                                            Send
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form> -->
+
+
+
+            </div>
+        </div>
+        <!--end::Container-->
+        <!--end::Entry-->
+    </div>
+    <!-- 主內容 end -->
+</div>
+<?php $this->load->view($_footer_page);?>
+<?php $this->load->view($_footer);?>
+<!-- basic scripts -->
+<!-- 上傳套件 -->
+<script src="/assets/js/ace_backstage/ace/elements.fileinput.js"></script>
+<!-- 日期選擇器JS -->
+<script src="/assets/js/ace_backstage/date-time/bootstrap-datepicker.js"></script>
+
+<script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script type="text/javascript" src="/plugin/sweetAlert2/core.js" defer="defer"></script>
+<script type="text/javascript" src="/plugin/sweetAlert2/sweetalert2.min.js"></script>
+<script type="text/javascript" src="/plugin/sweetAlert2/es6-promise.min.js" defer="defer"></script>
+
+
+
+<!-- 編輯器 -->
+<script src="/plugin/ce1/ce1.js"></script>
+<script>
+// 選檔預覽
+$('#import_file').change(function(e) {
+    var url = URL.createObjectURL(this.files[0]);
+    // $('#product_file_preview').attr('src', url)
+    $('#import_file_name').text(this.files[0].name)
+})
+
+$(function() {
+    //定義日期範圍選擇器
+    $('#public_date').datepicker({
+        autoclose: true, // 自動關閉
+        todayHighlight: true, // 今天高亮
+        format: 'yyyy-mm-dd', // 日期格式
+    })})
+</script>
+
+<style>
+    .tip{
+    font-weight: bold;
+    font-size: 18px;
+    font-family: '微軟正黑體';
+    color: #3c7bae;
+    margin-right: 0.5%;
+    }
+</style>

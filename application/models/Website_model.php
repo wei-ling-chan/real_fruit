@@ -1,0 +1,633 @@
+<?php if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+
+class Website_model extends CI_Model {
+
+	public function __construct()
+	{
+		parent::__construct();
+
+        // 定義現在日期
+        /**
+         * 定義基本參數
+         *
+         * now_date : 定義現在日期
+         * now_datetime : 定義現在日期時間
+         *
+        **/
+        $this->now_date = date('Y-m-d');
+        $this->now_datetime = date('Y-m-d H:i:s');
+
+		$phrase_list = $this->config->item('phrase');
+		$this->upload_path = $phrase_list['upload_path'];			// 定義預設上傳路徑
+		$this->upload_dir_list = $phrase_list['upload_dir_list'];	// 定義上傳資料夾列表
+		$this->pic_size_list = $phrase_list['pic_size_list'];		// 定義圖片尺寸列表
+	}
+
+
+//sitemap---------------------------------------------------------------------------------------------------
+    public function get_product_list_map(){
+
+        $res =$this->db->select('id,path_name')
+            ->from('product_category')
+            ->where('status',1)
+            ->order_by('id')
+            ->get()->result_array();
+
+        return $res;
+    }
+
+    public function get_product_detailed_map(){
+
+        $res =$this->db->select('id,path_name')
+            ->from('product_list')
+            ->where('status',1)
+            ->order_by('id')
+            ->get()->result_array();
+
+        return $res;
+    }
+
+    public function get_tech_list_map(){
+        
+        $res =$this->db->select('id')
+            ->from('tech_list')
+            ->where('status',1)
+            ->order_by('id')
+            ->get()->result_array();
+
+        return $res;
+    }
+
+    public function get_news_list_map(){
+
+        $res =$this->db->select('id,path_name')
+            ->from('news_category')
+            ->where('status',1)
+            ->order_by('sort_id','ASC')
+            ->get()->result_array();
+
+        return $res;
+    }
+
+    public function get_news_detailed_map(){
+
+        $res =$this->db->select('id,path_name')
+            ->from('news')
+            ->where('status',1)
+            ->order_by('sort_id','ASC')
+            ->get()->result_array();
+
+        return $res;
+    }
+    
+
+
+//banner---------------------------------------------------------------------------------------------------
+    //新聞分類
+    //新聞分類
+    public function get_banner_list($type='all')
+    {
+        //取得banner類型
+         $result_data=array();
+        $filter_data = array(1);
+        // $banner_type = $this->common->get_data_f1('banner_type', 'banner_video', 'id = ?', $filter_data);
+        // muki_printr($banner_type);exit;
+        // $result_data = array();
+        // $result_data['banner_type'] = $banner_type;
+        //首頁輪播圖
+        if($type=='home'){
+            //圖片橫幅
+            $sql = "SELECT * FROM banner_list WHERE `status` > 0 ";
+            // 加上 type
+            $sql .= " AND `type`='{$type}'";
+            $sql .= " ORDER BY sort_id ASC ";
+                      
+            $res = $this->common->get_data($sql, $filter_data, 'MULTIPLE');
+
+
+            if ($res['num_rows'] > 0) {
+                $result_data['banner'] = $res['result_data'];
+            }else{
+                // 取得type=all 所有頁面皆適用的banner
+                $sql = "SELECT * FROM banner_list WHERE `status` > 0 ";
+                $sql .= "ORDER BY sort_id ASC ";
+                $res = $this->common->get_data($sql, $filter_data, 'MULTIPLE');
+                            // muki_printr($sql);
+            // muki_printr($res);exit;
+                if ($res['num_rows'] > 0) {
+                    $result_data['banner'] = $res['result_data'];
+                }
+            }
+        }else{
+                        //圖片橫幅
+            $sql = "SELECT * FROM banner_list WHERE `status` > 0 ";
+            // 加上 type
+            $sql .= " AND `type`='{$type}'";
+            $sql .= " ORDER BY sort_id ASC ";
+                      
+            $res = $this->common->get_data($sql, $filter_data, 'MULTIPLE');
+
+
+            if ($res['num_rows'] > 0) {
+                $result_data['banner'] = $res['result_data'];
+            }else{
+                // 取得type=all 所有頁面皆適用的banner
+                $sql = "SELECT * FROM inbanner_list WHERE `status` > 0 ";
+                 $sql .= " AND `type`='all'";
+                $sql .= "ORDER BY sort_id ASC ";
+                $res = $this->common->get_data($sql, $filter_data, 'MULTIPLE');
+                            // muki_printr($sql);
+            // muki_printr($res);exit;
+                if ($res['num_rows'] > 0) {
+                    $result_data['banner'] = $res['result_data'];
+                }
+            }
+        }
+
+
+
+        // else if($banner_type == 2){
+        //     //圖片橫幅
+        //     $sql = "SELECT * FROM banner_video WHERE banner_type = 2 AND id = 1 ";
+        //     $filter_data = array();
+        //     $res = $this->common->get_data($sql, $filter_data, 'SINGLE');
+
+
+        //     if ($res['num_rows'] > 0) {
+        //         $result_data['banner'] = $res['result_data'];
+        //     }
+        // }
+        return $result_data;
+    }
+
+//首頁推薦---------------------------------------------------------------------------------------------------
+    //首頁推薦
+    public function get_recommend_list()
+    {
+        //圖片橫幅
+        $sql = "SELECT * FROM recommend_list WHERE `status` > 0 ";
+        $filter_data = array();
+        $sql .= "ORDER BY sort_id ASC ";
+        $res = $this->common->get_data($sql, $filter_data, 'MULTIPLE');
+        if ($res['num_rows'] > 0) {
+            $result_data = $res['result_data'];
+        }else{
+            $result_data='';
+        }
+
+        return $result_data;
+    }
+
+
+//公司型錄---------------------------------------------------------------------------------------------------
+    /**
+     * 取得型錄資料
+     *
+     * @param   array       $search_data    搜尋資料
+     * @param   string      $type           傳回筆數，MULTIPLE(預設):多筆，SINGLE:單一筆
+     * @return  array
+     */
+
+    public function get_catalog_list_data($search_data, $type = 'MULTIPLE')
+    {
+        $sql = "SELECT * FROM catalog_list WHERE status = 1 ";
+
+        $filter_data = array();
+
+        // ID搜尋
+        if (isset($search_data['id']) and $search_data['id'] !== '') {
+            $sql .= "AND id = ? ";
+            $filter_data[] = $search_data['id'];
+        }
+        $sql.= "ORDER BY catalog_list.sort_id ASC";
+
+        $res = $this->common->get_data($sql, $filter_data, $type);
+
+        //整理資料
+        foreach($res['result_data'] as $key => $val){
+            // 定義型錄圖片
+            $res['result_data'][$key]['pic_src'] = ($val['pic'] != '') ? "{$this->upload_path}/{$this->pic_size_list['catalog_pic']}/{$val['pic']}" : '';
+        }
+
+        return $res;
+    }
+
+//新聞列表---------------------------------------------------------------------------------------------------
+    //新聞分類
+    public function get_news_category()
+    {
+        // 顯示資料
+        $sql = "SELECT * FROM news_category WHERE `status` > 0 ";
+        $filter_data = array();
+        $sql .= "ORDER BY sort_id ASC ";
+        $res = $this->common->get_data($sql, $filter_data, 'MULTIPLE');
+
+        if ($res['num_rows'] > 0) {
+            $result_data = $res['result_data'];
+        } else {
+            $result_data = '';
+        }
+        return $result_data;
+    }
+
+    //新聞列表
+    public function get_news($category_id, $page_variable = array())
+    {
+        // 顯示資料
+        $sql = "SELECT news.*,news_category.category_name
+                FROM news
+                LEFT JOIN news_category on news.category_id = news_category.id
+                WHERE news.status > 0 AND news.category_id = ? ";
+        $filter_data = array($category_id);
+        $sql .= "ORDER BY news.sort_id ASC ";
+        $res = $this->common->select_pages($sql, $filter_data, $page_variable, 'website');
+        // muki_printr($res);exit;
+
+        return $res;
+    }
+
+    //新聞列表(首頁)
+    public function get_news_index()
+    {
+        // 顯示資料
+        $sql = "SELECT news.*,news_category.category_name
+                FROM news
+                LEFT JOIN news_category on news.category_id = news_category.id
+                WHERE news.status > 0 AND news.hot =1 ";
+        $filter_data = array();
+        $sql .= "ORDER BY news.sort_id ASC LIMIT 4";
+        $res = $this->common->get_data($sql, $filter_data, 'MULTIPLE');
+        // muki_printr($res);exit;
+
+        return $res;
+    }
+
+    //新聞列表(詳細資料)
+    public function get_news_detailed($search_data)
+    {
+        // 顯示資料
+        $sql = "SELECT news.*,news_category.category_name
+                FROM news
+                LEFT JOIN news_category on news.category_id = news_category.id
+                WHERE news.status > 0 ";
+        $filter_data = array();
+
+        // ID搜尋
+        if (isset($search_data['id']) and $search_data['id'] !== ''
+        ) {
+            $sql .= "AND news.id = ? ";
+            $filter_data[] = $search_data['id'];
+        }
+
+        $sql .= "ORDER BY news.sort_id ASC LIMIT 4";
+        $res = $this->common->get_data($sql, $filter_data, 'SINGLE');
+        // muki_printr($res);exit;
+
+        return $res;
+    }
+
+    // 生活 上一筆 下一筆 id
+    public function get_news_bedore_after($news_id, $type = 'SINGLE')
+    {
+
+        if (isset($news_id)) {
+            //上一筆
+            $sql = "SELECT news.*,news_category.category_name FROM news LEFT JOIN news_category on news.category_id = news_category.id WHERE news.status = 1 AND news_category.status = 1 AND news.id > ? ORDER BY news.sort_id ASC LIMIT 1";
+            $filter_data = array($news_id);
+
+            $before = $this->common->get_data($sql, $filter_data, $type);
+
+            //下一筆
+            $sql = "SELECT news.*,news_category.category_name FROM news LEFT JOIN news_category on news.category_id = news_category.id WHERE news.status = 1 AND news_category.status = 1 AND news.id < ? ORDER BY news.sort_id DESC LIMIT 1";
+            $filter_data = array($news_id);
+
+            $after = $this->common->get_data($sql, $filter_data, $type);
+
+            $res = array(
+                "before" => $before['num_rows'] == 0 ? '' : $before['result_data']['id'],
+                "after" => $after['num_rows'] == 0 ? '' : $after['result_data']['id'],
+            );
+        } else {
+            $res = array(
+                "before" => '',
+                "after" => '',
+            );
+        }
+
+
+        return $res;
+    }
+
+//公司介紹------------------------------------------------------------------------------------------
+    //公司介紹
+    public function get_company_list_data($search_data, $type = 'MULTIPLE')
+    {
+        $sql = "SELECT * FROM company_list WHERE status = 1 ";
+
+        $filter_data = array();
+
+        // ID搜尋
+        if (isset($search_data['id']) and $search_data['id'] !== ''
+        ) {
+            $sql .= "AND id = ? ";
+            $filter_data[] = $search_data['id'];
+        }
+        $sql .= "ORDER BY company_list.sort_id ASC";
+
+        $res = $this->common->get_data($sql, $filter_data, $type);
+
+        return $res;
+    }
+
+    public function get_tech_default_page($type = 'SINGLE')
+    {
+        $sql = "SELECT id FROM tech_list WHERE status = 1 ";
+
+        $filter_data = array();
+
+        $res = $this->common->get_data($sql, $filter_data, $type);
+
+        if(isset($res['result_data']))
+        {
+            $res= $res['result_data']['id'];
+        } else{
+            $res= "";
+        }
+
+        return $res;
+    }
+
+
+
+    public function get_tech_list_data($search_data, $type = 'MULTIPLE')
+    {
+        $sql = "SELECT * FROM tech_list WHERE status = 1 ";
+
+        $filter_data = array();
+
+        // ID搜尋
+        if (isset($search_data['id']) and $search_data['id'] !== ''
+        ) {
+            $sql .= "AND id = ? ";
+            $filter_data[] = $search_data['id'];
+        }
+        $sql .= "ORDER BY tech_list.sort_id ASC";
+
+        $res = $this->common->get_data($sql, $filter_data, $type);
+
+        return $res;
+    }
+
+    public function get_tech_block_data($search_data, $type = 'MULTIPLE')
+    {
+        $sql = "SELECT * FROM tech_block WHERE status = 1 ";
+
+        $filter_data = array();
+
+        // ID搜尋
+        if (isset($search_data['id']) and $search_data['id'] !== ''
+        ) {
+            $sql .= "AND tech_id = ? ";
+            $filter_data[] = $search_data['id'];
+        }
+        $sql .= "ORDER BY tech_block.sort_id ASC";
+
+        $res = $this->common->get_data($sql, $filter_data, $type);
+
+        return $res;
+    }
+//工業與品質列表------------------------------------------------------------------------------------------
+    //工業與品質列表
+    public function get_quality_list_data($search_data, $type = 'MULTIPLE')
+    {
+        $sql = "SELECT * FROM quality_list WHERE status = 1 ";
+
+        $filter_data = array();
+
+        // ID搜尋
+        if (
+            isset($search_data['id']) and $search_data['id'] !== ''
+        ) {
+            $sql .= "AND id = ? ";
+            $filter_data[] = $search_data['id'];
+        }
+        $sql .= "ORDER BY quality_list.sort_id ASC";
+
+        $res = $this->common->get_data($sql, $filter_data, $type);
+
+        return $res;
+    }
+
+//聯絡管理----------------------------------------------------------------------------------------------
+    /**
+     * 取得行業分類資料
+     *
+     * @param   array       $search_data    搜尋資料
+     * @param   string      $type           傳回筆數，MULTIPLE(預設):多筆，SINGLE:單一筆
+     * @return  array
+     */
+
+    public function get_industry_category_data($search_data, $type = 'MULTIPLE')
+    {
+        /**
+         * 查詢資料
+         *
+         * 特殊SELECT欄位說明 :
+         *
+         * discount_percent_by_calculation : 折扣%數 - 已換算成可直接計算用
+         *
+         **/
+        $sql = "SELECT *
+                FROM industry_category
+                WHERE status = 1 ";
+
+        $filter_data = array();
+
+        // ID搜尋
+        if (isset($search_data['id']) and $search_data['id'] !== '') {
+            $sql .= "AND id = ? ";
+            $filter_data[] = $search_data['id'];
+        }
+
+        $res = $this->common->get_data($sql, $filter_data, $type);
+
+        return $res;
+    }
+
+    /**
+     * 取得洽詢分類資料
+     *
+     * @param   array       $search_data    搜尋資料
+     * @param   string      $type           傳回筆數，MULTIPLE(預設):多筆，SINGLE:單一筆
+     * @return  array
+     */
+
+    public function get_connection_category_data($search_data, $type = 'MULTIPLE')
+    {
+        /**
+         * 查詢資料
+         *
+         * 特殊SELECT欄位說明 :
+         *
+         * discount_percent_by_calculation : 折扣%數 - 已換算成可直接計算用
+         *
+         **/
+        $sql = "SELECT *
+                FROM connection_category
+                WHERE status = 1 ";
+
+        $filter_data = array();
+
+        // ID搜尋
+        if (isset($search_data['id']) and $search_data['id'] !== '') {
+            $sql .= "AND id = ? ";
+            $filter_data[] = $search_data['id'];
+        }
+
+        $res = $this->common->get_data($sql, $filter_data, $type);
+
+        return $res;
+    }
+
+    /**
+     * 新增聯絡主表
+     *
+     * @param   array       $filed_data     要寫入的欄位資料
+     * @return  array
+     */
+
+    public function insert_connection_list_data($filed_data)
+    {
+        $data = array(
+            'filed_data' => $filed_data,
+            'cond' => array()
+        );
+
+        $res = $this->common->command('insert', 'connection_list', $data);
+
+        return $res;
+    }
+
+    /**
+     * 新增聯絡檔案
+     *
+     * @param   array       $filed_data     要寫入的欄位資料
+     * @return  array
+     */
+
+    public function insert_connection_file_data($filed_data)
+    {
+        $data = array(
+            'filed_data' => $filed_data,
+            'cond' => array()
+        );
+
+        $res = $this->common->command('insert', 'connection_file', $data);
+
+        return $res;
+    }
+
+//詢價----------------------------------------------------------------------------------------------------
+    public function insert_cart_list_data($filed_data)
+    {
+        $data = array(
+            'filed_data' => $filed_data,
+            'cond' => array()
+        );
+        $res = $this->common->command('insert', 'inquire_list', $data);
+        $inquire_id=$res['value'];
+        
+
+
+
+
+        if(isset($_SESSION['buy_array']) && count($_SESSION['buy_array'])>0) {
+            $product_list=$_SESSION['buy_array'];
+
+            foreach ($product_list as $key =>$val){
+
+                $data = array(
+                    'filed_data' => array(
+                        'inquire_id'=>$inquire_id,
+                        'product_id'=>$val['product_id'],
+                        'amount'=>$val['amount'],
+                        'pickup_datetime'=>date('Y-m-d H:i:s')
+                    ),
+                    'cond' => array()
+                );
+                $res = $this->common->command('insert', 'inquire_product', $data); 
+            }
+        }
+
+        return $res;
+    }    
+
+//關鍵字------------------------------------------------------------------------------------------
+    public function get_keyword_data($search_data, $type = 'MULTIPLE')
+    {
+        $sql = "SELECT * FROM keyword WHERE status = 1 ";
+
+        $filter_data = array();
+        $sql .= "ORDER BY keyword.sort_id ASC";
+
+        $res = $this->common->get_data($sql, $filter_data, $type);
+
+        return $res;
+    }
+
+//隱私權、使用條款------------------------------------------------------------------------------------------
+    public function get_index_block($search_data, $type = 'SINGLE')
+    {
+        $sql = "SELECT * FROM index_block WHERE status = 1 ";
+
+        $filter_data = array();
+
+        // code搜尋
+        if (isset($search_data['code']) and $search_data['code'] !== '') {
+            $sql .= "AND code = ? ";
+            $filter_data[] = $search_data['code'];
+        }
+
+        $res = $this->common->get_data($sql, $filter_data, $type);
+
+        return $res;
+    }
+
+    // 取得首頁區塊
+    public function get_home_block($search_data, $type = 'SINGLE')
+    {
+        $sql = "SELECT * FROM home_block WHERE status = 1 ";
+
+        $filter_data = array();
+
+        // code搜尋
+        if (isset($search_data['code']) and $search_data['code'] !== '') {
+            $sql .= "AND code = ? ";
+            $filter_data[] = $search_data['code'];
+        }
+
+        $res = $this->common->get_data($sql, $filter_data, $type);
+
+        return $res;
+    }
+
+    //banner---------------------------------------------------------------------------------------------------
+    //
+    public function get_home_block_list()
+    {
+
+
+        //圖片橫幅
+        $sql = "SELECT * FROM home_block WHERE `status` > 0 ";
+        $filter_data = array();
+        $sql .= "ORDER BY sort_id ASC ";
+        $res = $this->common->get_data($sql, $filter_data, 'MULTIPLE');
+        if ($res['num_rows'] > 0) {
+            $result_data= $res['result_data'];
+        }
+
+
+
+        return $result_data;
+    }
+}

@@ -1,0 +1,48 @@
+
+<article class="page p-page no-toolbar" data-name="page">
+    
+    <div class="navbar">
+        <div class="navbar-inner">
+            <div class="left">
+                <a href="#" class="link back_home" data-panel="left">
+                    <i class="fa fa-angle-left" aria-hidden="true"></i>
+                </a>
+            </div>
+            <div class="title">產品圖片1</div>
+            <div class="right"></div>
+        </div>
+    </div>
+    <div class="page-content">
+        <a href="/page2_1" class="link">
+            <p>產品名稱</p>
+        </a>
+        <div class="owl-carousel owl-theme">
+            <div class="item"><h4>1</h4></div>
+            <div class="item"><h4>2</h4></div>
+            <div class="item"><h4>3</h4></div>
+            <div class="item"><h4>4</h4></div>
+            <div class="item"><h4>5</h4></div>
+            <div class="item"><h4>6</h4></div>
+            <div class="item"><h4>7</h4></div>
+            <div class="item"><h4>8</h4></div>
+            <div class="item"><h4>9</h4></div>
+            <div class="item"><h4>10</h4></div>
+            <div class="item"><h4>11</h4></div>
+            <div class="item"><h4>12</h4></div>
+        </div>
+    </div>
+    <style>
+        .ios .navbar, .md .navbar{
+            background: #333;
+        }
+        .col-50 a{
+            display: block;
+            margin-bottom: 20px;
+        }
+    </style>
+    <script>
+        $(".back_home").unbind().on('click',function(){
+            _back_page('/page1');
+        })
+    </script>
+</article>

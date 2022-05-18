@@ -1,0 +1,44 @@
+<div class="cart-steps-icon">
+    <div class="divider-line"></div>
+    <a <?php if($is_finish == 0 AND $current_step > 1) { echo 'href="/website_shopping/cart_step1"'; } ?> class="hex-wrapper first <?php if($current_step == 1) { echo 'active'; } ?>">
+        <div class="hexagon-shape">
+            <div class="hexagon_inside">
+                <div class="hexagon_image">
+                    1
+                </div>
+            </div>
+        </div>
+        <div class="hexagon_text">
+            購物商品確認
+        </div>
+    </a>
+    <div class="divider-line"></div>
+    <a <?php if($is_finish == 0 AND $current_step > 2) { echo 'href="/website_shopping/cart_step2"'; } ?> class="hex-wrapper second <?php if($current_step == 2) { echo 'active'; } ?>">
+        <div class="hexagon-shape">
+            <div class="hexagon_inside">
+                <div class="hexagon_image">
+                    2
+                </div>
+            </div>
+        </div>
+        <div class="hexagon_text">
+            <!-- Fill in Relevant Information<br> -->
+            填寫購買相關資料
+        </div>
+    </a>
+    <div class="divider-line"></div>
+    <a class="hex-wrapper last <?php if($current_step == 3) { echo 'active'; } ?>">
+        <div class="hexagon-shape">
+            <div class="hexagon_inside">
+                <div class="hexagon_image">
+                    3
+                </div>
+            </div>
+        </div>
+        <div class="hexagon_text">
+            <!-- Shopping Completed<br> -->
+            購物完成
+        </div>
+    </a>
+    <div class="divider-line"></div>
+</div>

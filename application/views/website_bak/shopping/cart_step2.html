@@ -1,0 +1,1075 @@
+<?php $this->load->view($_header);?>
+<link rel="icon" href="/assets/images/ico.png" type="image/x-icon">
+<!-- project_css -->
+<link rel="stylesheet" href="/assets/css/custom/obj_style.css?v=1.5">
+<!-- ------------------------------------------------------------------------ -->
+<!-- Main Content -->
+<div class="page p-cart p-cart-step2 page-has-fixed-bottom-bar js-menu-target">
+    <div class="container">
+        <!-- 主內容區 -->
+        <form action="<?= $check_pages_url; ?>" method="POST" class="" id="form-validation">
+        <?php $this->load->view($_csrf);?>
+            <!-- 步驟 -->
+            <?php $this->load->view($_cart_step);?>
+
+            <!-- 內容 -->
+            <div class="sect-content">
+                <div class="mobile-subheader">
+                    <div class="mobile-subheader-left">
+                        <a href="/website_shopping/cart_step1">
+                            <i class="fa fa-chevron-circle-left btn-back" aria-hidden="true" data-dismiss="modal" aria-label="Close"></i>
+                        </a>
+                    </div>
+                    <h5 class="mobile-subheader-title" id="edit-infoLabel">確認訂單</h5>
+                    <div class="mobile-subheader-right">
+                    </div>
+                </div>
+
+                <?php if(!isset($_SESSION['member_info'])) : // 未登入會員顯示登入會員按鈕 ?>
+                <!-- 訂購人-->
+                <div class="section-simple s-orderer unlogined">
+                    <header class="section-header">
+                        <span class="section-title">訂購人資訊</span>
+                        <?php if(!isset($_SESSION['member_info'])) : // 未登入會員顯示登入會員按鈕 ?>
+                        <a href="<?= $login_pages_url; ?>" class="context btn btn-primary">已註冊登入會員</a>
+                        <?php endif; ?>
+                    </header>
+                    <div class="section-content">
+                        <div class="col-item col-orderer-name ">
+                            <!-- 項目 -->
+                            <div class="item-wrap-simple name">
+                                <label class="title" for="member_name">
+                                    訂購人姓名
+                                </label>
+                                <span class="context">
+                                    <input type="text" id="member_name" name="member_name" class="form-control" placeholder="" aria-describedby="helpId">
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="col-item col-orderer-mobile ">
+                            <div class="item-wrap-simple mobile">
+                                <label class="title" for="member_mobile">
+                                    訂購人電話
+                                </label>
+                                <span class="context">
+                                    <input type="text" id="member_mobile" name="member_mobile" class="form-control" placeholder="" aria-describedby="helpId">
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="col-item col-orderer-email ">
+                            <div class="item-wrap-simple mail">
+                                <label class="title" for="member_email">
+                                    訂購人信箱
+                                </label>
+                                <span class="context">
+                                    <input type="text" id="member_email" name="member_email" class="form-control" placeholder="" aria-describedby="helpId">
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="col-item col-orderer-addr">
+                            <div class="item-wrap-simple addr orderer-addr">
+                                <label class="title" for="member_address">
+                                    收件人地址
+                                </label>
+                                <span class="context">
+                                    <div class="twzipcode orderer-twzipcode">
+                                        <div data-role="zipcode" data-name="member_zip_code" data-style="form-control">
+                                        </div>
+                                        <div data-role="county" data-name="member_city_name" data-style="form-control">
+                                        </div>
+                                        <div data-role="district" data-name="member_area_name" data-style="form-control">
+                                        </div>
+                                    </div>
+                                    <input type="text" id="member_address" name="member_address" class="form-control input-orderer-road" placeholder="" aria-describedby="helpId">
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- 收件人 -->
+                <div class=" section-simple s-recipient unlogined">
+                    <header class="section-header">
+                        <span class="section-title">收件人資訊</span>
+                        <div class="custom-control custom-control-lg auto-fill custom-checkbox">
+                            <input type="checkbox" class="custom-control-input" id="ato-fill" onchange="copy_data(this);">
+                            <label class="custom-control-label" for="ato-fill">同訂購人資訊</label>
+                        </div>
+                    </header>
+                    <div class="section-content">
+                        <div class="col-item col-recipient-name">
+                            <!-- 項目 -->
+                            <div class="item-wrap-simple name">
+                                <label class="title" for="recipient_name">
+                                    收件人姓名
+                                </label>
+                                <span class="context">
+                                    <input type="text" id="recipient_name" name="recipient_name" class="form-control"
+                                        placeholder="" aria-describedby="helpId">
+                                </span>
+                            </div>
+                        </div>
+                        <div class="col-item col-recipient-mobile">
+                            <div class="item-wrap-simple tel">
+                                <label class="title" for="recipient_mobile">
+                                    收件人電話
+                                </label>
+                                <span class="context">
+                                    <input type="text" name="recipient_mobile" id="recipient_mobile" class="form-control" placeholder="" aria-describedby="helpId">
+                                </span>
+                            </div>
+                        </div>
+                        <div class="col-item col-recipient-email">
+                            <div class="item-wrap-simple mail">
+                                <label class="title" for="recipient_email">
+                                    收件人信箱
+                                </label>
+                                <span class="context">
+                                    <input type="text" name="recipient_email" id="recipient_email" class="form-control" placeholder="" aria-describedby="helpId">
+                                </span>
+                            </div>
+                        </div>
+                        <div class="col-item col-recipient-addr">
+                            <div class="item-wrap-simple addr recipient-addr">
+                                <label class="title" for="recipient_address">
+                                    收件人地址
+                                </label>
+                                <span class="context">
+                                    <div class="twzipcode recipient-twzipcode">
+                                        <div data-role="zipcode" data-name="recipient_zip_code" data-style="form-control">
+                                        </div>
+                                        <div data-role="county" data-name="recipient_city_name" data-style="form-control">
+                                        </div>
+                                        <div data-role="district" data-name="recipient_area_name" data-style="form-control">
+                                        </div>
+                                    </div>
+                                    <input type="text" name="recipient_address" id="recipient_address" class="form-control input-recipient-road" placeholder="" aria-describedby="helpId">
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <?php else : ?>
+                <!-- 訂購人-->
+                <div class="section-simple s-orderer logined">
+                    <header class="section-header">
+                        <span class="section-title">訂購人資訊</span>
+                    </header>
+                    <div class="section-content">
+                        <input type="hidden" id="member_name" name="member_name" value="<?= $member_data['member_name']; ?>">
+                        <input type="hidden" id="member_mobile" name="member_mobile" value="<?= $member_data['mobile']; ?>">
+                        <input type="hidden" id="member_email" name="member_email" value="<?= $member_data['email']; ?>">
+                        <input type="hidden" id="member_zip_code" name="member_zip_code"
+                            value="<?= $member_data['zip_code']; ?>">
+                        <input type="hidden" id="member_city_name" name="member_city_name"
+                            value="<?= $member_data['city_name']; ?>">
+                        <input type="hidden" id="member_area_name" name="member_area_name"
+                            value="<?= $member_data['area_name']; ?>">
+                        <input type="hidden" id="member_address" name="member_address" value="<?= $member_data['address']; ?>">
+
+                        <div class="col-item col-orderer-name col-lg-4 px-0">
+                            <div class="item-wrap-simple  name">
+                                <span class="title">
+                                    訂購人姓名
+                                </span>
+                                <span class="context">
+                                    <?= $member_data['member_name']; ?>
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="col-item col-orderer-mobile col-lg-4 px-0">
+                            <div class="item-wrap-simple tel">
+                                <span class="title">
+                                    訂購人電話
+                                </span>
+                                <span class="context">
+                                    <?= $member_data['mobile']; ?>
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="col-item col-orderer-email col-lg-4 px-0">
+                            <div class="item-wrap-simple mail">
+                                <span class="title">
+                                    訂購人信箱
+                                </span>
+                                <span class="context">
+                                    <?= $member_data['email']; ?>
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="col-item col-orderer-addr col-lg-12 px-0">
+                            <div class="item-wrap-simple addr">
+                                <span class="title">
+                                    訂購人地址
+                                </span>
+                                <span class="context">
+                                    <?= $member_data['full_address']; ?>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- 收件人 -->
+                <div class="section-simple s-recipient logined">
+                    <header class="section-header">
+                        <span class="section-title">收件人資訊</span>
+                        <div class="custom-control custom-control-lg auto-fill custom-checkbox">
+                            <input type="checkbox" class="custom-control-input" id="ato-fill-logined" onchange="copy_data_logined(this);">
+                            <label class="custom-control-label" for="ato-fill-logined">同訂購人資訊</label>
+                        </div>
+                    </header>
+                    <div class="section-content">
+                        <div class="col-info-display">
+                            <div class="col-item col-recipient-name col-lg-6 px-0">
+                                <div class="item-wrap-simple  name">
+                                    <span class="title">
+                                        收件人姓名
+                                    </span>
+                                    <input type="text" id="recipient_name" name="recipient_name" value="<?= $default_address['name']; ?>" required>
+                                </div>
+                            </div>
+                            <div class="col-item col-recipient-mobile col-lg-6 px-0">
+                                <div class="item-wrap-simple tel">
+                                    <span class="title">
+                                        收件人電話
+                                    </span>
+                                    <input type="text" id="recipient_mobile" name="recipient_mobile" value="<?= $default_address['mobile']; ?>" required>
+                                </div>
+                            </div>
+                            <div class="col-item col-recipient-email col-12 px-0">
+                                <div class="item-wrap-simple mail">
+                                    <span class="title">
+                                        收件人信箱
+                                    </span>
+                                    <input type="email" id="recipient_email" name="recipient_email" value="<?= $default_address['email']; ?>" required>
+                                </div>
+                            </div>
+                            <div class="col-item col-recipient-addr col-12 px-0">
+                                <div class="item-wrap-simple addr">
+                                    <span class="title">
+                                        收件人地址
+                                    </span>
+            
+                                    <input type="text" id="recipient_zip_code" name="recipient_zip_code" value="<?= $default_address['zip_code']; ?>"  placeholder="郵政區號" required>
+                                    <input type="text" id="recipient_city_name" name="recipient_city_name" value="<?= $default_address['city_name']; ?>"  placeholder="縣/市" required>
+                                    <input type="text" id="recipient_area_name" name="recipient_area_name" value="<?= $default_address['area_name']; ?>"  placeholder="區/鄉/鎮" required>
+                                    <input type="text" id="recipient_address" name="recipient_address" value="<?= $default_address['address']; ?>" placeholder="地址" style="width:30%;" required>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <?php endif; ?>
+
+                <!-- 訂購清單 -->
+                <ul class="list-simple lists-orders shadow">
+                    <li class="list-title" data-title="商品列表">
+                        <div class="item-title">
+                            產品
+                        </div>
+                        <div class="item-price">
+                            單價
+                        </div>
+                        <div class="item-amt">
+                            數量
+                        </div>
+                        <div class="item-subtotal">
+                            小計
+                        </div>
+                    </li>
+                    <li class="list-title-mobile">
+                        商品(<?= $shopping_cart_num; ?>)
+                    </li>
+                    <?php foreach($shopping_cart_list as $key => $value) : ?>
+                    <li class="list-item" style="background:white;">
+                        <div class="item item-title" data-title="產品">
+                            <div class="name">
+                                <div class="text"><?= $value['product_name']; ?></div>
+
+                            </div>
+
+                            <?php /* 單品折扣為撰寫先刪除 ?>
+                            <div class="tips">
+                                ★滿足你的肉慾★任選1件，結帳89折!
+                            </div>
+                            <?php */ ?>
+                        </div>
+                        <div class="item item-price" data-title="單價">
+                            <div class="dis">
+                                <span class="currency">NT.</span>
+                                <span class="num">
+                                    <?= $value['price']; ?>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="item item-amt" data-title="數量">
+                            x <?= $value['amount']; ?>
+                        </div>
+                        <div class="item item-subtotal" data-title="小計">
+                            <span class="currency">NT.</span><span class="num"><?= $value['price'] * $value['amount'] ?></span>
+                        </div>
+                    </li>
+                    <?php endforeach; ?>
+                </ul>
+
+                <!-- 貨款資訊 -->
+                <div class="section-simple s-fee-and-points">
+                    <div class="section-content">
+                        <div class="row">
+                            <div class="col-12 col-md-6 col-lg-8 col-left"> </div>
+                            <div class="col-12 col-md-6 col-lg-4 col-right">
+                                <div class="summary-item subtotal">
+                                    <div class="title">
+                                        商品小計+
+                                    </div>
+                                    <div class="num color-money">
+                                        <?= $_SESSION['cart_array']['total'] + $_SESSION['cart_array']['premium'] - $_SESSION['cart_array']['fare'] + $_SESSION['cart_array']['dealer_fold_money']?>
+                                    </div>
+                                </div>
+                                <?php /* 各式費用尚未實做故先隱藏 ?>
+                                <div class="summary-item annual-cel ">
+                                    <div class="title">
+                                        全站年終慶
+                                    </div>
+                                    <div class="num">
+                                        -100
+                                    </div>
+                                </div>
+                                <div class="summary-item meet-criteria">
+                                    <div class="title">
+                                        滿額禮
+                                    </div>
+                                    <div class="num">
+                                        -30
+                                    </div>
+                                </div>
+                                <?php */ ?>
+                                
+                                <?php if($_SESSION['cart_array']['fare'] > 0) : // 運費總計大於0時顯示 ?>
+                                <div class="summary-item delivery-fee">
+                                    <div class="">
+                                        運費+
+                                    </div>
+                                    <div class="num color-money">
+                                        <?= $_SESSION['cart_array']['fare']; ?>
+                                    </div>
+                                </div>
+                                <?php endif; ?>
+
+                                <?php if($_SESSION['cart_array']['premium'] > 0) : // coupon折扣金額大於0時顯示 ?>
+                                <div class="summary-item meet-criteria">
+                                    <div class="">
+                                        優惠券-
+                                    </div>
+                                    <div class="num color-money">
+                                        <?= $_SESSION['cart_array']['premium']; ?>
+                                    </div>
+                                </div>
+                                <?php endif; ?>
+
+                                <?php if($_SESSION['cart_array']['dealer_fold_money'] > 0) : // 經銷商折扣金額大於0時顯示 ?>
+                                <div class="summary-item meet-criteria">
+                                    <div class="">
+                                        經銷商折扣-
+                                    </div>
+                                    <div class="num color-money">
+                                        <?= $_SESSION['cart_array']['dealer_fold_money']; ?>
+                                    </div>
+                                </div>
+                                <?php endif; ?>
+                          
+                            </div>
+                        </div>
+                        <div class="divider-line"></div>
+                        <div class="row row-lower">
+                            <div class="col-12">
+                                <div class="summary-item grand-total">
+                                    <div class="">
+                                        訂單總計
+                                    </div>
+                                    <div class="">
+                                        <span class="currency">NT.</span>
+                                        <span id="all_total" class="color-money" >
+                                            <?= $_SESSION['cart_array']['total']; ?>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 其他選項 -->
+                <div class="section-simple s-options">
+                    <div class="section-content">
+
+
+                        <div class="form-group row pay-method">
+                            <label for="" class="col-form-label">付款方式</label>
+                            <div class="col-content content">
+                                <?php foreach($payment_method_label as $key => $value) : ?>
+                                <div class="custom-control custom-control-inline custom-radio  my-2">
+                                    <input type="radio" id="<?= $key; ?>" name="payment_method" value="<?= $key; ?>"
+                                        class="custom-control-input" <?php if($key == 'remit') { echo 'checked'; } ?>>
+                                    <label class="custom-control-label" for="<?= $key; ?>"><?= $value; ?></label>
+                                </div>
+                                <?php endforeach; ?>
+
+                            </div>
+                        </div>
+                    
+                        <div class="form-group row pay-invoice">
+                            <label for="" class="col-form-label">發票資訊</label>
+                            <div class="col-content content">
+                                <?php foreach($invoice_type_label as $key => $value) : ?>
+                                <div class="custom-control custom-control-inline custom-radio  my-2">
+                                    <input type="radio" id="invoice_type_<?= $key; ?>" name="invoice_type"
+                                        class="custom-control-input" value="<?= $key; ?>"
+                                        <?php if($key == 1) { echo 'checked'; } ?>>
+                                    <label class="custom-control-label" for="invoice_type_<?= $key; ?>"><?= $value; ?></label>
+                                </div>
+                                <?php endforeach; ?>
+                            </div>
+                        </div>
+
+                        <div class="ivc-2-detail">
+                            <div class="form-group row ivc-name">
+                                <label for="" class="col-form-label">發票抬頭</label>
+                                <div class="col-content content">
+                                    <input type="text" name="invoice_title" class="form-control" placeholder=""
+                                        aria-describedby="helpId">
+                                    <div class="help-block">
+                                        必填
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group row ivc-vat">
+                                <label for="" class="col-form-label">公司統編</label>
+                                <div class="col-content content">
+                                    <input type="text" name="invoice_number" class="form-control" placeholder=""
+                                        aria-describedby="helpId">
+                                    <div class="help-block">
+                                        必填
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="pay-method form-group row">
+                            <label for="" class="col-form-label">客戶備註</label>
+                            <div class="content">
+                                <input type="text" name="orders_memo" class="form-control" placeholder=""
+                                    aria-describedby="helpId">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 按鈕 -->
+            <div class="sect-btn page-bottom-btn">
+                <a href="<?= $prev_pages_url; ?>" class="btn btn-outline-secondary">上一步</a>
+                <button type="submit" id="send" class="btn btn-primary">
+                    確認訂購
+                </button>
+            </div>
+
+            <!-- 手機版結帳Bar -->
+            <div class="fixed-bottom-bar shadow-light">
+                <div class="mobile-checkout-bar">
+                    <div class="mobile-checkout-info">
+                        <!-- tooltip -->
+                        <!-- <i class="fa fa-exclamation-circle tooltip-notice" aria-hidden="true" data-toggle="tooltip" title="此訂單可獲得<?= $get_coin_format; ?>紅利點數"></i> -->
+                        <div class="grand-total-text">
+                            <small>含運費</small>
+                            訂單總計 :
+                            <span class="grand-total-currency">NT.</span>
+                            <span class="grand-total-num"><?= $_SESSION['cart_array']['total']; ?></span>
+                        </div>
+                    </div>
+                    <div class="mobile-checkout-btn">
+                        <button type="submit" class="btn btn-checkout">
+                            結帳(1)
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </form>
+        <!-- 主內容區 (End) -->
+    </div>
+
+    <?php if (isset($_SESSION['member_info'])) : // 有登入會員才顯示 ?>
+    <!-- 編輯個人資訊 -->
+    <div class="modal fade" id="edit-info" tabindex="-1" role="dialog" aria-labelledby="edit-infoLabel"
+        aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+            <div class="modal-content" data-page="1">
+                <!-- 修改收件地址 -->
+                <div class="modal-content-change">
+                    <div class="modal-header">
+                        <div class="modal-header-left">
+                            <i class="fa fa-chevron-circle-left btn-back" aria-hidden="true" data-dismiss="modal" aria-label="Close"></i>
+                        </div>
+                        <h5 class="modal-title" id="edit-infoLabel">修改收件地址</h5>
+                        <div class="modal-header-right">
+                            <i class="fa fa-plus-circle btn-add" aria-hidden="true"></i>
+                        </div>
+                    </div>
+                    <div class="modal-body">
+                        <ul class="address-wrap">
+                            <?php foreach($member_recipient_address_data as $key => $value) : ?>
+                            <li class="address-item">
+                                <div class="address-item-left">
+                                    <div class="custom-control custom-checkbox">
+                                        <input type="radio" class="custom-control-input cart-checkbox " id="check_checkout_<?= $value['id']; ?>"
+                                            name="check_checkout_data" value="<?= $value['id']; ?>" <?php if($key == 0) { echo 'checked'; } ?> >
+                                        <label class="custom-control-label" for="check_checkout_<?= $value['id']; ?>"></label>
+                                    </div>
+                                </div>
+                                <label class="address-item-right" for="check_checkout_1">
+                                    <div class="address-info">
+                                        <?= $value['name']; ?>
+                                    </div>
+                                    <div class="address-info">
+                                        <?= $value['mobile']; ?>
+                                    </div>
+                                    <div class="address-info">
+                                        <?= $value['email']; ?>
+                                    </div>
+                                    <div class="address-info">
+                                        <?= $value['full_address']; ?>
+                                    </div>
+                                </label>
+                            </li>
+                            <?php endforeach; ?>
+                        </ul>
+                    </div>
+                </div>
+                <!-- 新增收件地址 -->
+                <form class="modal-content-add" id="member_recipient_address_form">
+                    <div class="modal-header">
+                        <div class="modal-header-left">
+                            <i class="fa fa-chevron-circle-left btn-back" aria-hidden="true"></i>
+                        </div>
+                        <h5 class="modal-title" id="edit-infoLabel">新增收件地址</h5>
+                        <div class="modal-header-right">
+                        </div>
+                    </div>
+                    <div class="modal-body">
+                        <div class="col-item col-recipient-name">
+                            <!-- 項目 -->
+                            <div class="item-wrap-simple name">
+                                <label class="title" for="recipient_name">
+                                    收件人姓名
+                                </label>
+                                <span class="context">
+                                    <input type="text" name="name" id="name" class="form-control" placeholder=""
+                                        aria-describedby="helpId">
+                                </span>
+                            </div>
+                            <!-- 提示字 -->
+                            <div class="help-block">
+                                請填入完整姓名
+                            </div>
+                        </div>
+                        <div class="col-item col-recipient-mobile">
+                            <div class="item-wrap-simple tel">
+                                <label class="title" for="recipient_mobile">
+                                    收件人電話
+                                </label>
+                                <span class="context">
+                                    <input type="text" name="mobile" id="mobile" class="form-control" placeholder=""
+                                        aria-describedby="helpId">
+                                </span>
+                            </div>
+                        </div>
+                        <div class="col-item col-recipient-email">
+                            <div class="item-wrap-simple mail">
+                                <label class="title" for="recipient_email">
+                                    收件人信箱
+                                </label>
+                                <span class="context">
+                                    <input type="text" name="email" id="email" class="form-control" placeholder=""
+                                        aria-describedby="helpId">
+                                </span>
+                            </div>
+                        </div>
+                        <div class="col-item col-recipient-addr">
+                            <div class="item-wrap-simple addr recipient-addr">
+                                <label class="title" for="recipient_address">
+                                    收件人地址
+                                </label>
+                                <span class="context">
+                                    <div class="twzipcode recipient-twzipcode">
+                                        <div data-role="zipcode" data-name="zip_code" data-style="form-control">
+                                        </div>
+                                        <div data-role="county" data-name="city_name" data-style="form-control">
+                                        </div>
+                                        <div data-role="district" data-name="area_name" data-style="form-control">
+                                        </div>
+                                    </div>
+                                    <input type="text" name="address" id="address" class="form-control input-recipient-road"
+                                        placeholder="" aria-describedby="helpId">
+                                </span>
+                            </div>
+                        </div>
+                        <div class="modal-footer sect-btn">
+                            <button type="reset" class="btn btn-outline-secondary">清除</button>
+                            <button type="submit" class="btn btn-primary" id="add_member_recipient_address">新增</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Clone Template區塊 -->
+    <div id="clone-template" class="d-none">
+        <!-- Address Item -->
+        <div id="address-item-template">
+            <li class="address-item">
+                <div class="address-item-left">
+                    <div class="custom-control custom-checkbox">
+                        <input type="radio" class="custom-control-input cart-checkbox " id="check_checkout_[idx]"
+                            name="check_checkout_data" value="[idx]">
+                        <label class="custom-control-label" for="check_checkout_[idx]"></label>
+                    </div>
+                </div>
+                <label class="address-item-right" for="check_checkout_[idx]">
+                    <div class="address-info info-name">
+                    </div>
+                    <div class="address-info info-mobile">
+                    </div>
+                    <div class="address-info info-email">
+                    </div>
+                    <div class="address-info info-addr">
+                    </div>
+                </lable>
+            </li>
+        </div>
+    </div>
+    <?php endif; ?>
+
+</div>
+<!-- ------------------------------------------------------------------------ -->
+<?php $this->load->view($_footer);?>
+<!-- ------------------------------------------------------------------------ -->
+<!-- 縣市地區郵遞區號JS -->
+<script src="/plugin/TWzipcode/jquery.twzipcode.min.js"></script>
+
+<script>
+    $(function(e){
+        // 郵遞區號
+        $('.twzipcode').twzipcode({
+            'readonly' : true,
+            <?php /* ?>
+            <?php // if($orders_fileds['freight_location'] == 2) : // 收件地區地區為離島時隱藏以下縣市欄位 ?>
+            'hideCounty': [
+                '基隆市', '臺北市', '新北市', '新竹市', '新竹縣', '桃園市', '苗栗縣', '臺中市', '彰化縣', '南投縣', '嘉義市', '嘉義縣',
+                '雲林縣', '臺南市', '花蓮縣'
+            ],
+            'hideDistrict': [
+                '宜蘭市', '頭城鎮', '礁溪鄉', '壯圍鄉', '員山鄉', '羅東鎮','三星鄉', '大同鄉', '五結鄉', '冬山鄉', '蘇澳鎮', '南澳鄉',
+                '新興區', '前金區', '苓雅區', '鹽埕區', '鼓山區', '旗津區', '前鎮區', '三民區', '楠梓區', '小港區', '左營區',
+                '仁武區', '大社區', '岡山區', '路竹區', '阿蓮區', '田寮區','燕巢區', '橋頭區', '梓官區', '彌陀區', '永安區', '湖內區',
+                '鳳山區', '大寮區', '林園區', '鳥松區', '大樹區', '旗山區','美濃區', '六龜區', '內門區', '杉林區', '甲仙區', '桃源區',
+                '那瑪夏區', '茂林區', '茄萣區', '屏東市', '三地門鄉', '霧臺鄉', '瑪家鄉', '九如鄉', '里港鄉', '高樹鄉', '鹽埔鄉',
+                '長治鄉', '麟洛鄉', '竹田鄉', '內埔鄉','萬丹鄉', '潮州鎮', '泰武鄉', '來義鄉', '萬巒鄉', '崁頂鄉', '新埤鄉', '南州鄉',
+                '林邊鄉', '東港鎮', '佳冬鄉', '新園鄉', '枋寮鄉', '枋山鄉', '春日鄉', '獅子鄉', '車城鄉','牡丹鄉', '恆春鎮', '滿州鄉',
+                '臺東市', '延平鄉', '卑南鄉', '鹿野鄉','關山鎮', '海端鄉', '池上鄉', '東河鄉', '成功鎮', '長濱鄉','太麻里鄉', '金峰鄉',
+                '大武鄉', '達仁鄉'
+            ]
+            <?php // endif; ?>
+            <?php */ ?>
+        });
+
+        /*----------------------------------------------------------------
+            付款方式 array('credit' => '信用卡', 'remit' => '匯款', 'linepay' => 'LINE Pay', 'cash' => '貨到付款'),  
+            2022/02/15 修改'atm =>'ATM -> 'remit'=>'匯款'
+        ----------------------------------------------------------------*/
+
+        $('input[name="payment_method"]').change(function(e){
+            var all_total= <?php echo $_SESSION['cart_array']['total'] ?>; 
+            switch($(this).val()) {
+                 case 'linepay':
+                    if(all_total>10000){
+                        Swal.fire('超過LINE Pay付款上限金額($10,000), 請選擇其他付款類型', '', 'error');
+                        document.getElementById("remit").checked = true;
+                        break;
+                    }
+
+
+                    $('.pay-linepay-detail').slideDown();
+                    $('.pay-3-detail').slideUp();
+                    break;
+
+                 case 'remit':
+                    $('.pay-3-detail').slideDown();
+                    $('.pay-linepay-detail').slideUp();
+                    break;
+
+                 default:
+                    $('.pay-linepay-detail').slideUp();
+                    $('.pay-3-detail').slideUp();
+            }
+        });
+
+
+
+        /*----------------------------------------------------------------
+            發票欄位
+        ----------------------------------------------------------------*/
+        // 三聯式發票欄位
+        $('input[name="invoice_type"]').change(function(e){
+            switch($(this).val()) {
+                 case '2':
+                    $('.ivc-2-detail').slideDown();
+                    $('.ivc-3-detail').slideUp();
+                    break;
+
+                 case '3':
+                    $('.ivc-3-detail').slideDown();
+                    $('.ivc-2-detail').slideUp();
+                    break;
+
+                 default:
+                    $('.ivc-2-detail').slideUp();
+                    $('.ivc-3-detail').slideUp();
+            }
+        });
+
+
+        // 寄送地址 - 其他
+        $('input[type="radio"][name="invoice-send"]').change(function (e) {
+            if ($(this).val() == 'others') {
+                $('.pay-invoice-send-others').slideDown();
+            } else {
+                if ($('.pay-invoice-send-others').css('display') == 'block') {
+                    $('.pay-invoice-send-others').slideUp();
+                }
+            }
+        });
+
+        // 表單驗證
+        $('#form-validation').validate({
+            errorElement: 'div',
+            errorClass: 'help-block',
+            focusInvalid: true,
+            ignore: '',
+            rules: {
+                member_name: {
+                    required: true
+                },
+                member_mobile: {
+                    required: true,
+                    mobileTaiwan: true
+                },
+                member_email: {
+                    required: true,
+                    email: true
+                },
+                member_zip_code: {
+                    required: true
+                },
+                member_city_name: {
+                    required: true
+                },
+                member_area_name: {
+                    required: true
+                },
+                member_address: {
+                    required: true
+                },
+                recipient_name: {
+                    required: true
+                },
+                recipient_mobile: {
+                    required: true,
+                    mobileTaiwan: true
+                },
+                recipient_email: {
+                    required: true,
+                    email: true
+                },
+                recipient_zip_code: {
+                    required: true
+                },
+                recipient_city_name: {
+                    required: true
+                },
+                recipient_area_name: {
+                    required: true
+                },
+                recipient_address: {
+                    required: true
+                },
+                invoice_title: {
+                    required: function() {
+                        if($('input[name="invoice_type"]:checked').val() == 2) {
+                            return true;
+                        } else {
+                            return false;
+                        }
+                    }
+                },
+                invoice_number: {
+                    required: function() {
+                        if($('input[name="invoice_type"]:checked').val() == 2) {
+                            return true;
+                        } else {
+                            return false;
+                        }
+                    }
+                }
+            },
+            groups: {
+                member_address_group: "member_zip_code member_city_name member_area_name member_address",
+                recipient_address_group: "recipient_zip_code recipient_city_name recipient_area_name recipient_address",
+            },
+
+            highlight: function (e) {
+                $(e).addClass('error');
+            },
+
+            success: function (e) {
+                $(e).removeClass('error');
+                $(e).remove();
+            },
+
+            errorPlacement: function (error, element) {
+                var elementName = element.attr("name");
+                var lastInGroup = $.map(this.groups, function(fields, name) {
+                    var fieldsArr;
+                    if (fields.indexOf(elementName) >= 0) {
+                        fieldsArr = fields.split(" ");
+                        return fieldsArr[fieldsArr.length - 1];
+                    } else {
+                        return null;
+                    }
+                })[0];
+
+                if ( element.closest('.section-simple').is('.s-recipient') || element.closest('.section-simple').is('.s-orderer')) { // 收件人資訊
+                    element.closest('.item-wrap-simple').after(error);
+                } else {
+                    error.insertAfter(element);
+                }
+            },
+
+            submitHandler: function (form)
+            {
+                $('#send').attr('disabled', 'disabled');
+                form.submit();
+            }
+        });
+
+        // 會員收件地址表單驗證
+        $('#member_recipient_address_form').validate({
+            errorElement: 'div',
+            errorClass: 'help-block',
+            focusInvalid: true,
+            ignore: '',
+            rules: {
+                name: {
+                    required: true
+                },
+                mobile: {
+                    required: true,
+                    mobileTaiwan: true
+                },
+                email: {
+                    required: true,
+                    email: true
+                },
+                zip_code: {
+                    required: true
+                },
+                city_name: {
+                    required: true
+                },
+                area_name: {
+                    required: true
+                },
+                address: {
+                    required: true
+                }
+            },
+            groups: {
+                address_group: 'zip_code city_name area_name address'
+            },
+
+            highlight: function (e) {
+                $(e).addClass('error');
+            },
+
+            success: function (e) {
+                $(e).removeClass('error');
+                $(e).remove();
+            },
+
+            errorPlacement: function (error, element) {
+                //$('.help-block').hide();
+                var elementName = element.attr("name");
+                var lastInGroup = $.map(this.groups, function (fields, name) {
+                    var fieldsArr;
+                    if (fields.indexOf(elementName) >= 0) {
+                        fieldsArr = fields.split(" ");
+                        return fieldsArr[fieldsArr.length - 1];
+                    } else {
+                        return null;
+                    }
+                })[0];
+
+                element.closest('.item-wrap-simple').append(error);
+            },
+
+            submitHandler: function (form) {
+                var add_addr_form = $('#member_recipient_address_form');
+                var name = add_addr_form.find('#name').val();
+                var mobile = add_addr_form.find('#mobile').val();
+                var email = add_addr_form.find('#email').val();
+                var zip_code = add_addr_form.find('input[name="zip_code"]').val();
+                var city_name = add_addr_form.find('select[name="city_name"]').val();
+                var area_name = add_addr_form.find('select[name="area_name"]').val();
+                var address = add_addr_form.find('#address').val();
+
+                var csrf_test_name = $('.csrf_test_name').val();
+
+                // 新增會員收件地址資料
+                $.post('/ajax/ajax_member/ajax_add_member_recipient_address', {
+                    'name': name,
+                    'mobile': mobile,
+                    'email': email,
+                    'zip_code': zip_code,
+                    'city_name': city_name,
+                    'area_name': area_name,
+                    'address': address,
+                    'csrf_test_name': csrf_test_name
+                }, function(res) {
+                    $('.csrf_test_name').val(res['csrf_data']['hash']);
+
+                    if (res['result'] == 1){
+                        var addr_item_temp = $('#clone-template #address-item-template');
+                        var idx = res['data_id'];
+                        var addr_item_temp = $(addr_item_temp.html().replace(/\[idx\]/g, idx));
+
+                        // 樣板填入資料
+                        addr_item_temp.find('.info-name').text(name);
+                        addr_item_temp.find('.info-mobile').text(mobile);
+                        addr_item_temp.find('.info-email').text(email);
+                        addr_item_temp.find('.info-addr').text(zip_code + city_name + area_name + address);
+
+                        // 更新li
+                        $('#edit-info .modal-content-change .address-wrap').append(addr_item_temp);
+
+                        // 清除input
+                        $('#edit-info .modal-content-add').find('input').val('');
+                        $('#edit-info .modal-content-add').find('select').val('');
+
+                        // 返回列表
+                        $('#edit-info .modal-content-add .btn-back').click();
+                    }
+                    else{
+                        swal_alert_timer('提示', '新增失敗', '5000');
+                    }
+
+                    $('.btn-back-alter').click();
+                }, 'json').fail(function(res) { console.log('err', res); });
+            }
+        });
+
+        // 手機下拉
+        $('.s-options')
+        .find('.col-form-label')
+        .click(function (e) {
+            if ($(window).innerWidth() <= 768) {
+                $(this).siblings('.content').slideToggle();
+            }
+        });
+
+        // 手機Checkout info
+        $('.tooltip-notice').tooltip();
+
+
+         /*----------------------------------------------------------------
+           修改資訊 Modal
+        ----------------------------------------------------------------*/
+        $('#edit-info .modal-body').mCustomScrollbar({
+            theme: "dark",
+        });
+
+        $('.modal-content-add .btn-back').click(function (e) {
+            $('#edit-info .modal-content').attr('data-page', 1);
+        });
+        $('.modal-content-change .btn-add').click(function (e) {
+            $('#edit-info .modal-content').attr('data-page', 2);
+        });
+
+        /*----------------------------------------------------------------
+            新增地址
+        ----------------------------------------------------------------*/
+        $('#edit-info .modal-body').mCustomScrollbar({
+            theme: "dark",
+        });
+    });
+
+    /*----------------------------------------------------------------
+        同訂購人資料
+    ----------------------------------------------------------------*/
+    // 未登入
+    function copy_data(obj){
+        if ($(obj).prop('checked')){
+            $('#recipient_name').val($('#member_name').val());
+            $('#recipient_mobile').val($('#member_mobile').val());
+            $('#recipient_email').val($('#member_email').val());
+            $('.recipient-twzipcode').twzipcode('set', {
+                'zipcode': $('input[name="member_zip_code"]').val(),
+                'county': $('select[name="member_city_name"]').val(),
+                'district': $('select[name="member_area_name"]').val()
+            });
+            $('#recipient_address').val($('#member_address').val());
+        } else{
+            $('#recipient_name').val('');
+            $('#recipient_mobile').val('');
+            $('#recipient_email').val('');
+            $('.recipient-twzipcode').twzipcode('reset');
+            $('#recipient_address').val('');
+        }
+    }
+
+    // 已登入
+    function copy_data_logined(obj) {
+        if ($(obj).prop('checked')) {
+            $('#recipient_name').val($('#member_name').val());
+            $('#recipient_mobile').val($('#member_mobile').val());
+            $('#recipient_email').val($('#member_email').val());
+            $('#recipient_zip_code').val($('#member_zip_code').val());
+            $('#recipient_city_name').val($('#member_city_name').val());
+            $('#recipient_area_name').val($('#member_area_name').val());
+            $('#recipient_address').val($('#member_address').val());
+
+            $('.s-recipient.logined .name .context').text($('.s-orderer.logined .name .context').text());
+            $('.s-recipient.logined .tel .context').text($('.s-orderer.logined .tel .context').text());
+            $('.s-recipient.logined .mail .context').text($('.s-orderer.logined .mail .context').text());
+            $('.s-recipient.logined .addr .context').text($('.s-orderer.logined .addr .context').text());
+        }
+    }
+
+    
+
+</script>
+
+
+<style>
+
+@media (max-width: 768px){
+    .p-cart-step2 .s-options .content {
+        display: block !important; 
+    }
+}
+
+</style>

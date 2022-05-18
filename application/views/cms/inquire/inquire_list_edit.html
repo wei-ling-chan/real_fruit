@@ -1,0 +1,400 @@
+<?php $this->load->view($_header);?>
+
+<!-- #顏色選擇器 -->
+<link rel="stylesheet" href="/assets/css/ace_backstage/colorpicker.css" />
+
+<!-- #左側選單 -->
+<?php $this->load->view($_menu);?>
+<div class="d-flex flex-column flex-row-fluid wrapper p-logo_set" id="kt_wrapper">
+	<!-- 頁首 -->
+	<?= $bread_html; ?>
+	<!--begin::Entry-->
+	<div class="d-flex flex-column-fluid">
+		<!--begin::Container-->
+		<div class="container">
+			<div class="page-content">
+				<form action="<?= $check_pages_url; ?>" method="POST" enctype="multipart/form-data" class="form-horizontal" role="form"
+					id="validation-form">
+					<?php $this->load->view($_csrf);?>
+					<input type="hidden" name="id"  id="id" value="<?= $form_list['id']; ?>" />
+					<div class="card card-custom example example-compact">
+						<div class="card-header">
+							<div class="card-title">
+								<h3 class="card-label">
+									<?= $own_pages_title; ?>
+								</h3>
+							</div>
+							<div class="card-toolbar">
+							</div>
+						</div>
+						<div class="card-body">
+							<!-- #form -->
+							<div class="form-group row">
+								<label class="col-3">詢問項目</label>
+								<div class="col-9">
+									<div class="clearfix">
+										<label><?= $form_list['inquiry_item']?></label>
+									</div>
+								</div>
+							</div>
+
+							<!-- #form -->
+							<div class="form-group row">
+								<label class="col-3">聯絡我們編號</label>
+								<div class="col-9">
+									<div class="clearfix">
+										<label>
+											<?= $form_list['connection_number']?>
+										</label>
+									</div>
+								</div>
+							</div>
+
+							<!-- #form -->
+							<div class="form-group row">
+								<label class="col-3">聯絡人編號</label>
+								<div class="col-9">
+									<div class="clearfix">
+										<label>
+											<?= $form_list['contact_person_number']?>
+										</label>
+									</div>
+								</div>
+							</div>
+
+							<!-- #form -->
+							<div class="form-group row">
+								<label class="col-3">聯絡人姓名</label>
+								<div class="col-9">
+									<div class="clearfix">
+										<label>
+											<?= $form_list['contact_person_name']?>
+										</label>
+									</div>
+								</div>
+							</div>
+
+							<!-- #form -->
+							<div class="form-group row">
+								<label class="col-3">聯絡人信箱</label>
+								<div class="col-9">
+									<div class="clearfix">
+										<label>
+											<?= $form_list['contact_person_email']?>
+										</label>
+									</div>
+								</div>
+							</div>
+
+							<!-- #form -->
+							<div class="form-group row">
+								<label class="col-3">聯絡人電話</label>
+								<div class="col-9">
+									<div class="clearfix">
+										<label>
+											<?= $form_list['contact_person_phone']?>
+										</label>
+									</div>
+								</div>
+							</div>
+
+							<!-- #form -->
+							<div class="form-group row">
+								<label class="col-3">聯絡人傳真</label>
+								<div class="col-9">
+									<div class="clearfix">
+										<label>
+											<?= $form_list['contact_person_fax']?>
+										</label>
+									</div>
+								</div>
+							</div>
+
+							<!-- #form -->
+							<div class="form-group row">
+								<label class="col-3">公司</label>
+								<div class="col-9">
+									<div class="clearfix">
+										<label>
+											<?= $form_list['company']?>
+										</label>
+									</div>
+								</div>
+							</div>
+
+							<!-- #form -->
+							<div class="form-group row">
+								<label class="col-3">公司網站</label>
+								<div class="col-9">
+									<div class="clearfix">
+										<label>
+											<?= $form_list['company_url']?>
+										</label>
+									</div>
+								</div>
+							</div>
+
+							<!-- #form -->
+							<div class="form-group row">
+								<label class="col-3">公司地址</label>
+								<div class="col-9">
+									<div class="clearfix">
+										<label>
+											<?= $form_list['zip_code'].$form_list['city_name'].$form_list['area_name'].$form_list['addres']?>
+										</label>
+									</div>
+								</div>
+							</div>
+
+							<!-- #form -->
+							<div class="form-group row">
+								<label class="col-3">行業類別</label>
+								<div class="col-9">
+									<div class="clearfix">
+										<label>
+											<?= $form_list['trade_category']?>
+										</label>
+									</div>
+								</div>
+							</div>
+
+							<!-- #form -->
+							<div class="form-group row">
+								<label class="col-3">Material</label>
+								<div class="col-9">
+									<div class="clearfix">
+										<label>
+											<?= $form_list['material']?>
+										</label>
+									</div>
+								</div>
+							</div>
+
+							<!-- #form -->
+							<div class="form-group row">
+								<label class="col-3">Surface Treatment</label>
+								<div class="col-9">
+									<div class="clearfix">
+										<label>
+											<?= $form_list['surface_treatment']?>
+										</label>
+									</div>
+								</div>
+							</div>
+
+							<!-- #form -->
+							<div class="form-group row">
+								<label class="col-3">Special Comment</label>
+								<div class="col-9">
+									<div class="clearfix">
+										<label>
+											<?= $form_list['special_comment']?>
+										</label>
+									</div>
+								</div>
+							</div>
+
+							<!-- #form -->
+							<div class="form-group row">
+								<label class="col-3">上傳文件</label>
+								<div class="col-9">
+									<div class="clearfix">
+										<table id="simple-table" class="table table-striped table-bordered table-hover">
+											<thead>
+												<tr>
+													<th class="text-center">檔案</th>
+												</tr>
+											</thead>
+											<tbody>
+												<?php foreach($inquire_file as $key => $value) : ?>
+												<tr>
+													<td>
+														<?php if(isset($value['file'])&&$value['file']!=''){ ?>
+														<a href="<?=$save_path?>/<?=$value['file']?>" download="<?=$value['file']?>" class="btn btn-primary btn-sm">
+															下載
+														</a>
+														<?php }else{ ?>
+														<label>
+															無
+														</label>
+														<?php } ?>
+													</td>
+												</tr>
+												<?php endforeach; ?>
+											</tbody>
+										</table>
+									</div>
+								</div>
+							</div>
+
+							<!-- #form -->
+							<div class="form-group row">
+								<label class="col-3">洽詢產品</label>
+								<div class="col-9">
+									<div class="clearfix">
+										<table id="simple-table" class="table table-striped table-bordered table-hover">
+											<thead>
+												<tr>
+													<th class="text-center">產品</th>
+													<th class="text-center">數量</th>
+													<th class="text-center">預計取貨時間</th>
+												</tr>
+											</thead>
+											<tbody>
+												<?php foreach($inquire_product as $key => $value) : ?>
+												<tr>
+													<td>
+														<?= $value['product_name']; ?>
+													</td>
+													<td class="text-center">
+														<?= $value['amount']; ?>
+													</td>
+													<td class="text-center">
+														<?= $value['pickup_datetime']; ?>
+													</td>
+												</tr>
+												<?php endforeach; ?>
+											</tbody>
+										</table>
+									</div>
+								</div>
+							</div>
+
+							<!-- #form -->
+							<div class="form-group row">
+								<label class="col-3">洽詢時間</label>
+								<div class="col-9">
+									<div class="clearfix">
+										<?= $form_list['inquire_date']?>
+									</div>
+								</div>
+							</div>
+
+							<!-- #form -->
+							<div class="form-group row">
+								<label class="col-3 required">洽詢狀態</label>
+								<div class="col-9">
+									<div class="clearfix padding_top-7">
+										<?php foreach ($status_label as $key => $value){ if($key!="" || $key=="0"){ ?>
+										<label>
+											<input type="radio" name="inquire_status" value="<?= $key; ?>" class="ace" <?php if($key==$form_list['inquire_status'])
+												{ echo "checked" ; } ?>>
+											<span class="lbl">
+												<?= $value; ?>
+											</span>
+										</label>
+										<?php }} ?>
+									</div>
+								</div>
+							</div>
+
+							<!-- #form -->
+							<div class="form-group row">
+								<label class="col-3 required">洽詢備註</label>
+								<div class="col-9">
+									<div class="clearfix">
+										<textarea id="inquire" class="ce1 form-control" name="inquire"
+											rows="16"><?= $form_list['inquire']; ?></textarea>
+									</div>
+								</div>
+							</div>
+
+						</div>
+
+						<div class="card-footer">
+							<div class="row">
+								<div class="col-lg-8 ml-lg-auto">
+									<?php if ($_SESSION['go_back_page']['url'] != ''): ?>
+									<a href="<?= $_SESSION['go_back_page']['url']; ?>"
+										title="<?= $_SESSION['go_back_page']['name']; ?>"
+										class="btn btn-light-primary btn-lg font-weight-bolder mr-2"><i
+											class="ki ki-long-arrow-back icon-sm"></i>
+										返回</a>
+									<?php endif ?>
+									<div class="btn-group">
+										<button type="submit" id="send"
+											class="btn btn-primary btn-lg font-weight-bolder btn-kt-form-submit">
+											<i class="ki ki-check icon-sm"></i>
+											送出
+										</button>
+									</div>
+
+								</div>
+							</div>
+						</div>
+					</div>
+				</form>
+			</div>
+			<!--end::Container-->
+		</div>
+		<!--end::Entry-->
+	</div>
+	<!-- 主內容 end -->
+
+</div>
+<?php $this->load->view($_footer_page);?>
+<?php $this->load->view($_footer);?>
+<script src="/plugin/ce1/ce1.js"></script>
+<!-- 日期時間選擇器JS -->
+<script src="/assets/js/ace_backstage/date-time/bootstrap-datetimepicker.js"></script>
+
+<link href="/assets/js/ace_backstage/date-time/bootstrap-datetimepicker-standalone.css" rel="stylesheet">
+<script src="/assets/js/ace_backstage/ace/elements.fileinput.js"></script>
+<script>
+	$(function () {
+
+		//定義日期範圍選擇器
+		$('#public_date').datetimepicker({
+			format: 'YYYY-MM-DD'
+		});
+
+		// 表單驗證
+		$('#validation-form').validate({
+			errorElement: 'div',
+			errorClass: 'help-block',
+			focusInvalid: true,
+			ignore: '',
+			rules: {
+				topic: {
+					required: true
+				},
+				public_date: {
+					required: true
+				},
+				content:{
+	                required: function(){
+						ce1.instances.content.updateElement();
+	                }
+	            }
+			},
+
+			highlight: function (e) {
+				$(e).closest('.form-group').removeClass('has-info').addClass('has-error');
+			},
+
+			success: function (e) {
+				$(e).closest('.form-group').removeClass('has-error');//.addClass('has-info');
+				$(e).remove();
+			},
+
+			errorPlacement: function (error, element) {
+				if (element.is('input[type=checkbox]') || element.is('input[type=radio]')) {
+					var controls = element.closest('div[class*="col-"]');
+					if (controls.find(':checkbox,:radio').length > 1) controls.append(error);
+					else error.insertAfter(element.nextAll('.lbl:eq(0)').eq(0));
+				}
+				else if (element.is('.select2')) {
+					error.insertAfter(element.siblings('[class*="select2-container"]:eq(0)'));
+				}
+				else if (element.is('.chosen-select')) {
+					error.insertAfter(element.siblings('[class*="chosen-container"]:eq(0)'));
+				}
+				else error.insertAfter(element.parent());
+			},
+			submitHandler: function (form) {
+				$('#send').attr('disabled', 'disabled');
+				form.submit();
+			}
+		});
+	});
+</script>

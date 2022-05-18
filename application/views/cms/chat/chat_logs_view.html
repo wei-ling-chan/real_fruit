@@ -1,0 +1,370 @@
+<?php $this->load->view($_header);?>
+	<style type="text/css">
+	body{
+		background:#f9f9f9
+	}
+	.date_label{margin: 40px 0;text-align: center;}
+	.date_label > span{border-radius: 20px;background: #EBEBEB;padding: 5px 20px;}
+
+	.dialog_box{margin: 20px 0;min-height: 75px;}
+	.dialog_box.dialog_box_hide{opacity: 0.4;}
+	.dialog_info{width: 60%;min-height: 40px;position: relative;}
+	.dialog_info .img{position: absolute;top: 0;width: 75px;line-height: 75px;}
+	.dialog_info .img > div{
+		width: 100%;
+		height: 0;
+	    padding-bottom: 100%;
+	    overflow: hidden;
+	    display: block;
+	    border-radius: 100%;
+	    border: 1px solid #EBEBEB;
+	    background-color: #EBEBEB;
+	}
+	.dialog_info .img img{width: 100%; height: auto;}
+	.dialog_info .content{display:inline-block;vertical-align: top;}
+	.dialog_info .content > div{border-radius: 10px;background: #EBEBEB;padding: 10px 15px;text-align: left;position: relative;line-height: 25px;}
+	.dialog_info .time{display: inline-block;vertical-align: bottom;}
+	.dialog_info .time > div{display: inline-block;}
+	.dialog_info .time .time_label{color: #999;}
+	.dialog_info .ctrl_box{margin: 0 5px;}
+	.dialog_info .ctrl_box button{border: none;background: none;padding: 0 5px;}
+
+	.dialog_left{float: left;text-align: left;}
+	.dialog_left .img{left: 0;}
+	.dialog_left .content{margin-left: 100px;margin-right: 5px;max-width: calc(100% - 246px);}
+	.dialog_left .ctrl_box{float: right;}
+
+	.dialog_right{float: right;text-align: right;}
+	.dialog_right .img{right: 0;display: none;}
+	.dialog_right .content{margin-left: 5px;max-width: calc(100% - 146px);}
+	.dialog_right .ctrl_box{float: left;}
+
+	.dialog_left .content > div::before, .dialog_left .content > div::after{
+        content:"";
+        display:block;
+        border-width:15px;
+        position:absolute;
+        left:-25px;
+        top:6px;
+        border-style:dashed solid solid dashed;
+        border-color:transparent #EBEBEB transparent  transparent;
+        font-size:0;
+        line-height:0;
+    }
+    .dialog_left .content > div::after{
+        left:-22px;
+        border-color:transparent #EBEBEB transparent transparent ;
+    }
+
+	.dialog_right .content > div::before, .dialog_right .content > div::after{
+        content:"";
+        display:block;
+        border-width:15px;
+        position:absolute;
+        right:-25px;
+        top:6px;
+        border-style:dashed solid solid dashed;
+        border-color:transparent transparent transparent #EBEBEB;
+        font-size:0;
+        line-height:0;
+    }
+    .dialog_right .content > div::after{
+        right:-22px;
+        border-color:transparent transparent transparent #EBEBEB;
+    }
+	</style>
+	<style type="text/css">
+	.product_content > div:nth-child(1){ display: inline-block; vertical-align: top; width: calc(100% / 3); }
+	.product_content > div > img{ width: 100%; height: auto; }
+	.product_content > ul{ display: inline-block; vertical-align: top; width: calc(100% / 3 * 1.5); list-style: none; }
+	.product_content > ul strong{ font-size: 20px; }
+	.product_content .price > span:nth-child(1){ text-decoration: line-through; }
+	.product_content .price > span:nth-child(2){ font-size: 18px; }
+	.product_content > div{ text-align: center; }
+
+	.asked_dialog_info{ width: 100%; float: inherit; }
+	.asked_dialog_info .img, .asked_dialog_info .time{ display: none; }
+	.asked_dialog_info .content{ display: inline; }
+	.asked_dialog_info .content > div{ background: #EFF3F8; }
+	.asked_dialog_info .product_content.asked::before,.asked_dialog_info .product_content.asked::after{
+		display: none;
+	}
+	.asked_dialog_info .product_content > div:nth-child(1){
+		width: 10%;
+	}
+	</style>
+	<body class="no-skin">
+		<div class="main-container" id="main-container">
+			<div class="main-content">
+				<div class="main-content-inner" id="chat_info">
+					<!-- /section:basics/content.breadcrumbs -->
+					<div class="page-content">
+						<!-- PAGE CONTENT BEGINS -->
+						<div class="row">
+							<div class="col-12" id="chat_content">
+								<?php foreach($table_list as $key1 => $val1){ ?>
+								<div>
+									<div class="date_label"><span><?= $key1; ?></span></div>
+									<?php foreach($val1 as $key2 => $val2){ ?>
+									<div class="dialog_box <?php if($val2['status'] == 0){ echo 'dialog_box_hide'; } ?>">
+										<div class="dialog_info dialog_<?= $val2['position']; ?> <?= $val2['content_type'] == 4?'asked_dialog_info':''; ?>">
+											<?php if($val2['position'] == 'right'){ ?>
+											<div class="time">
+												<div class="time_label"><?= $val2['time']; ?></div>
+												<!-- <div class="ctrl_box">
+													<button type="button" title="刪除" href="<?= $val2['del_url']; ?>" onclick="confirm_custom('確定要刪除資料嗎？',this);">
+														<i class="fa fa-trash-o"></i>
+													</button>
+													<button type="button" title="<?php if($val2['status'] == 0){ echo '顯示'; }else if($val2['status'] == 1){ echo '隱藏'; }?>" href="<?= $val2['display_url']; ?>" onclick="dialog_display(this);">
+														<i class="fa <?php if($val2['status'] == 0){ echo 'fa-eye'; }else if($val2['status'] == 1){ echo 'fa-eye-slash'; }?>"></i>
+													</button>
+												</div> -->
+												<div style="clear: both;"></div>
+											</div>
+											<?php } ?>
+
+											<?php if($val2['target_type'] == 1){ //留言者 ?>
+												<div class="img" style="left: 0;"><div><?php if($val2['send_info']['pic_src'] != ''){ ?><img src="<?= $val2['send_info']['pic_src']; ?>"><?php } ?></div></div>
+												<div class="content">
+													<div><?= $val2['content']; ?></div>
+												</div>
+											<?php }else if($val2['target_type'] == 2){//回應者 ?>
+												<div class="img"><div><?php if($val2['receive_info']['pic_src'] != ''){ ?><img src="<?= $val2['receive_info']['pic_src']; ?>"><?php } ?></div></div>
+												<div class="content">
+													<div><?= $val2['content']; ?></div>
+												</div>
+											<?php } ?>
+
+											<?php if($val2['position'] == 'left'){ ?>
+											<div class="time">
+												<div class="time_label"><?= $val2['time']; ?></div>
+												<!-- <div class="ctrl_box">
+													<button type="button" title="刪除" href="<?= $val2['del_url']; ?>" onclick="confirm_custom('確定要刪除資料嗎？',this);">
+														<i class="fa fa-trash-o"></i>
+													</button>
+													<button type="button" title="<?php if($val2['status'] == 0){ echo '顯示'; }else if($val2['status'] == 1){ echo '隱藏'; }?>" href="<?= $val2['display_url']; ?>" onclick="dialog_display(this);">
+														<i class="fa <?php if($val2['status'] == 0){ echo 'fa-eye'; }else if($val2['status'] == 1){ echo 'fa-eye-slash'; }?>"></i>
+													</button>
+												</div> -->
+												<div style="clear: both;"></div>
+											</div>
+											<?php } ?>
+										</div>
+										<div style="clear: both;"></div>
+									</div>
+									<?php } ?>
+								</div>
+								<?php } ?>
+							</div><!-- /.span -->
+						</div><!-- /.row -->
+					<?php if($form_list['reply_database_name'] == 'system'){ ?>
+						<div class="row" id="chat_ipt_box">
+							<div class="col-xs-12">
+								<form action="<?= $check_pages_url; ?>" method="POST" enctype="multipart/form-data" class="form-horizontal" role="form" id="validation-form">
+									<?php $this->load->view($_csrf);?>
+									<input type="hidden" name="chat_id" id="chat_id" value="<?= $form_list['chat_id']; ?>" />
+									<div class="form-actions">
+										<div class="input-group">
+											<input placeholder="輸入回應..." type="text" class="form-control" name="content" id="chat_ipt">
+											<span class="input-group-btn">
+												<button class="btn btn-sm btn-info no-radius" type="submit" id="send">
+													<i class="ace-icon fa fa-share"></i>
+													送出
+												</button>
+											</span>
+										</div>
+									</div>
+								</form>
+							</div>
+						</div>
+					<?php } ?>
+					</div><!-- /.page-content -->
+				</div><!-- /.main-content-inner -->
+			</div><!-- /.main-content -->
+			<a href="#" id="btn-scroll-up" class="btn-scroll-up btn btn-sm btn-inverse">
+				<i class="ace-icon fa fa-angle-double-up icon-only bigger-110"></i>
+			</a>
+		</div><!-- /.main-container -->
+		<?php $this->load->view($_footer);?>
+		<script src="/assets/js/libs/muki_firebase.js"></script>
+
+		<script type="text/javascript">
+		//隱藏對話
+		function dialog_display(elem){
+			event.preventDefault();
+
+			if($(elem) != '') {
+                window.location = $(elem).attr("href");
+            }
+		}
+
+		<?php if($form_list['reply_database_name'] == 'system'){ ?>
+			$('#footer').hide();
+
+			var chat_el = $('#chat_info');
+			var $chat_firebase = new Firebase();
+
+			var chat_init = 0;
+		    function load_chat_firebase(){
+		        $chat_firebase.ready().then(function(){
+		            window.firebase.database().ref('chat').on('value', function(snapshot) {
+		            	if(chat_init == 1){
+		            		parent.$.fancybox.close();
+		            		parent.location.reload();
+		            	}
+		                chat_init = 1;
+		            });
+		        });
+		    }
+		    function save_chat_firebase(){
+		        var id = $('#chat_id').val();
+		        if(typeof id !== 'undefined'){
+		            var post_time = new Date().getTime();
+		            $chat_firebase.setItem('chat', id, post_time);
+		        }
+		    }
+
+			//送出訊息
+		    function submit_chat(){
+		        var content = chat_el.find('#chat_ipt').val();
+		        content = content.replace(/\n/g, '<br>').trim();
+		        if(content != ''){
+		            var now = new Date();
+		            var value = {
+		                'content': chat_el.find('#chat_ipt').val(),
+		                'time': '',//now.format('YYYY.mm.dd HH:ii'),
+		                'send_info': {'pic_src': ''}, //預設大頭貼
+		            };
+		            chat_el.find('#chat_ipt').attr('disabled', true);
+
+		            save_chat_detail_data(1, value['content'], value['time']);
+		        }
+		    }
+
+		    //儲存聊聊訊息資料
+		    function save_chat_detail_data(content_type, content, create_time){
+		        var target_type = 2; //後台固定
+		        var chat_id = $('#chat_id').val();
+		        var csrf_test_name = $('.csrf_test_name').val();
+		        var send_data = {
+		            'chat_data': {
+		            	database_id: '<?= $form_list['ask_database_id']; ?>',
+                		database_name: '<?= $form_list['ask_database_name']; ?>',
+		            },
+		            'chat_id': chat_id,
+		            'target_type': target_type,
+		            'content_type': content_type,
+		            'content': content,
+		            'create_time': create_time,
+		            'csrf_test_name': csrf_test_name
+		        };
+		        $.post('/ajax/ajax_chat/save_chat_detail_data', send_data, function(res) {
+		            chat_el.find('#chat_ipt').val('');
+		            chat_el.find('#chat_ipt').removeAttr('disabled');
+		            $('.csrf_test_name').val(res['csrf_data']['hash']);
+		        }, 'json')
+		        .always(function(){ setTimeout(function(){save_chat_firebase();},100); });
+		    }
+
+		    //控制scroll bar的到最底部
+		    function set_scroll_to_bottom(){
+		        setTimeout(function(){
+		        	// 取得目標區塊的y座標
+			    	var target_top = $('#chat_ipt_box').offset().top;
+
+			    	// 取得body物件 這種寫法在各瀏覽器上最保險
+			    	var $body = (window.opera) ? (document.compatMode == "CSS1Compat" ? $('html') : $('body')) : $('html,body');
+
+			    	// 移動捲軸無動畫效果
+			    	$body.scrollTop(target_top);
+		        }, 500);
+		    }
+
+			$(function(){
+				load_chat_firebase();
+				set_scroll_to_bottom();
+
+				// 表單驗證
+			  	$('#validation-form').validate({
+				  	errorElement: 'div',
+					errorClass: 'help-block',
+					focusInvalid: true,
+					ignore: '',
+					rules: {
+						content: {
+							required: true
+						}
+					},
+
+					messages: {
+						content: {
+							required: ''
+						}
+					},
+
+					highlight: function (e) {
+						$(e).closest('.form-group').removeClass('has-info').addClass('has-error');
+					},
+
+					success: function (e) {
+						$(e).closest('.form-group').removeClass('has-error');//.addClass('has-info');
+						$(e).remove();
+					},
+
+					errorPlacement: function (error, element) {
+						if(element.is('input[type=checkbox]') || element.is('input[type=radio]')) {
+							var controls = element.closest('div[class*="col-"]');
+							if(controls.find(':checkbox,:radio').length > 1) controls.append(error);
+							else error.insertAfter(element.nextAll('.lbl:eq(0)').eq(0));
+						}
+						else if(element.is('.select2')) {
+							error.insertAfter(element.siblings('[class*="select2-container"]:eq(0)'));
+						}
+						else if(element.is('.chosen-select')) {
+							error.insertAfter(element.siblings('[class*="chosen-container"]:eq(0)'));
+						}
+						else error.insertAfter(element.parent());
+					},
+				    submitHandler: function (form)
+				    {
+			          	/*$('#send').attr('disabled', 'disabled');
+			          	form.submit();*/
+
+			          	submit_chat();
+				    }
+			  	});
+			});
+		<?php } ?>
+
+/*-----------------------------------------------------------------------------*/
+/**
+ * 格式化時間函數
+ * @param {format} 時間顯示格式
+ */
+Date.prototype.format = function (format) {
+    var date = {
+        "m+": this.getMonth() + 1,
+        "d+": this.getDate(),
+        "H+": this.getHours(),
+        "i+": this.getMinutes(),
+        "s+": this.getSeconds(),
+        "q+": Math.floor((this.getMonth() + 3) / 3),
+        "S": this.getMilliseconds(),
+    };
+    if (/(Y+)/i.test(format)) {
+        format = format.replace(RegExp.$1, (this.getFullYear() + '').substr(4 - RegExp.$1.length));
+    }
+    for (var k in date) {
+        if (new RegExp("(" + k + ")").test(format)) {
+            format = format.replace(RegExp.$1, RegExp.$1.length == 1 ? date[k] : ("00" + date[k]).substr(("" + date[k]).length));
+        }
+    }
+    return format;
+}
+
+Date.prototype.handle = function (str) {
+    return str.replace(/-/g,"/");
+}
+		</script>
+	</body>
+</html>

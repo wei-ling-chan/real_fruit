@@ -1,0 +1,108 @@
+
+<?php $this->load->view($_header);?>
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+
+</head>
+
+<body>
+    <div class="content_block container" style="margin:30px;padding:30px;padding-top:100px;">
+        <div class="side_menu">
+            <a href="#" class="side_menu_btn act">食品包裝機械</a>
+            <a href="#" class="side_menu_btn">貼標機械</a>
+            <a href="#" class="side_menu_btn">工具機械</a>
+  
+        </div>
+
+        <div class="content_box">
+            <p style="font-size: 38px;
+            font-weight: bold;
+            color: #004f99;
+            margin-bottom: 5px;
+            margin-left:30px ;"> 食品包裝機械</p>
+   
+            <div class="activity_list">
+                
+                <a href="#" class="activity_card">
+
+                    <div class="inf" style="margin-right:10px ;">
+                        <p class="neme">金弘吉機械工業有限公司</p>
+                       
+                        <p class="directions">
+                            金弘吉機械工業有限公司在貼標機機械領域擁有超過20年的專業生產製造經驗，製造供應各式貼標機及自動貼標機，產品具備良好性能行銷全世界，許多國內外知名大廠紛紛採用 ...
+                        </p>
+                        <p class="">電話：</p>
+                        
+                        
+                    </div>
+                    <div class="pic">
+                        <img src="https://fakeimg.pl/150x150/aaa">
+                    </div>
+                </a>
+
+                <a href="#" class="activity_card">
+
+                    <div class="inf" style="margin-right:10px ;">
+                        <p class="neme">金弘吉機械工業有限公司</p>
+                       
+                        <p class="directions">
+                            金弘吉機械工業有限公司在貼標機機械領域擁有超過20年的專業生產製造經驗，製造供應各式貼標機及自動貼標機，產品具備良好性能行銷全世界，許多國內外知名大廠紛紛採用 ...
+                        </p>
+                        <p class="">電話：</p>
+                        
+                        
+                    </div>
+                    <div class="pic">
+                        <!-- <img src="https://fakeimg.pl/150x150/aaa"> -->
+                    </div>
+                </a>
+
+ 
+
+            </div>
+            <!-- 頁碼 -->
+            <div class="page_number_list">
+                <a href="#" class="page_number"><
+                    <i class="fas fa-angle-left"></i>
+                </a>
+                <a href="#" class="page_number clk">1</a>
+                <a href="#" class="page_number">2</a>
+                <a href="#" class="page_number">3</a>
+                <a href="#" class="page_number">4</a>
+                <a href="#" class="page_number">5</a>
+                <a href="#" class="page_number">>
+                    <i class="fas fa-angle-right"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- 內容(End) -->
+
+
+
+
+
+</body>
+
+
+</html>
+<?php $this->load->view($_footer);?>
+<?php $this->load->view($_footer_js);?>
+<script src="./js/jquery-3.5.0.min.js"></script>
+<script src="./js/slick-1.8.1/slick/slick.js"></script>
+<script src="./js/ui.js"></script>
+
+<script>
+    $(function () {
+        $('.banner').slick({
+            dots: true,
+            arrows: false,
+            autoplay: true,
+            autoplaySpeed: 3000,
+        });
+    });
+</script>

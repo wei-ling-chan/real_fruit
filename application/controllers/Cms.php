@@ -1,0 +1,250 @@
+<?php if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+
+class Cms extends CMS_Controller
+{
+	public function index()
+	{
+		// 驗證是否有登入
+		$this->is_login('cms/login');
+
+		//不能進入就進入該帳號能進入的第一個頁面
+		foreach ($this->data['_menu_list'] as $key => $item) {
+			foreach ($item['menu_sub_list'] as $key => $value) {
+				$url = $value['url'];
+				break;
+			}
+			break;
+		}
+
+		redirect($url);
+	}
+
+//取得驗證碼---------------------------------------------------------------------------------
+
+	public function get_captcha()
+	{
+	  $config = array('numberOutput' => TRUE);
+	  $this->load->library('captcha',$config);
+	  $code = $this->captcha->CreateImage();
+	}
+
+//登入---------------------------------------------------------------------------------
+
+	public function login()
+	{
+		$this->load->library('captcha_input_show');
+
+		// 初始化驗證碼紀錄值
+		$this->captcha_input_show->init_record_value('cms_login_captcha_input_num');
+
+		// 檢查驗證碼顯示紀錄值是否有大於等於錯誤最大值
+		$this->data['captcha_input_show_res'] = $this->captcha_input_show->check_record_value('cms_login_captcha_input_num',3);
+
+		$this->data['captcha_v3_code'] = $this->data['_phrase']['captcha_v3_code']['front_end'];
+
+		// 取得LOGO圖
+		$this->data['logo'] = '/assets/uploads/logo/'.$this->common->get_data_f1('content','system_conf',"code = 'LOGO'");
+
+		// 取得CSRF資訊
+		$this->data['csrf'] = muki_get_csrf();
+		$this->load->view('/cms/login.html',$this->data);
+	}
+
+	public function login_recaptcha()
+	{
+    //判斷是否重複提交
+    if (isset($_COOKIE['formFlag'])) {
+        muki_printr('請勿重複操作');
+        // Redirect  page after 3 sec
+        echo "<script type='text/javascript'>setTimeout(function(){ window.location='/cms/login.html'; },3000);</script>";
+    }
+    else{
+        muki_printr('設定時間內沒有送交過');
+        setcookie('formFlag', time(), time() + 100);
+
+        muki_printr($this->input->post());
+        $not_xss_clean_data = array();
+        $post_data = muki_data_xssclean($this->input->post(), $not_xss_clean_data);
+        $url='https://www.google.com/recaptcha/api/siteverify';
+        $secret= $this->data['_phrase']['captcha_v3_code']['backend']; 
+        $response=$post_data['recaptcha_token'];
+        $remoteip=$_SERVER['REMOTE_ADDR'];
+        muki_printr($response);
+        muki_printr($remoteip);
+
+        //取得 google 回傳值
+        $request=file_get_contents($url.'?secret='.$secret.'&response='.$response);
+        $result_data=json_decode($request,true);
+        muki_printr($result_data);
+
+        //google recaptcha result_data格式如下：
+        // (
+        //     [success] => 1
+        //     [challenge_ts] => 2022-04-06T08:31:34Z
+        //     [hostname] => www.furuide.com
+        //     [score] => 0.9
+        //     [action] => verify
+        // )
+
+        if($result_data['success']){
+
+            $this->login_check();
+        }else{
+            muki_printr('驗證異常');
+        // Redirect  page after 3 sec
+        echo "<script type='text/javascript'>setTimeout(function(){ window.location='/cms/login.html'; },3000);</script>";
+        }
+    }
+    exit;
+	}
+
+
+	public function login_check()
+	{
+		// 輸入資料做XSS處理
+        $not_xss_clean_data = array();
+        $post_data = muki_data_xssclean($this->input->post(), $not_xss_clean_data);
+
+		// 讀取驗證碼輸入顯示library
+		$this->load->library('captcha_input_show');
+
+		// 檢查驗證碼顯示紀錄值是否有大於等於錯誤最大值
+		$captcha_input_show_res = $this->captcha_input_show->check_record_value('cms_login_captcha_input_num',3);
+
+		if($captcha_input_show_res AND !isset($_SESSION['captcha'])){
+			redirect('cms/login');
+		} else if($captcha_input_show_res AND $_SESSION['captcha'] != $post_data['captcha']){
+			// 寫入驗證碼顯示紀錄值(寫入錯誤次數)
+			$this->captcha_input_show->write_record_value('cms_login_captcha_input_num');
+
+			//設定一次性SESSION
+			$this->session->set_flashdata('SYSTEM_MESSAGE', '驗證碼錯誤');
+			redirect('cms/login');
+		} else {
+			if($post_data['account'] != ''){
+				// 帳號驗證
+				$account = $post_data['account'];
+				$password = md5($post_data['password']);
+
+				//取得管理員資料
+				$sql = "SELECT * FROM admin_user WHERE account = ? AND password = ? AND status = '1'";
+				$filter_data = array($account,$password);
+				$res = $this->common->get_data($sql,$filter_data,'single');
+				$num_rows = $res['num_rows'];
+				$data = $res['result_data'];
+
+				if($res['num_rows'] == 1) {
+					$admin_data = $res['result_data'];
+
+					$_SESSION['admin_info'] = array(
+						'id' => $admin_data['id'],
+						'name' => $admin_data['name'],
+						'account' => $admin_data['account'],
+						'competence' => $admin_data['competence'],
+						'is_company' => $admin_data['is_company']
+					);
+
+                    $_SESSION['SYSTEM_CODE'] = '1';
+					$_SESSION['SYSTEM_MESSAGE'] = '登入成功';
+
+					//設定一次性SESSION
+					$this->session->mark_as_flash('SYSTEM_MESSAGE');
+
+					// 寫入驗證碼顯示紀錄值(初始化)
+					$this->captcha_input_show->write_record_value('cms_login_captcha_input_num','initial');
+
+					// 選單生成
+			        $this->cms_menu_generate->get_menu_data($_SESSION['admin_info']['id']);
+			       	$menu_list = $this->cms_menu_generate->analysis_data($_SESSION['menu_list']);
+
+					if(count($menu_list) == 0) {
+						$_SESSION['SYSTEM_CODE'] = '1';
+						$_SESSION['SYSTEM_MESSAGE'] = '該帳號尚未設定權限，登入失敗!';
+						$this->session->mark_as_flash(array('SYSTEM_CODE','SYSTEM_MESSAGE'));		//設定一次性SESSION
+
+						// 寫後台logs
+						muki_logs('admin_logs',0,'LOGIN_ERROR',"登入失敗! ({$account})");
+
+						if(isset($_SESSION['admin_info'])) {
+							//定義要刪除的SESSION
+							$unset_session_item = array('admin_info','past_page');
+
+							//一次刪除多個SESSION
+							$this->session->unset_userdata($unset_session_item);
+						}
+
+						redirect('cms/login');
+					}
+
+					// 寫後台logs
+					muki_logs('admin_logs',$_SESSION['admin_info']['id'],'LOGIN_SUCCESS',"登入成功! ({$account})");
+
+					redirect('/cms/index');
+				} else {
+					// 寫入驗證碼顯示紀錄值(寫入錯誤次數)
+					$this->captcha_input_show->write_record_value('cms_login_captcha_input_num');
+
+					$_SESSION['SYSTEM_MESSAGE'] = '帳號或密碼錯誤!';
+
+					//設定一次性SESSION
+					$this->session->mark_as_flash('SYSTEM_MESSAGE');
+
+
+					redirect('cms/login');
+				}
+			}
+		}
+	}
+
+//登出---------------------------------------------------------------------------------
+
+	public function logout()
+	{
+		if(isset($_SESSION['admin_info'])) {
+			//定義要刪除的SESSION
+			$unset_session_item = array('admin_info','search_data');
+
+			//一次刪除多個SESSION
+			$this->session->unset_userdata($unset_session_item);
+		}
+
+		redirect('cms/login');
+	}
+
+//忘記密碼---------------------------------------------------------------------------------
+
+	public function password_check()
+	{
+		// 輸入資料做XSS處理
+        $not_xss_clean_data = array();
+        $post_data = muki_data_xssclean($this->input->post(), $not_xss_clean_data);
+
+		// 輸入資料定義
+		$account = $_SESSION['admin_info']['account'];
+		$password = $post_data['c_password'];
+
+		if($password == ''){
+			$_SESSION['SYSTEM_MESSAGE'] = '密碼不能空白!';
+
+			//設定一次性SESSION
+			$this->session->mark_as_flash('SYSTEM_MESSAGE');
+		}else{
+			// 修改資料
+			$this->data = array(
+				'filed_data' => array('password'=>md5($password)),
+				'cond' => array('id' => $_SESSION['admin_info']['id'])
+			);
+
+			$bool = $this->common->command('update','admin_user',$this->data,'cms_update_after',array('PASSWORD_EDIT_SUCCESS','密碼修改成功!'.' ('.$account.')'));
+		}
+
+		redirect($_SERVER['HTTP_REFERER']);
+	}
+
+//自訂404頁面---------------------------------------------------------------------------------
+
+	public function error_404()
+	{
+		$this->load->view('errors/custom/error_404',$this->data);
+	}
+}

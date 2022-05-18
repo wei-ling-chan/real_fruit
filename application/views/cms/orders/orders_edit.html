@@ -1,0 +1,628 @@
+<?php $this->load->view($_header);?>
+<!-- #左側選單 -->
+<?php $this->load->view($_menu);?>
+<div class="d-flex flex-column flex-row-fluid wrapper p-logo_set" id="kt_wrapper">
+	<!-- 頁首 -->
+	<?= $bread_html; ?>
+	<!--begin::Entry-->
+	<div class="d-flex flex-column-fluid">
+		<!--begin::Container-->
+		<div class="container">
+			<div class="page-content">
+				<form action="<?= $check_pages_url; ?>" method="POST" enctype="multipart/form-data" class="form-horizontal" role="form" id="validation-form">
+                    <?php $this->load->view($_csrf);?>
+                    <input type="hidden" name="id"  id="id" value="<?= $orders_data['id']; ?>" />
+                    <input type="hidden" name="old_orders_status"  id="old_orders_status" value="<?= $orders_data['orders_status']; ?>" />
+
+					<div class="card card-custom example example-compact">
+						<div class="card-header">
+							<div class="card-toolbar">
+                                <ul class="nav nav-tabs nav-bold nav-tabs-line nav-tabs-line-3x">
+                                    <li class="tab active" id="li_step1">
+                                        <a data-toggle="tab" class="nav-link" href="#step1">
+                                            <span class="svg-icon "><!--begin::Svg Icon | path:/var/www/preview.keenthemes.com/metronic/releases/2020-09-29-132851/theme/html/demo2/dist/../src/media/svg/icons/Files/Selected-file.svg--><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px" viewBox="0 0 24 24" version="1.1">
+                                                <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+                                                    <polygon points="0 0 24 0 24 24 0 24"/>
+                                                    <path d="M4.85714286,1 L11.7364114,1 C12.0910962,1 12.4343066,1.12568431 12.7051108,1.35473959 L17.4686994,5.3839416 C17.8056532,5.66894833 18,6.08787823 18,6.52920201 L18,19.0833333 C18,20.8738751 17.9795521,21 16.1428571,21 L4.85714286,21 C3.02044787,21 3,20.8738751 3,19.0833333 L3,2.91666667 C3,1.12612489 3.02044787,1 4.85714286,1 Z M8,12 C7.44771525,12 7,12.4477153 7,13 C7,13.5522847 7.44771525,14 8,14 L15,14 C15.5522847,14 16,13.5522847 16,13 C16,12.4477153 15.5522847,12 15,12 L8,12 Z M8,16 C7.44771525,16 7,16.4477153 7,17 C7,17.5522847 7.44771525,18 8,18 L11,18 C11.5522847,18 12,17.5522847 12,17 C12,16.4477153 11.5522847,16 11,16 L8,16 Z" fill="#000000" fill-rule="nonzero" opacity="0.3"/>
+                                                    <path d="M6.85714286,3 L14.7364114,3 C15.0910962,3 15.4343066,3.12568431 15.7051108,3.35473959 L20.4686994,7.3839416 C20.8056532,7.66894833 21,8.08787823 21,8.52920201 L21,21.0833333 C21,22.8738751 20.9795521,23 19.1428571,23 L6.85714286,23 C5.02044787,23 5,22.8738751 5,21.0833333 L5,4.91666667 C5,3.12612489 5.02044787,3 6.85714286,3 Z M8,12 C7.44771525,12 7,12.4477153 7,13 C7,13.5522847 7.44771525,14 8,14 L15,14 C15.5522847,14 16,13.5522847 16,13 C16,12.4477153 15.5522847,12 15,12 L8,12 Z M8,16 C7.44771525,16 7,16.4477153 7,17 C7,17.5522847 7.44771525,18 8,18 L11,18 C11.5522847,18 12,17.5522847 12,17 C12,16.4477153 11.5522847,16 11,16 L8,16 Z" fill="#000000" fill-rule="nonzero"/>
+                                                </g>
+                                            </svg><!--end::Svg Icon--></span>
+                                            <span class="nav-text font-size-lg">訂單資訊</span>
+                                        </a>
+                                    </li>
+                                    <li class="tab" id="li_step2">
+                                        <a data-toggle="tab" class="nav-link" href="#step2">
+                                            <span class="svg-icon"><!--begin::Svg Icon | path:/var/www/preview.keenthemes.com/metronic/releases/2020-09-29-132851/theme/html/demo2/dist/../src/media/svg/icons/General/Clipboard.svg--><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px" viewBox="0 0 24 24" version="1.1">
+                                                <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+                                                    <rect x="0" y="0" width="24" height="24"/>
+                                                    <path d="M8,3 L8,3.5 C8,4.32842712 8.67157288,5 9.5,5 L14.5,5 C15.3284271,5 16,4.32842712 16,3.5 L16,3 L18,3 C19.1045695,3 20,3.8954305 20,5 L20,21 C20,22.1045695 19.1045695,23 18,23 L6,23 C4.8954305,23 4,22.1045695 4,21 L4,5 C4,3.8954305 4.8954305,3 6,3 L8,3 Z" fill="#000000" opacity="0.3"/>
+                                                    <path d="M11,2 C11,1.44771525 11.4477153,1 12,1 C12.5522847,1 13,1.44771525 13,2 L14.5,2 C14.7761424,2 15,2.22385763 15,2.5 L15,3.5 C15,3.77614237 14.7761424,4 14.5,4 L9.5,4 C9.22385763,4 9,3.77614237 9,3.5 L9,2.5 C9,2.22385763 9.22385763,2 9.5,2 L11,2 Z" fill="#000000"/>
+                                                    <rect fill="#000000" opacity="0.3" x="7" y="10" width="5" height="2" rx="1"/>
+                                                    <rect fill="#000000" opacity="0.3" x="7" y="14" width="9" height="2" rx="1"/>
+                                                </g>
+                                            </svg><!--end::Svg Icon--></span>
+                                            <span class="nav-text font-size-lg">訂單明細</span>
+                                        </a>
+                                    </li>
+                                    <li class="tab" id="li_step3">
+                                        <a data-toggle="tab" class="nav-link" href="#step3">
+                                            <span class="svg-icon"><!--begin::Svg Icon | path:/var/www/preview.keenthemes.com/metronic/releases/2020-09-29-132851/theme/html/demo2/dist/../src/media/svg/icons/Communication/Add-user.svg--><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="24px" height="24px" viewBox="0 0 24 24" version="1.1">
+                                                <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+                                                    <polygon points="0 0 24 0 24 24 0 24"/>
+                                                    <path d="M18,8 L16,8 C15.4477153,8 15,7.55228475 15,7 C15,6.44771525 15.4477153,6 16,6 L18,6 L18,4 C18,3.44771525 18.4477153,3 19,3 C19.5522847,3 20,3.44771525 20,4 L20,6 L22,6 C22.5522847,6 23,6.44771525 23,7 C23,7.55228475 22.5522847,8 22,8 L20,8 L20,10 C20,10.5522847 19.5522847,11 19,11 C18.4477153,11 18,10.5522847 18,10 L18,8 Z M9,11 C6.790861,11 5,9.209139 5,7 C5,4.790861 6.790861,3 9,3 C11.209139,3 13,4.790861 13,7 C13,9.209139 11.209139,11 9,11 Z" fill="#000000" fill-rule="nonzero" opacity="0.3"/>
+                                                    <path d="M0.00065168429,20.1992055 C0.388258525,15.4265159 4.26191235,13 8.98334134,13 C13.7712164,13 17.7048837,15.2931929 17.9979143,20.2 C18.0095879,20.3954741 17.9979143,21 17.2466999,21 C13.541124,21 8.03472472,21 0.727502227,21 C0.476712155,21 -0.0204617505,20.45918 0.00065168429,20.1992055 Z" fill="#000000" fill-rule="nonzero"/>
+                                                </g>
+                                            </svg><!--end::Svg Icon--></span>
+                                            <span class="nav-text font-size-lg">購買人資訊</span>
+                                        </a>
+                                    </li>
+                                </ul>
+							</div>
+						</div>
+						<div class="card-body ">
+                            <div class="tab-content">
+                                <?php /* 訂單資訊 */ ?>
+                                <div id="step1" class="tab-pane in active">
+                                    <!-- #form -->
+                                    <div class="form-group row">
+                                        <label class="col-3">訂單編號</label>
+                                        <div class="col-9">
+                                            <div class="clearfix">
+                                                <label><?= $orders_data['orders_number']; ?></label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <!-- #form -->
+                                    <div class="form-group row">
+                                        <label class="col-3">會員名稱</label>
+                                        <div class="col-9">
+                                            <div class="clearfix">
+                                                <label><?= $orders_data['member_name']; ?></label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <!-- #form -->
+                                    <div class="form-group row">
+                                        <label class="col-3">訂單時間</label>
+                                        <div class="col-9">
+                                            <div class="clearfix">
+                                                <label><?= $orders_data['orders_time']; ?></label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <!-- #form -->
+                                    <div class="form-group row">
+                                        <label class="col-3">取貨方式</label>
+                                        <div class="col-9">
+                                            <div class="clearfix">
+                                                <label><?= $orders_data['delivery_method_str']; ?></label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <!-- #form -->
+                                    <div class="form-group row">
+                                        <label class="col-3">付款方式</label>
+                                        <div class="col-9">
+                                            <div class="clearfix">
+                                                <label><?= $orders_data['payment_method_str']; ?></label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <?php if($orders_data['payment_method'] == 2) : // 付款方式為ATM付款才顯示收據欄位  ?>
+                                    <?php /* 此處欄位資料再根據不同金流再做調整 */ ?>
+                                    <!-- #form -->
+                                    <div class="form-group row">
+                                        <label class="col-3">付款資訊</label>
+                                        <div class="col-9">
+                                            <div class="clearfix">
+                                                <p>銀行名稱：<?= $orders_data['payment_result']['bank_name']; ?></p>
+                                                <p>戶名：<?= $orders_data['payment_result']['bank_topic']; ?></p>
+                                                <p>銀行帳號：<?= $orders_data['payment_result']['bank_account']; ?></p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <?php endif; ?>
+                                    <!-- #form -->
+                                    <div class="form-group row">
+                                        <label class="col-3">付款時間</label>
+                                        <div class="col-9">
+                                            <div class="clearfix">
+                                                <div class="input-group">
+                                                    <input type="text" name="payment_time" id="payment_time" value="<?= $orders_data['payment_time']; ?>" class="form-control form-control-date " autocomplete="off" style="max-width: 183px;">
+                                                    <span class="input-group-addon">
+                                                        <i class="fa fa-calendar bigger-110"></i>
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <!-- #form -->
+                                    <div class="form-group row">
+                                        <label class="col-3">付款狀態</label>
+                                        <div class="col-9">
+                                            <div class="clearfix radio-inline">
+                                                <?php foreach($payment_status_label as $key => $value) : ?>
+                                                <label class="radio">
+                                                    <input type="radio" name="payment_status" value="<?= $key; ?>" class="ace" <?php if($key == $orders_data['payment_status']) { echo 'checked'; } ?>>
+                                                    <span></span> <?= $value; ?>
+                                                </label>
+                                                <?php endforeach; ?>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <!-- #form -->
+                                    <div class="form-group row">
+                                        <label class="col-3">訂單狀態</label>
+                                        <div class="col-9">
+                                            <div class="clearfix <?php if($orders_data['orders_status'] == 9) { echo 'padding_top-7'; } ?>">
+                                                <?php if($orders_data['orders_status'] != 9) : // 訂單狀態不為取消訂單(9)，可顯示修改狀態，反之顯示當前狀態 ?>
+                                                    <div class="radio-inline">
+                                                        <?php foreach($orders_status_label as $key => $value) : ?>
+                                                        <label class="radio">
+                                                            <input type="radio" name="orders_status" value="<?= $key; ?>" class="ace" <?php if($key == $orders_data['orders_status']) { echo 'checked'; } ?>>
+                                                            <span></span> <?= $value; ?>
+                                                        </label>
+                                                        <?php endforeach; ?>
+                                                    </div>
+                                                    <?php else : ?>
+                                                    <input type="hidden" name="orders_status" value="<?= $orders_data['orders_status']; ?>">
+                                                    <?= $orders_data['orders_status_str']; ?>
+                                                <?php endif; ?>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <label class="col-3">發票資訊</label>
+                                        <div class="col-9">
+                                            <div class="clearfix">
+                                                <label><?= $orders_data['orders_invoice_type']; ?></label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <?php if ($orders_data['invoice_type'] == '2'){ ?>
+                                        <div class="form-group row">
+                                            <label class="col-3">發票抬頭</label>
+                                            <div class="col-9">
+                                                <div class="clearfix">
+                                                    <label><?= $orders_data['invoice_title']; ?></label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="form-group row">
+                                            <label class="col-3">公司統編</label>
+                                            <div class="col-9">
+                                                <div class="clearfix">
+                                                    <label><?= $orders_data['invoice_number']; ?></label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    <?php } ?>
+                                    <!-- #form -->
+                                    <div class="form-group row">
+                                        <label class="col-3">客戶備註</label>
+                                        <div class="col-9">
+                                            <div class="clearfix">
+                                                <label><?= $orders_data['orders_memo']; ?></label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <!-- #form -->
+                                    <div class="form-group row">
+                                        <label class="col-3">訂單備註</label>
+                                        <div class="col-9">
+                                            <div class="clearfix">
+                                                <textarea name="customer_memo" rows="5" class="form-control"><?= $orders_data['customer_memo']; ?></textarea>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <?php /* 訂單明細 */ ?>
+                                <div id="step2" class="tab-pane">
+
+                                    <table id="simple-table" class="table table-striped table-bordered table-hover">
+                                        <thead>
+                                            <tr>
+                                                <th>產品名稱</th>
+                                                <th>單價</th>
+                                                <th>售價</th>
+                                                <th>數量</th>
+                                                <th>小計</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <?php foreach($orders_detail_data as $product_type => $product_data) : ?>
+                                            <tr>
+                                                <td colspan="5" class="blue">
+                                                    <?= $orders_detail_product_type_label[$product_type]; ?>
+                                                </td>
+                                            </tr>
+                                            <?php foreach($product_data as $product_key => $product_value) : ?>
+                                            <tr>
+                                                <td>
+                                                    <?= $product_value['product_name']; ?>
+                                                    <?php if($product_value['product_spec_main_name_1'] != '') : // 規格主表名稱1不為空值，代表有規格需顯示 ?>
+                                                        <?php if($product_value['product_spec_main_name_1'] != '') : // 規格主表名稱1不為空值，顯示一層規格名稱 ?>
+                                                        <span class="label label-inline label-sm label-info"><?= $product_value['product_spec_main_name_1']; ?></span>
+                                                        <span><?= $product_value['product_spec_detail_name_1']; ?></span>
+                                                        <?php endif; ?>
+                                                        <?php if($product_value['product_spec_main_name_2'] != '') : // 規格主表名稱2不為空值，顯示二層規格名稱 ?>
+                                                        <span class="label label-inline label-sm label-info"><?= $product_value['product_spec_main_name_2']; ?></span>
+                                                        <span><?= $product_value['product_spec_detail_name_2']; ?></span>
+                                                        <?php endif; ?>
+                                                    <?php endif; ?>
+
+                                                </td>
+                                                <td>$<?= $product_value['ori_price_format']; ?></td>
+                                                <td>$<?= $product_value['real_price_format']; ?></td>
+                                                <td><?= $product_value['amount']; ?></td>
+                                                <td>$<?= $product_value['total_price_format']; ?></td>
+                                            </tr>
+                                            <?php endforeach; ?>
+                                            <?php endforeach; ?>
+                                        </tbody>
+                                    </table>
+
+                                    <div class="flex-group">
+                                        <label class="">應繳總金額</label>
+                                        <div class=" col-2 text-right">
+                                            <div class="clearfix">
+                                                $<?= $orders_data['ori_total_format']; ?>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="flex-group">
+                                        <label class="">- 折扣券折扣</label>
+                                        <div class=" col-2 text-right">
+                                            <div class="clearfix">
+                                                $<?= $orders_data['discount_coupon_format']; ?>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="flex-group">
+                                        <label class="">- 點數折扣</label>
+                                        <div class=" col-2 text-right">
+                                            <div class="clearfix">
+                                                $<?= $orders_data['discount_coin_format']; ?>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <?php if($temperature_level_status == 1) : ?>
+                                    <div class="flex-group">
+                                        <label class="">+ 常溫運費</label>
+                                        <div class=" col-2 text-right">
+                                            <div class="clearfix">
+                                                $<?= $orders_data['normal_temperature_freight_format']; ?>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="flex-group">
+                                        <label class="">+ 冷藏運費</label>
+                                        <div class=" col-2 text-right">
+                                            <div class="clearfix">
+                                                $<?= $orders_data['refrigerated_freight_format']; ?>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="flex-group">
+                                        <label class="">+ 冷凍運費</label>
+                                        <div class=" col-2 text-right">
+                                            <div class="clearfix">
+                                                $<?= $orders_data['frozen_freight_format']; ?>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <?php else : ?>
+                                    <div class="flex-group">
+                                        <label class="">+ 運費</label>
+                                        <div class=" col-2 text-right">
+                                            <div class="clearfix">
+                                                $<?= $orders_data['freight_total_format']; ?>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <?php endif; ?>
+
+                                    <div class="flex-group">
+                                        <label class="">折扣後金額</label>
+                                        <div class=" col-2 text-right">
+                                            <div class="clearfix">
+                                                $<?= $orders_data['orders_total_format']; ?>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <?php /* 購買人資訊 */ ?>
+                                <div id="step3" class="tab-pane">
+                                    <div class="title">
+                                        <h3>購買人資訊</h3>
+                                    </div>
+                                        <input type="hidden" value="<?= $orders_member_info_data['member_id']; ?>" id="member_id">
+                                        <input type="hidden" name="member_name" value="<?= $orders_member_info_data['member_name']; ?>" id="member_name">
+                                        <input type="hidden" name="member_phone" value="<?= $orders_member_info_data['member_phone']; ?>" id="member_phone">
+                                        <input type="hidden" name="member_mobile" value="<?= $orders_member_info_data['member_mobile']; ?>" id="member_mobile">
+                                        <input type="hidden" name="member_email" value="<?= $orders_member_info_data['member_email']; ?>" id="member_email">
+                                        <input type="hidden" name="member_zip_code" value="<?= $orders_member_info_data['member_zip_code']; ?>" id="member_zip_code">
+                                        <input type="hidden" name="member_city_name" value="<?= $orders_member_info_data['member_city_name']; ?>" id="member_city_name">
+                                        <input type="hidden" name="member_area_name" value="<?= $orders_member_info_data['member_area_name']; ?>" id="member_area_name">
+                                        <input type="hidden" name="member_address" value="<?= $orders_member_info_data['member_address']; ?>" id="member_address">
+
+                                    <!-- #form -->
+                                    <div class="form-group row">
+                                        <label class="col-3">會員名稱</label>
+                                        <div class="col-9">
+                                            <label><?= $orders_member_info_data['member_name']; ?></label>
+                                        </div>
+                                    </div>
+                                    <!-- #form -->
+                                    <div class="form-group row">
+                                        <label class="col-3">電話</label>
+                                        <div class="col-9">
+                                            <label><?= $orders_member_info_data['member_mobile']; ?></label>
+                                        </div>
+                                    </div>
+                                    <!-- #form -->
+                                    <div class="form-group row">
+                                        <label class="col-3">E-mail</label>
+                                        <div class="col-9">
+                                            <label><?= $orders_member_info_data['member_email']; ?></label>
+                                        </div>
+                                    </div>
+                                    <!-- #form -->
+                                    <div class="form-group row">
+                                        <label class="col-3">地址</label>
+                                        <div class="col-9">
+                                            <label><?= $orders_member_info_data['member_full_address']; ?></label>
+                                        </div>
+                                    </div>
+                                    <div class="title">
+                                        <h3 class="inline">收件人資訊</h3>&nbsp;&nbsp;
+                                        <div class="checkbox inline">
+                                            <label>
+                                                <input type="checkbox" value="1" class="ace" onclick="copy_data(this)">
+                                                <span class="lbl"></span> 同訂購人資訊
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <!-- #form -->
+                                    <div class="form-group row">
+                                        <label class="col-3">姓名</label>
+                                        <div class="col-9">
+                                            <div class="clearfix">
+                                                <input type="text" name="recipient_name" id="recipient_name" value="<?= $orders_member_info_data['recipient_name']; ?>" class="form-control">
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <!-- #form -->
+                                    <div class="form-group row">
+                                        <label class="col-3">電話</label>
+                                        <div class="col-9">
+                                            <div class="clearfix">
+                                                <input type="text" name="recipient_mobile" id="recipient_mobile" value="<?= $orders_member_info_data['recipient_mobile']; ?>" class="form-control">
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <!-- #form -->
+                                    <div class="form-group row">
+                                        <label class="col-3">E-mail</label>
+                                        <div class="col-9">
+                                            <div class="clearfix">
+                                                <input type="text" name="recipient_email" id="recipient_email" value="<?= $orders_member_info_data['recipient_email']; ?>" class="form-control">
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <!-- #form -->
+                                    <div class="form-group row">
+                                        <label class="col-3">地址</label>
+                                        <div class="col-9">
+                                            <div class="clearfix flex">
+                                                <div id="twzipcode">
+                                                    <div data-role="zipcode" class="zipcode" data-name="recipient_zip_code" data-style="zipcode_select form-control">
+                                                    </div>
+                                                    <div data-role="county" class="county" data-name="recipient_city_name" data-style="zipcode_select form-control">
+                                                    </div>
+                                                    <div data-role="district" class="district" data-name="recipient_area_name" data-style="zipcode_select form-control">
+                                                    </div>
+                                                </div>
+                                                <input type="text" name="recipient_address" id="recipient_address" value="<?= $orders_member_info_data['recipient_address']; ?>" class="form-control" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+						</div>
+						<div class="card-footer">
+							<div class="row">
+								<div class="col-lg-8 ml-lg-auto">
+									<?php if ($_SESSION['go_back_page']['url'] != ''): ?>
+									<a href="<?= $_SESSION['go_back_page']['url']; ?>"
+										title="<?= $_SESSION['go_back_page']['name']; ?>"
+										class="btn btn-light-primary btn-lg font-weight-bolder mr-2"><i
+											class="ki ki-long-arrow-back icon-sm"></i>
+										返回</a>
+									<?php endif ?>
+									<div class="btn-group">
+										<button type="submit" id="send"
+											class="btn btn-primary btn-lg font-weight-bolder btn-kt-form-submit">
+											<i class="ki ki-check icon-sm"></i>
+											送出
+										</button>
+									</div>
+
+								</div>
+							</div>
+						</div>
+					</div>
+				</form>
+			</div>
+			<!--end::Container-->
+		</div>
+		<!--end::Entry-->
+	</div>
+	<!-- 主內容 end -->
+
+</div>
+<?php $this->load->view($_footer_page);?>
+<?php $this->load->view($_footer);?>
+
+
+<!-- 日期時間選擇器JS -->
+<script src="/assets/js/ace_backstage/date-time/bootstrap-datetimepicker.js"></script>
+
+<link href="/assets/js/ace_backstage/date-time/bootstrap-datetimepicker-standalone.css" rel="stylesheet">
+<!-- 縣市地區郵遞區號JS -->
+<script src="/plugin/TWzipcode/jquery.twzipcode.min.js"></script>
+<script>
+
+    //定義日期範圍選擇器
+    $('#payment_time').datetimepicker();
+
+    // 郵遞區號
+    $('#twzipcode').twzipcode({
+        'readonly' : true
+    });
+
+    $('#twzipcode').twzipcode('set', {
+        'zipcode': '<?= $orders_member_info_data['recipient_zip_code']; ?>',
+        'county': '<?= $orders_member_info_data['recipient_city_name']; ?>',
+        'district': '<?= $orders_member_info_data['recipient_area_name']; ?>'
+    });
+
+    function copy_data(obj){
+        if ($(obj).prop('checked') == true){
+            $('#recipient_name').val($('#member_name').val());
+            $('#recipient_mobile').val($('#member_mobile').val());
+            $('#recipient_email').val($('#member_email').val());
+            $('#twzipcode').twzipcode('set', {
+                'zipcode': $('#member_zip_code').val(),
+                'county': $('#member_city_name').val(),
+                'district': $('#member_area_name').val()
+            });
+            $('#recipient_address').val($('#member_address').val());
+        }
+        else{
+            $('#recipient_name_cn').val('');
+            $('#recipient_name_en').val('');
+            $('#recipient_mobile').val('');
+            $('#recipient_email').val('');
+            $('#twzipcode').twzipcode('reset');
+            $('#recipient_address').val('');
+        }
+    }
+
+    $(function(){
+        if(!ace.vars['old_ie']) $('.datetimepicker').datetimepicker({
+            format: 'YYYY-MM-DD HH:mm:ss',      // 日期時間格式,
+            maxDate: new Date(),
+            icons: {                            // 按鈕樣式
+                time: 'fa fa-clock-o',
+                date: 'fa fa-calendar',
+                up: 'fa fa-chevron-up',
+                down: 'fa fa-chevron-down',
+                previous: 'fa fa-chevron-left',
+                next: 'fa fa-chevron-right',
+                today: 'fa fa-arrows ',
+                clear: 'fa fa-trash',
+                close: 'fa fa-times'
+            }
+        })
+        // 點擊圖標時顯示選擇器
+        .next().on(ace.click_event, function(){
+            $(this).prev().focus();
+        });
+
+        // 表單驗證
+        $('#validation-form').validate({
+            errorElement: 'div',
+            errorClass: 'help-block',
+            focusInvalid: true,
+            ignore: '',
+            rules: {
+                payment_time: {
+                    required: function() {
+                        if($('input[name="payment_status"]:checked').val() == 1) {
+                            return true;
+                        } else {
+                            return false;
+                        }
+                    }
+                },
+                recipient_name: {
+                    required: true
+                },
+                recipient_mobile: {
+                    required: true,
+                    phoneCheck: true
+                },
+                recipient_email: {
+                    required: true,
+                    email: true
+                },
+                recipient_zip_code: {
+                    required: true
+                },
+                recipient_city_name: {
+                    required: true
+                },
+                recipient_area_name: {
+                    required: true
+                },
+                recipient_address: {
+                    required: true
+                }
+            },
+
+            highlight: function (e) {
+                $(e).closest('.form-group').removeClass('has-info').addClass('has-error');
+            },
+
+            success: function (e) {
+                $(e).closest('.form-group').removeClass('has-error');//.addClass('has-info');
+                $(e).remove();
+            },
+
+            errorPlacement: function (error, element) {
+                if(element.is('input[type=checkbox]') || element.is('input[type=radio]')) {
+                    var controls = element.closest('div[class*="col-"]');
+                    if(controls.find(':checkbox,:radio').length > 1) controls.append(error);
+                    else error.insertAfter(element.nextAll('.lbl:eq(0)').eq(0));
+                }
+                else if(element.is('.select2')) {
+                    error.insertAfter(element.siblings('[class*="select2-container"]:eq(0)'));
+                }
+                else if(element.is('.chosen-select')) {
+                    error.insertAfter(element.siblings('[class*="chosen-container"]:eq(0)'));
+                }
+                else if(element.is('.extra_validate')) {
+                    error.insertAfter(element);
+                }
+                else error.insertAfter(element.parent());
+
+                // 針對最先出錯的頁籤表單，跳轉過去該頁
+                if($('#validation-form').find('.has-error')) {
+                    var $error_area_elem = $('#validation-form').find('.has-error');
+
+                    $.each($error_area_elem, function(key, value) {
+                        if(key == 0) {
+                            // 取得錯誤步驟的ID
+                            var error_step = $(this).parent('.tab-pane').attr('id');
+
+                            // 處理頁籤跳轉
+                            $('.tab').removeClass('active');
+                            $('.tab-pane').removeClass('active');
+                            $('#li_' + error_step).addClass('active');
+                            $('#' + error_step).addClass('active');
+                        }
+                    });
+                }
+            },
+            submitHandler: function (form)
+            {
+                $('#send').attr('disabled', 'disabled');
+                form.submit();
+            }
+        });
+    });
+</script>

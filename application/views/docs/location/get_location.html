@@ -1,0 +1,123 @@
+<?php $this->load->view($_header);?>
+<!-- ------------------------------------------------------------------------ -->
+<article>
+    <?php $this->load->view($_aside);?>
+    <main class="page-wrapper">
+        <section>
+            <header>
+                <h1>GetLocation: 取得定位座標</h1>
+            </header>
+            <p>取得裝置定位後的經緯度。</p>
+            <hr>
+            <table>
+                <theade>
+                    <tr>
+                        <th colspan="3">參數</th>
+                        <th>範例</th>
+                        <th colspan="3">回傳</th>
+                    </tr>
+                </theade>
+                <tbody>
+                    <tr>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td>latitude</td>
+                        <td>24.1619656</td>
+                        <td>緯度</td>
+                    </tr>
+                    <tr>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td>longitude</td>
+                        <td>120.65157</td>
+                        <td>經度</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section>
+<h2>Methods:</h2>
+<pre><code>
+    //取得定位座標
+    _get_location(function(latitude, longitude){
+
+    });
+</code></pre>
+
+<pre><code>
+    /**
+     * 取得定位座標
+     * @param  Function call_back 回調方法
+     * @return Double latitude 緯度, Double longitude 經度
+     */
+    var get_location_res = null;
+    function _get_location(call_back) {
+        get_location_res = function(res_data) {
+            $.post('/ajax/ajax_common/set_mobile_location', {
+                'latitude': res_data['latitude'],
+                'longitude': res_data['longitude']
+            }, function(){
+                if(typeof call_back === 'function'){
+                    call_back(res_data['latitude'], res_data['longitude']);
+                }
+            });
+        };
+        var $getLocation = new GetLocation(get_location_res);
+        $getLocation.action();
+    }
+</code></pre>
+
+<h2>PHP Code:</h2>
+<pre><code>
+    public function set_mobile_location()
+    {
+        $post_data = $this->security->xss_clean($this->input->post());
+
+        $latitude = $post_data['latitude'];
+        $longitude = $post_data['longitude'];
+
+        if(!isset($_SESSION['gps_time'])){
+            $_SESSION['mobile_info']['latitude'] = $latitude;
+            $_SESSION['mobile_info']['longitude'] = $longitude;
+            $_SESSION['gps_time'] = time();
+        }
+        else if(time() > strtotime('+3 minutes', $_SESSION['gps_time'])){
+            $_SESSION['mobile_info']['latitude'] = $latitude;
+            $_SESSION['mobile_info']['longitude'] = $longitude;
+            $_SESSION['gps_time'] = time();
+        }
+
+        $json = '';
+        if(isset($_SESSION['mobile_info'])){
+            if (version_compare(phpversion(), '5.4.0', '>=')) {
+                $json = json_encode($_SESSION['mobile_info'],JSON_UNESCAPED_UNICODE);
+            } else {
+                $json = json_encode($_SESSION['mobile_info']);
+            }
+        }
+
+        ob_clean();
+
+        echo $json;
+    }
+</code></pre>
+        </section>
+
+        <a href="#">assets/js/libs/muki_location.js</a>
+    </main>
+</article>
+<!-- ------------------------------------------------------------------------ -->
+<?php $this->load->view($_footer);?>
+<?php $this->load->view($_footer_js);?>
+<!-- ------------------------------------------------------------------------ -->
+<script>
+    hljs.configure({
+      tabReplace: '    ', // 4 spaces
+    })
+    hljs.initHighlightingOnLoad();
+</script>

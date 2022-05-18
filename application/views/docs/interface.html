@@ -1,0 +1,298 @@
+<?php $this->load->view($_header);?>
+<!-- ------------------------------------------------------------------------ -->
+<article>
+    <?php $this->load->view($_aside);?>
+    <main class="page-wrapper">
+        <section>
+            <header>
+                <h1>關於 muki_core.js</h1>
+            </header>
+
+<h2>Methods:</h2>
+<pre><code>
+    /**
+     * 介接所有APP功能的基本類別
+     *
+     * @Class Interface
+     */
+    function Interface() {
+        //宣告
+        this.initialize.apply(this, arguments);
+    }
+
+    /**
+     * 初始化
+     * @param  Function callBack 回調方法
+     * @return
+     */
+    Interface.prototype.initialize = function(callBack) {
+        //判別 Promise 方法
+        if(! window.Promise ){
+            var head = document.getElementsByTagName('head')[0];
+            var scriptTag = document.createElement('script');
+            scriptTag.type= 'text/javascript';
+            scriptTag.onload = scriptTag.onreadystatechange = function() {
+                if (!this.readyState || this.readyState === 'loaded' || this.readyState === 'complete') {
+                    scriptTag.onload = scriptTag.onreadystatechange = null;
+                }
+            };
+            //放入支援 Promise 之外掛
+            scriptTag.src= '/assets/js/common/polyfill.min.js';
+            head.appendChild(scriptTag);
+        }
+
+        //清空陣列
+        this.clear();
+
+        //判斷是否回調
+        if(typeof callBack === 'function'){
+            this._callBack = callBack;
+        }
+    }
+
+    /**
+     * 清空陣列
+     * @return
+     */
+    Interface.prototype.clear = function() {
+        this._data = new Array();
+    }
+
+    /**
+     * 取出資料
+     * @param  String key 資料索引
+     * @return
+     */
+    Interface.prototype.value = function(key) {
+        return this._data[key];
+    }
+
+    /**
+     * 設定值
+     * @param String key   資料索引
+     * @param Object value 資料
+     * @return
+     */
+    Interface.prototype.setValue = function(key, value) {
+        this._data[key] = value;
+    }
+
+    /**
+     * 取得所有值
+     * @return
+     */
+    Interface.prototype.getValue = function() {
+        return this._data;
+    }
+
+    /**
+     * 資料是否存在
+     * @param  String key   資料索引
+     * @return Boolean
+     */
+    Interface.prototype.isValue = function(key) {
+        return !!this._data[key];
+    }
+
+    /**
+     * 設定所有值
+     * @param Object object 所有物件
+     * @return
+     */
+    Interface.prototype.setConfig = function(object) {
+        var idx = 0;
+        for(var key in object){
+            this.setValue(idx, object[key]);
+            idx++;
+        }
+    }
+
+    /**
+     * 取得裝置類型
+     * @return
+     */
+    Interface.prototype.deviceType = function() {
+        var device_type = 0;
+        /*if(/(Android)/i.test( window.navigator.userAgent )) {*/
+        if(/(AndroidMuki)/i.test(window.navigator.userAgent)) {
+            device_type = 1;
+        }
+        /*else if(/(iPhone|iPad|iPod|iOS)/i.test( window.navigator.userAgent )) {*/
+        else if(/(IosMuki)/i.test( window.navigator.userAgent )) {
+            device_type = 2;
+        }
+        return device_type;
+    }
+
+    /**
+     * 取得回調方法名稱
+     * @param  Function func 方法
+     * @return
+     */
+    Interface.prototype.getFunctionName = function(func){
+        return func.name || func.toString().match(/function\s*([^(]*)\(/)[1];
+    }
+
+    /**
+     * 針對 iOS 執行方法
+     * @return
+     */
+    Interface.prototype.iOS = function() {
+
+    }
+
+    /**
+     * 傳值到 iOS 接收端 (這裡是真正呼叫傳值的位置)
+     * @return
+     */
+    Interface.prototype.iBridge = function() {
+        if(typeof this._callBack === 'function'){
+            var functionName = this.getFunctionName(this._callBack);
+            this._data.splice(0, 0, functionName);
+        }
+
+        var command = {
+            'command': Object.assign({}, this._data)
+        };
+        if ( window.webkit ){
+            window.webkit.messageHandlers.nativeMethod.postMessage({ body: command, FuncName: this._function });
+        }
+    }
+
+    /**
+     * 針對 Android 執行方法
+     * @return
+     */
+    Interface.prototype.android = function() {
+
+    }
+
+    /**
+     * 傳值到 Android 接收端 (這裡會整理參數，將回調方法塞到第0個索引值)
+     * @return
+     */
+    Interface.prototype.androidBridge = function() {
+        if(typeof this._callBack === 'function'){
+            var functionName = this.getFunctionName(this._callBack);
+            this._data.splice(0, 0, functionName);
+        }
+    }
+
+    /**
+     * 回傳方法
+     * @param  Object message   回傳值
+     * @param  Function call_back 回調方法
+     * @return
+     */
+    function jsHandlerFunc(message, call_back) {
+        /*message 型態字典，call_back 回傳參數*/
+        call_back(message);
+    }
+
+    /**
+     * 針對網頁執行方法
+     * @return
+     */
+    Interface.prototype.website = function() {
+
+    }
+
+    /**
+     * 選擇執行對象
+     * @param  Object config 相關參數設定
+     * @return
+     */
+    Interface.prototype.action = function(config) {
+        if(typeof config !== 'undefined'){
+            this.setConfig(config);
+        }
+
+        if(this.deviceType() == 1){
+            this.android();
+        }
+        else if(this.deviceType() == 2){
+            this.iOS();
+        }
+        else{
+            this.website();
+        }
+    }
+</code></pre>
+
+<p>
+先繼承 muki_core.js 的 Interface<br>
+然後跟 iOS 和 Andorid 協議呼叫的方法名稱<br>
+mobile.js 或 website.js 放入 new 出來的物件，用 function 包起來<br>
+html 的 javacript 去選擇使用的時機
+</p>
+
+<h2>繼承使用:</h2>
+<pre><code>
+    /*-----------------------------------------------------------------------------*/
+    /**
+     * 功能名稱
+     *
+     * @Class 命名
+     */
+    function 命名() {
+        this.initialize.apply(this, arguments);
+    }
+
+    //繼承 Interface
+    命名.prototype = Object.create(Interface.prototype);
+    命名.constructor = 命名;
+
+    //初始化
+    命名.prototype.initialize = function(callBack) {
+        Interface.prototype.initialize.call(this, callBack);
+    }
+
+    命名.prototype.iOS = function() {
+        this._function = 'iOS 協議方法名';
+        this.iBridge();
+    }
+
+    命名.prototype.android = function() {
+        this.androidBridge();
+        if( window.JS ){
+            var call_back = this._data[0];
+            window.JS. Android 協議方法名(call_back);
+        }
+    }
+</code></pre>
+
+<h2>呼叫使用:</h2>
+<pre><code>
+    $物件 = new 命名();
+    //相關參數設定
+    var config = {
+
+    };
+    $物件.action(config);
+
+    $物件.新的方法 = function(){
+        //如何執行新的方法
+    };
+
+    //複寫掉原有的 website 方法，變成 $物件 底下獨有的 website 方法
+    $物件.website = function(){
+    };
+
+    $物件2 = new 命名();
+
+    //物件2 會還是讀原本命名裡面的 website 方法
+    $物件2.website();
+</code></pre>
+        </section>
+    </main>
+</article>
+<!-- ------------------------------------------------------------------------ -->
+<?php $this->load->view($_footer);?>
+<?php $this->load->view($_footer_js);?>
+<!-- ------------------------------------------------------------------------ -->
+<script>
+    hljs.configure({
+      tabReplace: '    ', // 4 spaces
+    })
+    hljs.initHighlightingOnLoad();
+</script>

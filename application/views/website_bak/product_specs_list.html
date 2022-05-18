@@ -1,0 +1,334 @@
+<?php $this->load->view($_header);?>
+<!-- ------------------------------------------------------------------------ -->
+<!-- Main Content -->
+<div id="p-product-specs-list" class="page p-product-specs-list js-menu-target pb-0 sty-compare-table line-bg-none">
+    <div class="page-header mb-0 lazy" data-bg="/assets/images/bn/main.png">
+        <div class="container">
+            <div class="page-header-text">
+
+            </div>
+        </div>
+        <!-- 麵包屑 -->
+        <div class="breadcrumbs-simple">
+            <div class="container">
+                <ul>
+                    <li><a href="/website">Home</a></li>
+                    <li><a href="/website/product_list">Products</a></li>
+                    <li><a href="/website/product_specs_list/<?=$category_detailed['id']?>"><?=$category_detailed['category_name']?></a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="container ">
+        <div class="wrap">
+            <!-- 主內容區 -->
+            <article class="wrap-right col-12">
+
+                <div class="center-content">
+                    <div class="page-header-bar">
+                        <div class="row">
+                            <div class="col-12 col-md-4 col-left"></div>
+                            <div class="col-12 col-md-4 col-center">
+                                <div class="page-v-title">
+                                    <div class="title-main">
+                                        <?=$category_detailed['category_name']?>
+                                    </div>
+                                    <div class="title-sub">
+                                        <?=$category_detailed['description']?>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-12 col-md-4 col-right">
+                                <a onclick="history.back()" href="javascript:;" class="goback-btn">
+                                    <i class="icon-go_left"></i>
+                                    <div class="btn-txt-holder">
+                                        <span class="btn-txt">
+                                            Previous Page
+                                        </span>
+                                    </div>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <?php /* ==== 文編器 ==== */ ?>
+                    <div class="w-1200px mx-auto">
+                        <?=$category_detailed['content']?>
+                    </div>
+                    <?php /* ==== 文編器 / ==== */ ?>
+                    <?php if((isset($category_detailed['file'])&&$category_detailed['file']!='')||(isset($category_detailed['video'])&&$category_detailed['video']!='')){?>
+                        <div class="" style="padding-top: 5%;"></div>
+                        <div class="btn-sect sty-col-fill sty-2btns">
+                            <div class="btn-sect-inner" style="width: 815px;">
+                                <div class="row gutter-14px">
+                                    <?php if(isset($category_detailed['file'])&&$category_detailed['file']!=''){?>
+                                    <div class="col-12 col-sm-6">
+                                        <a href="/assets/uploads/files/<?=$category_detailed['file']?>" download="<?=$category_detailed['file']?>" class="btn btn-primary-static btn-ani-line size-h-73px sty-rond-icon-hover">
+                                            <div class="btn-round-icon i-on-before ">
+                                                <img class="before-hover" src="/assets/images/icon/download-w.svg" alt="" srcset="">
+                                                <img class="after-hover" src="/assets/images/icon/download-w.svg" alt="" srcset="">
+                                            </div>
+                                            <div class="btn-underline-txt ani-line-holder">
+                                                Catalog Download
+                                            </div>
+                                        </a>
+                                    </div>
+                                    <?php }?>
+                                    <?php if(isset($category_detailed['video'])&&$category_detailed['video']!=''){?>
+                                    <div class="col-12 col-sm-6">
+                                        <a href="javascript:;" class="btn btn-black-static btn-ani-line size-h-73px sty-rond-icon-hover" data-toggle="modal" data-target=".media-play-modal">
+                                            <div class="btn-round-icon i-on-before">
+                                                <img class="before-hover" src="/assets/images/icon/vid-w.svg" alt="" srcset="">
+                                                <img class="after-hover" src="/assets/images/icon/vid-w.svg" alt="" srcset="">
+                                            </div>
+                                            <div class="btn-underline-txt ani-line-holder">
+                                                Video Watch
+                                            </div>
+                                        </a>
+                                    </div>
+                                    <?php }?>
+                                </div>
+                            </div>
+                        </div>
+                    <?php }?>
+                </div>
+            </article>
+
+            <!-- 主內容區 (End) -->
+        </div>
+    </div>
+
+    <div class="gray-bed">
+        <div class="py-4"></div>
+        <div class="container">
+            <article class="compare-wrap">
+                <div class="jquery-mCustomScrollbar-x" style="width: 100%;">
+                    <table class="table compare-table" style="width: 1440px; margin: auto;">
+                        <thead>
+                            <tr>
+                                <th>Items</th>
+                                <th>MTRL.</th>
+                                <th>d(mm)</th>
+                                <th>d容許差(mm)</th>
+                                <th>D(mm)</th>
+                                <th>D容許差(mm)</th>
+                                <th>H(mm)</th>
+                                <th>H容許差(mm)</th>
+                                <th>t(mm)</th>
+                                <th>t容許差(mm)</th>
+                                <th>n最少(mm)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php foreach($product_list as $key => $val){?>
+                                <tr id="<?=$val['id']?>">
+                                    <td>
+                                        <div class="info-flex">
+                                            <a href="/website/product_detailed/<?=$val['id']?>">
+                                                <div class="img-wrap">
+                                                    <img data-img-size="135x90" data-src="<?=$val['default_pic_src']?>" alt="<?=$val['product_name']?>" class="lazy">
+                                                </div>
+                                            </a>
+                                            <div class="btn-wrap">
+                                                <div class="num-wrap small">
+                                                    <button class="less-btn"><i class="icon-less"></i></button>
+                                                    <?php /* ==== 最小值 : min 、最大值 : max ==== */ ?>
+                                                    <input type="text" min="0" max="" value="0" class="amount" id="amount_<?=$val['id']?>" onkeyup="value=value.replace(/^(0+)|[^\d]+/g,'1')">
+                                                    <button class="add-btn" ><i class="icon-add"></i></button>
+                                                </div>
+                                                <div class="inquiry-wrap">
+                                                    <a onclick="addInquiry(<?=$val['category_node_id']?>,<?=$val['id']?>,<?=$val['default_spec_id']?>)" href="javascript:;" class="inquiry-btn">
+                                                        <i class="icon-check"></i>
+                                                        Inquiry
+                                                    </a>
+                                                </div>
+                                                <div class="compare-wrap">
+                                                    <a id ="do-compare<?=$val['id']?>" onclick="addCompare(<?=$val['id']?>)" href="javascript:;" class="compare-btn <?= (in_array($val['id'],$compare_product_id))?'active':''?>">
+                                                        <i class="icon-check"></i>
+                                                        Compare
+                                                    </a>
+                                                </div>
+                                            </div>
+                                            <div class="name-wrap">
+                                                <?=$val['product_name']?>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="text-left">
+                                        <?=$val['htrl']?>
+                                    </td>
+                                    <td>
+                                        <?=$val['d']?>
+                                    </td>
+                                    <td>
+                                        <?=$val['d_tolerance']?>
+                                    </td>
+                                    <td>
+                                        <?=$val['capital_d']?>
+                                    </td>
+                                    <td>
+                                        <?=$val['capital_d_tolerance']?>
+                                    </td>
+                                    <td>
+                                        <?=$val['capital_h']?>
+                                    </td>
+                                    <td>
+                                        <?=$val['capital_h_tolerance']?>
+                                    </td>
+                                    <td>
+                                        <?=$val['t']?>
+                                    </td>
+                                    <td>
+                                        <?=$val['t_tolerance']?>
+                                    </td>
+                                    <td>
+                                        <?=$val['n']?>
+                                    </td>
+                                </tr>
+                            <?php } ?>
+                        </tbody>
+                    </table>
+                </div>
+            </article>
+            <div class="py-5"></div>
+        </div>
+    </div>
+</div>
+<?php /*====當前比較表筆數====*/?>
+<input type="hidden" id="num" value="<?= $_compare_num ?>">
+<?php /* ==== 影片撥放 ==== */ ?>
+<div class="modal fade modal-simple media-play-modal sty-nake">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-content-inner bg-flower">
+                <a href="javascript:;" data-toggle="modal" data-dismiss="modal" class="close-btn2"></a>
+                <div class="modal-header">
+
+                </div>
+                <div class="modal-body">
+                    <div class="embed-responsive embed-responsive-not-sure-content embed-responsive-16by9">
+                        <?php /* ==== 嵌入內容 ==== */ ?>
+                        <?=htmlspecialchars_decode($category_detailed['video'])?>
+                        <?php /* ==== 嵌入內容 (end)==== */ ?>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- ------------------------------------------------------------------------ -->
+<?php $this->load->view($_footer);?>
+<?php $this->load->view($_footer_js);?>
+<link rel="stylesheet" href="https://unpkg.com/swiper/swiper-bundle.min.css"/>
+<script src="/assets/js/custom/compare-table.js"></script>
+<script type="text/javascript" src="/assets/js/custom/cart.js?v=1"></script>
+<!-- ------------------------------------------------------------------------ -->
+<script>
+    function addInquiry(product_category_id, product_id, product_spec_id) {
+        var btn = $(event.target)
+        var amount = $("#amount_"+ product_id).val();
+        var $AddCart = new Cart();
+
+        $AddCart.addCart(product_category_id, product_id, product_spec_id, amount, 'change_addition').then(function (res) {
+            if (res['result'] === 1) {
+
+                btn.addClass('active');
+            }
+        });
+    }
+
+    function addCompare(product_id) {
+        var btn = $('#do-compare' + product_id);
+        var doCompare = btn.hasClass('active');
+
+        if(!doCompare){
+            $.post('/ajax/ajax_product/ajax_save_compare', {
+                'product_id': product_id
+            }, function (res) {
+
+                if (res['result'] == 1) {
+
+                    appDialog({
+                        type: 'success',
+                        text: '加入比較表成功',
+                        onConfirm: function(){
+                            //定義現在比較表筆數
+                            var num = $("#num").val();
+                            $("#num").val(parseInt(num) + 1);
+                            // 更新數字
+                            HeaderCompare.update(parseInt(num) + 1);
+                        }
+                    })
+
+                    btn.addClass('active')
+
+
+                } else {
+
+                    appDialog({
+                        type: 'warning',
+                        text: '加入比較表失敗'
+                    })
+                }
+
+                $('.btn-back-alter').click();
+            }, 'json').fail(function (res) { console.log('err', res); });
+        }else{
+            $.post('/ajax/ajax_product/ajax_delete_compare', {
+                'product_id': product_id
+            }, function (res) {
+                console.log(res)
+                if (res['result'] == 1) {
+
+                    appDialog({
+                        type: 'success',
+                        text: '刪除成功',
+                        confirmBtn: true,
+                        onConfirm: function () {
+                            //定義現在比較表筆數
+                            var num = $("#num").val();
+                            $("#num").val(parseInt(num) - 1);
+                            // 更新數字
+                            HeaderCompare.update(parseInt(num) - 1);
+
+                        },
+                        onCancel: function () {
+                        }
+                    })
+
+                    btn.removeClass('active')
+
+                } else {
+
+                    appDialog({
+                        type: 'warning',
+                        text: '刪除失敗',
+                        confirmBtn: true,
+                        onConfirm: function () {
+                        },
+                        onCancel: function () {
+                        }
+                    })
+                }
+
+                $('.btn-back-alter').click();
+            }, 'json').fail(function (res) { console.log('err', res); });
+        }
+    }
+
+    $(function(){
+        // 加減器 佳怡版
+        $('body').find('.num-wrap').each(function (idx, input_group) {
+            NumberStepper.create(input_group, {
+                // 加 按鈕
+                addBtn: '.add-btn',
+                // 減 按鈕
+                subtractBtn: '.less-btn',
+                // 數字位置
+                numberPlace: '.amount',
+                maxHint: '庫存不足'
+            });
+        });
+    })
+</script>

@@ -1,0 +1,265 @@
+
+/* 編寫順序
+ *
+ * - 色彩
+ * - 文字
+ * - Header、Footer 設定
+ * - Breakpoints
+ */
+
+/*----------------------------------------------------------
+	Theme Color 主/輔 顏色
+-----------------------------------------------------------*/
+// 主色
+$color-primary: #1a5999;
+$color-primary-light: #036bdf;
+
+// 輔色 1
+$color-sec: #373737;
+$color-sec-dark: $color-sec;
+
+// 輔色 2
+$color-trd: #707070;
+$color-trd-dark: #3D3B39;
+
+// 黑
+$color-black: #000;
+
+// 灰
+$color-gray-dark:#3E3E3E;
+$color-gray-dark2:#0A1722;
+$color-gray:#606060;
+$color-gray-light:#eaeaea;
+$color-gray-light2:#f1f1f1;
+
+/*----------------------------------------------------------
+	文字顏色
+-----------------------------------------------------------*/
+$color-font: #515151;
+
+/*----------------------------------------------------------
+	錯誤顏色
+-----------------------------------------------------------*/
+$color-danger: #F9060A;
+
+/*----------------------------------------------------------
+	提示顏色
+-----------------------------------------------------------*/
+$color-tips-text: #F9060A;
+$color-tips-bg: #fff;
+
+/*----------------------------------------------------------
+	醒目顏色
+-----------------------------------------------------------*/
+$color-hilight: #F9060A;
+
+/*----------------------------------------------------------
+	Money 貨幣顏色
+-----------------------------------------------------------*/
+$color-money: #ff6600;
+
+/*----------------------------------------------------------
+	社群顏色
+-----------------------------------------------------------*/
+$color-line: #00c300;
+$color-fb: #4e70b7;
+$color-muki: #25b7aa;
+
+
+/*----------------------------------------------------------
+	背景色
+-----------------------------------------------------------*/
+// body 背景
+$color-bg: #fafafa;
+
+// 區塊底色
+$color-wrap-bg: #fff;
+
+// 區塊影子
+$shadow-wrap: 0 5px 10px rgba(0,0,0,.13);
+
+/*----------------------------------------------------------
+	側選單
+-----------------------------------------------------------*/
+// 側選單底色
+$color-menu-bg:  #fff;
+
+// 側選單第二層底色
+$color-menu-sec-bg:  $color-sec;
+
+// 側選單第三層底色
+$color-menu-trd-bg:  $color-trd;
+
+
+/*----------------------------------------------------------
+	分隔線
+-----------------------------------------------------------*/
+$color-hr: #ccc;
+
+
+/*----------------------------------------------------------
+	遮罩
+-----------------------------------------------------------*/
+$color-mask: rgba(0,0,0,.8);
+
+
+/*----------------------------------------------------------
+	表格
+-----------------------------------------------------------*/
+// 表格底色
+$color-table-bg: #fff;
+
+// 表格標題顏色
+$color-table-header-bg: #fff;
+
+// 表格隔列顏色
+$color-table-odd-bg:  #fff;
+
+// 表格TR滑入顏色
+$color-table-hover-bg: #fff;
+
+/*----------------------------------------------------------
+	表單
+-----------------------------------------------------------*/
+// INPUT提示字顏色
+$color-placeholder: #6c757d;
+
+// 表單元件的border色
+$color-input-border: #ced4da;
+
+// input 輸入字顏色
+$color-input-text: #333;
+
+// input readonly的顏色
+$color-input-readonly: #e9ecef;
+
+// input title的顏色
+$color-input-title: #666;
+
+// custom-control勾的icon顏色 (未勾) TODO: 沒用到
+$color-custom-control-unchecked: #fff;
+
+// custom-control勾的icon顏色 (已勾)(僅用於bs預設的icon)
+$color-custom-control-checked: #fff;
+
+// custom-control背景色 (未勾)
+$color-custom-control-unchecked-bg: #ccc;
+
+// custom-control背景色 (已勾)
+$color-custom-control-checked-bg: $color-primary;
+
+// checkbox背景色 (indeterminate)
+$color-checkbox-indeterminate-bg: $color-primary;
+
+// Checkbox Border (未勾)
+$border-checkbox-unchecked: none;
+
+// Checkbox Border (已勾)
+$border-checkbox-checked: none;
+
+// Checkbox Border (indeterminate)
+$border-checkbox-indeterminate: none;
+
+// Radio Border (未勾)
+$border-radio-unchecked: none;
+
+// Radio Border (已勾)
+$border-radio-checked: none;
+
+// Checkbox Icon (未勾)
+@mixin icon-checkbox-unchecked {
+}
+
+// Checkbox Icon (已勾)
+@mixin icon-checkbox-checked {
+}
+
+// Checkbox Icon (Indeterminated)
+@mixin icon-checkbox-indeterminate {
+}
+
+// Radio Icon (未勾)
+@mixin icon-radio-unchecked {
+}
+
+// Radio Icon (已勾)
+@mixin icon-radio-checked {
+
+}
+
+
+$box-shadow: rgba(0,0,0,.29);
+$box-shadow-hover: rgba(0,0,0,.4);
+
+/***********************************************************
+	Font 文字
+***********************************************************/
+$ff-note: "arial", "微軟正黑體", "Microsoft JhengHei" , sans-serif, "黑體", "蘋果儷中黑";
+
+
+/*----------------------------------------------------------
+	預設
+-----------------------------------------------------------*/
+// 預設
+$fz-body:16px;
+
+// 無單位
+$general-num: 16;
+
+// 最小字
+$fz-mini:12px;
+
+
+/*----------------------------------------------------------
+	標題字
+-----------------------------------------------------------*/
+// 主標
+$fz-title   : (24 / $general-num) * 1rem;
+$fz-title-en: (24 / $general-num) * 1rem;
+
+// 次標
+$fz-subtitle: (24 / $general-num) * 1rem;
+
+
+/*----------------------------------------------------------
+	字體
+-----------------------------------------------------------*/
+$fz-h1: (22 / $general-num) * 1rem;
+$fz-h2: (18 / $general-num) * 1rem;
+$fz-h3: (16 / $general-num) * 1rem;
+$fz-h4: (14 / $general-num) * 1rem;
+
+
+/***********************************************************
+	桌機選單 選項 PC Menu Options
+***********************************************************/
+$height-header: 86px;
+$height-header-mobile: 86px;
+$color-header-bg: #fff; // 底色
+$color-header-menu-sec-bg: #fff; // 選單第2層
+
+
+/***********************************************************
+	頁尾 選項 Footer Options
+***********************************************************/
+$color-footer-bg:#000; // 背景
+
+
+/***********************************************************
+	Breakpoints
+***********************************************************/
+$breakpoints: (
+	"pc-xxl"		: 1370px,
+	"pc-xl"			: 1369.98px,
+	"pc-lg"			: 1199.98px,
+	"pc-up"			: 1025px,
+	"pc"			: 1024px,
+	"pc-down"		: 1023.98px,
+	"tablet"		: 768px,
+	"tablet-down"	: 767.98px,
+	"mobile-xl"		: 575.98px,
+	"mobile-lg"		: 414px,
+	"mobile"		: 375px,
+	"mobile-xs" 	: 320px,
+);
+

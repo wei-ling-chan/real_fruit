@@ -1,0 +1,174 @@
+<?php $this->load->view($_header);?>
+<!-- ------------------------------------------------------------------------ -->
+<!-- Main Content -->
+<div id="" class="page p-member p-letter-list js-menu-target">
+    <div class="container ">
+        <div class="breadcrumbs-simple">
+            <ul>
+                <li><a href="/"><i class="fa fa-home" aria-hidden="true"></i> 首頁</a></li>
+                <li><a href="/website_member">會員中心</a></li>
+                <li>我的信箱</li>
+            </ul>
+        </div>
+
+        <div class="wrap">
+            <!-- 側邊攔 -->
+            <?php $this->load->view($_member_left_menu);?>
+
+            <!-- 主內容區 -->
+            <article class="wrap-right col-lg-9">
+
+                <div class="wrap-right-title" data-sup="Letter List">
+                    我的信箱
+                </div>
+
+                <!-- 我的信箱 -->
+                <ul class="list-simple lists-letter-list shadow">
+                    <li class="list-title" data-title="信件列表">
+                        <div class="item-delete">
+                            <div class="custom-control custom-control-inline custom-checkbox  ">
+                                <input type="checkbox" class="custom-control-input check-all" id="del1" name="del1" onchange="check_all_ipt(this)">
+                                <label  class="custom-control-label" for="del1" >
+                                    <a href="javascript:;" class="fa fa-trash-o" onclick="delete_item(this, event, 'remove_all')"></a>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="item-send">
+                            發信時間
+                        </div>
+                        <div class="item-subject">
+                            信件主旨
+                        </div>
+                    </li>
+                    <li class="list-item" data-idx="1">
+                        <div class="item item-delete">
+                            <div class="custom-control custom-control-inline custom-checkbox">
+                                <input type="checkbox" class="custom-control-input" id="del2" name="del2">
+                                <label class="custom-control-label" for="del2">
+                                    <a href="javascript:;" class="fa fa-trash-o" onclick="delete_item(this, event, 'remove', 1)"></a>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="item item-send" data-title="發信時間">
+                            2019/01/23
+                        </div>
+                        <a href="letter_detailed" class="item-subject item" data-title="信件主旨">
+                            全站限時下殺2折起，即刻開跑!
+                        </a>
+                    </li>
+                    <li class="list-item" data-idx="2">
+                        <div class="item-delete">
+                            <div class="custom-control custom-control-inline custom-checkbox  ">
+                                <input type="checkbox" class="custom-control-input" id="del3" name="del3">
+                                <label class="custom-control-label" for="del3">
+                                    <a href="javascript:;" class="fa fa-trash-o" onclick="delete_item(this, event, 'remove', 2)"></a>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="item item-send" data-title="發信時間">
+                            2019/01/23
+                        </div>
+                        <a href="letter_detailed"class="item-subject item" data-title="信件主旨">
+                            全站限時下殺1折起，即刻開跑!
+                        </a>
+                    </li>
+                </ul>
+                <!-- 我的信箱(end) -->
+
+                <!-- 批次刪除 -->
+                <!-- <div class="batch-delete">
+                    <div class="total-checked">
+                        勾選的總筆數 <span class="num">0</span>
+                    </div>
+                    <div class="text-center">
+                        <a href="javascript:;" type="submit" onclick="delete_checked('remove')"
+                            class="btn btn-batch-delete btn-primary">確定刪除</a>
+                    </div>
+                </div> -->
+            </article><!-- 主內容區 -->
+        </div>
+    </div>
+</div>
+<!-- ------------------------------------------------------------------------ -->
+<?php $this->load->view($_footer);?>
+<?php $this->load->view($_footer_js);?>
+<!-- ------------------------------------------------------------------------ -->
+<script>
+
+$(function(){
+
+    // 選取狀態
+    $('.lists-letter-list .item-delete input').on('change', function (e) {
+        var item_num = $('.lists-letter-list .list-item').length;
+        var checked_num = $('.lists-letter-list .list-item input:not(.check-all):checked').length;
+
+        // 是否滿足全選狀態
+        if (item_num == checked_num) {
+            $('input.check-all')[0].checked = true;
+        } else {
+            $('input.check-all')[0].checked = false;
+        }
+
+        // if (checked_num > 0) {
+        //     if ($('.batch-delete').css('display') !== 'block') $('.batch-delete').show();
+        // } else {
+        //     if ($('.batch-delete').css('display') !== 'none') $('.batch-delete').hide();
+        // }
+
+        $('.total-checked .num').text(checked_num);
+    });
+
+})
+
+    // 刪除 Item
+    function delete_item(clicked, event, type, idx) {
+        event.preventDefault();
+        event.stopPropagation();
+
+        var checked_ipt = $('#'+$(clicked).parent().attr('for')); //所選取的checkbox
+
+        if (!checked_ipt.prop('checked')) {
+            swal({
+                title: '請選擇要刪除的資料',
+                confirmButtonText: '確定',
+                confirmButtonClass: 'btn btn-primary　mr5',
+                cancelButtonClass: 'btn btn-outline-primary ml5',
+                confirmButtonColor: "#cf0040",
+                buttonsStyling: false
+            })
+        } else {
+            swal({
+                title: '確定刪除嗎？',
+                type: 'warning',
+                showCancelButton: true,
+                confirmButtonText: '確定',
+                cancelButtonText: '取消',
+                confirmButtonClass: 'btn btn-primary　mr5',
+                cancelButtonClass: 'btn btn-outline-primary ml5',
+                confirmButtonColor: "#cf0040",
+                buttonsStyling: false
+            }).then(function () {
+
+                // 刪除
+                if (type == 'remove') {
+                    $('.lists-letter-list .list-item[data-idx="'+idx+'"]').remove();
+                } else if (type == 'remove_all') {
+                    $('.lists-letter-list .list-item').remove();
+                }
+
+                $('.lists-letter-list input').prop('checked',false);
+
+            }, function (dismiss) { }).catch(swal.noop);
+        }
+    }
+
+    // 選取所有Item
+    function check_all_ipt(clicked) {
+        if (clicked.checked) {
+            $('.lists-letter-list .item-delete input').prop('checked', true);
+        } else {
+            $('.lists-letter-list .item-delete input').prop('checked', false);
+        }
+    }
+
+</script>

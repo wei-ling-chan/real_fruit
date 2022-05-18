@@ -1,0 +1,132 @@
+<?php $this->load->view($_header);?>
+<link rel="icon" href="/assets/images/ico.png" type="image/x-icon">
+<!-- project_css -->
+<link rel="stylesheet" href="/assets/css/custom/obj_style.css?v=1.5">
+<!-- ------------------------------------------------------------------------ -->
+<!-- Main Content -->
+<div id="" class="page p-shopping-record js-menu-target">
+    <div class="container">
+        <div class="wrap">
+            <!-- 側邊攔 -->
+            <?php $this->load->view($_member_left_menu);?>
+
+            <!-- 主內容區 -->
+            <article class="wrap-right col-lg-9 context-block">
+
+                <div class="wrap-right-title" data-sup="">
+                    購買紀錄
+                </div>
+
+                <!-- 購買紀錄 -->
+                <ul class="list-simple lists-shopping-record shadow">
+                    <li class="list-title" data-title="紀錄列表">
+                        <div class="item item-date">
+                            購買日期
+                        </div>
+                        <div class="item item-id">
+                            訂單編號
+                        </div>
+                        <div class="item item-tally">
+                            總金額
+                        </div>
+                        <div class="item item-pay-opt">
+                            付款方式
+                        </div>
+                        <div class="item item-pay-status">
+                            付款狀態
+                        </div>
+                        <div class="item item-status">
+                            訂單狀態
+                        </div>
+                    </li>
+                    <?php foreach($list_data as $key => $value) : ?>
+                    <li class="list-item" style="background:white;">
+                        <div class="item item-date" data-title="購買日期">
+                            <span class="text"><?= $value['orders_date_format']; ?></span>
+                        </div>
+                        <div class="item item-id" data-title="訂單編號">
+                            <!-- <a href="javascript:;" class="currency"><?= $value['orders_number']; ?></a> -->
+                            <div class="currency">
+                                <?= $value['orders_number']; ?>
+                            </div>
+                            <!-- <div class="num">
+                                <?= $value['delivery_method_str']; ?>
+                            </div> -->
+                        </div>
+                        <div class="item item-tally" data-title="總金額">
+                            <span class="dollor">$</span>
+                            <span class="num"><?= $value['orders_total_format']; ?></span>
+                        </div>
+                        <div class="item item-pay-opt" data-title="付款方式">
+                            <?php if($value['payment_method'] != 'atm') : ?>
+                            <?= $value['payment_method_str']; ?>
+                            <?php else : ?>
+                            <?= $value['payment_method_str']; ?>
+
+                            <!-- <div class="card">
+                                <div class="card-header">
+                                    <?= $value['payment_method_str']; ?>
+                                </div>
+                                <div class="card-body">
+                                    <div class="body-item bank">
+                                        <div class="title">銀行</div>
+                                        <div class="content"><?= $bank_data['bank_name_code']; ?></div>
+                                    </div>
+                                    <div class="body-item acct">
+                                        <div class="title">帳號</div>
+                                        <div class="content"><?= $bank_data['bank_account']; ?></div>
+                                    </div>
+                                </div>
+                            </div> -->
+                            <?php endif; ?>
+                        </div>
+                        <div class="item item-pay-status" data-title="付款狀態">
+                            <?= $value['payment_status_str']; ?>
+                                <?php if($value['payment_method']=='linepay' && $value['payment_status_key']==0) : ?>
+                                    <br><a href="/website_shopping/line_pay/<?= $value['orders_number'];?>"> 付款去</a>
+
+                                <?php endif; ?>
+                        </div>
+                        <div class="item item-status" data-title="訂單狀態">
+                            <?= $value['orders_status_str']; ?>
+                        </div>
+                    </li>
+                    <?php endforeach; ?>
+                </ul>
+                <!-- 購買紀錄(end) -->
+
+                <!-- Pagination -->
+                <div class="paginations-simple">
+                    <nav class="pagination mk-pagination">
+                        <ol>
+                            <?= $this->pagination->create_links(); ?>
+                        </ol>
+                    </nav>
+                </div>
+            </article><!-- 主內容區 -->
+        </div>
+    </div>
+</div>
+<!-- ------------------------------------------------------------------------ -->
+<?php $this->load->view($_footer);?>
+<!-- <?php $this->load->view($_footer_js);?> -->
+<!-- ------------------------------------------------------------------------ -->
+
+<style>
+    .main-page article {
+        width: 100%;
+    }
+    .p-shopping-record .item-pay-opt {
+        flex: 25%;
+        max-width: 25%;
+        text-align: center;
+    }
+    .p-shopping-record .item-pay-status {
+        flex: 15%;
+        max-width: 15%;
+    }
+    .p-shopping-record .item-status {
+        flex: 18%;
+        max-width: 18%;        
+    }
+</style>

@@ -1,0 +1,191 @@
+<?php $this->load->view($_header);?>
+    <!-- 日期選擇器CSS -->
+    <link rel="stylesheet" href="/assets/css/ace_backstage/datepicker.css">
+
+    <body class="no-skin">
+        <div class="main-container" id="main-container">
+            <div class="main-content">
+                <div class="main-content-inner">
+
+                    <!-- /section:basics/content.breadcrumbs -->
+                    <div class="page-content">
+                        <div class="page-header row">
+                            <div class="col-xs-11 col-md-11 col-sm-11 col-lg-11">
+                                <form action="<?= $own_pages_url;?>" method="POST" id="search_form">
+                                    <?php $this->load->view($_csrf);?>
+                                    <span class="search_bar_box">
+                                        搜尋:
+                                        <input name="keyword" id="keyword" type="text" placeholder="請輸入任意欄位資料" value="<?= $keyword; ?>" class="input-sm">
+                                    </span>
+                                    <span class="search_bar_box">
+                                        上架日期:
+                                        <div class="btn-group no-float">
+                                            <div class="input-daterange input-group">
+                                                <input type="text" name="start_date" value="<?= $start_date; ?>" class="input-sm form-control" autocomplete="off">
+                                                <span class="input-group-addon">
+                                                    <i class="fa fa-chevron-right"></i>
+                                                </span>
+                                                <input type="text" name="end_date" value="<?= $end_date; ?>" class="input-sm form-control" autocomplete="off">
+                                            </div>
+                                        </div>
+                                    </span>
+                                    <span class="search_bar_box">
+                                        啟用狀態:
+                                        <select name="status_sel" id="status_sel" onchange="">
+                                            <?php foreach ($status_label as $key => $value): ?>
+                                            <option value="<?= $key; ?>" <?php if($status_sel == (String)$key){echo 'selected';} ?>><?= $value; ?></option>
+                                            <?php endforeach ?>
+                                        </select>
+                                    </span>
+                                    <span class="search_bar_box">
+                                        <button type="submit" class="btn btn-purple btn-sm">
+                                            <span class="ace-icon fa fa-search icon-on-right bigger-110"></span>
+                                            搜尋
+                                        </button>
+                                        <button type="button" class="btn btn-light-primary btn-sm" onclick="clearfilter(this);">
+                                            <span class="ace-icon fa fa-filter icon-on-right bigger-110"></span>
+                                            清除
+                                        </button>
+                                    </span>
+                                </form>
+                            </div>
+
+                            <div class="col-xs-1 col-md-1 col-sm-1 col-lg-1">
+                                <div class="table_perv">
+                                     <form action="<?= $check_pages_url; ?>" method="POST" class="form-horizontal" role="form" id="save_form">
+                                        <?php $this->load->view($_csrf);?>
+                                        <input type="hidden" name="product_id" value="<?= $product_id; ?>">
+                                        <button type="sumbit" class="btn btn-white btn-primary send">儲存</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- PAGE CONTENT BEGINS -->
+                        <div class="row">
+                            <div class="col-xs-12">
+                                <table id="simple-table" class="table table-striped table-bordered table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th class="text-center"></th>
+                                            <th class="col-lg-1 col-md-1 col-sm-2 col-xs-2">圖片</th>
+                                            <th class="col-lg-3 col-md-3 col-sm-4 col-xs-4">產品名稱</th>
+                                            <th class="col-lg-5 col-md-5 col-sm-4 col-xs-4">選擇產品所在分類</th>
+                                            <th class="col-lg-2 col-md-2 col-sm-2 col-xs-2">上架日期</th>
+                                            <th class="col-lg-1 col-md-1 hidden-sm hidden-xs">狀態</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                    <?php foreach($table_list as $value) : ?>
+                                        <tr>
+                                            <td class="text-center">
+                                                <div class="checkbox">
+                                                    <label>
+                                                        <input type="checkbox" name="list[<?= $value['id']; ?>][is_check]" id="check_<?= $value['id']; ?>" value="<?= $value['id']; ?>" class="ace" <?php if(isset($recommend_product_data[$value['id']])) { echo 'checked'; } ?> onclick="save_recommend_product('<?= $product_id; ?>', $(this).val(), $(this).is(':checked'));">
+                                                        <span class="lbl"></span>
+                                                    </label>
+                                                </div>
+                                            </td>
+                                            <td><img src="<?= $value['pic_src']; ?>" alt="" width="<?= $thumb_size; ?>"></td>
+                                            <td><?= $value['product_name']; ?></td>
+                                            <td>
+                                                <select name="recommend_category_id[<?= $value['id']; ?>]" id="recommend_category_id_<?= $value['id']; ?>" class="form-control" onchange="save_recommend_product('<?= $product_id; ?>', $('#check_<?= $value['id']; ?>').val(), $('#check_<?= $value['id']; ?>').is(':checked'));">
+                                                    <?php foreach($value['product_belong_category_data'] as $category_key => $category_value) : ?>
+                                                    <option value="<?= $category_value['category_id']; ?>"><?= $category_value['category_name']; ?></option>
+                                                    <?php endforeach; ?>
+                                                </select>
+                                            </td>
+                                            <td><?= $value['shelf_period']; ?></td>
+                                            <td class="hidden-sm hidden-xs">
+                                                <span class="label label-inline label-lg <?= $value['status_class']; ?>"><?= $value['status_str']; ?></span>
+                                            </td>
+                                        </tr>
+                                    <?php endforeach; ?>
+                                    </tbody>
+                                </table>
+                            </div><!-- /.span -->
+                        </div><!-- /.row -->
+                        <div class="row">
+                            <div class="col-sm-6">
+                                <div class="dataTables_info" id="DataTables_Table_0_info">
+                                    共計<span><?= $total_rows; ?></span>筆，共<span><?= $total_page; ?></span>頁
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="dataTables_paginate">
+                                    <ul class="pagination">
+                                        <?= $this->pagination->create_links(); ?>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div><!-- /.page-content -->
+                </div><!-- /.main-content-inner -->
+            </div><!-- /.main-content -->
+            <a href="#" id="btn-scroll-up" class="btn-scroll-up btn btn-sm btn-inverse">
+                <i class="ace-icon fa fa-angle-double-up icon-only bigger-110"></i>
+            </a>
+        </div><!-- /.main-container -->
+        <?php $this->load->view($_footer);?>
+        <script src="/assets/js/ace_backstage/date-time/bootstrap-datepicker.js"></script>
+        <script>
+            // 紀錄推薦產品
+            function save_recommend_product(product_id, recommend_product_id, action)
+            {
+                if(action == undefined) {
+                    action = '';
+                }
+
+                var recommend_category_id = $('#recommend_category_id_' + recommend_product_id).val();
+                var csrf_test_name = $('.csrf_test_name').val();
+                $.post("/ajax/ajax_product/ajax_save_recommend_product",{'product_id': product_id, 'recommend_product_id':recommend_product_id, 'recommend_category_id': recommend_category_id, 'action': action, 'csrf_test_name':csrf_test_name },function(res) {
+                    $('.csrf_test_name').val(res['csrf_data']['hash']);
+                },'json').fail(function(res){console.log(res);});
+            }
+
+            $(function() {
+                // 定義日期範圍選擇器
+                $('.input-daterange').datepicker({autoclose:true,format:'yyyy-mm-dd'});
+
+                // 表單驗證
+                $('#save_form').validate({
+                    errorElement: 'div',
+                    errorClass: 'help-block',
+                    focusInvalid: true,
+                    ignore: '',
+                    rules: {
+                    },
+
+                    highlight: function (e) {
+                        $(e).closest('.form-group').removeClass('has-info').addClass('has-error');
+                    },
+
+                    success: function (e) {
+                        $(e).closest('.form-group').removeClass('has-error');//.addClass('has-info');
+                        $(e).remove();
+                    },
+
+                    errorPlacement: function (error, element) {
+                        if(element.is('input[type=checkbox]') || element.is('input[type=radio]')) {
+                            var controls = element.closest('div[class*="col-"]');
+                            if(controls.find(':checkbox,:radio').length > 1) controls.append(error);
+                            else error.insertAfter(element.nextAll('.lbl:eq(0)').eq(0));
+                        }
+                        else if(element.is('.select2')) {
+                            error.insertAfter(element.siblings('[class*="select2-container"]:eq(0)'));
+                        }
+                        else if(element.is('.chosen-select')) {
+                            error.insertAfter(element.siblings('[class*="chosen-container"]:eq(0)'));
+                        }
+                        else error.insertAfter(element.parent());
+                    },
+                    submitHandler: function (form)
+                    {
+                        $('#send').attr('disabled', 'disabled');
+                        form.submit();
+                    }
+                });
+            });
+        </script>
+    </body>
+</html>

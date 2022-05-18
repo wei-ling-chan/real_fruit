@@ -1,0 +1,411 @@
+<?php $this->load->view($_header);?>
+<!-- #左側選單 -->
+<?php $this->load->view($_menu);?>
+<div class="d-flex flex-column flex-row-fluid wrapper p-logo_set" id="kt_wrapper">
+	<!-- 頁首 -->
+	<?= $bread_html; ?>
+	<!--begin::Entry-->
+	<div class="d-flex flex-column-fluid">
+		<!--begin::Container-->
+		<div class="container">
+			<div class="page-content">
+					<div>
+						<?= $product_step_html; ?>
+					</div>
+					<div class="card card-custom example example-compact">
+
+						<div class="card-header">
+							<div class="card-title">
+								<h3 class="card-label">
+									<?= $own_pages_title; ?>
+								</h3>
+							</div>
+							<div class="card-toolbar">
+							</div>
+						</div>
+
+						<div class="card-body">
+							<!-- #form -->
+							<div class="form-group row">
+								<div class="col-12">
+
+										<div class="tabbable">
+											<ul class="nav nav-tabs" id="myTab4">
+												<li <?php if($spec_num == 0) { echo 'class="active"'; } ?>>
+													<a data-toggle="tab" href="#step1" id="step1_button" aria-expanded="true">Step 1.設定規格類別</a>
+												</li>
+
+												<?php if($spec_num > 0) : // 有規格資料才顯示規格資料修改內容 ?>
+												<li <?php if($spec_num > 0) { echo 'class="active"'; } ?>>
+													<a data-toggle="tab" href="#step2" id="step2_button" aria-expanded="false">Step 2.規格列表</a>
+												</li>
+												<?php endif; ?>
+											</ul>
+
+											<div class="tab-content">
+												<div id="step1" class="tab-pane <?php if($spec_num == 0) { echo 'active'; } ?>">
+													<h4 class="bolder blue mb-10">※注意：請選擇規格層數，輸入資料後請點選產生規格，規格列表才會建立。請確認規格層數正確，若未來需修改規格層數，則需全部重新建立規格內容</h4>
+													<form action="<?= $create_spec_pages_url; ?>" method="POST" class="form-horizontal" role="form" id="create_spec_validation">
+														<?php $this->load->view($_csrf);?>
+														<input type="hidden" name="product_id" value="<?= $product_id; ?>" />
+														<input type="hidden" name="ori_spec_level" id="ori_spec_level" value="<?= $spec_level; ?>">
+
+														<div class="form-group row mb-10">
+															<label class="col-3" for="form-field-1-1">規格層數</label>
+															<div class="col-9">
+																<div class="clearfix">
+																	<div class="clearfix radio-inline">
+																		<?php foreach($spec_allow_data as $key => $value) : ?>
+																		<label class="radio">
+																			<input type="radio" name="spec_level" value="<?= $value['id']; ?>" class="ace" <?php if ($spec_level == $value['id']){ echo 'checked';} ?> onclick="display_spec_bk(<?= $value['id']; ?>)">
+																			<span></span> <?= $value['topic']; ?>
+																		</label>
+																		<?php endforeach; ?>
+																	</div>
+																</div>
+															</div>
+														</div>
+
+														<?php foreach ($spec_level_data as $main_key => $main_value) : ?>
+														<div id="all_spec_bk_<?= $main_key; ?>" style="<?php if($main_key > $spec_level) { echo 'display:none;';  } ?>">
+															<div class="form-group row">
+																<label class="col-3" for="form-field-1-1">Spec<?= $main_key; ?> 標題</label>
+																<div class="col-9">
+																	<div class="clearfix">
+																		<input type="hidden" name="spec_list[<?= $main_key; ?>][id]" value="<?= $main_value['id']; ?>">
+																		<input type="text" name="spec_list[<?= $main_key; ?>][topic]" value="<?= $main_value['topic']; ?>" class="form-control" />
+																	</div>
+																</div>
+															</div>
+
+															<?php foreach ($main_value['sub_list'] as $detail_key => $detail_value) : ?>
+															<div class="form-group row" id="span_<?= $main_key; ?>_<?= $detail_key; ?>">
+																<label class="col-3" for="form-field-1-1">規格</label>
+																<div class="col-9 ">
+																	<div class="flex">
+																		<div>
+																			<div class="clearfix">
+																				<input type="hidden" name="sub_list_<?= $main_key; ?>[<?= $detail_key; ?>][id]" value="<?= $detail_value['id']; ?>" class="form-control">
+																				<input type="text" name="sub_list_<?= $main_key; ?>[<?= $detail_key; ?>][topic]" value="<?= $detail_value['topic']; ?>" class="form-control" />
+																			</div>
+																		</div>
+																		<div class="ml-4">
+																			<label class="middle nowrap form-row">
+																				<span class="lbl col">順序</span>
+																				<input class="form-control col" type="text" name="sub_list_<?= $main_key; ?>[<?= $detail_key; ?>][sort_id]" value="<?= $detail_value['sort_id']; ?>" size="3">
+																			</label>
+																		</div>
+																		<div class="ml-4">
+																			<div class="clearfix checkbox-inline">
+																				<label class="checkbox">
+																					<input type="checkbox" name="sub_list_<?= $main_key; ?>[<?= $detail_key; ?>][is_del]" value="1" class="form-control">
+																					<span></span> 刪除
+																				</label>
+																			</div>
+																		</div>
+																	</div>
+																</div>
+															</div>
+															<?php endforeach; ?>
+
+															<input type="hidden" value="<?= count($spec_level_data[$main_key]['sub_list']); ?>" id="list_count_<?= $main_key; ?>">
+
+															<div class="form-group">
+																<div class=" row">
+																	<label class="col-3" for="form-field-1-1"> </label>
+																	<div class="col-9">
+																		<input type="button" value="新增列數" class="btn btn-primary" onclick="add_rows(<?= $main_key; ?>)">
+																	</div>
+																</div>
+															</div>
+														</div>
+														<?php endforeach; ?>
+
+														<div class="clearfix form-actions row">
+															<div class="col-3"></div>
+															<div class="col-9">
+																<?php if ($_SESSION['go_back_page']['url'] != ''): ?>
+																<a href="<?= $_SESSION['go_back_page']['url']; ?>"
+																	title="<?= $_SESSION['go_back_page']['name']; ?>"
+																	class="btn btn-light-primary btn-lg font-weight-bolder mr-2"><i
+																		class="ki ki-long-arrow-back icon-sm"></i>
+																	返回</a>
+																<?php endif ?>
+																<button class="btn  btn-lg btn-success" type="submit" id="create_spec_send">
+																	產生規格
+																</button>
+															</div>
+														</div>
+													</form>
+												</div>
+
+												<div id="step2" class="tab-pane <?php if($spec_num > 0) { echo 'active'; } ?>">
+													<form action="<?= $modify_spec_pages_url; ?>" method="POST" class="form-horizontal" role="form" id="modify_spec_validation">
+														<?php $this->load->view($_csrf);?>
+														<input type="hidden" name="product_id" value="<?= $product_id; ?>" />
+														<input type="hidden" name="finish_step" value="<?= $step; ?>" />
+														<input type="hidden" name="is_finish" value="<?= $is_finish; ?>" />
+
+														<table id="simple-table" class="table table-striped table-bordered table-hover">
+															<thead>
+																<tr>
+																	<?php foreach($spec_title_data as $key => $value) : ?>
+																	<th><?= $value; ?></th>
+																	<?php endforeach; ?>
+
+																	<th>規格編號</th>
+																	<th>原價</th>
+																	<th>售價</th>
+																	<th>庫存</th>
+																	<th class="nowrap text-center">啟用狀態</th>
+																</tr>
+															</thead>
+															<tbody>
+																<?php foreach($spec_data as $key => $value) : ?>
+																<tr>
+																<?php if($spec_title_num == 1) : // 一層規格的規格內容顯示 ?>
+																	<td>
+																		<?= $value['spec_detail_name_1']; ?>
+																	</td>
+																<?php elseif($spec_title_num == 2) : // 二層規格的規格內容顯示 ?>
+																	<?php if($key == 0 OR ($key > 0 AND $value['spec_detail_id_1'] != $spec_data[$key - 1]['spec_detail_id_1'])) : // 規格一層ID相同時，顯示同一個規格名稱 ?>
+																	<td>
+																		<?= $value['spec_detail_name_1']; ?>
+																	</td>
+                                                                    <?php else : ?>
+                                                                    <td></td>
+																	<?php endif; ?>
+																	<td>
+																		<?= $value['spec_detail_name_2']; ?>
+																	</td>
+																<?php endif; ?>
+
+																	<td>
+																		<input type="text" name="spec_data[<?= $value['id']?>][spec_code]" value="<?= $value['spec_code']; ?>" class="form-control required" />
+																	</td>
+																	<td>
+																		<input type="text" name="spec_data[<?= $value['id']?>][ori_price]" value="<?= $value['ori_price']; ?>" class="form-control required digits" />
+																	</td>
+																	<td>
+																		<input type="text" name="spec_data[<?= $value['id']?>][sales_price]" value="<?= $value['sales_price']; ?>" class="form-control required digits" />
+																	</td>
+																	<td>
+                                                                        <input type="hidden" name="spec_data[<?= $value['id']?>][old_stock]" value="<?= $value['stock']; ?>"/>
+																		<input type="text" name="spec_data[<?= $value['id']?>][stock]" value="<?= $value['stock']; ?>" class="form-control required digits" />
+																	</td>
+																	<td class="hidden-sm hidden-xs">
+																		<span class="switch switch-outline switch-icon switch-success">
+																			<label>
+																				<input name="status" class="ace ace-switch ace-switch-3" type="checkbox" value="1"<?php if($value['status'] == "1") { echo "checked"; } ?> onclick="ajax_database_data_update('<?= $ajax_table_name; ?>', 'status', this, <?= $value['id']; ?>);">
+																				<span class="lbl"></span>
+																			</label>
+																		</span>
+
+																	</td>
+																</tr>
+																<?php endforeach; ?>
+															</tbody>
+														</table>
+
+														<div class="clearfix form-actions">
+															<div class="col-md-offset-2 col-md-9">
+																<button class="btn btn-light-primary btn-lg font-weight-bolder " type="reset">
+																	<i class="ace-icon fa fa-undo bigger-110"></i>
+																	重設
+																</button>
+																<button class="btn btn-primary btn-lg ml-2" type="submit" id="modify_spec_send" <?php if($spec_num == 0) { echo 'style="display: none;"'; }?> >
+																	儲存並下一步
+																	<i class="ki ki-long-arrow-next icon-sm"></i>
+																</button>
+															</div>
+														</div>
+													</form>
+												</div>
+											</div>
+										</div>
+								</div><!-- /.col -->
+							</div>
+						</div>
+						<div class="card-footer">
+							<div class="row">
+								<div class="col-lg-8 ml-lg-auto">
+
+								</div>
+							</div>
+						</div>
+					</div>
+			</div>
+			<!--end::Container-->
+		</div>
+		<!--end::Entry-->
+	</div>
+	<!-- 主內容 end -->
+
+</div>
+<?php $this->load->view($_footer_page);?>
+<?php $this->load->view($_footer);?>
+
+<script>
+	//判斷顯示區塊
+	function display_spec_bk(spec_level){
+		$('div[id^="all_spec_bk_"]').hide();
+			for (var i=1;i<=spec_level;i++) $('#all_spec_bk_' + i).show();
+	}
+
+	//新增列數
+	function add_rows(span_id){
+		var list_count = parseInt($('#list_count_' + span_id).val());
+		var start_i = list_count+1;
+		var end_i = list_count+1;
+		var str = '';
+
+		if ($('#is_color_chips_'+span_id).prop('checked') == true) is_chips = 1;
+		for (var i=start_i;i<=end_i;i++){
+			str = '<div class="form-group row" id="span_' + span_id + '_' + i + '">\
+						<label class="col-3" for="form-field-1-1">規格</label>\
+						<div class="col-9 ">\
+							<div class="flex">\
+								<div>\
+									<div class="clearfix">\
+										<input type="hidden" name="sub_list_' + span_id + '[' + i + '][id]" value="0" />\
+										<input type="text" name="sub_list_' + span_id + '[' + i + '][topic]" value="" class="form-control" />\
+									</div>\
+								</div>\
+								<div class="ml-4">\
+									<label class="middle nowrap form-row">\
+										<span class="lbl col">順序</span>\
+										<input class="form-control col" type="text" name="sub_list_' + span_id + '[' + i + '][sort_id]" value="'+i+'" size="3">\
+									</label>\
+								</div>\
+								<div class="ml-4">\
+									<div class="clearfix checkbox-inline">\
+										<label class="checkbox">\
+											<input type="checkbox" name="sub_list_' + span_id + '[' + i + '][is_del]" value="1" class="ace">\
+											<span></span> 刪除\
+										</label>\
+									</div>\
+								</div>\
+							</div>\
+						</div>\
+					</div>';
+		}
+		$('#span_' + span_id + '_' + list_count).after(str);
+		$('#list_count_' + span_id).val(end_i);
+	}
+
+	$(function(){
+		// 表單驗證
+		$('#create_spec_validation').validate({
+			errorElement: 'div',
+			errorClass: 'help-block',
+			focusInvalid: true,
+			ignore: '',
+			rules: {
+			},
+
+			highlight: function (e) {
+				$(e).closest('.form-group').removeClass('has-info').addClass('has-error');
+			},
+
+			success: function (e) {
+				$(e).closest('.form-group').removeClass('has-error');//.addClass('has-info');
+				$(e).remove();
+			},
+
+			errorPlacement: function (error, element) {
+				var elementName = element.attr("name");
+				var lastInGroup = $.map(this.groups, function(fields, name) {
+					var fieldsArr;
+					if (fields.indexOf(elementName) >= 0) {
+						fieldsArr = fields.split(" ");
+						return fieldsArr[fieldsArr.length - 1];
+					} else {
+						return null;
+					}
+				})[0];
+
+				if(element.is('input[type=checkbox]') || element.is('input[type=radio]')) {
+					var controls = element.closest('div[class*="col-"]');
+					if(controls.find(':checkbox,:radio').length > 1) controls.append(error);
+					else error.insertAfter(element.nextAll('.lbl:eq(0)').eq(0));
+				}
+				else if(element.is('.select2')) {
+					error.insertAfter(element.siblings('[class*="select2-container"]:eq(0)'));
+				}
+				else if(element.is('.chosen-select')) {
+					error.insertAfter(element.siblings('[class*="chosen-container"]:eq(0)'));
+				}
+				else error.insertAfter(element);
+			},
+			submitHandler: function (form)
+			{
+				ori_spec_level = $('#ori_spec_level').val();
+				current_spec_level = $('input[name="spec_level"]:checked').val();
+
+				if (ori_spec_level != current_spec_level){
+					bootbox.confirm('若改變規格層數,原規格資料將會清空,需全部重新填寫。', function(result) {
+						if(result) {
+							$('#create_spec_send').attr('disabled', 'disabled');
+							form.submit();
+						}
+					});
+				} else{
+					$('#create_spec_send').attr('disabled', 'disabled');
+					form.submit();
+					//$('#step2_button').click();
+				}
+
+			}
+		});
+
+		// 表單驗證
+		$('#modify_spec_validation').validate({
+			errorElement: 'div',
+			errorClass: 'help-block',
+			focusInvalid: true,
+			ignore: '',
+			rules: {
+			},
+
+			highlight: function (e) {
+				$(e).closest('.form-group').removeClass('has-info').addClass('has-error');
+			},
+
+			success: function (e) {
+				$(e).closest('.form-group').removeClass('has-error');//.addClass('has-info');
+				$(e).remove();
+			},
+
+			errorPlacement: function (error, element) {
+				var elementName = element.attr("name");
+				var lastInGroup = $.map(this.groups, function(fields, name) {
+					var fieldsArr;
+					if (fields.indexOf(elementName) >= 0) {
+						fieldsArr = fields.split(" ");
+						return fieldsArr[fieldsArr.length - 1];
+					} else {
+						return null;
+					}
+				})[0];
+
+				if(element.is('input[type=checkbox]') || element.is('input[type=radio]')) {
+					var controls = element.closest('div[class*="col-"]');
+					if(controls.find(':checkbox,:radio').length > 1) controls.append(error);
+					else error.insertAfter(element.nextAll('.lbl:eq(0)').eq(0));
+				}
+				else if(element.is('.select2')) {
+					error.insertAfter(element.siblings('[class*="select2-container"]:eq(0)'));
+				}
+				else if(element.is('.chosen-select')) {
+					error.insertAfter(element.siblings('[class*="chosen-container"]:eq(0)'));
+				}
+				else error.insertAfter(element);
+			},
+			submitHandler: function (form)
+			{
+				$('#modify_spec_send').attr('disabled', 'disabled');
+				form.submit();
+			}
+		});
+	});
+</script>

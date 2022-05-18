@@ -1,0 +1,278 @@
+<?php $this->load->view($_header); ?>
+<!-- ------------------------------------------------------------------------ -->
+<div id="app">
+    <div class="view view-main ">
+        <article class="page p-picker no-navbar" data-name="picker">
+            <div class="page-content">
+                <div class="block">
+                    <div class="register">
+                        <h1 class="title">註冊帳號</h1>
+                        <div class="form-group">
+                            <div class="input-group input-group-icon">
+                                <label for="account">帳號</label>
+                                <input type="text" name="account" value="" class="form-control" placeholder="帳號"
+                                    aria-label="account" aria-describedby="basic-addon1" id="account">
+                            </div>
+                            <div class="help-block">
+                                請輸入您的Email，密碼修改將會使用您的Email進行修正唷！
+                            </div>
+                        </div>
+                        <div class="form-group ">
+                            <div class="input-group input-group-icon">
+                                <label for="password">設定密碼</label>
+                                <input type="password" name="password" class="form-control" placeholder="設定密碼"
+                                    aria-label="password" aria-describedby="basic-addon1" id="password">
+                            </div>
+                            <div class="help-block">
+                                請輸入 6~20 個字元的英文或數字
+                            </div>
+                        </div>
+                        <div class="form-group ">
+                            <div class="input-group input-group-icon">
+                                <label for="password_chk">確定密碼</label>
+                                <input type="password" name="password_chk" class="form-control" placeholder="確認密碼"
+                                    aria-label="confirm-password" aria-describedby="basic-addon1" id="password_chk">
+                            </div>
+                            <div class="d-none help-block">
+                                請輸入 6~20 個字元的英文或數字
+                            </div>
+                        </div>
+
+                        <!-- Picker 佈局 -->
+                        <div class="form-group">
+                            <label for="twzipcode">縣市鄉鎮</label>
+                            <div class="row">
+                                <div class="col-50">
+                                    <div class="input-group">
+                                        <div class="input-group-prepend">
+                                        </div>
+                                        <input type="text" class="form-control input-twzipcode-picker" placeholder="請選擇" aria-label="twzipcode" name="city_name" value="<?= isset($form_list['city_name'])?$form_list['city_name']:''; ?>">
+                                    </div>
+                                </div>
+                                <div class="col-50">
+                                    <div class="input-group">
+                                        <div class="input-group-prepend">
+                                        </div>
+                                        <input type="text" class="form-control input-twzipcode-picker" placeholder="請選擇" aria-label="twzipcode" name="area_name" value="<?= isset($form_list['area_name'])?$form_list['area_name']:''; ?>">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Picker 佈局 /-->
+                        <!-- 生日 Picker 佈局 -->
+                        <div class="form-group">
+                            <label for="birthday">生日</label>
+                            <div class="input-group">
+                                <input type="text" class="form-control input-birthday-picker" name="birthday" value="<?= isset($form_list['birthday'])?$form_list['birthday']:'0000-00-00'; ?>" aria-label="birthday">
+                            </div>
+                        </div>
+                        <!-- 生日 Picker 佈局 /-->
+                        <a class="link external" href="/mobile">
+                            確認送出
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </article>
+    </div>
+</div>
+<!-- ------------------------------------------------------------------------ -->
+<?php $this->load->view($_popup); ?>
+<?php $this->load->view($_footer); ?>
+<style>
+.ios .navbar-inner .left .fa, .ios .navbar-inner .left .icon, .md .navbar-inner .left .fa, .md .navbar-inner .left .icon, .ios .navbar-inner .title, .md .navbar-inner .title{
+    color: #004893;
+}
+.md .page,
+.ios .page {
+    background: url(https://pouchen.muki001.com/assets/images/background/bg_login.jpg) no-repeat center top #25b7aa;
+    background-size: cover;
+}
+.register {
+    background: rgba(255,255,255,0.9);
+    padding: 20px;
+    border-radius: 24px;
+    box-shadow: 0 10px 20px rgba(0, 72, 147, 0.35);
+}
+::-webkit-input-placeholder { /* Edge */
+  color: #000;
+}
+
+:-ms-input-placeholder { /* Internet Explorer 10-11 */
+  color: #000;
+}
+
+::placeholder {
+  color: #000;
+}
+h1.title {
+    background: linear-gradient(to bottom, #c5eef8, #fff);
+    margin: -20px -20px 20px -20px;
+    text-align: center;
+    border-radius: 20px 20px 0 0;
+    font-size: 1.5rem;
+    padding: 1.5rem 0 1.5rem 7px;
+    font-weight: bold;
+    letter-spacing: 7px;
+    color: #10406f;
+    border-bottom: 1px #c5eef8 solid;
+}
+
+a.link.external {
+    display: block;
+    width: 200px;
+    height: 50px;
+    margin: 0 auto;
+    margin-top: 25px;
+    border: none;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 600;
+    text-align: center;
+    line-height: 50px;
+    background: -webkit-gradient(linear, left top, right top, from(#4b9ed2), to(#014994));
+    background: linear-gradient(to right, #4b9ed2, #014994);
+    color: #fff;
+    cursor: pointer;
+}
+
+small {
+    font-size: 0.8rem;
+    letter-spacing: 3px;
+    color: #90a9ba;
+    display: block;
+}
+
+.help-block {color: #999;}
+
+.input-group input {
+    width: 100%;
+    padding: 12px;
+    border-radius: 10px;
+    border: 1px solid #c5eef8;
+    font-size: 1rem;
+    background: #f8f8f8;
+    color: #000;
+}
+
+.form-group {margin-top: 20px;}
+.ios .picker .toolbar-inner, .md .picker .toolbar-inner{
+    background: -webkit-gradient(linear, left top, right top, from(#4b9ed2), to(#014994));
+    background: linear-gradient(to right, #4b9ed2, #014994);
+}
+.ios .sheet-modal, .md .sheet-modal {
+    background: rgba(255,255,255,0.8);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    backdrop-filter: saturate(180%) blur(20px);
+}
+.ios .toolbar a.link, .md .toolbar a.link{
+    transform: translateY(0);
+    color: #fff;
+    padding: 0 13px;
+}
+</style>
+<script>
+var city_refer_region = JSON.parse('<?= $zip ?>');
+var twzipcode_picker = app.picker.create({
+    inputEl: '.input-twzipcode-picker',
+    rotateEffect: true,
+    renderToolbar: function() {
+        return '<div class="toolbar">' +
+            '<div class="toolbar-inner">' +
+            '<div class="left">' +
+            //'<a href="#" class="link toolbar-clear-link">清除</a>' +
+            '</div>' +
+            '<div class="right">' +
+            '<a href="#" class="link sheet-close popover-close">確定</a>' +
+            '</div>' +
+            '</div>' +
+            '</div>';
+    },
+    formatValue: function(values, displayValues) {
+        return;
+    },
+    cols: [{
+            textAlign: 'center',
+            values: $.parseJSON('["\u57fa\u9686\u5e02","\u81fa\u5317\u5e02","\u65b0\u5317\u5e02","\u5b9c\u862d\u7e23","\u65b0\u7af9\u5e02","\u65b0\u7af9\u7e23","\u6843\u5712\u5e02","\u82d7\u6817\u7e23","\u81fa\u4e2d\u5e02","\u5f70\u5316\u7e23","\u5357\u6295\u7e23","\u5609\u7fa9\u5e02","\u5609\u7fa9\u7e23","\u96f2\u6797\u7e23","\u81fa\u5357\u5e02","\u9ad8\u96c4\u5e02","\u5c4f\u6771\u7e23","\u81fa\u6771\u7e23","\u82b1\u84ee\u7e23","\u91d1\u9580\u7e23","\u9023\u6c5f\u7e23","\u6f8e\u6e56\u7e23"]'),
+            onChange: function(picker, value, displayValue) {
+                // 更新地區
+                if (picker.cols[1].replaceValues !== undefined) {
+                    picker.cols[1].replaceValues(city_refer_region[value]);
+                }
+            }
+        },
+        {
+            textAlign: 'center',
+            values: $.parseJSON('["\u4ec1\u611b\u5340","\u4fe1\u7fa9\u5340","\u4e2d\u6b63\u5340","\u4e2d\u5c71\u5340","\u5b89\u6a02\u5340","\u6696\u6696\u5340","\u4e03\u5835\u5340"]'),
+        },
+    ],
+    on: {
+        //改變選項事件
+        change: function(picker, value, displayValue) {
+            picker.$inputEl[0].setAttribute('value', value[0]);
+            picker.$inputEl[1].setAttribute('value', value[1]);
+        },
+    }
+});
+
+var now = new Date();
+    var now_year = now.getFullYear();
+    var birth_year = '';
+    for(var y=now_year; y>=parseInt(now_year)-100; y--){
+       birth_year += (birth_year != ''?' ':'')+y;
+    }
+
+    var birthday_picker = app.picker.create({
+        inputEl: '.input-birthday-picker',
+        rotateEffect: true,
+        renderToolbar: function () {
+            return '<div class="toolbar">' +
+                '<div class="toolbar-inner">' +
+                    '<div class="left">' +
+                        //'<a href="#" class="link toolbar-clear-link">清除</a>' +
+                    '</div>' +
+                    '<div class="right">' +
+                        '<a href="#" class="link sheet-close popover-close">確定</a>' +
+                    '</div>' +
+                '</div>' +
+            '</div>';
+        },
+        cols: [
+            // Years
+            {
+                textAlign: 'left',
+                values: birth_year.split(' '),
+            },
+            {
+                divider: true,
+                content: '/'
+            },
+            // Months
+            {
+                textAlign: 'center',
+                values: ('01 02 03 04 05 06 07 08 09 10 11 12').split(' '),
+            },
+            {
+                divider: true,
+                content: '/'
+            },
+            // Days
+            {
+                textAlign: 'center',
+                values: ('01 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31').split(' ')
+            },
+        ],
+        formatValue: function (values, displayValues) {
+            return displayValues[0] + '-' + displayValues[1] + '-' + displayValues[2];
+        },
+        on: {
+            //改變選項事件
+            change: function (picker, values, displayValues) {
+                var daysInMonth = new Date(picker.value[0], picker.value[1], 0).getDate();
+                if (values[2] > daysInMonth) {
+                    picker.cols[4].setValue(daysInMonth);
+                }
+            }
+        }
+    });
+</script>

@@ -1,0 +1,192 @@
+<?php $this->load->view($_header);?>
+<!-- <style type="text/css">
+@media (min-width: 1370px) {
+
+    #section-bn {
+        padding-top: 70px;
+    }
+
+    #bnSwiper-swiper {
+        width: 1120px;
+    }
+
+    #section-category {
+        padding-left: 100px;
+        padding-right: 100px;
+        padding-top: 0;
+    }
+
+    #section-hot {
+        padding-left: 100px;
+        padding-right: 100px;
+        padding-top: 30px;
+        padding-bottom: 0px;
+    }
+
+    #section-news {
+        padding-left: 100px;
+        padding-right: 100px;
+        padding-top: 30px;
+    }
+}
+
+@media (max-width: 768px) {
+    #section-bn {
+        margin-top: 37px;
+    }
+}
+</style> -->
+
+<style type="text/css">
+@media (min-width: 1024px) {
+
+    .container1{
+        margin: 5em !important; 
+        margin-top: 10em !important;
+
+    }
+}
+
+.container1{
+    margin: 2em; 
+    margin-top: 4em;
+}
+
+@media (max-width: 768px){
+    iframe{
+        width: 100%;
+    }
+}
+</style>
+
+
+
+
+<section id="section-about" class="pt-0">
+    <div class="container1">
+
+<div class="row" style="">
+    <div class=" col-xl-6 col-md-12" style="border-left: 1em; border-right: 1em;">
+
+    </div>
+    <div class=" col-xl-6 col-md-12" style="border-left: 1em; border-right: 1em;">
+
+    </div>
+</div>
+
+
+        <?php if(isset($tech_detailed['content_status'])AND $tech_detailed['content_status']==1){ ?>
+        <?=$tech_detailed['content'];?>
+        <?php } ?>
+
+        <?php if($tech_detailed['block_status']==1 AND isset($tech_detailed['block_data'])){ ?>
+            <div class="row" style="">
+                <?php $row=0; foreach($tech_detailed['block_data'] as $key => $block){ ?>
+                    <?php if($block['pic_pc']!=""){ ?>
+                        <div class=" col-xl-4 col-md-6" style="border-left: 1em; border-right: 1em;">
+                            <div class=" card" style="margin-bottom: 2em;">
+                                <img src="<?= $tech_detailed['pic_pc_src'] ?>/<?= $block['pic_pc']?>" class="card-img-top" >
+                                <div class="card-body">
+                                  <h3 class="card-title" style="text-align: center;font-weight: bold;"><?= $block['title']; ?></h3>
+                                  <p class="card-text" style="text-align: center; font-size: 1.15rem;"><?= $block['brief_introduction']; ?></p>
+                                  <center> <a href="<?= $block['ref_url']; ?>" class="btn btn-primary" target="_blank">了解更多</a> </center>
+                                </div>
+                            </div>
+                        </div>
+                    <?php } ?> 
+                    <?php if($block['iframe_code']!=""){ ?>
+                        <div class=" col-xl-6 col-md-12" style="border-left: 1em; border-right: 1em;">
+                            <div style="margin-bottom: 2em;">
+                                <center>
+                                    <?php echo html_entity_decode($block["iframe_code"]); ?>
+                                </center>
+                            </div>
+                        </div>
+                    <?php } ?>                  
+                <?php } ?>
+            </div>
+        <?php } ?>
+    </div>
+</section>
+<?php $this->load->view($_footer);?>
+<?php $this->load->view($_footer_js);?>
+
+<!-- jQuery -->
+<script src="https://code.jquery.com/jquery-3.6.0.js" integrity="sha256-H+K7U5CnXl1h5ywQfKtSj8PCmoN9aaq30gDh27Xc0jk=" crossorigin="anonymous"></script>
+<!-- Bootstrap -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.12.9/umd/popper.min.js" integrity="sha384-ApNbgh9B+Y1QKtv3Rn7W3mgPxhU9K/ScQsAP7hUibX39j7fakFPskvXusvfa0b4Q" crossorigin="anonymous"></script>
+<script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/js/bootstrap.min.js" integrity="sha384-JZR6Spejh4U02d8jOt6vLEHfe/JQGiRRSQQxSfFWpi1MquVdAyjUar5+76PVCmYl" crossorigin="anonymous"></script>
+
+<!-- 滾動視差 -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/wow/1.1.2/wow.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/paroller.js/1.4.1/jquery.paroller.min.js"></script>
+<script type="text/javascript" src="/assets/js/custom/main.js"></script>
+
+<!-- 輪播 -->
+<link rel="stylesheet" href="https://unpkg.com/swiper/swiper-bundle.min.css"/>
+<script src="https://unpkg.com/swiper/swiper-bundle.min.js"></script>
+<script src="/assets/js/main.js"></script>
+
+<script>
+    var bnSwiper = new Swiper(".bnSwiper", {
+            slidesPerView: 1,
+            spaceBetween: 0,
+            autoplay: {
+                delay: 6000,
+            },
+            loop: false,
+        });
+    var hotSwiper = new Swiper('.hotSwiper',{
+            slidesPerView: 4,
+            spaceBetween: 0,
+            loop: false,
+            navigation: {
+                nextEl: ".hotSwiper .swiper-button-next",
+                prevEl: ".hotSwiper .swiper-button-prev",
+            },
+            pagination: {
+                el: ".hotSwiper .swiper-pagination",
+                clickable: true,
+            },
+            breakpoints: {
+                0: {
+                    slidesPerView: 1,
+                },
+                440: {
+                    slidesPerView: 2,
+                },
+                // when window width is >= 768
+                768: {
+                    slidesPerView: 2,
+                },
+                // when window width is >= 768
+                1025: {
+                    slidesPerView: 4,
+                },
+            },
+        })
+</script>
+
+<script>
+
+
+// Get the browser window size
+var windowWidth = window.innerWidth;
+var windowHeight = window.innerHeight;
+
+
+var y = document.getElementById("window");
+y.innerHTML = "Browser Window: width: " + windowWidth + ", height: " + windowHeight + ".";
+
+
+
+window.addEventListener('resize', start);
+
+function start(){
+  document.getElementById('SpanID1').innerText = document.documentElement.clientWidth;
+  document.getElementById('SpanID2').innerText = document.documentElement.clientHeight;
+}
+
+</script>
+</body>
+</html>

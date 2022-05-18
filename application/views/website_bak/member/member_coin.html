@@ -1,0 +1,228 @@
+<?php $this->load->view($_header);?>
+<!-- ------------------------------------------------------------------------ -->
+<!-- Main Content -->
+<div id="" class="page p-member p-bonus js-menu-target">
+    <div class="container ">
+        <div class="breadcrumbs-simple">
+            <ul>
+                <li><a href="/"><i class="fa fa-home" aria-hidden="true"></i> 首頁</a></li>
+                <li><a href="/website_member/information">會員中心</a></li>
+                <li>我的紅利點數</li>
+            </ul>
+        </div>
+
+        <div class="wrap">
+            <!-- 側邊攔 -->
+            <?php $this->load->view($_member_left_menu);?>
+
+            <!-- 主內容區 -->
+            <article class="wrap-right col-lg-9 context-block">
+
+                <div class="wrap-right-title" data-sup="">
+                    我的紅利點數
+                </div>
+
+                <!-- 點數概覽 -->
+                <div class="sect-bonus-info ">
+                    <div class="info-remain ">
+                        <div class="remain-points">
+                            <span class="num"><?= $available_coin; ?></span>
+                            <span class="text">點</span>
+                        </div>
+                        <div class="remain-text">
+                            目前點數
+                        </div>
+                    </div>
+                    <div class="info-usage ">
+                        ◎ 紅利點數使用說明：
+                        <ol>
+                            <li>1.每<?= $coin_ratio; ?>點紅利點數可折抵1元</li>
+                            <li>2.訂單以單次出貨的總金額計算，扣除運費。</li>
+                        </ol>
+                    </div>
+                </div>
+
+                <!-- 點數詳細資訊 -->
+
+                <div class="sect-tab tab-style-upperline">
+                    <!-- Tab Title-->
+                    <div class="tab-title-wrapper">
+                        <ul id="myTab" class="nav nav-tabs" role="tablist">
+                            <li class="nav-item">
+
+                                <a id="tab-A" href="<?= $my_coin_pages_url; ?>" class="nav-link <?php if($show_type == 1) { echo 'active show'; } ?>">
+                                    我的紅利點數
+                                    <i class="fa fa-caret-right icon" aria-hidden="true"></i>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a id="tab-A" href="<?= $overdue_coin_pages_url; ?>" class="nav-link <?php if($show_type == 2) { echo 'active show'; } ?>">
+                                    已過期點數
+                                    <i class="fa fa-caret-right icon" aria-hidden="true"></i>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Tab Content -->
+                    <div id="content" class="tab-content" role="tablist">
+                        <!-- Note: New place of `data-parent` -->
+                        <div id="collapse_1" class="collapse show" data-parent="#content" role="tabpanel" aria-labelledby="heading_1">
+                            <div class="card-body">
+                                <!-- 我的紅利點數 -->
+                                <ul class="list-simple lists-bonus shadow">
+                                    <li class="list-title" data-title="點數列表">
+                                        <div class="item-date">
+                                            取得日期
+                                        </div>
+                                        <div class="item-desc">
+                                            說明
+                                        </div>
+                                        <div class="item-value">
+                                            獲得點數
+                                        </div>
+                                        <div class="item-used">
+                                            使用點數
+                                        </div>
+                                        <div class="item-deadline">
+                                            使用期限
+                                        </div>
+                                    </li>
+                                    <?php foreach($list_data as $key => $value) : ?>
+                                    <li class="list-item">
+                                        <div class="item item-date" data-title="取得日期">
+                                            <?= $value['create_time_format']; ?>
+                                        </div>
+                                        <div class="item item-desc" data-title="說明">
+                                            <?= $value['topic']; ?>
+                                        </div>
+                                        <div class="item item-value" data-title="獲得點數">
+                                            <span class="num"><?= $value['get_coin_format'].$value['effective_str']; ?></span>
+                                        </div>
+                                        <div class="item item-used" data-title="使用點數">
+                                            <?= $value['use_coin_format']; ?>
+                                        </div>
+                                        <div class="item item-deadline" data-title="使用期限">
+                                            <?= $value['date_group']; ?>
+                                        </div>
+                                    </li>
+                                    <?php endforeach; ?>
+                                </ul>
+                                <!-- 我的紅利點數(end) -->
+                            </div>
+                        </div>
+                        <?php /* ?>
+                        <div id="pane_1" class="card tab-pane fade active show" role="tabpanel" aria-labelledby="tab_1">
+
+                            <!-- Note: New place of `data-parent` -->
+                            <div id="collapse_1" class="collapse show" data-parent="#content" role="tabpanel" aria-labelledby="heading_1">
+                                <div class="card-body">
+                                    <!-- 我的紅利點數 -->
+                                    <ul class="list-simple lists-bonus shadow">
+                                        <li class="list-title" data-title="點數列表">
+                                            <div class="item-date">
+                                                取得日期
+                                            </div>
+                                            <div class="item-desc">
+                                                說明
+                                            </div>
+                                            <div class="item-value">
+                                                獲得點數
+                                            </div>
+                                            <div class="item-used">
+                                                使用點數
+                                            </div>
+                                            <div class="item-deadline">
+                                                使用期限
+                                            </div>
+                                        </li>
+                                        <li class="list-item">
+                                            <div class="item item-date" data-title="取得日期">
+                                                2018/11/11
+                                            </div>
+                                            <div class="item item-desc" data-title="說明">
+                                                紅利編號：T000001
+                                            </div>
+                                            <div class="item item-value" data-title="獲得點數">
+                                                <span class="num">1,000</span>
+                                            </div>
+                                            <div class="item item-used" data-title="使用點數">
+                                                0
+                                            </div>
+                                            <div class="item item-deadline" data-title="使用期限">
+                                                2022/2/22
+                                            </div>
+                                        </li>
+                                    </ul>
+                                    <!-- 我的紅利點數(end) -->
+                                </div>
+                            </div>
+                        </div>
+                        <div id="pane_3" class="card tab-pane fade" role="tabpanel" aria-labelledby="tab_3">
+
+                            <!-- Note: New place of `data-parent` -->
+                            <div id="collapse_3" class="collapse show" data-parent="#content" role="tabpanel" aria-labelledby="heading_3">
+                                <div class="card-body">
+                                    <!-- 點數使用紀錄 -->
+                                    <ul class="list-simple lists-bonus shadow">
+                                        <li class="list-title" data-title="點數列表">
+                                            <div class="item-date">
+                                                取得日期
+                                            </div>
+                                            <div class="item-desc">
+                                                說明
+                                            </div>
+                                            <div class="item-value">
+                                                獲得點數
+                                            </div>
+                                            <div class="item-used">
+                                                使用點數
+                                            </div>
+                                            <div class="item-deadline">
+                                                使用期限
+                                            </div>
+                                        </li>
+                                        <li class="list-item">
+                                            <div class="item item-date" data-title="取得日期">
+                                                2017/11/5
+                                            </div>
+                                            <div class="item item-desc" data-title="說明">
+                                                紅利編號：T000001
+                                            </div>
+                                            <div class="item item-value" data-title="獲得點數">
+                                                <span class="num">1,000</span>
+                                            </div>
+                                            <div class="item item-used" data-title="使用點數">
+                                                0
+                                            </div>
+                                            <div class="item item-deadline" data-title="使用期限">
+                                                2018/2/22
+                                            </div>
+                                        </li>
+                                    </ul>
+                                    <!-- 點數使用紀錄(end) -->
+                                </div>
+                            </div>
+                        </div>
+                        <?php */ ?>
+                    </div>
+                </div>
+
+                <!-- Pagination -->
+                <div class="paginations-simple">
+                    <nav class="pagination mk-pagination">
+                        <ol>
+                            <?= $this->pagination->create_links(); ?>
+                        </ol>
+                    </nav>
+                </div>
+            </article>
+            <!-- 主內容區 -->
+
+        </div>
+    </div>
+</div>
+<!-- ------------------------------------------------------------------------ -->
+<?php $this->load->view($_footer);?>
+<?php $this->load->view($_footer_js);?>
+<!-- ------------------------------------------------------------------------ -->

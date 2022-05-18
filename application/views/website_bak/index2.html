@@ -1,0 +1,505 @@
+<?php $this->load->view($_header);?>
+<!-- ------------------------------------------------------------------------ -->
+<!-- Main Content -->
+<div id="p-index" class="page js-menu-target">
+    <?php /* ==== 是影片 : 加上 is-video-mode ==== */ ?>
+    <section class="index-swiper-wrap <?=($banner['banner_type']==1?'':'is-video-mode')?>">
+        <?php /* ==== 多圖輪播 ==== */ ?>
+            <?php if($banner['banner_type']==1){?>
+                <?php if(isset($banner['banner'])){?>
+                <div class="swiper indexSwiper">
+                    <div class="swiper-wrapper">
+                        <?php foreach($banner['banner'] as $key => $val){ ?>
+                            <div class="swiper-slide">
+                                <div class="swiper-img">
+                                    <div class="container container-fixed-1615px">
+                                        <div class="slider-text">
+                                            <div class="mobille-slider-img-wrap">
+                                                <img src="<?=$banner_src.$val['pic_mobile']?>" alt="" srcset="">
+                                            </div>
+                                            <h2 class="outline-text">
+                                                <div class="outline-text-content">
+                                                    <?=$val['topic']?>
+                                                </div>
+                                                <!-- <svg viewBox="0 0 1450 150" xmlns="http://www.w3.org/2000/svg">
+                                                    <text x="0" y="112"><?=$val['topic']?></text>
+                                                </svg> -->
+                                            </h2>
+                                            <p>
+                                                <?=$val['subtopic']?>
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <img class="lazy pc-slider-img" data-src="<?=$banner_src.$val['pic_pc']?>" alt="<?=$val['title']?>">
+                                </div>
+                            </div>
+                        <?php } ?>
+                    </div>
+                </div>
+                <div class="num-line-swiper-pagination">
+                    <a href="javascript:;" class="go-prev">
+                        <i class="icon-go_left"></i>
+                    </a>
+                    <div class="start"></div>
+                    <div class="swiper-pagination"></div>
+                    <div class="end"></div>
+                    <a href="javascript:;" class="go-next">
+                        <i class="icon-go_right"></i>
+                    </a>
+                </div>
+                <div class="page-go-down-container">
+                    <div class="container">
+                        <a href="javascript:;" class="page-go-down" onclick="goDown()">
+                            <img src="/assets/images/icon/go_down2.svg" alt="" srcset="">
+                        </a>
+                    </div>
+                </div>
+                <?php } ?>
+            <?php }else{ ?>
+        <?php /* ==== 影片 ==== */ ?>
+            <div class="embed-responsive embed-responsive-16by9">
+                <video autoplay muted loop preload="metadata" controls class="lazy">
+                    <source data-src="/assets/uploads/files/<?= $banner['banner']['video_file']?>" type="video/mp4">
+                </video>
+            </div>
+        <?php } ?>
+    </section>
+    <section class="search-conditions-wrap">
+        <div class="section-content">
+            <div class="search-head-bar">
+                <div class="pc-show">
+                    <div class="container">
+                        <p>
+                            Search By Conditions<br>
+                            <span class="select-either">
+                                (Select Either Item For Search)
+                            </span>
+                        </p>
+                    </div>
+                </div>
+                <div class="mobile-show">
+                    <div class="mobile-search-toggler">
+                        <div class="container">
+                            <div class="toggler-content">
+                                Search By Conditions<br>
+                                <span class="select-either">
+                                    (Select Either Item For Search)
+                                </span>
+                            </div>
+                            <a href="javascript:;" class="toggler-indicator">
+                                <i class="fa fa-angle-down" aria-hidden="true"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="container search-main-content-container">
+                <form action="/website/product_list/" method="GET" class="form-style">
+                    <div class="select-list">
+                        <div class="row gutter-8px">
+                            <div class="col col-search">
+                                <div class="form-group ">
+                                    <div class="input-group">
+                                        <input type="text" name="search_keyword" class="form-control" placeholder="請輸入SL No. 或 SL No.或 Series">
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- <div class="col col-title">
+                                <div class="select-list-group-title">
+                                    Retaining Ring
+                                </div>
+                            </div> -->
+                            <div class="col col-unit">
+                                <div class="form-group">
+                                    <div class="input-group sty-select">
+                                        <select class="searchSelect custom-select" name="ring_type" data-placeholder="Unit" data-title="Unit">
+                                            <option value = "1">Inch</option>
+                                            <option value = "2">Metric</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col col-br"></div>
+                            <div class="col col-od">
+                                <div class="form-group">
+                                    <div class="input-group">
+                                        <div class="input-group-title">
+                                            OD :
+                                        </div>
+                                        <input inputmode="numeric" name="od_min" type="text" class="form-control" placeholder="From">
+                                        <span class="input-group-mid">
+                                            -
+                                        </span>
+                                        <input inputmode="numeric" name="od_max" type="text" class="form-control" placeholder="To">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col col-id">
+                                <div class="form-group">
+                                    <div class="input-group">
+                                        <div class="input-group-title">
+                                            ID :
+                                        </div>
+                                        <input inputmode="numeric" name="id_min" type="text" class="form-control" placeholder="From">
+                                        <span class="input-group-mid">
+                                            -
+                                        </span>
+                                        <input inputmode="numeric" name="id_max" type="text" class="form-control" placeholder="To">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col col-thickness">
+                                <div class="form-group">
+                                    <div class="input-group">
+                                        <div class="input-group-title">
+                                            Thickness :
+                                        </div>
+                                        <input inputmode="numeric" name="bt_min" type="text" class="form-control" placeholder="From">
+                                        <span class="input-group-mid">
+                                            -
+                                        </span>
+                                        <input inputmode="numeric" name="bt_max" type="text" class="form-control" placeholder="To">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col col-static col-btn">
+                                <div class="pc-show">
+                                    <button type="submit" class="send-btn">
+                                        <i class="icon-btn_search"></i>
+                                    </button>
+                                </div>
+                                <div class="mobile-show">
+                                    <button type="submit" class="send-btn sty-with-text mobile-show">
+                                        <i class="icon-btn_search"></i>
+                                        <div class="btn-text">
+                                            Search by Conditions
+                                        </div>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+    <section class="product-list-wrap">
+        <div class="flag-list">
+            <div class="container">
+                <div class="swiper flagSwiper">
+                    <div class="swiper-wrapper">
+                        <?php foreach($product_category1 as $key => $val){?>
+                            <a href="/website/product_list/<?=$val['id']?>" class="swiper-slide <?=($key==0?'country-active':'')?>" data-country="0">
+                                <img  class="lazy" data-img-size="60x35" data-src="<?=$product_category_src.$val['pic']?>">
+                                <span class="flag-text"><?=$val['category_name']?></span>
+                            </a>
+                        <?php }?>
+                    </div>
+                    <div class="swiper-button-next d-none"></div>
+                    <div class="swiper-button-prev d-none"></div>
+                </div>
+
+                <a href="javascript:;" class="prev-btn" onclick="$('.swiper-button-prev').click()"><i class="icon-arrow_left"></i></a>
+                <a href="javascript:;" class="next-btn" onclick="$('.swiper-button-next').click()"><i class="icon-arrow_right"></i></a>
+            </div>
+        </div>
+        <div class="container product-list-container">
+            <div class="product-list-title mobile-show">
+                <h2>
+                    Products
+                </h2>
+            </div>
+            <div class="product-list">
+                <?php foreach($recommend_list as $key => $val){ ?>
+                <a href="<?=$val['url_link']?>" <?= ($val['is_open_another']==1?'target="_blank"':'')?> class="product-item">
+                    <div class="img-wrap">
+                        <img data-img-size="851x569" data-src="<?=$product_category2_src.$val['pic']?>" alt="<?=$val['title']?>" class="lazy">
+                    </div>
+                    <div class="pc-show">
+                        <div class="text" data-num="0<?= $key+1 ?>">
+                            <h2 class="title"><?=$val['title']?></h2>
+                            <div class="text-editor-block" data-num="0<?= $key+1 ?>">
+                                <p><?=$val['brief_introduction']?></p>
+                                <span class="underline"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mobile-show">
+                        <div class="mobile-item-main">
+                            <div class="item-title">
+                                <h2 class="title-text">
+                                    <?=$val['title']?>
+                                </h2>
+                                <div class="item-num">
+                                    0<?= $key+1 ?>
+                                </div>
+                            </div>
+                            <div class="item-des">
+                                <?=$val['brief_introduction']?>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+                <?php } ?>
+            </div>
+        </div>
+    </section>
+    <section class="news-wrap">
+        <div class="container">
+            <div class="news-header">
+                <h2 class="title">NEWS</h2>
+            </div>
+            <div class="news-list">
+                <?php /*
+                ====套版說明 ====
+                event : sty-event
+                news: sty-news
+                activity : sty-activity
+                ====套版說明(END) ====
+                */ ?>
+                <?php foreach($news_index as $key => $val ){?>
+                    <a href="/website/news_detailed/<?=$val['id']?>" class="news-item sty-event">
+                        <div class="pc-show">
+                            <div class="news-tag">
+                                <div class="event">
+                                    <?=$val['category_name']?>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="news-info">
+                            <div class="date"><?= date("d.M.Y",strtotime($val['public_date']))?></div>
+                            <h3 class="news-title">
+                                <?=$val['title']?>
+                            </h3>
+                            <div class="news-main-text">
+                                <?=$val['brief_introduction']?>
+                            </div>
+                        </div>
+                        <div class="mobile-show">
+                            <div class="news-tag">
+                                <div class="event">
+                                    <?=$val['category_name']?>
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+                <?php }?>
+            </div>
+        </div>
+    </section>
+
+</div>
+<!-- ------------------------------------------------------------------------ -->
+<?php $this->load->view($_footer);?>
+<?php $this->load->view($_footer_js);?>
+<!-- ------------------------------------------------------------------------ -->
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<script type="text/javascript" src="/assets/js/custom/cart.js?v=1"></script>
+<script>
+
+    const MobileSearchConditions = {
+        container: $('.search-conditions-wrap'),
+        content: $('.search-conditions-wrap .search-main-content-container'),
+        show: function(){
+            var that = this;
+
+            that.content.slideDown();
+            that.container.addClass('is-open')
+
+        },
+        hide: function(){
+            var that = this;
+
+            that.content.slideUp();
+            that.container.removeClass('is-open')
+        },
+        init: function(){
+            var that = this;
+
+            this.container.on('click', '.mobile-search-toggler', function(){
+                console.log('click', that.container.is('.is-open'));
+
+                if ( that.container.is('.is-open') ) {
+                    that.hide();
+                } else {
+                    that.show();
+                }
+            });
+
+        }
+    }
+
+    const indexSwiperVars = {
+        update: function () {
+            var res = $('.index-swiper-wrap').outerHeight - $('.search-conditions-wrap').outerHeight;
+            document.documentElement.style.setProperty('--index-swiper-visible-height', res + 'px');
+        },
+        init: function(){
+            var that = this;
+            $(window).on('resize', function(){
+                that.update();
+            });
+
+            that.update();
+        }
+    }
+
+    function goDown(){
+        mukiScrollTo({
+            target: $('.search-conditions-wrap'),
+            header: $('.header')
+        })
+    }
+
+    $(function(){
+
+        MobileSearchConditions.init();
+
+        indexSwiperVars.init();
+
+        //測試加入洽詢車=================================================================
+        // var product_category_id = 7;
+        // var product_id = 39;
+        // var product_spec_id = 465;
+        // var amount = 5;
+        // var $AddCart = new Cart();
+
+        // $AddCart.addCart(product_category_id, product_id, product_spec_id, amount, 'change_addition');
+        //測試加入洽詢車=================================================================
+
+        //測試加入比較表=================================================================
+        // var product_id = 38;
+        // $.post('/ajax/ajax_product/ajax_save_compare', {
+        //     'product_id': product_id
+        // }, function (res) {
+        //     console.log(res)
+        //     if (res['result'] == 1) {
+        //         swal({
+        //             text: '加入比較表成功',
+        //             type: 'success',
+        //         }).then(function (result) {
+        //             $('#product_collect' + product_id + '').addClass('active');
+        //         }).catch();
+
+        //     } else {
+        //         swal({
+        //             text: '加入比較表失敗',
+        //             type: 'warning',
+        //         }).catch();
+        //     }
+
+        //     $('.btn-back-alter').click();
+        // }, 'json').fail(function (res) { console.log('err', res); });
+        //測試加入比較表=================================================================
+        function customSwiperPagination(swiper){
+            var total = !swiper.params.loop ? swiper.slides.length : swiper.slides.length == 1 ? swiper.slides.length : swiper.slides.length -2;
+            var nowActive = swiper.realIndex + 1;
+
+            function getTwoDigit(number) {
+                var number = parseInt(number);
+                if (number < 10) {
+                    return '0' + String(number)
+                } else {
+                    return number
+                }
+            }
+
+            if (total > 1) {
+                $('.index-swiper-wrap .start').text(getTwoDigit(nowActive))
+                $('.index-swiper-wrap .end').text(getTwoDigit(total));
+            } else {
+                $('.index-swiper-wrap .start').text('01');
+                $('.index-swiper-wrap .swiper-pagination').remove()
+                $('.index-swiper-wrap .end').remove();
+                $('.index-swiper-wrap .num-line-swiper-pagination').addClass('is-only-1-page');
+            }
+        };
+
+        var indexSwiperPagination = $('.index-swiper-wrap .num-line-swiper-pagination .swiper-pagination')
+        var indexSwiper = new Swiper(".indexSwiper", {
+            slidesPerView: 1,
+            spaceBetween: 0,
+            // autoplay: {
+            //     delay: 8000,
+            // },
+            loop: $('.index-swiper-wrap .swiper-slide').length > 1 ? true : false,
+            pagination: {
+                el: indexSwiperPagination[0],
+                clickable: true,
+            },
+            on: {
+                slideChange: function(swiper){
+                    customSwiperPagination(swiper)
+                },
+                init: function(swiper){
+                    var total = $('.index-swiper-wrap .swiper-pagination-bullet').length;
+
+                    if ( total > 1) {
+                        $('.index-swiper-wrap .start, .index-swiper-wrap .go-prev').click(function () {
+                            swiper.slidePrev();
+                        })
+                        $('.index-swiper-wrap .end, .index-swiper-wrap .go-next').click(function () {
+                            swiper.slideNext();
+                        })
+                    }
+
+                    customSwiperPagination(swiper)
+                }
+            }
+        });
+        var swiper = new Swiper(".flagSwiper", {
+            slidesPerView: 5,
+            breakpoints: {
+                0: {
+                    slidesPerView: 3.5,
+                },
+                375: {
+                    slidesPerView: 4.4,
+                },
+                // when window width is >= 768
+                768: {
+                    slidesPerView: 4,
+                },
+                // when window width is >= 768
+                1025: {
+                    slidesPerView: 5,
+                },
+            },
+            loop: false,
+            navigation: {
+                nextEl: ".swiper-button-next",
+                prevEl: ".swiper-button-prev",
+            },
+            on: {
+                click: function(swiper, event){
+                    // 點擊更換國家
+                    $('.country-active').removeClass('country-active');
+                    $(swiper.clickedSlide).addClass('country-active');
+                    var counterId = $(swiper.clickedSlide).data('country');
+                    console.log(' 國家ID ',counterId)
+                },
+
+            }
+        });
+        // $(".searchSelect1").select2({
+        //     placeholder: 'Name',
+        //     theme: "classic"
+        // });
+        // $(".searchSelect2").select2({
+        //     placeholder: 'Name',
+        //     theme: "classic"
+        // });
+        // $(".searchSelect3").select2({
+        //     placeholder: 'OE NO.',
+        //     theme: "classic"
+        // });
+        // $(".searchSelect4").select2({
+        //     placeholder: 'Name',
+        //     theme: "classic"
+        // });
+        // $(".searchSelect5").select2({
+        //     placeholder: 'Size',
+        //     theme: "classic"
+        // });
+    })
+</script>

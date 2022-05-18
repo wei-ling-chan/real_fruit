@@ -1,0 +1,94 @@
+<?= '<?xml version="1.0" encoding="UTF-8" ?>' ?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+    <!-- 首頁 -->
+    <url>
+        <loc>
+            <?= base_url();?>
+        </loc>
+        <priority>1.00</priority>
+    </url>
+    <!-- 加工 -->
+<!--     <url>
+        <loc>
+            <?= base_url();?>website/processing/</loc>
+        <priority>0.80</priority>
+    </url> -->
+    <!-- 關於 -->
+    <url>
+        <loc>
+            <?= base_url();?>website/about/</loc>
+        <priority>0.80</priority>
+    </url>
+    <!-- 聯絡我們 -->
+    <url>
+        <loc>
+            <?= base_url();?>website/contact_us/</loc>
+        <priority>0.80</priority>
+    </url>
+
+    <!-- 產品分類 -->
+    <url>
+        <loc>
+            <?= base_url();?>website/product_list/</loc>
+        <priority>0.80</priority>
+    </url>
+
+    <?php foreach($product_list_all as $key => $val){ ?> 
+      <url>
+          <loc>
+              <?= base_url();?>website/product_list/<?=$val['path_name'];?></loc>
+          <priority>0.80</priority>
+      </url>
+    <?php } ?>
+
+    <!-- 產品詳細 -->
+    <?php foreach($product_detailed_all as $key => $val){ ?> 
+      <url>
+          <loc>
+              <?= base_url();?>website/product_detailed/<?=$val['path_name'];?></loc>
+          <priority>0.80</priority>
+      </url>
+    <?php } ?>
+
+    <!-- 技術支援列表 -->
+    <url>
+        <loc>
+            <?= base_url();?>website/tech/</loc>
+        <priority>0.80</priority>
+    </url>
+
+    <?php foreach($tech_list_all as $key => $val){ ?> 
+      <url>
+          <loc>
+              <?= base_url();?>website/tech/<?=$val['id'];?></loc>
+          <priority>0.80</priority>
+      </url>
+    <?php } ?>    
+    
+    <!-- 最新消息分類 -->
+    <url>
+        <loc>
+            <?= base_url();?>website/news_list/</loc>
+        <priority>0.80</priority>
+    </url>
+
+    <?php foreach($news_list_all as $key => $val){ ?> 
+      <url>
+          <loc>
+              <?= base_url();?>website/news_list/<?=$val['path_name'];?></loc>
+          <priority>0.64</priority>
+      </url>
+    <?php } ?>
+    
+    <!-- 最新消息詳細 -->
+    <?php foreach($news_detailed_all as $key => $val){ ?> 
+      <url>
+          <loc>
+              <?= base_url();?>website/news_detailed/<?=$val['path_name'];?></loc>
+          <priority>0.64</priority>
+      </url>
+    <?php } ?>
+    
+
+
+</urlset>

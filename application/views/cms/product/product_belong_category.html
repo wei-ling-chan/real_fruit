@@ -1,0 +1,197 @@
+<?php $this->load->view($_header);?>
+<!-- #左側選單 -->
+<?php $this->load->view($_menu);?>
+<div class="d-flex flex-column flex-row-fluid wrapper p-logo_set" id="kt_wrapper">
+	<!-- 頁首 -->
+	<?= $bread_html; ?>
+	<!--begin::Entry-->
+	<div class="d-flex flex-column-fluid">
+		<!--begin::Container-->
+		<div class="container">
+			<div class="page-content">
+				<div>
+					<?= $product_step_html; ?>
+				</div>
+				<form action="<?= $check_pages_url; ?>" method="POST" class="form-horizontal" role="form" id="validation-form">
+					<?php $this->load->view($_csrf);?>
+					<input type="hidden" name="product_id" value="<?= $product_id; ?>" />
+					<input type="hidden" name="finish_step" value="<?= $step; ?>" />
+					<input type="hidden" name="is_finish" value="<?= $is_finish; ?>" />
+					<input type="hidden" name="belong_category" id="belong_category" value="<?= $product_category_maps; ?>" />
+					<div class="card card-custom example example-compact">
+
+						<div class="card-header">
+							<div class="card-title">
+								<h3 class="card-label">
+									<?= $own_pages_title; ?>
+								</h3>
+							</div>
+							<div class="card-toolbar">
+							</div>
+						</div>
+
+						<div class="card-body">
+							<!-- #form -->
+							<div class="form-group row">
+								<div class="col-12">
+
+
+										<div class="row">
+											<div class="col-sm-12">
+												<div class="widget-box widget-color-blue2">
+													<div class="widget-header">
+														<h4 class="widget-title lighter smaller">選擇所在分類</h4>
+													</div>
+
+													<div class="widget-body">
+														<div class="widget-main padding-8">
+															<ul id="category_tree"></ul>
+														</div>
+													</div>
+												</div>
+											</div>
+										</div>
+										<!-- #form -->
+								</div><!-- /.col -->
+							</div>
+						</div>
+						<div class="card-footer">
+							<div class="row">
+								<div class="col-lg-8 ml-lg-auto">
+
+									<div class="clearfix form-actions">
+										<div class="col-md-offset-2 col-md-9">
+											<button class="btn btn-light-primary btn-lg font-weight-bolder" type="reset">
+												<i class="ace-icon fa fa-undo bigger-110"></i>
+												重設
+											</button>
+											<button class="btn btn-primary btn-lg ml-2" type="submit" id="send">
+												儲存並下一步
+												<i class="ki ki-long-arrow-next icon-sm"></i>
+											</button>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</form><!-- /form -->
+			</div>
+			<!--end::Container-->
+		</div>
+		<!--end::Entry-->
+	</div>
+	<!-- 主內容 end -->
+
+</div>
+<?php $this->load->view($_footer_page);?>
+<?php $this->load->view($_footer);?>
+
+<script src="/assets/js/ace_backstage/ace/elements.treeview.js"></script>
+<script src="/assets/js/ace_backstage/fuelux/fuelux.tree.js"></script>
+<!-- basic scripts -->
+<script>
+	$(function(){
+		$('#category_tree').ace_tree({
+			dataSource: initiateDemoData(),
+			multiSelect: true,
+			cacheItems: true,
+			'open-icon' : 'ace-icon tree-minus',
+			'close-icon' : 'ace-icon tree-plus',
+			'itemSelect' : true,
+			'folderSelect': false,
+			'selected-icon' : 'ace-icon fa fa-check',
+			'unselected-icon' : 'ace-icon fa fa-times',
+			loadingHTML : '<div class="tree-loading"><i class="ace-icon fa fa-refresh fa-spin blue"></i></div>'
+		});
+
+		// 選取項目或取消項目時觸發，紀錄當前選取了哪些分類
+		$('#category_tree').on('updated.fu.tree', function(e, data) {
+			var belong_category = $('#belong_category').val();
+
+			if(data.selected.length > 0) {
+				$.each(data.selected, function(key, value) {
+					var item_id = value.additionalParameters.id;
+
+					if(key == 0) {
+						belong_category = item_id;
+					} else {
+						belong_category+= ',' + item_id;
+					}
+				});
+
+				$('#belong_category').val(belong_category);
+			} else {
+				$('#belong_category').val('');
+			}
+
+		});
+
+
+		// 表單驗證
+		$('#validation-form').validate({
+			errorElement: 'div',
+			errorClass: 'help-block',
+			focusInvalid: true,
+			ignore: '',
+			rules: {
+			},
+
+			highlight: function (e) {
+				$(e).closest('.form-group').removeClass('has-info').addClass('has-error');
+			},
+
+			success: function (e) {
+				$(e).closest('.form-group').removeClass('has-error');//.addClass('has-info');
+				$(e).remove();
+			},
+
+			errorPlacement: function (error, element) {
+				if(element.is('input[type=checkbox]') || element.is('input[type=radio]')) {
+					var controls = element.closest('div[class*="col-"]');
+					if(controls.find(':checkbox,:radio').length > 1) controls.append(error);
+					else error.insertAfter(element.nextAll('.lbl:eq(0)').eq(0));
+				}
+				else if(element.is('.select2')) {
+					error.insertAfter(element.siblings('[class*="select2-container"]:eq(0)'));
+				}
+				else if(element.is('.chosen-select')) {
+					error.insertAfter(element.siblings('[class*="chosen-container"]:eq(0)'));
+				}
+				else error.insertAfter(element.parent());
+			},
+			submitHandler: function (form)
+			{
+				$('#send').attr('disabled', 'disabled');
+				form.submit();
+			}
+		});
+	});
+
+	function initiateDemoData(){
+		var tree_data = <?= $tree_json; ?>;
+
+		var dataSource = function(options, callback){
+			var $data = null
+			if(!("text" in options) && !("type" in options)){
+				$data = tree_data;//the root tree
+				callback({ data: $data });
+				return;
+			}
+			else if("type" in options && options.type == "folder") {
+				if("additionalParameters" in options && "children" in options.additionalParameters)
+					$data = options.additionalParameters.children || {};
+				else $data = {}//no data
+			}
+
+			if($data != null)//this setTimeout is only for mimicking some random delay
+				setTimeout(function(){callback({ data: $data });} , parseInt(Math.random() * 500) + 200);
+
+			//we have used static data here
+			//but you can retrieve your data dynamically from a server using ajax call
+			//checkout examples/treeview.html and examples/treeview.js for more info
+		}
+
+		return dataSource
+	}
+</script>

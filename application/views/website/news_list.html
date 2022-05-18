@@ -1,0 +1,256 @@
+<?php $this->load->view($_header);?>
+
+<style>
+.news_list-item{
+    margin-top: 3rem;
+    margin-bottom: 3rem;
+}    
+.date.category{
+    font-size: 2rem;
+}
+.news-title{
+    font-size: 2.5rem;
+}
+
+</style>
+
+<section id="ms-header-bn">
+    <div class="wrap-scroll">
+        <span class="line"></span>
+        <a href="javascript:;" class="scroll-link">Scroll</a>
+    </div>
+
+    <?php /* ==== 多圖輪播 ==== */ ?>
+    <?php if(isset($banner['banner'])){?>
+<!--     <div class="wrap-circle">
+        <img src="/assets/images/circle.png" class="circle-img">
+    </div>     -->
+    <div class="bnSwiper swiper" style="" id="bnSwiper-swiper">
+        <div class="swiper-wrapper">
+
+            <?php foreach($banner['banner'] as $key => $val){ ?>
+            <div class="swiper-slide">
+                <a href="<?=$val['url_link'];?>" class="swiper-slide-btn" target="<?=($val['is_open_another']==1)?'_blank':'';?>">
+                    <img src="<?=$banner_src.$val['pic_pc']?>">
+                </a>
+            </div>
+            <?php } ?>
+
+        </div>
+    </div>
+    <?php } ?>
+</section>
+
+
+<!-- <div class="font-wrap ms-font-wrap">
+
+
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="/">首頁</a></li>
+            <li class="breadcrumb-item"><a href="/website/news_list/">最新消息</a></li>
+        </ol>
+    </nav>    
+
+    <section id="ms-product">
+        <header class="section-header wow js-scroll-fade-right animated" style="visibility: visible;">
+            <h2 class="title"><img src="/assets/images/title-icon.jpg" class="title-icon">消息列表</h2>
+        </header>
+
+        <div class="flex">
+            <input type="checkbox" id="aside-nav" onchange="navShow(this)">
+            <label for="aside-nav" class="aside-nav-label">
+                <header class="aside-header">
+                    <h2 class="title-tw">消息列表</h2>
+                </header>
+                <span class="icon-arrow-right"></span>
+            </label>
+            <div class="left-wrap wow js-scroll-fade-right">
+                <div class="close-btn" onclick="closeSubMenu()">
+                    <a href="javascript:;"></a>
+                </div>
+                <div class="left-container">
+                    <ul class="aside-nav-list">
+
+                    </ul>
+                </div>
+            </div>
+            <div class="right-wrap">
+                <div class="right-container">
+                    <div class="new-list row ">
+                        <?php foreach($news as $key => $val ){?>
+                        <li class="d-flex flex-lg-row align-items-start flex-column "><span class="date">
+                                <?=$val['public_date'];?></span><a href="/website/news_detailed/<?=$val['id'];?>" class="news-item"><span class="category">
+                                    <?=$val['category_name'];?>｜</span>
+                                <h3 class="sub-title"><?=$val['title'];?></h3>
+                            </a></li>
+                        <?php }?>
+                    </div>
+                </div>
+            </div>
+    </section>
+</div>
+ -->
+
+
+<div class="font-wrap ms-font-wrap">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="/">首頁</a></li>
+            <li class="breadcrumb-item"><a href="/website/news_list/">最新消息</a></li>
+        </ol>
+    </nav>
+    <section id="ms-product">
+        <header class="section-header wow js-scroll-fade-right">
+            <h2 class="title"><img src="/assets/images/title-icon.jpg" class="title-icon">消息列表</h2>
+        </header>
+        <div class="flex">
+            <input type="checkbox" id="aside-nav" onchange="navShow(this)">
+            <label for="aside-nav" class="aside-nav-label">
+                <header class="aside-header">
+                    <h2 class="title-tw">消息列表</h2>
+                </header>
+                <span class="icon-arrow-right"></span>
+            </label>
+            <div class="left-wrap wow js-scroll-fade-right">
+                <div class="close-btn"  onclick="closeSubMenu()">
+                    <a href="javascript:;"></a>
+                </div>
+                <div class="left-container">
+                    <ul class="aside-nav-list">
+                        <?php foreach($news_category as $category){ ?>
+                        <li class="left-nav-item">
+                            <a href="/website/news_list/<?= $category['path_name']; ?>" class="item-link"  onclick="closeSubMenu()"><?= $category['category_name']; ?></a>
+                        </li>
+                        <?php } ?>
+                    </ul>
+                </div>
+            </div>
+            <div class="right-wrap">
+                <div class="right-container">
+
+                        <?php foreach($news as $key => $val ){?>
+                        <li class="news_list-item"><span class="date">
+                                <?=$val['public_date'];?></span><a href="/website/news_detailed/<?=$val['path_name'];?>" class="news-item"><span class="category">
+                                    <?=$val['category_name'];?>｜</span>
+                                <h3 class="news-title"><?=$val['title'];?></h3>
+                                <p><?=$val['content'];?></p>
+                            </a></li>
+                        <?php }?>
+
+                </div>
+
+            </div>
+        </div>
+    </section>
+</div>
+
+<!-- ------------------------------------------------------------------------ -->
+<?php $this->load->view($_footer);?>
+<?php $this->load->view($_footer_js);?>
+<!-- ------------------------------------------------------------------------ -->
+
+<!-- Bootstrap -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.12.9/umd/popper.min.js" integrity="sha384-ApNbgh9B+Y1QKtv3Rn7W3mgPxhU9K/ScQsAP7hUibX39j7fakFPskvXusvfa0b4Q" crossorigin="anonymous"></script>
+<script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/js/bootstrap.min.js" integrity="sha384-JZR6Spejh4U02d8jOt6vLEHfe/JQGiRRSQQxSfFWpi1MquVdAyjUar5+76PVCmYl" crossorigin="anonymous"></script>
+<!-- 滾動視差 -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/wow/1.1.2/wow.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/paroller.js/1.4.1/jquery.paroller.min.js"></script>
+<script type="text/javascript" src="/assets/js/custom/main.js"></script>
+<!-- 輪播 -->
+<link rel="stylesheet" href="https://unpkg.com/swiper/swiper-bundle.min.css" />
+<script src="https://unpkg.com/swiper/swiper-bundle.min.js"></script>
+<script src="/assets/js/main.js"></script>
+<script>
+$(function() {
+    $('.aside-nav-list > .left-nav-item').on('click', function(e) {
+        $('.has-sub .left-nav-item.active').removeClass('active');
+        $('.has-sub.active').removeClass('active');
+        $(this).addClass('active');
+        e.stopPropagation();
+    })
+    $('.has-sub .left-nav-item').on('click', function(e) {
+        $('.has-sub .left-nav-item.active').removeClass('active');
+        $(this).addClass('active');
+        e.stopPropagation();
+    })
+})
+var galleryThumbs = new Swiper(".gallery-thumbs", {
+    direction: 'vertical',
+    loop: false,
+    spaceBetween: 10,
+    slidesPerView: 3,
+    freeMode: true,
+    watchSlidesProgress: true,
+});
+
+var galleryMain = new Swiper(".gallery-main", {
+    watchOverflow: true,
+    watchSlidesVisibility: true,
+    watchSlidesProgress: true,
+    preventInteractionOnTransition: true,
+    navigation: {
+        nextEl: '.swiper-button-next',
+        prevEl: '.swiper-button-prev',
+    },
+    effect: 'fade',
+    fadeEffect: {
+        crossFade: true
+    },
+    thumbs: {
+        swiper: galleryThumbs
+    }
+});
+
+galleryMain.on('slideChangeTransitionStart', function() {
+    galleryThumbs.slideTo(galleryMain.activeIndex);
+});
+
+galleryThumbs.on('transitionStart', function() {
+    galleryMain.slideTo(galleryThumbs.activeIndex);
+});
+
+
+var hotSwiper = new Swiper('.hotSwiper', {
+    slidesPerView: 3,
+    spaceBetween: 0,
+    loop: true,
+    navigation: {
+        nextEl: ".hotSwiper .swiper-button-next",
+        prevEl: ".hotSwiper .swiper-button-prev",
+    },
+    pagination: {
+        el: ".hotSwiper .swiper-pagination",
+        clickable: true,
+    },
+    breakpoints: {
+        0: {
+            slidesPerView: 2,
+        },
+        440: {
+            slidesPerView: 2,
+        },
+        // when window width is >= 768
+        768: {
+            slidesPerView: 3,
+        },
+    },
+})
+
+
+
+function closeSubMenu() {
+    console.log('????')
+    $('#aside-nav').prop('checked', false);
+}
+
+function navShow(el) {
+    // if($(el).prop('checked')) {
+    //     $('.left-wrap').addClass('show');
+    // } else {
+    //     $('.left-wrap').removeClass('show');
+    // }
+}
+
+
+</script>

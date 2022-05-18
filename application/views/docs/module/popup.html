@@ -1,0 +1,166 @@
+<?php $this->load->view($_header);?>
+<!-- ------------------------------------------------------------------------ -->
+<article>
+    <?php $this->load->view($_aside);?>
+    <main class="page-wrapper">
+        <section>
+            <header>
+                <h1>Framework7 泡泡視窗</h1>
+            </header>
+            <p>可彈性呼叫的視窗。</p>
+            <p>
+                <ul>
+                    <li>圖片裁切頁</li>
+                    <li>訂單詳細頁</li>
+                </ul>
+            </p>
+            <p><a href="/mobile/popup" target="_blank" class="btn btn-info">線上範例請戳我</a></p>
+            <hr>
+        </section>
+
+        <section>
+<p class="highlight">※ 通常會請前端將畫面切在 <a href="#">application/views/mobile/includes/popup.html</a>。</p>
+
+<h2>HTML Code:</h2>
+<pre><code>
+    &lt;!-- Popup 佈局 --&gt;
+    &lt;!-- POPUP若要為滿版，要多加 class => popup-tablet-fullscreen  --&gt;
+    &lt;div class="popup popup-tablet-fullscreen" id="自定義的獨立ID"&gt;
+        &lt;div class="popup popup-tablet-fullscreen popup-demo"  id="自定義的獨立ID"&gt;
+        &lt;div class="view"&gt;
+            &lt;div class="page"&gt;
+                &lt;div class="navbar"&gt;
+                    &lt;div class="navbar-inner"&gt;
+                        &lt;div class="title"&gt;標題&lt;/div&gt;
+                    &lt;/div&gt;
+                &lt;/div&gt;
+                &lt;div class="page-content"&gt;
+                    &lt;div class="block" style="color: #fff; line-height: 180%;"&gt;
+                        內文
+                    &lt;/div&gt;
+                &lt;/div&gt;
+            &lt;/div&gt;
+        &lt;/div&gt;
+    &lt;/div&gt;
+    &lt;!-- Popup 佈局 /--&gt;
+</code></pre>
+
+<h2>JS Code:</h2>
+<pre><code>
+    //開啟 Popup
+    function open_popup(is_show_close) {
+        var form_validator;
+        var popup = app.popup.create({
+            content: '&lt;div class="popup "&gt;' + $('#自定義的獨立ID').html() + '&lt;/div&gt;',
+            on: {
+                //畫面未顯示出來前
+                open: function(popup) {
+                    //若是有 Form 可加入其 ID，以利處理驗證
+                    popup.$el.find('form').attr('id','自定義的獨立 Form ID');
+                    //是否顯示關閉按鈕
+                    if(is_show_close == 0){
+                        popup.$el.find('.popup-close').hide();
+                    }
+                    //根據需求宣告組件或準備資料
+                },
+                //畫面已顯示出來
+                opened: function(popup) {
+                    //按鈕的處理
+                    popup.$el.find('.submit_btn').on('click', function() {
+                        //此為 button type="button" 的情況
+                        var is_check = 1;
+                        var msg = new Array();
+
+                        if(is_check == 0){
+                            _alert_custom(msg.join(', '));
+                        }
+                        else{
+                            popup.$el.find('.submit_btn').attr('data-is_submit', 1);
+                            popup.close();
+                        }
+                    });
+                    //表單驗證
+                    form_validator = $('#自定義的獨立 Form ID').validate({
+                        errorElement: 'div',
+                        errorClass: 'help-block',
+                        focusInvalid: false,
+                        ignore: '',
+                        rules: {
+                        },
+                        messages: {
+                        },
+                        groups: {
+                        },
+                        highlight: function(e) {
+                            $(e).closest('.form-group').removeClass('has-info').addClass('has-error');
+                        },
+                        success: function(e) {
+                            $(e).closest('.form-group').removeClass('has-error'); //.addClass('has-info');
+                            $(e).remove();
+                        },
+                        errorPlacement: function(error, element) {
+                            var elementName = element.attr('name');
+                            element.closest('.form-group').append(error);
+                        },
+                        submitHandler: function(form) {
+                            //此為 button type="submit" 的情況
+
+                            /*//預設的提交處理
+                            $('.send').attr('disabled', 'disabled');
+                            form.submit();*/
+
+                            //根據需求的提交方式
+                            var formData = app.form.convertToData('#自定義的獨立 Form ID');
+                            //整理資料
+                            var send_data = {
+                                key: formData['key']
+                            };
+                            send_data['csrf_test_name'] = $('.csrf_test_name').val();
+                            //送出資料
+                            confirm_custom('詢問', '確定送出?', function(){
+                                //AJAX 提交
+                                $.post('自定義的 AJAX 路徑', send_data, function(res) {
+                                    $('.csrf_test_name').val(res['csrf_data']['hash']);
+                                    setTimeout(function(){
+                                        if (res['result'] == 1) {
+                                            _alert_custom('已送出', '', function(){
+                                                popup.$el.find('.submit_btn').attr('data-is_submit', 1);
+                                                popup.close();
+                                            });
+                                        } else {
+                                            _alert_custom(res['message']);
+                                        }
+                                    }, 200);
+                                }, 'json').fail(function(res) {
+                                    console.log(res);
+                                });
+                            });
+                        });
+                },
+                //畫面已經被關閉
+                closed: function(popup) {
+                    var is_submit = popup.$el.find('.submit_btn').attr('data-is_submit');
+                    popup.$el.find('.submit_btn').removeAttr('data-is_submit');
+                    //送出提交或是其他關閉後需要執行的處理
+                    if(is_submit == 1){
+                        popup.$el.find('form').submit();
+                    }
+                }
+            }
+        });
+        popup.open();
+    }
+</code></pre>
+        </section>
+    </main>
+</article>
+<!-- ------------------------------------------------------------------------ -->
+<?php $this->load->view($_footer);?>
+<?php $this->load->view($_footer_js);?>
+<!-- ------------------------------------------------------------------------ -->
+<script>
+    hljs.configure({
+      tabReplace: '    ', // 4 spaces
+    })
+    hljs.initHighlightingOnLoad();
+</script>

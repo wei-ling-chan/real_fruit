@@ -1,0 +1,149 @@
+<?php $this->load->view($_header);?>
+	<body class="no-skin">
+		<div class="main-container" id="main-container">
+			<div class="main-content">
+				<div class="main-content-inner">
+
+					<div class="page-content">
+						<!-- #頁面標頭 -->
+						<div class="page-header">
+							<h1 class="clearfix">
+								<span><?= $own_pages_title; ?></span>
+							</h1>
+						</div>
+						<!-- /頁面標頭 -->
+
+						<div class="row">
+							<div class="col-xs-12">
+								<!-- 頁面內容 -->
+								<form action="<?= $check_pages_url; ?>" method="POST" class="form-horizontal" role="form" id="validation-form">
+									<?php $this->load->view($_csrf);?>
+									<input type="hidden" name="product_id" value="<?= $product_id; ?>">
+									<!-- #form -->
+									<div class="form-group row">
+										<label class="col-3 required">標題11</label>
+										<div class="col-9">
+											<div class="clearfix">
+												<input type="text" name="topic" class="form-control" />
+											</div>
+										</div>
+									</div>
+									<div class="form-group row">
+										<label class="col-3">內容</label>
+										<div class="col-9">
+											<div class="clearfix">
+												<textarea name="content" id="content" class="ce1 form-control" rows="16"></textarea>
+											</div>
+										</div>
+									</div>
+									<div class="form-group row">
+				                      	<label class="col-3">順序</label>
+				                      	<div class="col-9">
+				                      		<div class="clearfix radio-inline">
+												<label class="radio">
+													<input type="radio" name="sort" value="1" class="ace">
+													<span class="border"></span> 第一筆
+												</label>
+												<label class="radio">
+													<input type="radio" name="sort" value="2" class="ace" checked>
+													<span class="border"></span> 最後一筆
+												</label>
+												<label class="radio">
+													<input type="radio" name="sort" id="sort_custom" value="3" class="ace">
+													<span class="border"></span> 自訂
+												</label>
+												<div class="form-inline">
+													<input type="text" size="3" name="sort_value" id="sort_value" value="<?= $max_sort; ?>"
+														class="form-inine form-control"
+														onfocus="document.getElementById('sort_custom').checked=true;">
+												</div>
+											</div>
+				                      	</div>
+				                    </div>
+				                    <div class="form-group row">
+				                      	<label class="col-3">啟用狀態</label>
+				                      	<div class="col-9 clearfix d-flex flex-row">
+											<span class="switch switch-outline switch-icon switch-success ">
+												<label>
+													<input name="status" class="ace ace-switch ace-switch-3" type="checkbox" value="1"
+													checked>
+													<span class="lbl"></span>
+												</label>
+											</span>
+										</div>
+									</div>
+									<div class="clearfix form-actions row">
+										<div class="col-3"></div>
+										<div class="col-9">
+											<button class="btn btn-primary font-weight-bolder btn-kt-form-submit" type="submit" id="send">
+												<i class="ace-icon fa fa-check bigger-110"></i>
+												送出
+											</button>
+											<button class="btn btn-light-primary font-weight-bolder ml-2" type="reset">
+												<i class="ace-icon fa fa-undo bigger-110"></i>
+												重設
+											</button>
+										</div>
+									</div>
+								</form><!-- /form -->
+							</div><!-- /.col -->
+						</div><!-- /.row -->
+					</div><!-- /.page-content -->
+				</div><!-- /.main-content-inner -->
+			</div><!-- /.main-content -->
+
+			<a href="#" id="btn-scroll-up" class="btn-scroll-up btn btn-sm btn-inverse">
+				<i class="ace-icon fa fa-angle-double-up icon-only bigger-110"></i>
+			</a>
+		</div><!-- /.main-container -->
+		<?php $this->load->view($_footer);?>
+		<!-- basic scripts -->
+		<!-- 編輯器 -->
+		<script src="/plugin/ce1/ce1.js"></script>
+		<script>
+			$(function(){
+			   	// 表單驗證
+				$('#validation-form').validate({
+			  		errorElement: 'div',
+					errorClass: 'help-block',
+					focusInvalid: true,
+					ignore: '',
+					rules: {
+						topic: {
+							required: true
+						}
+					},
+
+					highlight: function (e) {
+						$(e).closest('.form-group').removeClass('has-info').addClass('has-error');
+					},
+
+					success: function (e) {
+						$(e).closest('.form-group').removeClass('has-error');//.addClass('has-info');
+						$(e).remove();
+					},
+
+					errorPlacement: function (error, element) {
+						if(element.is('input[type=checkbox]') || element.is('input[type=radio]')) {
+							var controls = element.closest('div[class*="col-"]');
+							if(controls.find(':checkbox,:radio').length > 1) controls.append(error);
+							else error.insertAfter(element.nextAll('.lbl:eq(0)').eq(0));
+						}
+						else if(element.is('.select2')) {
+							error.insertAfter(element.siblings('[class*="select2-container"]:eq(0)'));
+						}
+						else if(element.is('.chosen-select')) {
+							error.insertAfter(element.siblings('[class*="chosen-container"]:eq(0)'));
+						}
+						else error.insertAfter(element.parent());
+					},
+				    submitHandler: function (form)
+				    {
+			          	$('#send').attr('disabled', 'disabled');
+			          	form.submit();
+				    }
+			  	});
+			});
+		</script>
+	</body>
+</html>

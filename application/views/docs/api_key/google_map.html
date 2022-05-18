@@ -1,0 +1,29 @@
+<?php $this->load->view($_header);?>
+<!-- ------------------------------------------------------------------------ -->
+<article>
+    <?php $this->load->view($_aside);?>
+    <main class="page-wrapper">
+        <section>
+            <header>
+                <h1>Google Map</h1>
+            </header>
+            <p>主控台: <a href="https://console.developers.google.com/" target="_blank">https://console.developers.google.com/</a></p>
+            <p>
+                <ul>
+                    <li>需要先請英豪登入開發帳號: mukicloud@gmail.com，進入主控台</li>
+                    <li>地圖主要是使用: Maps JavaScript API 以及 Geocoding API</li>
+                </ul>
+            </p>
+        </section>
+    </main>
+</article>
+<!-- ------------------------------------------------------------------------ -->
+<?php $this->load->view($_footer);?>
+<?php $this->load->view($_footer_js);?>
+<!-- ------------------------------------------------------------------------ -->
+<script>
+    hljs.configure({
+      tabReplace: '    ', // 4 spaces
+    })
+    hljs.initHighlightingOnLoad();
+</script>

@@ -1,0 +1,243 @@
+<?php $this->load->view($_header);?>
+	<body class="no-skin">
+		<!-- #頂部功能列 -->
+		<?php $this->load->view($_toolbar);?>
+		<!-- /頂部功能列 -->
+		<div class="main-container" id="main-container">
+			<!-- #左側選單 -->
+			<?php $this->load->view($_menu);?>
+			<!-- /左側選單 -->
+			<div class="main-content">
+				<div class="main-content-inner">
+					<!-- #麵包屑 -->
+					<?= $bread_html; ?>
+					<!-- /麵包屑 -->
+
+					<div class="page-content">
+						<!-- #頁面標頭 -->
+						<div class="page-header">
+							<h1 class="clearfix">
+								<span><?= $own_pages_title; ?></span>
+								<div class="table_perv">
+								<?php if ($_SESSION['go_back_page']['url'] != ''): ?>
+									<a href="<?= $_SESSION['go_back_page']['url']; ?>" title="<?= $_SESSION['go_back_page']['name']; ?>" class="btn btn-s-md btn-primary">上一頁</a>
+								<?php endif ?>
+			                    </div>
+							</h1>
+						</div>
+						<!-- /頁面標頭 -->
+
+						<div class="row">
+							<div class="col-xs-12">
+								<!-- 頁面內容 -->
+								<form action="<?= $check_pages_url; ?>" method="POST" class="form-horizontal" role="form" id="validation-form">
+									<?php $this->load->view($_csrf);?>
+									<input type="hidden" name="id"  id="id" value="<?= $form_list['id']; ?>" />
+									<!-- #form -->
+									<div class="form-group row">
+										<label class="col-3 required">程式名稱</label>
+										<div class="col-9">
+											<div class="clearfix">
+												<input type="text" name="name" value="<?= $form_list['name']; ?>" class="form-control" readonly />
+											</div>
+										</div>
+									</div>
+									<div class="form-group row">
+										<label class="col-3 required">標題</label>
+										<div class="col-9">
+											<div class="clearfix">
+												<input type="text" name="topic" value="<?= $form_list['topic']; ?>" class="form-control" readonly />
+											</div>
+										</div>
+									</div>
+									<div class="form-group row">
+										<label class="col-3 required">信件主旨</label>
+										<div class="col-9">
+											<div class="clearfix">
+												<input type="text" name="subject" value="<?= $form_list['subject']; ?>" class="form-control" placeholder="[service_name]通知信" />
+                                                <?php if ($mail_label): ?>
+                                                <div style="margin-top: 10px;">
+                                                    <?php foreach ($mail_label as $key => $value): ?>
+                                                    <span class="label label-inline label-lg label-white middle" style="cursor: pointer;" data-val="<?= $key; ?>" onclick="writeLabelBytext($(this).data('val'),'subject','general');">
+                                                        <?= $value; ?>
+                                                    </span>
+                                                    <?php endforeach ?>
+                                                </div>
+                                                <?php endif ?>
+											</div>
+										</div>
+									</div>
+									<div class="form-group row">
+										<label class="col-3">問候語句</label>
+										<div class="col-9">
+											<div class="clearfix">
+												<input type="text" name="greetings" value="<?= $form_list['greetings']; ?>" class="form-control" placeholder="親愛的[name]您好：" />
+                                                <?php if ($mail_label): ?>
+                                                <div style="margin-top: 10px;">
+                                                    <?php foreach ($mail_label as $key => $value): ?>
+                                                    <span class="label label-inline label-lg label-white middle" style="cursor: pointer;" data-val="<?= $key; ?>" onclick="writeLabelBytext($(this).data('val'),'greetings','general');">
+                                                        <?= $value; ?>
+                                                    </span>
+                                                    <?php endforeach ?>
+                                                </div>
+                                                <?php endif ?>
+											</div>
+										</div>
+									</div>
+									<div class="form-group row">
+										<label class="col-3">信件內容</label>
+										<div class="col-9">
+											<div class="clearfix">
+												<!-- <textarea class="ce1 form-control" name="content" rows="16"><?= $form_list['content']; ?></textarea> -->
+												<textarea class="form-control" name="content" rows="8"><?= $form_list['content']; ?></textarea>
+                                                <?php if ($mail_label): ?>
+												<div style="margin-top: 10px;">
+	                                                <?php foreach ($mail_label as $key => $value): ?>
+													<span class="label label-inline label-lg label-white middle" style="cursor: pointer;" data-val="<?= $key; ?>" onclick="writeLabelBytextarea($(this).data('val'),'content','general');">
+														<?= $value; ?>
+													</span>
+	                                                <?php endforeach ?>
+												</div>
+                                                <?php endif ?>
+											</div>
+										</div>
+									</div>
+									<div class="form-group row">
+										<label class="col-3">祝福語句</label>
+										<div class="col-9">
+											<div class="clearfix">
+												<input type="text" name="blessings" value="<?= $form_list['blessings']; ?>" class="form-control"  placeholder="感謝您對[service_name]的支持。" />
+                                                <?php if ($mail_label): ?>
+                                                <div style="margin-top: 10px;">
+                                                    <?php foreach ($mail_label as $key => $value): ?>
+                                                    <span class="label label-inline label-lg label-white middle" style="cursor: pointer;" data-val="<?= $key; ?>" onclick="writeLabelBytext($(this).data('val'),'blessings','general');">
+                                                        <?= $value; ?>
+                                                    </span>
+                                                    <?php endforeach ?>
+                                                </div>
+                                                <?php endif ?>
+											</div>
+										</div>
+									</div>
+                                    <div class="form-group">
+                                        <label class="col-3">管理者E-mail</label>
+                                        <div class="col-9">
+                                            <div class="clearfix">
+                                                <input type="text" name="admin_email" value="<?= $form_list['admin_email']; ?>" class="form-control"  placeholder="感謝您對[service_name]的支持。" />
+                                                <p class="blue">多信箱請以 ; 分開</p>
+                                            </div>
+                                        </div>
+                                    </div>
+									<div class="form-group row">
+										<label class="col-3 required">畫面位置</label>
+										<div class="col-9">
+											<div class="clearfix">
+												<input type="text" name="view_url" value="<?= $form_list['view_url']; ?>" class="form-control" readonly />
+											</div>
+										</div>
+									</div>
+									<div class="form-group row">
+										<label class="col-3">發送時機備註</label>
+										<div class="col-9">
+											<div class="clearfix">
+												<textarea id="content" class="form-control" name="memo" rows="4"><?= $form_list['memo']; ?></textarea>
+											</div>
+										</div>
+									</div>
+				                    <div class="form-group row">
+				                      	<label class="col-3">啟用狀態</label>
+				                      	<div class="col-9">
+				                      		<div class="clearfix">
+						                      	<div class="col-xs-3">
+													<label>
+														<input name="status" class="ace ace-switch ace-switch-3" type="checkbox" value="1" <?php if($form_list['status'] == "1") { echo "checked"; } ?>>
+														<span class="lbl"></span>
+													</label>
+												</div>
+					                    	</div>
+				                      	</div>
+				                    </div>
+
+									<div class="clearfix form-actions">
+										<div class="col-md-offset-2 col-md-9">
+											<button class="btn btn-info" type="submit" id="send">
+												<i class="ace-icon fa fa-check bigger-110"></i>
+												送出
+											</button>
+											<button class="btn" type="reset">
+												<i class="ace-icon fa fa-undo bigger-110"></i>
+												重設
+											</button>
+										</div>
+									</div>
+								</form><!-- /form -->
+							</div><!-- /.col -->
+						</div><!-- /.row -->
+					</div><!-- /.page-content -->
+				</div><!-- /.main-content-inner -->
+			</div><!-- /.main-content -->
+
+			<a href="#" id="btn-scroll-up" class="btn-scroll-up btn btn-sm btn-inverse">
+				<i class="ace-icon fa fa-angle-double-up icon-only bigger-110"></i>
+			</a>
+		</div><!-- /.main-container -->
+		<?php $this->load->view($_footer);?>
+		<!-- basic scripts -->
+		<!-- 編輯器 -->
+		<script src="/plugin/ce1/ce1.js"></script>
+		<script>
+			$(function(){
+			   	// 表單驗證
+			  	$('#validation-form').validate({
+				  	errorElement: 'div',
+					errorClass: 'help-block',
+					focusInvalid: false,
+					ignore: '',
+					rules: {
+						name: {
+							required: true
+						},
+						topic: {
+							required: true
+						},
+						subject: {
+							required: true
+						},
+						view_url: {
+							required: true
+						}
+					},
+
+					highlight: function (e) {
+						$(e).closest('.form-group').removeClass('has-info').addClass('has-error');
+					},
+
+					success: function (e) {
+						$(e).closest('.form-group').removeClass('has-error');//.addClass('has-info');
+						$(e).remove();
+					},
+
+					errorPlacement: function (error, element) {
+						if(element.is('input[type=checkbox]') || element.is('input[type=radio]')) {
+							var controls = element.closest('div[class*="col-"]');
+							if(controls.find(':checkbox,:radio').length > 1) controls.append(error);
+							else error.insertAfter(element.nextAll('.lbl:eq(0)').eq(0));
+						}
+						else if(element.is('.select2')) {
+							error.insertAfter(element.siblings('[class*="select2-container"]:eq(0)'));
+						}
+						else if(element.is('.chosen-select')) {
+							error.insertAfter(element.siblings('[class*="chosen-container"]:eq(0)'));
+						}
+						else error.insertAfter(element.parent());
+					},
+				    submitHandler: function (form)
+				    {
+			          	$('#send').attr('disabled', 'disabled');
+			          	form.submit();
+				    }
+			  	});
+			});
+		</script>
+	</body>
+</html>

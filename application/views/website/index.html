@@ -1,0 +1,212 @@
+
+<?php $this->load->view($_header);?>
+
+    <section id="section-bn">
+
+        <div class="wrap-scroll">
+            <span class="line"></span>
+            <a href="javascript:;" class="scroll-link">Scroll</a>
+        </div>
+
+        <?php /* ==== 多圖輪播 ==== */ ?>
+        <?php if(isset($banner['banner'])){?>
+
+<!--         <div class="wrap-circle">
+            <img src="/assets/images/circle.png" class="circle-img">
+        </div> -->
+        <div class="bnSwiper swiper">
+            <div class="swiper-pagination"></div>
+            <div class="swiper-wrapper">
+                <?php foreach($banner['banner'] as $key => $val){ ?>
+                <div class="swiper-slide">
+                    <a href="<?=$val['url_link'];?>" class="swiper-slide-btn" target="<?=($val['is_open_another']==1)?'_blank':'';?>">
+                        <img src="<?=$banner_src.$val['pic_pc']?>">
+                    </a>
+                </div>
+                <?php } ?>
+            </div>
+        </div>
+        <?php } ?>
+
+    </section>
+
+    <section id="section-bn"></section>
+    <div class="font-wrap indx-form-wrap">
+        <section id="section-about" class=" wow js-scroll-fade">
+            <!-- 首頁關於我們 -->
+            <?php foreach($block_list as $block){ ?>
+            <?php if($block['group_code']=='ABOUT' ){ ?>                 
+            <h2 class="title"><?= $block['title'];?></h2>
+            <div class="about-txt-wrap">
+                <div class="text-wrap">
+                    <p><?= $block['content']?></p>
+                </div>
+                <div class="btn-list">
+                    <!-- $block['url_link'] -->
+                    <a href="/website/about/" class="more-btn">MORE</a> 
+                </div>
+            </div>
+            <div class="about-img-wrap">
+                <div class="img-wrap" style="background-image: url(/assets/uploads/ori/<?= $block['pic']?>);"></div>
+            </div>
+            <?php } ?>
+            <?php } ?>    
+
+            <div class="gray-bg"></div>
+        </section>
+        <section id="section-hot" class=" wow js-scroll-fade">
+            <h2 class="title">熱門產品</h2>
+            <div class="hotSwiper swiper">
+                <div class="swiper-wrapper">
+
+                    <?php if($product_hot!=''){ ?>                 
+                    <?php foreach($product_hot as $product_id => $hot){ ?>
+                    
+                    <div class="swiper-slide">
+                        <a href="/website/product_detailed/<?= $hot['path_name']?>" class="swiper-slide-btn">
+                            <div class="img-card" style="background-image: url('<?= $product_picture_src;?><?= $hot['pic']?>');"></div>
+                            <h3 class="title-tw"><?= $hot["product_name"]?></h3>
+                        </a>
+                        <span class="line"></span>
+                    </div>
+                    <?php } ?>
+                    <?php } ?>
+
+                </div>
+                <div class="swiper-button-next d-none"></div>
+                <div class="swiper-button-prev d-none"></div>
+
+            </div>
+            <div class="swiper-arrow">
+                <a href="javascript:;" class="prev-btn" onclick="$('.swiper-button-prev').click()"><img
+                        src="/assets/images/arrow_left.png"></a>
+                <a href="javascript:;" class="next-btn" onclick="$('.swiper-button-next').click()"><img
+                        src="/assets/images/arrow_right.png"></a>
+            </div>
+            <div class="btn-list">
+                <a href="/website/product_list/" class="more-btn">MORE</a>
+            </div>
+        </section>
+
+        <section id="section-news">
+            <div class="left-wrap wow js-scroll-fade-left">
+                <h2 class="title">最新消息</h2>
+                <ul class="news-list">
+                    <?php foreach($news_index as $news){ ?>
+                    <li class="news-item">
+                        <a href="/website/news_detailed/<?= $news['path_name']?>" class="news-link">
+                            <div class="date"><?= $news['public_date']?></div>
+                            <div class="text">
+                                <?= $news['title']?>
+                            </div>
+                        </a>
+                    </li>
+                    <?php } ?>
+
+
+                </ul>
+                <div class="btn-list">
+                    <a href="/website/news_list" class="more-btn">MORE</a>
+                </div>
+            </div>
+            <div class="right-wrap wow js-scroll-fade-right">
+                <div class="img-wrap" style="background-image: url(/assets/images/news.jpg);"></div>
+            </div>
+        </section>
+
+        <section id="section-category">  
+            <?php foreach($block_list as $block){ ?>
+            <?php if($block['group_code']=='SERVICE' ){ ?>            
+            <?php if($block['internal_link']!='' ){ ?>                        
+            <a href="<?= $block['internal_link']; ?>" class="category-item wow js-scroll-fade">
+            <?php }elseif($block['url_link']!=''){ ?>
+            <a href="<?= $block['url_link']; ?>" class="category-item wow js-scroll-fade">
+            <?php }else{ ?>
+            <a href="javascript:;" class="category-item wow js-scroll-fade">
+            <?php } ?>
+
+
+                <div class="img-card" style="background-image: url(/assets/uploads/ori/<?= $block['pic'];?>);"></div>
+                <div class="font-mask">
+                    <div class="font-mask-inner">
+                        <h3 class="title-tw"><?= $block['title']?></h3>
+                        <span class="line"></span>
+                        <h3 class="title-en"><?= $block['content']?></h3>
+                    </div>
+                </div>
+            </a>
+            <?php } ?>
+            <?php } ?>            
+
+   
+        </section>
+    </div>
+
+
+<?php $this->load->view($_footer);?>
+<?php $this->load->view($_footer_js);?>
+
+
+
+
+    <!-- Bootstrap -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.12.9/umd/popper.min.js"
+        integrity="sha384-ApNbgh9B+Y1QKtv3Rn7W3mgPxhU9K/ScQsAP7hUibX39j7fakFPskvXusvfa0b4Q" crossorigin="anonymous">
+    </script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/js/bootstrap.min.js"
+        integrity="sha384-JZR6Spejh4U02d8jOt6vLEHfe/JQGiRRSQQxSfFWpi1MquVdAyjUar5+76PVCmYl" crossorigin="anonymous">
+    </script>
+
+    <!-- 滾動視差 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/wow/1.1.2/wow.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/paroller.js/1.4.1/jquery.paroller.min.js"></script>
+    <script type="text/javascript" src="/assets/js/custom/main.js"></script>
+
+    <!-- 輪播 -->
+    <link rel="stylesheet" href="https://unpkg.com/swiper/swiper-bundle.min.css" />
+    <script src="https://unpkg.com/swiper/swiper-bundle.min.js"></script>
+    <script src="/assets/js/main.js"></script>
+
+    <script>
+        var bnSwiper = new Swiper(".bnSwiper", {
+            slidesPerView: 1,
+            spaceBetween: 0,
+            autoplay: {
+                delay: 6000,
+            },
+            pagination: {
+                el: ".bnSwiper .swiper-pagination",
+                clickable: true,
+            },
+            loop: true,
+        });
+
+        var hotSwiper = new Swiper('.hotSwiper', {
+            slidesPerView: 4,
+            spaceBetween: 0,
+            loop: true,
+            navigation: {
+                nextEl: ".hotSwiper .swiper-button-next",
+                prevEl: ".hotSwiper .swiper-button-prev",
+            },
+            autoplay: {
+                delay: 3000,
+            },
+            pagination: {
+                el: ".hotSwiper .swiper-pagination",
+                clickable: true,
+            },
+            breakpoints: {
+                0: {
+                    slidesPerView: 2,
+                },
+                440: {
+                    slidesPerView: 2,
+                },
+                // when window width is >= 768
+                768: {
+                    slidesPerView: 4,
+                },
+            },
+        })
+    </script>

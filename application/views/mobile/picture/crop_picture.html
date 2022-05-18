@@ -1,0 +1,98 @@
+<?php $this->load->view($_header); ?>
+<!-- ------------------------------------------------------------------------ -->
+<div id="app">
+    <div class="view view-main ">
+        <article class="page p-crop_picture no-navbar" data-name="crop_picture">
+            <div class="page-content">
+                <!-- 大頭照 -->
+                <div class="e-head-shot">
+                    <div class="circle-bg">
+                        <!-- 預覽圖片 -->
+                        <div class="circle-inner upload_pic_btn" style="background-image:url(<?= $pic; ?>)">
+                            <!-- 資料框 -->
+                            <input type="hidden" name="pic" value="<?= isset($value['pic'])?$value['pic']:''; ?>">
+                        </div>
+                    </div>
+                </div>
+                <!-- 大頭照 /-->
+
+                <a class="link external" href="/mobile">
+                    確認送出
+                </a>
+            </div>
+        </article>
+    </div>
+</div>
+<!-- ------------------------------------------------------------------------ -->
+<?php $this->load->view($_popup); ?>
+<?php $this->load->view($_footer); ?>
+<style>
+a.link.external {
+    display: block;
+    width: 200px;
+    height: 50px;
+    margin: 0 auto;
+    margin-top: 25px;
+    border: none;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 600;
+    text-align: center;
+    line-height: 50px;
+    background: -webkit-gradient(linear, left top, right top, from(#4b9ed2), to(#014994));
+    background: linear-gradient(to right, #4b9ed2, #014994);
+    color: #fff;
+    cursor: pointer;
+}
+.e-head-shot .circle-inner {
+    width: 300px;
+    height: 300px;
+    border: 5px solid #EBC496;
+    border-radius: 50%;
+    background: #323134;
+    display: -webkit-box;
+    display: -ms-flexbox;
+    display: flex;
+    -webkit-box-pack: center;
+    -ms-flex-pack: center;
+    justify-content: center;
+    -webkit-box-align: center;
+    -ms-flex-align: center;
+    align-items: center;
+    margin: 20% auto;
+    background-size: 100%;
+    background-repeat: no-repeat;
+    background-position: center;
+}
+.ios .navbar-inner .left .fa, .ios .navbar-inner .left .icon, .md .navbar-inner .left .fa, .md .navbar-inner .left .icon, .ios .navbar-inner .title, .md .navbar-inner .title{
+    color: #26539c;
+}
+.page-content {
+    background: #f1f4f8;
+}
+.navbar-inner {
+    box-shadow: 0 0 10px rgba(0,0,0,0.4);
+}
+
+
+</style>
+<script>
+//上傳大頭照
+    $('.upload_pic_btn').unbind().on('click', function() {
+        var el = $(this).closest('.e-head-shot').find('.circle-inner');
+        //圖片大小
+        var pic_size = "768x768";
+        var pic_width = pic_size.split('x')[0];
+        var pic_height = pic_size.split('x')[1];
+        //取得裁切圖片
+        _crop_picture(pic_width, pic_height, function(res_data) {
+            if (res_data !== null) {
+                var send_data = res_data['file'];
+                //填入資料
+                el.find('input[type="hidden"]').val(send_data['name']);
+                //填入圖片路徑
+                el.css('background-image', 'url(/assets/uploads/ori/' + send_data['name'] + ')');
+            }
+        });
+    });
+</script>

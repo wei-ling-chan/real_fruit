@@ -1,0 +1,521 @@
+<?php $this->load->view($_header);?>
+<link rel="icon" href="/assets/images/ico.png" type="image/x-icon">
+<!-- project_css -->
+<link rel="stylesheet" href="/assets/css/custom/obj_style.css?v=1.5">
+<!-- ------------------------------------------------------------------------ -->
+<!-- Main Content -->
+<div id="" class="page p-member p-information js-menu-target">
+    <div class="container">
+        <!-- <div class="breadcrumbs-simple">
+            <ul>
+                <li><a href="/"><i class="fa fa-home" aria-hidden="true"></i> 首頁</a></li>
+                <li><a href="/website_member/information">會員中心</a></li>
+                <li>會員資料管理</li>
+            </ul>
+        </div> -->
+
+        <div class="wrap">
+            <!-- 側邊攔 -->
+            <?php $this->load->view($_member_left_menu);?>
+
+            <!-- 主內容區 -->
+            <article class="wrap-right col-lg-9">
+
+                <div class="wrap-right-title" data-sup="">
+                    會員資料管理
+                </div>
+
+                <!-- 會員資料管理 -->
+                <form action="<?= $data_check_url; ?>" method="post" class="manage-profile panel" id="data_validation">
+                    <?php $this->load->view($_csrf);?>
+                    <input type="hidden" name="id" value="<?= $detail_data['id']; ?>">
+
+                    <!-- 頭像 -->
+                    <!-- <div class="media e-media-fth card-seller upload_pic_info">
+                        <a href="javascript:;" onclick="$('#crop_picture_btn').attr('data-type','pic').click();" class="media-avatar">
+                            <div class="img-hidden wrap">
+                                <img src="<?= $detail_data['pic_src']; ?>" alt="avatar" />
+                            </div>
+                        </a>
+                        <div class="media-body">
+                        </div>
+                        <div class="upload_file"></div>
+                    </div> -->
+                    <!-- 頭像 / -->
+
+                    <!-- 帳號、社群 -->
+                    <div class="form-row">
+                        <div class="col-sm-6">
+                            <div class="form-group form-group-multiple">
+                                <i class="fa fa-user col-icon"></i>
+                                <label for="account" class="col-title">會員帳號</label>
+                                <div class="col-ipt">
+                                    <?= $detail_data['account']; ?>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- <div class="col-sm-6">
+                            <div class="form-group form-group-multiple col-bind-account">
+                                <i class="fa fa-envelope col-icon" aria-hidden="true"></i>
+                                <label for="bind-account" class="col-title">社群綁定</label>
+                                <div class="col-ipt">
+                                    <input type="text" class="form-control" id="bind-account" placeholder="">
+                                </div>
+                                <div class="btn btn-primary ">立即綁定</div>
+                            </div>
+                        </div> -->
+                    </div>
+
+                    <!-- 姓名、性別 -->
+                    <div class="form-row row-id-social">
+                        <div class="col-sm-6">
+                            <div class="form-group form-group-multiple col-member-name">
+                                <i class="fa fa-id-card-o col-icon"></i>
+                                <label for="member_name" class="col-title"><span class="star">*</span>姓　　名</label>
+                                <div class="col-ipt">
+                                    <input type="text" class="form-control" id="member_name" name="member_name" value="<?= $detail_data['member_name']; ?>" placeholder="">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-sm-6">
+                            <div class="form-group form-group-multiple col-gender">
+                                <i class="fa fa-user col-icon"></i>
+                                <label for="gender" class="col-title">性　　別</label>
+                                <div class="col-ipt">
+                                    <?php foreach($gender_label as $key => $value) : ?>
+                                    <div class="context custom-control sex-male  custom-control-inline custom-checkbox">
+                                        <input type="radio" class="custom-control-input" id="gender_<?= $key; ?>" name="gender" value="<?= $key; ?>" <?php if($detail_data['gender'] == $key) { echo 'checked'; } ?>>
+                                        <label class="custom-control-label" for="gender_<?= $key; ?>"><?= $value; ?></label>
+                                    </div>
+                                    <?php endforeach; ?>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+
+
+                    <!-- 電話、手機 -->
+                    <div class="form-row">
+                        <div class="col-sm-6">
+                            <div class="form-group form-group-multiple">
+                                <i class="fa fa-mobile  col-icon"></i>
+                                <label for="mobile" class="col-title"><span class="star">*</span>手機</label>
+                                <input type="text" class="form-control col-ipt" id="mobile" name="mobile" value="<?= $detail_data['mobile']; ?>" placeholder="">
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="form-group form-group-multiple">
+                                <i class="fa fa-phone  col-icon"></i>
+                                <label for="phone" class="col-title">聯絡電話</label>
+                                <input type="text" class="form-control col-ipt" id="phone" name="phone" value="<?= $detail_data['phone']; ?>" placeholder="">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 生日 -->
+                    <div class="form-row row-birthday">
+                        <div class="col-12 col-xl-8">
+                            <div class="form-group form-group-multiple">
+                                <i class="fa fa-birthday-cake col-icon"></i>
+                                <label for="birth" class="col-title"><span class="star">*</span>生　　日</label>
+                                <div class="col-ipt">
+                                    <select class="custom-select " id="birthday_year" name="birthday_year" value="<?= $detail_data['birthday_year']; ?>">
+                                    </select>
+                                    <select class="custom-select " id="birthday_month" name="birthday_month" value="<?= $detail_data['birthday_month']; ?>">
+                                    </select>
+                                    <select class="custom-select " id="birthday_day" name="birthday_day" value="<?= $detail_data['birthday_day']; ?>">
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- E-mail -->
+                    <div class="form-row">
+                        <div class="col-12">
+                            <div class="form-group form-group-multiple">
+                                <i class="fa fa-envelope  col-icon"></i>
+                                <label for="email" class="col-title"><span class="star">*</span>E-mail</label>
+                                <input type="text" class="form-control col-ipt" id="email" name="email" value="<?= $detail_data['email']; ?>" placeholder="">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 地址 -->
+                    <div id="twzipcode" class="form-row row-addr">
+                        <div class="col-12">
+                            <div class="form-group form-group-multiple">
+                                <i class="fa fa-map-marker col-icon" aria-hidden="true"></i>
+                                <label for="address" class="col-title"><span class="star">*</span>地　　址</label>
+                                <div id="address_group" class="col-ipt">
+                                    <div data-class="form-control zipcode" class="zipcode" data-role="zipcode" data-name="zip_code" data-style="" value="<?= $detail_data['zip_code']; ?>"></div>
+                                    <div data-class="custom-select county" class="county" data-role="county" data-name="city_name" data-style="" value="<?= $detail_data['city_name']; ?>"></div>
+                                    <div data-class="custom-select district" class="district" data-role="district" data-name="area_name" data-style="" value="<?= $detail_data['area_name']; ?>"></div>
+                                    <input type="text" class="form-control road" id="address" name="address" value="<?= $detail_data['address']; ?>" placeholder="">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" id="data_send" class="btn btn-primary">
+                        確定送出
+                    </button>
+                </form> <!-- manage-profile(end) -->
+
+                <div class="wrap-right-title" data-sup="">
+                    密碼修改
+                </div>
+
+                <!-- 密碼修改 -->
+                <form action="<?= $password_check_url; ?>" method="post" class="manage-pwd panel" id="password_validation">
+                    <?php $this->load->view($_csrf);?>
+                    <input type="hidden" name="id" value="<?= $detail_data['id']; ?>">
+
+                    <div class="form-row">
+                        <div class="col-12">
+                            <div class="form-group form-group-multiple">
+                                <i class="fa fa fa-key col-icon"></i>
+                                <label for="old_password" class="col-title"><span class="star">*</span>填入舊密碼</label>
+                                <input type="password" class="form-control col-ipt" id="old_password" name="old_password" placeholder="">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="col-12">
+                            <div class="form-group form-group-multiple">
+                                <i class="fa fa fa-key col-icon"></i>
+                                <label for="password" class="col-title"><span class="star">*</span>填入新密碼</label>
+                                <input type="password" class="form-control col-ipt" id="password" name="password" placeholder="">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="col-12">
+                            <div class="form-group form-group-multiple">
+                                <i class="fa fa fa-key col-icon"></i>
+                                <label for="password_check" class="col-title"><span class="star">*</span>新密碼確認</label>
+                                <input type="password" class="form-control col-ipt" id="password_check" name="password_check" placeholder="">
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" id="password_send" class="btn btn-primary">
+                        確定送出
+                    </button>
+                </form> <!-- "manage-pwd(end) -->
+
+                <!-- 會員資料管理(end) -->
+            </article>
+            <!-- 主內容區 (End) -->
+
+            <a href="#" data-toggle="modal" data-target="#photo-verify" id="crop_picture_btn"></a>
+            <!-- Photo Modal -->
+            <div class="modal fade m-photo-upload" id="photo-verify" tabindex="-1" role="dialog" aria-labelledby="photo-verifyLabel"
+                aria-hidden="true">
+                <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h4 class="modal-title">照片上傳</h4>
+                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                        <div class="des">
+                            <div class="size">建議尺寸：<span id="crop_picture_pic_size">200 x 200</span></div>
+                            可視範圍即為預覽效果，移動位置以拖曳方式操作
+                        </div>
+                        <div class="modal-body">
+                            <!-- <div class="photo-box"></div> -->
+                            <div id="crop_picture_preview" style="height: 358px;"></div>
+                            <input type="file" id="crop_picture_file" accept="image/jpg,image/jpeg,image/png" style="display: none;" />
+                        </div>
+                        <div class="modal-footer">
+                            <a href="javascript:;" class="btn btn-choose btn-primary" id="crop_picture_select_btn">選擇相片</a>
+                            <a href="javascript:;" class="btn btn-upload btn-primary" id="crop_picture_upload_btn">上傳圖片</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- ------------------------------------------------------------------------ -->
+<?php $this->load->view($_footer);?>
+<!-- <?php $this->load->view($_footer_js);?> -->
+------------------------------------------------------------------------
+
+<!-- <script src="/plugin/TWzipcode/jquery.twzipcode.min.js"></script> -->
+<!-- lazyload -->
+<script src="/plugin/lazyloading/lazyload.min.js"></script>
+<!-- jQuery -->
+<script type="text/javascript" src="/assets/js/custom/introduce/jquery.js"></script>
+<!-- jQuery UI -->
+<script src="/plugin/jquery-ui-1.12.1.custom/jquery-ui.min.js"></script>
+<script src="/plugin/jquery-ui-1.12.1.custom/jquery.ui.touch-punch.min.js" defer></script>
+<!-- Bootstrap -->
+<script src="/assets/js/custom/introduce/bootstrap4/js/popper.min.js"></script>
+<script src="/assets/js/custom/introduce/bootstrap4/js/bootstrap.min.js"></script>
+<!-- simplebar -->
+<script src="/plugin/simplebar/simplebar.min.js"></script>
+<!-- Scrollbar -->
+<script src="/plugin/mCustomScrollbar/jquery.mCustomScrollbar.js"></script>
+<script src="/plugin/mCustomScrollbar/jquery.mCustomScrollbar.concat.min.js"></script>
+<!-- common scripts -->
+<script type="text/javascript" src="/assets/js/common/common.js"></script>
+<script type="text/javascript" src="/assets/js/common/website_common.js"></script>
+<script src="/assets/js/libs/muki_core.js"></script>
+<script src="/assets/js/libs/muki_basic.js"></script>
+<script src="/assets/js/libs/muki_location.js"></script>
+<script src="/assets/js/libs/muki_picture.js"></script>
+<script src="/assets/js/libs/muki_file.js"></script>
+<script src="/assets/js/libs/muki_offline.js"></script>
+<script src="/assets/js/libs/muki_storage.js"></script>
+<script src="/assets/js/libs/muki_attach.js"></script>
+<script src="/assets/js/libs/muki_login.js"></script>
+<script src="/assets/js/libs/muki_share.js"></script>
+<script src="/assets/js/custom/website.js"></script>
+<!-- custom scripts -->
+<script type="text/javascript" src="/assets/js/custom/introduce/bootstrap4/js/bootstrap.min.js" async="async"></script>
+<script type="text/javascript" src="/plugin/sweetAlert2/core.js" defer="defer"></script>
+<script type="text/javascript" src="/plugin/sweetAlert2/sweetalert2.min.js"></script>
+<script type="text/javascript" src="/plugin/sweetAlert2/es6-promise.min.js" defer="defer"></script>
+<script type="text/javascript" src="/plugin/OwlCarousel2-2.3.4/owl.carousel.min.js" defer="defer"></script>
+<script type="text/javascript" src="/assets/js/custom/main.js" defer="defer"></script>
+<!-- date-picker -->
+<script src="/plugin/bootstrap-date-picker/bootstrap-datepicker.min.js"></script>
+<script src="/plugin/bootstrap-date-picker/bootstrap-datepicker.zh-TW.min.js" charset="UTF-8"></script>
+<!-- validate -->
+<script type="text/javascript" src="/assets/js/ace_backstage/jquery.validate.js"></script>
+<script type="text/javascript" src="/assets/js/common/jquery.validate.custom.js" defer="defer"></script>
+<!-- TWzipcode -->
+<script src="/plugin/zipcode/twzipcode.js"></script>
+<Script>
+    $(function () {
+        //上傳圖片
+        $('#photo-verify').on('shown.bs.modal', function (e) {
+            if($('#crop_picture_btn').attr('data-type') == 'pic'){
+                reset_upload_pic();
+                crop_picture(200, 200, function(upload_info){
+                    var upload_file = upload_info['file'];
+                    $('.upload_pic_info').find('.wrap').find('img').attr('src', '/assets/uploads/ori/' + upload_file['name']);
+                    var html = '';
+                    for(var key in upload_file){
+                        html+='<input type="hidden" name="pic['+key+']" value="'+upload_file[key]+'">';
+                    }
+                    $('.upload_pic_info').find('.upload_file').html(html);
+                    $('#photo-verify').modal('hide');
+                });
+            }
+            else if($('#crop_picture_btn').attr('data-type') == 'background'){
+                reset_upload_bg_pic();
+                crop_picture(1140, 385, function(upload_info){
+                    var upload_file = upload_info['file'];
+                    $('.upload_background_info a').eq(0).find('img').attr('src', '/assets/uploads/ori/' + upload_file['name']);
+                    var html = '';
+                    for(var key in upload_file){
+                        html+='<input type="hidden" name="bg_pic['+key+']" value="'+upload_file[key]+'">';
+                    }
+                    $('.upload_background_info').find('.upload_file').html(html);
+                    $('#photo-verify').modal('hide');
+                });
+            }
+        });
+
+        //刪除圖片
+        $('.upload_pic_info').find('.delete').unbind().on('click', function(){
+            reset_upload_pic();
+        });
+
+        //重置上傳圖片框
+   
+
+        //生成生日選擇器
+        var config = {
+            year_element: $('#birthday_year'),
+            month_element: $('#birthday_month'),
+            day_element: $('#birthday_day'),
+            year_sel: '<?= isset($detail_data['birthday_year'])?$detail_data['birthday_year']:(date('Y')-20); ?>',
+            month_sel: '<?= isset($detail_data['birthday_month'])?$detail_data['birthday_month']:''; ?>',
+            day_sel: '<?= isset($detail_data['birthday_day'])?$detail_data['birthday_day']:''; ?>'
+        };
+        $birth = new Birthday(config);
+
+        $('#twzipcode').twzipcode({
+            'readonly': true
+        });
+
+        $('#twzipcode').twzipcode('set', {
+            'zipcode': '<?= $detail_data['zip_code']; ?>',
+            'county': '<?= $detail_data['city_name']; ?>',
+            'district': '<?= $detail_data['area_name']; ?>'
+        });
+
+        // 修改會員資料 - 表單驗證
+        $('#data_validation').validate({
+            errorElement: 'span',
+            errorClass: 'help-block',
+            focusInvalid: true,
+            ignore: '',
+            rules: {
+                member_name: {
+                    required: true
+                },
+                phone: {
+                    required: true,
+                    phoneCheck: true
+                },
+                mobile: {
+                    mobileTaiwan: true
+                },
+                email: {
+                    required: true,
+                    email: true
+                },
+                zip_code: {
+                    required: true
+                },
+                city_name: {
+                    required: true
+                },
+                area_name: {
+                    required: true
+                },
+                address: {
+                    required: true
+                }
+            },
+            groups: {
+                birthday_group: 'birthday_year birthday_month birthday_day',
+                address_group: 'zip_code city_name area_name address'
+            },
+
+            highlight: function (e) {
+                // if($(e).prev('#twzipcode').find('.sel_sty').length > 0) {
+                //     $(e).prev('#twzipcode').find('.sel_sty').addClass('error');
+                //     $(e).parent('.cot_ipt_box').find('#address').addClass('error');
+                // } else if($(e).parent('#birthday_group').find('.sel_sty').length > 0) {
+                //     $(e).parent('#birthday_group').find('.sel_sty').addClass('error');
+                // } else {
+                //     $(e).parent('.cot_ipt_box').addClass('error');
+                // }
+
+                $(e).addClass('error');
+            },
+
+            success: function (e) {
+                //$(e).prev('.cot_ipt_box').find('.sel_sty').removeClass('error');
+                //$(e).prev('.cot_ipt_box').find('#address').removeClass('error');
+                $(e).removeClass('error');
+                $(e).remove();
+            },
+
+            errorPlacement: function (error, element) {
+                var elementName = element.attr("name");
+                var lastInGroup = $.map(this.groups, function(fields, name) {
+                    var fieldsArr;
+                    if (fields.indexOf(elementName) >= 0) {
+                        return name;
+                    } else {
+                        return null;
+                    }
+                })[0];
+
+
+                // if (lastInGroup == 'address_group') {
+
+                //     if(elementName == 'city_name' || elementName == 'area_name' || elementName == 'address') {
+                //         error.insertAfter($('#address_group'));
+                //     } else {
+                //         error.insertAfter(element);
+                //     }
+                // } else if (lastInGroup == 'birthday_group') {
+                //     if(elementName == 'birthday_y' || elementName == 'birthday_m' || elementName == 'birthday_d') {
+                //         error.insertAfter($('#birthday_group'));
+                //     } else {
+                //         error.insertAfter(element);
+                //     }
+                // } else {
+                //     error.insertAfter(element.parent('.cot_ipt_box'));
+                // }
+
+                if (lastInGroup == 'address_group') {
+                    // console.log($('.address_group-error').length);
+                    if((elementName == 'city_name' || elementName == 'area_name' || elementName == 'address') && $('.address_group-error').length == 0) {
+                        // console.log('123');
+                        error.insertAfter($('#address_group'));
+                    } else {
+                        // console.log('456');
+                        error.insertAfter(element);
+                    }
+                } else {
+                    // console.log('789');
+                    error.insertAfter(element);
+                }
+            },
+
+            submitHandler: function (form)
+            {
+                $('#data_send').attr('disabled', 'disabled');
+                form.submit();
+            }
+        });
+
+        // 修改密碼 - 表單驗證
+        $('#password_validation').validate({
+            errorElement: 'span',
+            errorClass: 'help-block',
+            focusInvalid: true,
+            ignore: '',
+            rules: {
+                old_password: {
+                    required: true
+                },
+                password: {
+                    required: true,
+                    regex: '^[\\w]{6,20}$'
+                },
+                password_check: {
+                    required: true,
+                    equalTo: "#password"
+                },
+            },
+            messages: {
+                password: {
+                    regex: '密碼為 6~20個字元的英文字母、數字、底線混合，但不含空白鍵及特殊符號'
+                }
+            },
+
+            highlight: function (e) {
+                $(e).addClass('error');
+            },
+
+            success: function (e) {
+                $(e).removeClass('error');
+                $(e).remove();
+            },
+
+            errorPlacement: function (error, element) {
+                var element_name = $(element).attr('name');
+
+                error.insertAfter(element);
+            },
+
+            submitHandler: function (form)
+            {
+                $('#password_send').attr('disabled', 'disabled');
+                form.submit();
+            }
+        });
+    })
+</Script>
+
+<style>
+    .main-page article {
+        width: 100%;
+    }
+</style>

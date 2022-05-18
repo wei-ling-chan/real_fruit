@@ -1,0 +1,63 @@
+<?php $this->load->view($_header);?>
+<link rel="icon" href="/assets/images/ico.png" type="image/x-icon">
+<!-- project_css -->
+<link rel="stylesheet" href="/assets/css/custom/obj_style.css?v=1.5">
+<!-- ------------------------------------------------------------------------ -->
+<!-- Main Content -->
+<div id="" class="p-cart page cart-step3 js-menu-target">
+    <div class="container">
+
+        <!-- 主內容區 -->
+        <article class="">
+            <div class=" context-block">
+                <!-- 步驟 -->
+
+
+                <div class="row contact-sheet-wrapper">
+                    <div class="col-12">
+                        <div class="completed-info shadow">
+                            <h2 class="title" >
+                                <?= $message_title; ?>
+                            </h2>
+
+
+
+                            <div class="des">
+                                <?= $message_des; ?>
+                            </div>
+                        </div>
+                        <div class="go-member-center">
+                            <a href="<?= $member_center_url; ?>">
+                                MEMBER CENTER<br>
+                                前往會員中心
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </article>
+        <!-- 主內容區 (End) -->
+    </div>
+</div>
+<!-- ------------------------------------------------------------------------ -->
+<?php $this->load->view($_footer);?>
+<!-- ------------------------------------------------------------------------ -->
+
+
+
+
+
+
+<script>
+    var returnCode= '<?php echo $returnCode ?>';  
+    var paymentUrl_web= '<?php echo $paymentUrl_web ?>';
+
+    if(returnCode=='0000')
+    {
+        setTimeout(function(){
+            document.location.href= paymentUrl_web;       
+        },3000);
+    }  
+</script>    
+

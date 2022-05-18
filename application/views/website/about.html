@@ -1,0 +1,169 @@
+<?php $this->load->view($_header);?>
+
+    <section id="ms-header-bn">
+        <div class="wrap-scroll">
+            <span class="line"></span>
+            <a href="javascript:;" class="scroll-link">Scroll</a>
+        </div>
+        <?php if(isset($banner[0])){ ?>
+<!--         <div class="wrap-circle">
+            <img src="/assets/images/circle.png" class="circle-img">
+        </div> -->
+
+        <div class="img-wrap">
+            <?php foreach($banner as $value){ ?>
+                <img src="<?= $pic_pc_src;?>/<?= $value['pic_pc']?>">
+            <?php } ?>
+        </div>
+        <?php } ?>            
+
+
+
+    </section>
+    <div class="font-wrap ms-font-wrap">
+
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+              <li class="breadcrumb-item"><a href="/">首頁</a></li>
+              <li class="breadcrumb-item" aria-current="page">關於我們</li>
+            </ol>
+        </nav>
+
+        <section id="ms-about">
+            <header class="section-header wow js-scroll-fade">
+                <h2 class="title"><img src="/assets/images/title-icon.jpg" class="title-icon" >關於我們</h2>
+            </header>
+            <div class="text-editor-block">
+
+                <?php foreach($company_list as $company){ ?>
+                <?php if($company['group_code']=='MAIN'){ ?>
+                <div class="about-txt-wrap wow js-scroll-fade-left">
+                    <h3 class="sub-title"><?= $company['title']; ?></h3>
+                    <div class="text-wrap">
+                        <p><?= $company['content']; ?></p>
+                    </div>
+                </div>
+                <?php } ?>
+                <?php } ?>
+
+
+                <?php foreach($company_list as $company){ ?>
+                <?php if($company['group_code']=='PICTURE'){ ?>
+                <div class="gray-txt-wrap wow js-scroll-fade-right">
+                    <div class="flex">
+                        <div class="left-wrap">
+                            <h3 class="sub-title"><?= $company['title']; ?></h3>
+                            <p><?= $company['content']; ?></p>
+                        </div>
+                        <div class="right-wrap">
+                            <div class="img-wrap" style="background-image: url(/assets/uploads/ori/<?= $company['pic']; ?>);"></div>
+                        </div>
+                    </div>
+                </div>
+                <?php } ?>
+                <?php } ?>
+
+
+                <div class="list-wrap wow js-scroll-fade">
+                    <?php foreach($company_list as $company){ ?>
+                    <?php if($company['group_code']=='ICON'){ ?>                    
+                    <div class="item">
+                        <img src="/assets/uploads/ori/<?= $company['pic']; ?>" class="icon">
+                        <h3 class="sub-title"><?= $company['title']; ?></h3>
+                        <p><?= $company['content']; ?></p>
+                    </div>
+                    <?php } ?>
+                    <?php } ?>
+
+                </div>
+
+                <?php foreach($company_list as $company){ ?>
+                <?php if($company['group_code']=='FOOTER'){ ?>                   
+                <h2 class="tag wow js-scroll-fade">
+                    <?= $company['content']; ?>
+                </h2>
+                <?php } ?>
+                <?php } ?>                
+            </div>
+        </section>
+    </div>
+
+<?php $this->load->view($_footer_js);?>
+<?php $this->load->view($_footer);?>
+
+
+
+
+
+
+
+
+
+
+    <!-- Bootstrap -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.12.9/umd/popper.min.js"
+        integrity="sha384-ApNbgh9B+Y1QKtv3Rn7W3mgPxhU9K/ScQsAP7hUibX39j7fakFPskvXusvfa0b4Q" crossorigin="anonymous">
+    </script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/js/bootstrap.min.js"
+        integrity="sha384-JZR6Spejh4U02d8jOt6vLEHfe/JQGiRRSQQxSfFWpi1MquVdAyjUar5+76PVCmYl" crossorigin="anonymous">
+    </script>
+
+    <!-- 滾動視差 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/wow/1.1.2/wow.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/paroller.js/1.4.1/jquery.paroller.min.js"></script>
+    <script type="text/javascript" src="/assets/js/custom/main.js"></script>
+
+    <!-- 輪播 -->
+    <link rel="stylesheet" href="https://unpkg.com/swiper/swiper-bundle.min.css" />
+    <script src="https://unpkg.com/swiper/swiper-bundle.min.js"></script>
+    <script src="/assets/js/main.js"></script>
+    <style>
+        /* html{
+            background: url(/assets/images/demo/about.jpg) no-repeat center top;
+            background-size: 1920px;
+            min-height: 2406px;
+        } */
+    </style>
+    <script>
+        var bnSwiper = new Swiper(".bnSwiper", {
+            slidesPerView: 1,
+            spaceBetween: 0,
+            autoplay: {
+                delay: 6000,
+            },
+            pagination: {
+                el: ".bnSwiper .swiper-pagination",
+                clickable: true,
+            },
+            loop: true,
+        });
+
+        // autoplay: {
+        //         delay: 3000,
+        //     },
+        var hotSwiper = new Swiper('.hotSwiper', {
+            slidesPerView: 4,
+            spaceBetween: 0,
+            loop: true,
+            navigation: {
+                nextEl: ".hotSwiper .swiper-button-next",
+                prevEl: ".hotSwiper .swiper-button-prev",
+            },
+            pagination: {
+                el: ".hotSwiper .swiper-pagination",
+                clickable: true,
+            },
+            breakpoints: {
+                0: {
+                    slidesPerView: 2,
+                },
+                440: {
+                    slidesPerView: 2,
+                },
+                // when window width is >= 768
+                768: {
+                    slidesPerView: 4,
+                },
+            },
+        })
+    </script>

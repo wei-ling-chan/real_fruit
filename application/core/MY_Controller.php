@@ -1,0 +1,529 @@
+<?php if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+
+//公用類別-----------------------------------------------------------------------------------------
+
+class MY_Controller extends CI_Controller {
+
+	protected $data;			// 傳值陣列
+
+	public function __construct()
+	{
+		parent::__construct();
+
+        // 取得csrf資料
+        $csrf_data = muki_get_csrf();
+
+		/**
+		 * 定義共用參數
+		 *
+		 * _csrf : 定義CSRF欄位
+         * _csrf_data : 定義CSRF資料
+         * _csrf_expire : CSRF有效區間
+         * _csrf_deadlime : CSRF過期時間
+		 * uri_first : 定義網址第一參數
+		 * uri_second : 定義網址第二參數
+		 * _phrase : 定義片語集
+		**/
+		$this->data = array(
+			'_csrf' => '/includes/csrf_input.html',
+            '_csrf_data' => $csrf_data,
+            '_csrf_expire' => $this->config->item('csrf_expire') * 1000,
+            '_csrf_deadlime' => (strtotime('now') + $this->config->item('csrf_expire')) * 1000,
+			'uri_first' => $this->uri->segment(1),
+			'uri_second' => $this->uri->segment(2),
+			'_phrase' => $this->config->item('phrase')            
+		);
+		$this->data['_upload_path'] = $this->data['_phrase']['upload_path'];			// 定義預設上傳路徑
+		$this->data['_upload_dir_list'] = $this->data['_phrase']['upload_dir_list'];	// 定義上傳資料夾列表
+		$this->data['_pic_size_list'] = $this->data['_phrase']['pic_size_list'];		// 定義圖片尺寸列表
+        $this->data['_base_url'] = base_url();                                          // 定義網站Base_url
+
+        //分析網域語系
+        if(base_url()=='http://www.en.huafeng.com/'){
+            $this->data['_language']= "en";
+        } else{
+            $this->data['_language']= "tw";
+        }
+
+        // 開發模式下開啟性能分析，ajax功能例外
+	    if (ENVIRONMENT === 'development' AND !preg_match("/ajax/i",$this->data['uri_first'])) {
+	        // $this->output->enable_profiler(TRUE);
+	    }
+        /*$ip_list = array('127.0.0.1','60.249.22.124','60.249.22.155'); //允許的白名單
+        $remote_address = $this->input->ip_address();
+
+        //白名單檢查
+        $is_open = 0;
+        foreach ($ip_list as $key => $value) {
+            if($remote_address == $value){
+                $is_open = 1;
+            }
+        }
+        if($is_open == 0){
+            header('Location: /404');
+            exit();
+        }*/
+	}
+}
+
+//ajax類別-----------------------------------------------------------------------------------------
+
+class AJAX_Controller extends MY_Controller {
+
+	public function __construct()
+	{
+		parent::__construct();
+
+        // 取得csrf資料
+        $csrf_data = $this->data['_csrf_data'];
+
+		/**
+		 * input_data : 輸入資料做XSS處理
+		 * response_data : 定義回應資料
+		 *
+		**/
+		$this->data = array(
+			'input_data' => $this->input->post(NULL, TRUE),
+			'response_data' => array('result' => 0, 'csrf_data' => $csrf_data)
+		);
+	}
+}
+
+//後台類別-----------------------------------------------------------------------------------------
+
+class CMS_Controller extends MY_Controller {
+
+	public function __construct()
+	{
+		parent::__construct();
+
+		// 讀取共用model
+		$this->load->model('common/cms_common');
+
+		// 讀取搜尋資料紀錄 library
+		$config = array('session_var' => 'cms_search_data');
+		$this->load->library("search_session",$config);
+
+		// 讀取頁面歷程紀錄 library
+		$this->load->library("history_page");
+        $this->history_page->initHistory(uri_string());
+
+		// 解析選單資料
+		if(isset($_SESSION['menu_list'])) {
+			$this->data['_menu_list'] = $this->cms_menu_generate->analysis_data($_SESSION['menu_list']);
+		}
+
+        $this->data['_header'] = '/cms/includes/header.html';			    // 定義標頭
+        $this->data['_toolbar'] = '/cms/includes/top_toolbar.html';		    // 定義功能列
+        $this->data['_topbar'] = '/cms/includes/topbar.html';		        // 登出
+        $this->data['_includes'] = '/cms/includes/includes.html';		    // 定義引入功能
+        $this->data['_menu'] = '/cms/includes/left_menu.html';			    // 定義選單
+        $this->data['_footer'] = '/cms/includes/footer.html';			    // 定義頁尾
+        $this->data['_footer_page'] = '/cms/includes/footer_page.html';     // 定義頁尾
+        $this->data['_sys_name'] = $this->config->item('sys_name');		    // 定義系統名稱
+        $this->data['logo'] = '/assets/uploads/logo/'.$this->common->get_data_f1('content','system_conf',"code = 'LOGO'");
+
+        // 讀取共用model
+        $this->load->model('common/website_common');
+        // 取得首頁區塊資料
+        $code = array('favicon');
+        $get_index_block_res = $this->website_common->get_index_block_data($code);
+
+        // 定義網址列小icon資料
+        $this->data['_favicon'] = (isset($get_index_block_res['result_data']['favicon']['pic'])) ?  "{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['logo']}/{$get_index_block_res['result_data']['favicon']['pic']}" : '';
+	}
+
+    public function __destruct(){
+        if(isset($_SESSION['CMS_MESSAGE'])){
+            if(is_array($_SESSION['CMS_MESSAGE'])){
+                $this->alert($_SESSION['CMS_MESSAGE']['message'],$_SESSION['CMS_MESSAGE']['title']);
+            } else{
+                $this->alert($_SESSION['CMS_MESSAGE']);
+            }
+        }
+    }
+
+	// 驗證是否有登入
+	protected function is_login($url="/") {
+		if(!isset($_SESSION['admin_info']['account'])){
+			redirect($url);
+		}
+	}
+
+	// 秀出訊息
+	protected function alert($message='',$title='')
+	{
+		if($message != '') {
+            echo '<script>';
+            // echo "alert('{$message}')";
+            echo "Swal.fire('{$title}','{$message}')";
+              
+            echo '</script>';
+            unset($message);       
+		}
+	}
+}
+
+//前台類別-----------------------------------------------------------------------------------------
+
+class WEBSITE_Controller extends MY_Controller {
+
+	public function __construct()
+	{
+		parent::__construct();
+
+		// 讀取共用model
+		$this->load->model('common/website_common');
+
+        // 讀取購物車程式庫
+        $this->load->library('shopping/shopping_cart');
+
+        $this->data['_header'] = '/website/includes/header.html';		                         // 定義標頭
+        $this->data['_header'] = '/website/includes/header.html';                                // 定義標頭
+        $this->data['_product_left_menu'] = '/website/includes/product_left_menu.html';          // 定義產品左側選單
+        $this->data['_member_left_menu'] = '/website/includes/member_left_menu.html';            // 定義會員左側選單
+        $this->data['_cart_step'] = '/website/includes/cart_step.html';                          // 定義購物車步驟
+        $this->data['_footer'] = '/website/includes/footer.html';		                         // 定義頁尾
+        $this->data['_footer_js'] = '/website/includes/footer_js.html';		                     // 定義JS頁尾
+        $this->data['_captcha_name'] = 'website_captcha';                                       // 定義前台驗證碼名稱
+        $this->data['_seo_data'] = $this->get_seo_info();				                         // 取得SEO資料
+        $this->data['_chat'] = '/includes/chat.html';           // 定義聊聊
+        $this->data['_question'] = '/website/includes/question.html';           // 定義問卷
+        $this->data['footer_logo'] = '/assets/uploads/logo/'.$this->common->get_data_f1('pic','index_block',"code = 'footer_logo'");
+
+        //讀取website model
+        $this->load->model('website_model');
+
+        //取得關鍵字
+        $search = array();
+        $this->data['keyword'] = $this->website_model->get_keyword_data($search);
+
+        //取得所有公司介紹資料
+        $search = array();
+        $this->data['company'] = $this->website_model->get_company_list_data($search);
+        $this->data['tech'] = $this->website_model->get_tech_list_data($search);
+
+// muki_printr($this->data['company']);exit;
+        //取得所有工業與品質資料
+        $search = array();
+        $this->data['quality'] = $this->website_model->get_quality_list_data($search);
+
+        // 取得產品分類第一層資料
+        $search_data = array(
+            'level' => 1
+        );
+        $res = $this->website_product_model->get_product_category_level($search_data);
+
+        $this->data['product_category1'] = $res['result_data'];
+        //取得聯絡資訊
+        $connection_info = $this->common->get_data_f1('content', 'system_conf', "code = 'CONNECTION_INFO'");
+        $this->data['connection_info'] = json_decode($connection_info,true);
+// muki_printr($this->data['connection_info']);exit;
+        // 取得首頁區塊資料
+        $code = array('logo','favicon','footer','youtube','select_type_jp','tech_jp','footer_logo');
+        $get_index_block_res = $this->website_common->get_index_block_data($code);
+
+        // muki_printr($get_index_block_res);exit;
+        // 取得頁尾內容
+        $this->data['_header_youtube'] = (isset($get_index_block_res['result_data']['youtube']['content'])) ? "{$get_index_block_res['result_data']['youtube']['content']}" : '';
+
+        $this->data['_header_tech_jp'] = (isset($get_index_block_res['result_data']['tech_jp']['content'])) ? "{$get_index_block_res['result_data']['tech_jp']['content']}" : '';
+
+
+
+        $this->data['_header_select_type_jp'] = (isset($get_index_block_res['result_data']['select_type_jp']['content'])) ? "{$get_index_block_res['result_data']['select_type_jp']['content']}" : '';
+        // 定義logo資料
+        $this->data['_logo'] = (isset($get_index_block_res['result_data']['logo']['pic'])) ? "{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['logo']}/{$get_index_block_res['result_data']['logo']['pic']}" : '';
+
+        // 定義網址列小icon資料
+        $this->data['_favicon'] = (isset($get_index_block_res['result_data']['favicon']['pic'])) ?  "{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['logo']}/{$get_index_block_res['result_data']['favicon']['pic']}" : '';
+
+        // 取得頁尾內容
+        $this->data['_footer_content'] = (isset($get_index_block_res['result_data']['footer']['content'])) ?  $get_index_block_res['result_data']['footer']['content'] : '';
+        $this->data['_footer_logo'] = (isset($get_index_block_res['result_data']['footer_logo']['pic'])) ? "{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['logo']}/{$get_index_block_res['result_data']['footer_logo']['pic']}" : '';
+        
+        // $this->data['_footer_logo'] = (isset($get_index_block_res['result_data']['footer_logo']['pic'])) ? "{$get_index_block_res['result_data']['footer_logo']['pic']}" : '';
+// muki_printr($this->data['_footer_logo']);exit;
+
+        // 取得購物車產品
+        $res = $this->shopping_cart->get_items();
+
+        // 紀錄購物車數量
+        $this->data['_shopping_cart_num'] = $res['num_rows'];
+
+        //取得比較表產品
+        $res = get_cookie('compare_product_id', TRUE);
+        //紀錄比較表數量
+        if(isset($res)){
+            $search = array(
+                'product_id' => $res
+            );
+            $res = $this->website_product_model->get_product_data($search);
+            $this->data['_compare_num'] = $res['num_rows'];
+        }else{
+            $this->data['_compare_num'] = 0;
+        }
+
+        //定義商品分類圖片路徑
+        $this->data['product_category_src'] = "{$this->data['_upload_path']}/{$this->data['_pic_size_list']['product_category_pic']}/";
+
+        $this->data['product_picture_src']="{$this->data['_upload_path']}/{$this->data['_pic_size_list']['product_picture_pic']}/";
+
+        //定義商品分類圖片2路徑
+        $this->data['product_category2_src'] = "{$this->data['_upload_path']}/{$this->data['_pic_size_list']['product_category2_pic']}/";
+
+
+    }
+
+	public function __destruct()
+	{  
+		// 存在前台訊息，就跳出訊息視窗顯示
+		if(isset($_SESSION['WEBSITE_MESSAGE'])) {
+			$this->alert($_SESSION['WEBSITE_MESSAGE']);
+		}
+	}
+
+	// 驗證是否有登入
+	protected function is_login($url="/") {
+		if(!isset($_SESSION['member_info'])){
+			redirect($url);
+		}
+	}
+
+	// 秀出訊息
+	protected function alert($message='')
+	{
+
+
+		if($message != '') {
+            if(isset($_SESSION['WEBSITE_TYPE'])){
+                $type= $_SESSION['WEBSITE_TYPE'];
+            }else{
+                $type = 'succrss';
+            }
+
+            
+			echo '<script>';
+			// echo "swal({type:'{$type}',text:'{$message}'})";
+            echo "Swal.fire({type:'{$type}',text:'{$message}'})";
+			echo '</script>';
+
+
+			unset($message);
+		}
+	}
+
+    // 取得SEO資訊
+    private function get_seo_info()
+    {
+        // 定義SEO預設資料
+        $data = array('title' => '','keyword' => '','desc' => '','analysis_code' => '','body_content' => '');
+
+        // 取得現在頁面網址
+        $now_page = $this->uri->uri_string();
+        if($now_page == '') {
+            $now_page = 'website/index';
+        }
+
+        // 先取得預設資訊
+        $system_conf_data = $this->common->get_system_conf();
+        $seo_data = $system_conf_data['SEO_DATA'];
+        $define_data = array(
+            'title' => $seo_data['title'],
+            'keyword' => $seo_data['keyword'],
+            'desc' => $seo_data['desc'],
+            'analysis_code' => $seo_data['analysis_code'],
+            'body_content' => $seo_data['body_content']
+        );
+
+        // 取得該頁面自訂的SEO資訊，沒有的話就取預設SEO資訊
+        $custom_seo_res = $this->website_common->get_custom_seo($now_page);
+        if($custom_seo_res['num_rows'] > 0) {
+            $data = $custom_seo_res['result_data'];
+
+            // 處理分析代碼、body區塊將代碼累加
+            $data['analysis_code'] = $define_data['analysis_code'].$data['analysis_code'];
+            $data['body_content'] = $define_data['body_content'].$data['body_content'];
+        } else {
+            $data = $define_data;
+        }
+
+        return $data;
+    }
+}
+//手機板
+class MOBILE_Controller extends MY_Controller {
+
+	public function __construct()
+	{
+		parent::__construct();
+
+		// 讀取共用model
+		$this->load->model('common/website_common');
+
+        $this->data['_header'] = '/mobile/includes/header.html';		// 定義標頭
+        $this->data['_footer'] = '/mobile/includes/footer.html';		// 定義頁尾
+        $this->data['_footer_js'] = '/mobile/includes/footer_js.html';	// 定義 js
+        $this->data['_popup'] = '/mobile/includes/popup.html';		 	// 定義POPUP
+        $this->data['_loading'] = '/mobile/includes/loading.html';          // 定義POPUP
+        $this->data['csrf'] = muki_get_csrf();							// 啟用CSRF
+        $this->data['_chat'] = '/includes/chat.html';           // 定義聊聊
+        $this->data['_question'] = '/mobile/includes/question.html';           // 定義問卷
+
+        // 取得首頁區塊資料
+        $code = array('logo','favicon','footer');
+        $get_index_block_res = $this->website_common->get_index_block_data($code);
+
+        // 定義logo資料
+        $this->data['_logo'] = (isset($get_index_block_res['result_data']['logo']['pic'])) ? "{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['logo']}/{$get_index_block_res['result_data']['logo']['pic']}" : '';
+
+        // 定義網址列小icon資料
+        $this->data['_favicon'] = (isset($get_index_block_res['result_data']['favicon']['pic'])) ?  "{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['logo']}/{$get_index_block_res['result_data']['favicon']['pic']}" : '';
+
+        // 取得頁尾內容
+        $this->data['_footer_content'] = (isset($get_index_block_res['result_data']['footer']['content'])) ?  $get_index_block_res['result_data']['footer']['content'] : '';
+
+        //取得推播連結
+        if(isset($_SESSION['PUSH_URL'])){
+            $this->data['_push_url'] = $_SESSION['PUSH_URL'];
+            unset($_SESSION['PUSH_URL']);
+        }
+	}
+
+    // 取得縣市鄉鎮資料
+    protected function get_zip_data()
+    {
+        $this->load->config('common/twzipcode');
+        $twzipcode = $this->config->item('twzipcode');
+        $zip       = array();
+        $city      = array();
+        $area      = array();
+        $temp      = array();
+        $i         = 0;
+        foreach ($twzipcode as $key => $value) {
+            $i++;
+            $city[] = $key;
+            $temp   = array();
+            foreach ($value as $key1 => $value1) {
+                $temp[] = $key1;
+            }
+            if ($i == 1) {$area = $temp;}
+            $zip[$key] = $temp;
+        }
+        return array($zip, $city, $area);
+    }
+
+}
+
+
+//手機板
+class INDEX_LOADING_Controller extends MY_Controller {
+
+    public function __construct()
+    {
+        parent::__construct();
+
+        // 讀取共用model
+        $this->load->model('common/website_common');
+
+        $this->data['_header'] = '/index_loading/includes/header.html';        // 定義標頭
+        $this->data['_footer'] = '/index_loading/includes/footer.html';        // 定義頁尾
+        $this->data['_footer_js'] = '/index_loading/includes/footer_js.html';  // 定義 js
+        $this->data['_popup'] = '/index_loading/includes/popup.html';          // 定義POPUP
+        $this->data['_loading'] = '/index_loading/includes/loading.html';          // 定義POPUP
+        $this->data['csrf'] = muki_get_csrf();                          // 啟用CSRF
+        $this->data['_chat'] = '/includes/chat.html';           // 定義聊聊
+        $this->data['_question'] = '/index_loading/includes/question.html';           // 定義問卷
+
+        // 取得首頁區塊資料
+        $code = array('logo','favicon','footer');
+        $get_index_block_res = $this->website_common->get_index_block_data($code);
+
+        // 定義logo資料
+        $this->data['_logo'] = (isset($get_index_block_res['result_data']['logo']['pic'])) ? "{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['logo']}/{$get_index_block_res['result_data']['logo']['pic']}" : '';
+
+        // 定義網址列小icon資料
+        $this->data['_favicon'] = (isset($get_index_block_res['result_data']['favicon']['pic'])) ?  "{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['logo']}/{$get_index_block_res['result_data']['favicon']['pic']}" : '';
+
+        // 取得頁尾內容
+        $this->data['_footer_content'] = (isset($get_index_block_res['result_data']['footer']['content'])) ?  $get_index_block_res['result_data']['footer']['content'] : '';
+
+        //取得推播連結
+        if(isset($_SESSION['PUSH_URL'])){
+            $this->data['_push_url'] = $_SESSION['PUSH_URL'];
+            unset($_SESSION['PUSH_URL']);
+        }
+    }
+
+
+}
+
+
+//教學文件
+class DOCS_Controller extends MY_Controller {
+
+	public function __construct()
+	{
+		parent::__construct();
+
+		// 讀取共用model
+		$this->load->model('common/website_common');
+
+        $this->data['_header'] = '/docs/includes/header.html';		// 定義標頭
+        $this->data['_footer'] = '/docs/includes/footer.html';		// 定義頁尾
+        $this->data['_aside'] = '/docs/includes/aside.html';        // 定義左側
+        $this->data['_footer_js'] = '/docs/includes/footer_js.html';	// 定義 js
+
+        // 取得首頁區塊資料
+        $code = array('logo','favicon','footer');
+        $get_index_block_res = $this->website_common->get_index_block_data($code);
+
+        // 定義logo資料
+        $this->data['_logo'] = (isset($get_index_block_res['result_data']['logo']['pic'])) ? "{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['logo']}/{$get_index_block_res['result_data']['logo']['pic']}" : '';
+
+        // 定義網址列小icon資料
+        $this->data['_favicon'] = (isset($get_index_block_res['result_data']['favicon']['pic'])) ?  "{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['logo']}/{$get_index_block_res['result_data']['favicon']['pic']}" : '';
+
+        // 取得頁尾內容
+        $this->data['_footer_content'] = (isset($get_index_block_res['result_data']['footer']['content'])) ?  $get_index_block_res['result_data']['footer']['content'] : '';
+
+
+        //白名單檢查
+        $ip_list = array('127.0.0.1','60.249.22.124','60.249.22.155'); //允許的白名單
+        $remote_address = $this->input->ip_address();
+        $is_open = 0;
+        foreach ($ip_list as $key => $value) {
+            if($remote_address == $value){
+                $is_open = 1;
+            }
+        }
+
+        if($is_open == 0){
+            header('Location: /404');
+            exit();
+        }
+	}
+
+    // 取得縣市鄉鎮資料
+    protected function get_zip_data()
+    {
+        $this->load->config('common/twzipcode');
+        $twzipcode = $this->config->item('twzipcode');
+        $zip       = array();
+        $city      = array();
+        $area      = array();
+        $temp      = array();
+        $i         = 0;
+        foreach ($twzipcode as $key => $value) {
+            $i++;
+            $city[] = $key;
+            $temp   = array();
+            foreach ($value as $key1 => $value1) {
+                $temp[] = $key1;
+            }
+            if ($i == 1) {$area = $temp;}
+            $zip[$key] = $temp;
+        }
+        return array($zip, $city, $area);
+    }
+}

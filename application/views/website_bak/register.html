@@ -1,0 +1,307 @@
+<?php $this->load->view($_header);?>
+<link rel="icon" href="/assets/images/ico.png" type="image/x-icon">
+<!-- project_css -->
+<link rel="stylesheet" href="/assets/css/custom/obj_style.css?v=1.5">
+<!-- ------------------------------------------------------------------------ -->
+<!-- Main Content -->
+<div id="" class="page p-register js-menu-target">
+    <div class="container ">
+        <div class="portal-panel row" style="border: 1px solid #D0D0D0;">
+            <!-- 左側資訊區塊 -->
+            <div class="m-portal-side ">
+                <img src="/assets/images/dec/portal_panel_stars.png" alt="" class="stars">
+                <img src="/assets/images/dec/portal_panel_side_up.png" alt="" class="shape-up">
+                <img src="/assets/images/dec/portal_panel_side_down.png" alt="" class="shape-down">
+                <img src="/assets/n_images/logo.png" alt="" class="logo">
+                <div class="text"style="font-size: 28px;">
+                    會員註冊
+                </div>
+            </div>
+
+            <!-- 右側填寫區 -->
+            <div class="m-portal-main ">
+<!--                 <div class="title">
+                    
+                </div> -->
+                <form action="<?= $check_url; ?>" method="post" id="validation-form">
+                    <?php $this->load->view($_csrf);?>
+                    <div class="form-row row-name ">
+                        <div class="form-group form-group-multiple">
+                            <i class="fa fa-user col-icon"></i>
+                            <label for="account" class="col-title required">
+                                設定帳號<span class="star">*</span>
+                            </label>
+                            <div class="col-ipt">
+                                <input type="text" class="form-control" id="account" name="account" value="<?= $temp_registered_data['account']; ?>" placeholder="">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-row row-pwd ">
+                        <div class="form-group form-group-multiple">
+                            <i class="fa fa-key col-icon"></i>
+                            <label for="password" class="col-title required">
+                                設定密碼<span class="star">*</span>
+                            </label>
+                            <div class="col-ipt">
+                                <input type="password" class="form-control" id="password" name="password" placeholder="">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-row row-confirm-pwd ">
+                        <div class="form-group form-group-multiple">
+                            <i class="fa fa-key col-icon"></i>
+                            <label for="password_check" class="col-title required">
+                                確認密碼<span class="star">*</span>
+                            </label>
+                            <div class="col-ipt">
+                                <input type="password" class="form-control" id="password_check" name="password_check" placeholder="">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-row row-name ">
+                        <div class="form-group form-group-multiple">
+                            <i class="fa fa-id-card-o col-icon"></i>
+                            <label for="member_name" class="col-title required">
+                                姓　　名<span class="star">*</span>
+                            </label>
+                            <div class="col-ipt">
+                                <input type="text" class="form-control" id="member_name" name="member_name" value="<?= $temp_registered_data['member_name']; ?>" placeholder="">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-row row-birthday ">
+                        <div class="form-group form-group-multiple">
+                            <i class="fa fa-birthday-cake col-icon"></i>
+                            <label for="birthday_year" class="col-title">
+                                生　　日
+                            </label>
+                            <div class="col-ipt">
+                                <select class="form-control custom-select" id="birthday_year" name="birthday_year">
+                                </select>
+                                <select class="form-control custom-select" id="birthday_month" name="birthday_month">
+                                </select>
+                                <select class="form-control custom-select" id="birthday_day" name="birthday_day">
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-row row-tel ">
+                        <div class="form-group form-group-multiple">
+                            <i class="fa fa-phone col-icon"></i>
+                            <label for="phone" class="col-title">
+                                聯絡電話
+                            </label>
+                            <div class="col-ipt">
+                                <input type="text" class="form-control" id="phone" name="phone" value="<?= $temp_registered_data['phone']; ?>" placeholder="">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-row row-tel ">
+                        <div class="form-group form-group-multiple">
+                            <i class="fa fa-mobile col-icon"></i>
+                            <label for="mobile" class="col-title">
+                                手機<span class="star">*</span>
+                            </label>
+                            <div class="col-ipt">
+                                <input type="text" class="form-control" id="mobile" name="mobile" value="<?= $temp_registered_data['mobile']; ?>" placeholder="">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-row row-tel ">
+                        <div class="form-group form-group-multiple">
+                            <i class="fa fa-envelope col-icon"></i>
+                            <label for="email" class="col-title">
+                                E-mail<span class="star">*</span>
+                            </label>
+                            <div class="col-ipt">
+                                <input type="text" class="form-control" id="email" name="email" value="<?= $temp_registered_data['email']; ?>" placeholder="">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-row row-verify ">
+                        <div class="form-group form-group-multiple">
+                            <i class="fa fa-lock col-icon"></i>
+                            <label for="captcha" class="col-title">
+                                驗 證 碼<span class="star">*</span>
+                            </label>
+                            <div class="col-ipt">
+                                <div class="verify-block verifiy-block--icon">
+                                    <div class="input-group ">
+                                        <input type="number" name="captcha" id="captcha" class="form-control" placeholder="請輸入驗證碼">
+                                        <button type="button" id="reset_captcha_button" class="reset_btn verify-reload" onclick="$('#captcha_image').attr('src', '<?= $captcha_url; ?>?'+Math.random());$('#captcha').focus();" >
+                                            <i class="fa fa-repeat"></i>
+                                        </button>
+                                    </div>
+                                    <div class="verify-img-wrapper ">
+                                        <img id="captcha_image" class="verify-img" src="<?= $captcha_url; ?>" alt="">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- <div class="form-row row-options">
+                        <div class="col-md-12 col-inner">
+                            <div class="custom-control custom-control-xl custom-checkbox  ">
+                                <input type="checkbox" class="custom-control-input" id="check_terms"  name="check_terms">
+                                <label class="custom-control-label " for="check_terms">
+                                    本人已詳細閱讀並同意沐奇購物網<a href="javascript:;" class="link-member-article">會員條款</a>。
+                                </label>
+                            </div>
+                        </div>
+                    </div> -->
+
+                    <button type="submit" id="send" class="btn btn-warning" style="background-color:#d1ab73 ;">確　定　送　出</button>
+
+                    <div class="sect-redirect text-center">
+                        已有帳號？現在就<a href="<?= $login_url; ?>" class="link-login-now">登入</a>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+        <div class="portal-shadow">
+            <img src="/assets/images/dec/portal_panel_shadow.png" alt="" class="shadow-img">
+        </div>
+    </div>
+</div>
+<!-- ------------------------------------------------------------------------ -->
+<?php $this->load->view($_footer);?>
+<!-- <?php $this->load->view($_footer_js);?> -->
+<!-- ------------------------------------------------------------------------ -->
+<!-- lazyload -->
+<script src="/plugin/lazyloading/lazyload.min.js"></script>
+<!-- jQuery -->
+<script type="text/javascript" src="/assets/js/custom/introduce/jquery.js"></script>
+<!-- jQuery UI -->
+<script src="/plugin/jquery-ui-1.12.1.custom/jquery-ui.min.js"></script>
+<script src="/plugin/jquery-ui-1.12.1.custom/jquery.ui.touch-punch.min.js" defer></script>
+<!-- Bootstrap -->
+<script src="/assets/js/custom/introduce/bootstrap4/js/popper.min.js"></script>
+<script src="/assets/js/custom/introduce/bootstrap4/js/bootstrap.min.js"></script>
+<!-- simplebar -->
+<script src="/plugin/simplebar/simplebar.min.js"></script>
+<!-- Scrollbar -->
+<script src="/plugin/mCustomScrollbar/jquery.mCustomScrollbar.js"></script>
+<script src="/plugin/mCustomScrollbar/jquery.mCustomScrollbar.concat.min.js"></script>
+<!-- common scripts -->
+<script type="text/javascript" src="/assets/js/common/common.js"></script>
+<script type="text/javascript" src="/assets/js/common/website_common.js"></script>
+<script src="/assets/js/libs/muki_core.js"></script>
+<script src="/assets/js/libs/muki_basic.js"></script>
+<script src="/assets/js/libs/muki_location.js"></script>
+<script src="/assets/js/libs/muki_picture.js"></script>
+<script src="/assets/js/libs/muki_file.js"></script>
+<script src="/assets/js/libs/muki_offline.js"></script>
+<script src="/assets/js/libs/muki_storage.js"></script>
+<script src="/assets/js/libs/muki_attach.js"></script>
+<script src="/assets/js/libs/muki_login.js"></script>
+<script src="/assets/js/libs/muki_share.js"></script>
+<script src="/assets/js/custom/website.js"></script>
+<!-- custom scripts -->
+<script type="text/javascript" src="/assets/js/custom/introduce/bootstrap4/js/bootstrap.min.js" async="async"></script>
+<script type="text/javascript" src="/plugin/sweetAlert2/core.js" defer="defer"></script>
+<script type="text/javascript" src="/plugin/sweetAlert2/sweetalert2.min.js"></script>
+<script type="text/javascript" src="/plugin/sweetAlert2/es6-promise.min.js" defer="defer"></script>
+<script type="text/javascript" src="/plugin/OwlCarousel2-2.3.4/owl.carousel.min.js" defer="defer"></script>
+<script type="text/javascript" src="/assets/js/custom/main.js" defer="defer"></script>
+<!-- date-picker -->
+<script src="/plugin/bootstrap-date-picker/bootstrap-datepicker.min.js"></script>
+<script src="/plugin/bootstrap-date-picker/bootstrap-datepicker.zh-TW.min.js" charset="UTF-8"></script>
+<!-- validate -->
+<script type="text/javascript" src="/assets/js/ace_backstage/jquery.validate.js"></script>
+<script type="text/javascript" src="/assets/js/common/jquery.validate.custom.js" defer="defer"></script>
+<!-- TWzipcode -->
+<script src="/plugin/zipcode/twzipcode.js"></script>
+<script>
+    $(function() {
+        //生成生日選擇器
+        var config = {
+            year_element: $('#birthday_year'),
+            month_element: $('#birthday_month'),
+            day_element: $('#birthday_day'),
+            year_sel: '<?= isset($temp_registered_data['birthday_year'])?$temp_registered_data['birthday_year']:(date('Y')-20); ?>',
+            month_sel: '<?= isset($temp_registered_data['birthday_month'])?$temp_registered_data['birthday_month']:''; ?>',
+            day_sel: '<?= isset($temp_registered_data['birthday_day'])?$temp_registered_data['birthday_day']:''; ?>'
+        };
+        $birth = new Birthday(config);
+
+        // 表單驗證
+        $('#validation-form').validate({
+            errorElement: 'span',
+            errorClass: 'help-block',
+            focusInvalid: true,
+            ignore: '',
+            rules: {
+                account: {
+                    required: true
+                },
+                password: {
+                    required: true,
+                    regex: '^[\\w]{6,20}$'
+                },
+                password_check: {
+                    required: true,
+                    equalTo: "#password"
+                },
+                member_name: {
+                    required: true
+                },
+                phone: {
+                    phoneCheck: true
+                },
+                mobile: {
+                    required: true,
+                    mobileTaiwan: true
+                },
+                email: {
+                    required: true,
+                    email: true
+                },
+                captcha: {
+                    required: true
+                }
+                // check_terms: {
+                //     required: true
+                // }
+            },
+            messages: {
+                password: {
+                    regex: '密碼為 6~20個字元的英文字母、數字、底線混合，但不含空白鍵及特殊符號'
+                }
+            },
+
+            highlight: function(e) {
+                $(e).addClass('error');
+            },
+
+            success: function(e) {
+                $(e).removeClass('error');
+                $(e).remove();
+            },
+
+            errorPlacement: function(error, element) {
+                var element_name = $(element).attr('name');
+
+                if(element_name == 'captcha') {
+                    error.insertAfter('#reset_captcha_button');
+                } else {
+                    error.insertAfter(element);
+                }
+            },
+
+            submitHandler: function(form) {
+                $('#send').attr('disabled', 'disabled');
+                form.submit();
+            }
+        });
+    });
+</script>

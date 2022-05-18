@@ -1,0 +1,264 @@
+<?php $this->load->view($_header);?>
+<!-- ------------------------------------------------------------------------ -->
+<article>
+    <?php $this->load->view($_aside);?>
+    <main class="page-wrapper">
+        <section>
+            <header>
+                <h1>Storage</h1>
+            </header>
+            <p>管理瀏覽器儲存的靜態類。</p>
+            <hr>
+        </section>
+        <section>
+<pre><code>
+    var $dataSession = null;
+    var $dataLocal = null;
+    var $dataWeb = null;
+    var $dataTable = null;
+
+    Storage._lockKey = 'mukiStorage';
+    Storage._isLock = true; /*資料是否加密*/
+</code></pre>
+
+<pre><code>
+    //設定
+    $dataSession.setItem(key, value);
+
+    //取得
+    $dataSession.getItem(key);
+
+    //移除
+    $dataSession.removeItem(key);
+
+    //清除
+    $dataSession.clear(key);
+</code></pre>
+
+<pre><code>
+    //設定
+    $dataLocal.setItem(key, value);
+
+    //取得
+    $dataLocal.getItem(key);
+
+    //移除
+    $dataLocal.removeItem(key);
+
+    //清除
+    $dataLocal.clear(key);
+</code></pre>
+
+<pre><code>
+    //設定
+    $dataWeb.setItem(key, value);
+
+    //取得
+    $dataWeb.getItem(key);
+
+    //移除
+    $dataWeb.removeItem(key);
+
+    //清除
+    $dataWeb.clear(key);
+</code></pre>
+
+<pre><code>
+    //插入
+    $dataTable.insert(table, data);
+
+    //修改
+    $dataTable.update(table, key, value);
+
+    //查詢
+    $dataTable.select(table);
+
+    //刪除
+    $dataTable.delete(table);
+</code></pre>
+
+<pre><code>
+    function get_session_data() {
+        var key = 'test';
+        var value = '123456';
+        $dataSession.setItem(key, value).then(function(add_data) {
+            console.log('@Class SessionStorage => setItem');
+            console.log(add_data);
+
+            $dataSession.getItem(key).then(function(res_data) {
+                console.log('@Class SessionStorage => getItem');
+                console.log(res_data);
+
+                $dataSession.removeItem(key).then(function() {
+
+                    $dataSession.clear();
+
+                });
+            });
+        });
+    }
+    function get_local_data() {
+        var key = 'test';
+        var value = '123456';
+        $dataLocal.setItem(key, value).then(function(add_data) {
+            console.log('@Class LocalStorage => setItem');
+            console.log(add_data);
+
+            $dataLocal.getItem(key).then(function(res_data) {
+                console.log('@Class LocalStorage => getItem');
+                console.log(res_data);
+
+                $dataLocal.removeItem(key).then(function() {
+
+                    $dataLocal.clear();
+
+                });
+            });
+        });
+    }
+    function get_web_data() {
+        var key = 'test';
+        var value = '123456';
+        $dataWeb.setItem(key, value).then(function(add_data) {
+            console.log('@Class WebStorage => setItem');
+            console.log(add_data);
+
+            $dataWeb.getItem(key).then(function(res_data) {
+                console.log('@Class WebStorage => getItem');
+                console.log(res_data);
+
+                $dataWeb.removeItem(key).then(function() {
+
+                    $dataWeb.clear();
+
+                });
+            });
+        });
+    }
+    function get_table_data() {
+        var table_name = 'muki';
+        var data = {
+            a : '鈺雯',
+            b : '昱銘'
+        };
+        $dataTable.insert(table_name, data).then(function() {
+            console.log('@Class Database => insert');
+
+            var key = 'c';
+            var value = '冠宇';
+            $dataTable.update(table_name, key, value).then(function() {
+                console.log('@Class Database => update');
+
+                $dataTable.select(table_name).then(function(res_data) {
+                    console.log('@Class Database => select');
+                    console.log(res_data);
+                });
+            });
+        });
+    }
+</code></pre>
+        </section>
+
+        <a href="#">assets/js/libs/muki_storage.js</a>
+    </main>
+</article>
+<!-- ------------------------------------------------------------------------ -->
+<?php $this->load->view($_footer);?>
+<?php $this->load->view($_footer_js);?>
+<!-- ------------------------------------------------------------------------ -->
+<script>
+    hljs.configure({
+      tabReplace: '    ', // 4 spaces
+    })
+    hljs.initHighlightingOnLoad();
+</script>
+<script src="/assets/js/libs/muki_storage.js"></script>
+<script type="text/javascript">
+$(function(){
+    get_session_data();
+    get_local_data();
+    get_web_data();
+    get_table_data();
+});
+function get_session_data() {
+    var key = 'test';
+    var value = '123456';
+
+    $dataSession.setItem(key, value).then(function(add_data){
+        console.log('@Class SessionStorage => setItem');
+        console.log(add_data);
+
+        $dataSession.getItem(key).then(function(res_data) {
+            console.log('@Class SessionStorage => getItem');
+            console.log(res_data);
+
+            $dataSession.removeItem(key).then(function() {
+
+                $dataSession.clear();
+
+            });
+        });
+    })
+}
+function get_local_data() {
+    var key = 'test';
+    var value = '123456';
+
+    $dataLocal.setItem(key, value).then(function(add_data) {
+        console.log('@Class LocalStorage => setItem');
+        console.log(add_data);
+
+        $dataLocal.getItem(key).then(function(res_data) {
+            console.log('@Class LocalStorage => getItem');
+            console.log(res_data);
+
+            $dataLocal.removeItem(key).then(function() {
+
+                $dataLocal.clear();
+
+            });
+        });
+    });
+}
+function get_web_data() {
+    var key = 'test';
+    var value = '123456';
+    
+    $dataWeb.setItem(key, value).then(function(add_data) {
+        console.log('@Class WebStorage => setItem');
+        console.log(add_data);
+
+        $dataWeb.getItem(key).then(function(res_data) {
+            console.log('@Class WebStorage => getItem');
+            console.log(res_data);
+
+            $dataWeb.removeItem(key).then(function() {
+
+                $dataWeb.clear();
+
+            });
+        });
+    });
+}
+function get_table_data() {
+    var table_name = 'muki';
+    var data = {
+        a : '鈺雯',
+        b : '昱銘'
+    };
+    $dataTable.insert(table_name, data).then(function() {
+        console.log('@Class Database => insert');
+
+        var key = 'c';
+        var value = '冠宇';
+        $dataTable.update(table_name, key, value).then(function() {
+            console.log('@Class Database => update');
+
+            $dataTable.select(table_name).then(function(res_data) {
+                console.log('@Class Database => select');
+                console.log(res_data);
+            });
+        });
+    });
+}
+</script>

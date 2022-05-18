@@ -1,0 +1,254 @@
+<?php $this->load->view($_header);?>
+<!-- #左側選單 -->
+<?php $this->load->view($_menu);?>
+<div class="d-flex flex-column flex-row-fluid wrapper p-logo_set" id="kt_wrapper">
+	<!-- 頁首 -->
+	<?= $bread_html; ?>
+	<!--begin::Entry-->
+	<div class="d-flex flex-column-fluid">
+		<!--begin::Container-->
+		<div class="container">
+			<div class="page-content">
+				<form action="<?= $check_pages_url; ?>" method="POST" class="form-horizontal" role="form" id="validation-form">
+					<?php $this->load->view($_csrf);?>
+					<div class="card card-custom example example-compact">
+						<div class="card-header">
+							<div class="card-title">
+								<h3 class="card-label">
+									<?= $own_pages_title; ?>
+								</h3>
+							</div>
+							<div class="card-toolbar">
+							</div>
+						</div>
+						<div class="card-body">
+							<!-- #form -->
+							<div class="form-group row">
+								<label class="col-3 required">標題</label>
+								<div class="col-9">
+                                    <div class="clearfix">
+                                        <input type="text" name="topic" class="form-control" />
+                                    </div>
+                                </div>
+							</div>
+							<!-- #form -->
+							<div class="form-group row">
+								<label class="col-3 required">選擇會員</label>
+								<div class="col-9">
+                                    <div class="clearfix">
+										<a href="<?= $member_select_url; ?>" class="btn btn-primary iframe-box" data-box-width="1200">選擇會員</a>
+										<div id="select_member_list"></div>
+									</div>
+                                </div>
+							</div>
+							<!-- #form -->
+							<div id="achieve_price_area" class="form-group row">
+								<label class="col-3 required">生效日期</label>
+								<div class="col-9">
+									<div class="clearfix">
+										<div class="input-group">
+											<input type="text" name="effective_date" id="effective_date" class="form-control form-control-date" autocomplete="off">
+											<span class="input-group-addon">
+												<i class="fa fa-calendar bigger-110"></i>
+											</span>
+										</div>
+									</div>
+                                </div>
+							</div>
+                            <?php if($effective_type == 1) : // 有效類型為1(有效天數)才顯示 ?>
+							<!-- #form -->
+							<div class="form-group row">
+								<label class="col-3 required">有效天數</label>
+								<div class="col-9">
+                                    <div class="clearfix">
+                                        <input type="text" name="effect_day" class="form-control" autocomplete="off" />
+                                    </div>
+                                </div>
+							</div>
+                            <?php endif; ?>
+							<!-- #form -->
+							<div class="form-group row">
+								<label class="col-3 required">紅利</label>
+								<div class="col-9">
+                                    <div class="clearfix">
+										<input type="text" name="coin" id="coin" class="form-control" />
+									</div>
+                                </div>
+							</div>
+							<!-- #form -->
+							<div class="form-group row">
+								<label class="col-3">類型</label>
+								<div class="col-9">
+                                    <div class="clearfix radio-inline">
+										<?php foreach($type_label as $key => $value) : ?>
+										<label class="radio">
+											<input type="radio" name="type" value="<?= $key; ?>" class="ace" <?php if($key == 0) { echo 'checked'; } ?>>
+											<span></span> <?= $value; ?>
+										</label>
+										<?php endforeach; ?>
+									</div>
+                                </div>
+							</div>
+							<!-- #form -->
+							<div class="form-group row">
+								<label class="col-3">啟用狀態</label>
+								<div class="col-9 clearfix d-flex flex-row">
+                                    <span class="switch switch-outline switch-icon switch-success ">
+                                        <label>
+                                            <input name="status" class="ace ace-switch ace-switch-3" type="checkbox" value="1"
+                                            checked>
+                                            <span class="lbl"></span>
+                                        </label>
+                                    </span>
+                                </div>
+							</div>
+						</div>
+						<div class="card-footer">
+							<div class="row">
+								<div class="col-lg-8 ml-lg-auto">
+									<?php if ($_SESSION['go_back_page']['url'] != ''): ?>
+									<a href="<?= $_SESSION['go_back_page']['url']; ?>"
+										title="<?= $_SESSION['go_back_page']['name']; ?>"
+										class="btn btn-light-primary btn-lg font-weight-bolder mr-2"><i
+											class="ki ki-long-arrow-back icon-sm"></i>
+										返回</a>
+									<?php endif ?>
+									<div class="btn-group">
+										<button type="submit" id="send"
+											class="btn btn-primary btn-lg font-weight-bolder btn-kt-form-submit">
+											<i class="ki ki-check icon-sm"></i>
+											送出
+										</button>
+									</div>
+
+								</div>
+							</div>
+						</div>
+					</div>
+				</form>
+			</div>
+			<!--end::Container-->
+		</div>
+		<!--end::Entry-->
+	</div>
+	<!-- 主內容 end -->
+
+</div>
+<?php $this->load->view($_footer_page);?>
+<?php $this->load->view($_footer);?>
+
+
+<!-- 日期選擇器JS -->
+<script src="/assets/js/ace_backstage/date-time/bootstrap-datepicker.js"></script>
+<script>
+	$(function(){
+		//定義日期選擇器
+		$('#effective_date').datepicker({
+			autoclose: true,                // 自動關閉
+			todayHighlight: true,           // 今天高亮
+			endDate: new Date(),            // 結束日期為今天
+			format:'yyyy-mm-dd',            // 日期格式
+		})
+		// 點擊圖標時顯示選擇器
+		.next().on(ace.click_event, function(){
+			$(this).prev().focus();
+		});
+
+		// 表單驗證
+		$('#validation-form').validate({
+			errorElement: 'div',
+			errorClass: 'help-block',
+			focusInvalid: true,
+			ignore: '',
+			rules: {
+				topic: {
+					required: true
+				},
+				effective_date: {
+					required: true
+				},
+				effect_day: {
+					required: true,
+					digits:true,
+					maxlength: 9,
+					min: 1
+				},
+				coin: {
+					required: true,
+					digits:true,
+					maxlength: 9,
+					range: [1,999999999]
+				}
+			},
+
+			highlight: function (e) {
+				$(e).closest('.form-group').removeClass('has-info').addClass('has-error');
+			},
+
+			success: function (e) {
+				$(e).closest('.form-group').removeClass('has-error');//.addClass('has-info');
+				$(e).remove();
+			},
+
+			errorPlacement: function (error, element) {
+				var elementName = element.attr("name");
+				var lastInGroup = $.map(this.groups, function(fields, name) {
+					var fieldsArr;
+					if (fields.indexOf(elementName) >= 0) {
+						fieldsArr = fields.split(" ");
+						return fieldsArr[fieldsArr.length - 1];
+					} else {
+						return null;
+					}
+				})[0];
+
+				if(element.is('input[type=checkbox]') || element.is('input[type=radio]')) {
+					var controls = element.closest('div[class*="col-"]');
+					if(controls.find(':checkbox,:radio').length > 1) controls.append(error);
+					else error.insertAfter(element.nextAll('.lbl:eq(0)').eq(0));
+				}
+				else if(element.is('.select2')) {
+					error.insertAfter(element.siblings('[class*="select2-container"]:eq(0)'));
+				}
+				else if(element.is('.chosen-select')) {
+					error.insertAfter(element.siblings('[class*="chosen-container"]:eq(0)'));
+				}
+				else error.insertAfter(element.parent());
+			},
+			submitHandler: function (form)
+			{
+				// 必選選擇至少一個會員
+				if($('#select_member_list div').size() > 0) {
+					// 使用紅利時，需判斷剩餘紅利足夠
+					if($('input[name="type"]:checked').val() == 1) {
+						var member_id = $('input[name^="member_list"]').val();
+						var coin = $('input[name="coin"]').val();
+						var csrf_test_name = $('.csrf_test_name').val();
+
+						$.post('/ajax/shopping/ajax_coin/available_coin_validate',{member_id: member_id, use_coin: coin, csrf_test_name: csrf_test_name},function(res) {
+							$('.csrf_test_name').val(res['csrf_data']['hash']);
+
+							if(res['result'] == 1) {
+								$('#send').attr('disabled', 'disabled');
+								form.submit();
+							} else {
+								alert_custom(res['error_message']);
+							}
+						},'json');
+					} else {
+						$('#send').attr('disabled', 'disabled');
+						form.submit();
+					}
+				} else {
+					alert_custom('請選擇會員');
+				}
+
+			}
+		});
+	});
+
+	// 刪除選取會員
+	function remove_member(member_id) {
+		$('#member_' + member_id).remove();
+	}
+</script>

@@ -1,0 +1,176 @@
+<?php $this->load->view($_header);?>
+<!-- ------------------------------------------------------------------------ -->
+<!-- Main Content -->
+<div id="p-news-list" class="page p-news-list sty-mobile-menu-box js-menu-target">
+    <div class="page-header" style="background-image: url('/assets/images/bn/main.png');">
+        <div class="container">
+            <div class="page-header-text">
+                <h2 class="outline-text">
+                    <svg viewBox="0 0 300 70" xmlns="http://www.w3.org/2000/svg">
+                        <text x="0" y="60">NEWS</text>
+                    </svg>
+                </h2>
+                <p>
+                    Constant Innovation And Reserch<br>
+                    To Become A Market Leader
+                </p>
+            </div>
+        </div>
+        <!-- 麵包屑 -->
+        <div class="breadcrumbs-simple">
+            <div class="container">
+                <ul>
+                    <li><a href="/website">Home</a></li>
+                    <li><a href="/website/news_list">News</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    <!-- 手機選單 -->
+    <div class="mobile-menu-box-container container">
+        <div class="mobile-menu-box">
+            <div class="box-backdrop"></div>
+            <div class="box-head">
+                <div class="box-menu-swiper">
+                    <div class="swiper">
+                        <div class="swiper-wrapper">
+                            <?php /* ==== 當前的 : 加上 is-active ==== */ ?>
+                            <?php foreach($news_category as $key => $val){ ?>
+                            <div class="swiper-slide <?=($category_id==$val['id']?'is-active':'')?>">
+                                <a href="/website/news_list/<?=$val['id']?>" class="box-head-item">
+                                    <?= $val['category_name'] ?>
+                                </a>
+                            </div>
+                            <?php }?>
+                        </div>
+                    </div>
+                </div>
+                <a href="javascript:;" class="box-toggler">
+                    <i class="fa fa-angle-down" aria-hidden="true"></i>
+                </a>
+            </div>
+            <div class="box-toggle-content">
+                <div class="toggle-content-head">
+                    CATEGORY
+                </div>
+                <div class="toggle-content-main">
+                    <ul>
+                        <?php foreach($news_category as $key => $val){ ?>
+                        <li>
+                            <a href="/website/news_list/<?=$val['id']?>" class="toggle-content-item <?=($category_id==$val['id']?'is-active':'')?>">
+                                <?= $val['category_name'] ?>
+                            </a>
+                        </li>
+                        <?php }?>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- 手機選單 /-->
+    <div class="container ">
+        <div class="wrap">
+            <!-- 側邊攔 -->
+            <aside class="wrap-left col-lg-3">
+                <div class="sidemenu-simple">
+                    <h1 class="sidemenu-simple-title">CATEGORY
+                        <i class="fa fa-chevron-down" aria-hidden="true"></i>
+                    </h1>
+                    <ul class="sidemenu-simple-body">
+                        <?php if(!empty($news_category)){ ?>
+                            <?php foreach($news_category as $key => $val){ ?>
+                                <li class="menu-item <?=($category_id==$val['id']?'active':'')?>">
+                                    <a href="/website/news_list/<?=$val['id']?>" data-num="0<?=$key+1;?>"><span><?= $val['category_name'] ?></span>
+                                    </a>
+                                </li>
+                            <?php } ?>
+                        <?php } ?>
+                    </ul>
+                </div>
+            </aside>
+
+            <!-- 主內容區 -->
+            <article class="wrap-right col-lg-9">
+
+                <div class="wrap-right-title">
+                    <h2 class="outline">
+                        <!-- <svg viewBox="0 0 300 70" xmlns="http://www.w3.org/2000/svg">
+                            <text x="0" y="60">
+                                <?php foreach($news_category as $key => $val){ ?>
+                                    <?=($category_id==$val['id']?$val['category_name']:'')?>
+                                <?php } ?>
+                            </text>
+                        </svg> -->
+                        <div class="outline-text-content">
+                            <?php if(!empty($news_category)){ ?>
+                                <?php foreach($news_category as $key => $val){ ?>
+                                <?=($category_id==$val['id']?$val['category_name']:'')?>
+                                <?php } ?>
+                            <?php } ?>
+                        </div>
+                    </h2>
+                    <a onclick="history.back()" href="javascript:;" class="goback-btn">
+                        <i class="icon-go_left"></i>
+                        <span>Previous Page</span>
+                    </a>
+                </div>
+                <!-- 最新消息 -->
+                <?php if(!empty($news)){ ?>
+                    <div class="news-list main-prim">
+                        <ul class="list-item-wrap">
+                            <?php foreach($news as $key => $val){ ?>
+                            <li class="list-item">
+                                <a href="/website/news_detailed/<?= $val['id']?>" data-url="/website/news_detailed/<?= $val['id']?>" data-id="<?= $val['id']?>"
+                                    class="item-link d-flex" onclick="onclick_news(this.dataset.url,this.dataset.id)">
+                                    <!-- 照片 -->
+                                    <div class="item-img-wrap">
+                                        <span class="item-type"><?=$val['category_name']?></span>
+                                        <div class="img-wrap-inner">
+                                            <img data-img-size="600x400" data-src="<?=$pic_src.$val['pic']?>" alt="<?=$val['pic_title']?>" class="lazy">
+                                        </div>
+                                    </div>
+                                    <!-- 內容 -->
+                                    <div class="item-context">
+                                        <!-- 資訊 -->
+                                        <div class="context-main mr-auto">
+                                            <div class="date"><?= date("d.M.Y",strtotime($val['public_date']))?></div>
+                                            <h3 class="main-title"><?=$val['title']?></h3>
+                                            <p class="main-text"><?=$val['brief_introduction']?></p>
+                                        </div>
+                                        <div class="detail-btn">
+                                            <i class="icon-go_right"></i>
+                                            <span>Detail</span>
+                                        </div>
+                                    </div>
+                                </a>
+                            </li>
+                            <?php } ?>
+                        </ul>
+                    </div>
+                <?php }else{ ?>
+                    <div class="no-data-place"></div>
+                <?php } ?>
+                <!-- 最新消息(end) -->
+
+                <!-- 分頁 -->
+                <div class="paginations-simple">
+                    <nav class="pagination mk-pagination">
+                        <ol>
+                            <?php if($this->pagination->create_links()!=''){ ?>
+                            <?= $this->pagination->create_links(); ?>
+                            <?php } ?>
+                        </ol>
+                    </nav>
+                </div>
+                <?php /* ==== 有資料 (end)==== */ ?>
+
+            </article>
+            <!-- 主內容區 (End) -->
+        </div>
+
+    </div>
+</div>
+<!-- ------------------------------------------------------------------------ -->
+<?php $this->load->view($_footer);?>
+<?php $this->load->view($_footer_js);?>
+<!-- ------------------------------------------------------------------------ -->
