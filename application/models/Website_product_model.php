@@ -1427,26 +1427,32 @@ class website_product_model extends CI_Model {
             ->where('status',1)
             ->get()->result_array();
 
-        foreach($product_id as $id)
-        {
-            $id= $id['id'];
+        if(!empty($product_id)){
+            foreach($product_id as $id)
+            {
+                $id= $id['id'];
 
-            $res =$this->db->select('pl.id as product_id, pl.product_name, pl.path_name, pp.pic')
-                ->from('product_list as pl')
-                ->join('product_picture as pp', 'pp.product_id= pl.id')
-                ->where('pl.id', $id)    
-                ->where('pl.hot',1)                
-                ->where('pp.list_show',1)
-                ->where('pp.status',1)
-                ->order_by('pp.sort_id')
-                ->limit(1)
-                ->get()->result_array();
+                $res =$this->db->select('pl.id as product_id, pl.product_name, pl.path_name, pp.pic')
+                    ->from('product_list as pl')
+                    ->join('product_picture as pp', 'pp.product_id= pl.id')
+                    ->where('pl.id', $id)    
+                    ->where('pl.hot',1)                
+                    ->where('pp.list_show',1)
+                    ->where('pp.status',1)
+                    ->order_by('pp.sort_id')
+                    ->limit(1)
+                    ->get()->result_array();
 
-            if(isset($res[0])){
-                $product_hot[$id] = $res[0];
+                if(isset($res[0])){
+                    $product_hot[$id] = $res[0];
+                }else{
+                    $product_hot= array();
+                }
             }
-
+        } else{
+            $product_hot= array();
         }
+
         return $product_hot;        
     }
 

@@ -245,7 +245,20 @@ class Website_model extends CI_Model {
 
         return $res;
     }
+    //所有新聞列表
+    public function get_all_news($page_variable = array())
+    {
+        // 顯示資料
+        $sql = "SELECT news.*,news_category.category_name
+                FROM news
+                LEFT JOIN news_category on news.category_id = news_category.id
+                WHERE news.status > 0 ";
+        $sql .= "ORDER BY news.sort_id ASC ";
+        $res = $this->common->select_pages($sql, [], $page_variable, 'website');
+        // muki_printr($res);exit;
 
+        return $res;
+    }
     //新聞列表(首頁)
     public function get_news_index()
     {

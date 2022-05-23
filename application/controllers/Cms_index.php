@@ -3240,7 +3240,7 @@ class Cms_index extends CMS_Controller
         // 整理輸入資料
         $id = $post_data['id'];
         $append_data = array(
-            'status' => isset($post_data['status']) ? $post_data['status'] : 0,
+            // 'status' => isset($post_data['status']) ? $post_data['status'] : 0,
             'modify_time' => date('Y-m-d H:i:s'),
             'modifier' => $_SESSION['admin_info']['account']
         );

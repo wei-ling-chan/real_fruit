@@ -1014,11 +1014,12 @@ class Website extends WEBSITE_Controller {
             }
         }
 
-
+        $product_detailed['product_spec_name'] = isset($this->data['_phrase']['product_spec_name'])? $this->data['_phrase']['product_spec_name']:'';
 
         $this->data['product_detailed'] = $product_detailed;
         // 取出附件
         // $this->data['product_detailed']['product_file'] = $this->common->get_data_f1('files', 'product_files',"product_id = ? ", $product_id);
+        // muki_printr($this->data['product_detailed']);exit;
 
         //將產品內容json轉成陣列
         $this->data['product_detailed']['product_content'] = isset($this->data['product_detailed']['product_content'])? json_decode($this->data['product_detailed']['product_content'],true): "";
@@ -1233,6 +1234,7 @@ class Website extends WEBSITE_Controller {
          **/
         $this->data['own_pages_url'] = "/{$this->data['uri_first']}/{$this->data['uri_second']}/{$category_id}";
 
+
         // 定義分頁需要的變數
         $page_variable = array(
                 'page' => $page,                                //當前頁數
@@ -1241,7 +1243,13 @@ class Website extends WEBSITE_Controller {
                 'uri_segment' => 4,                             //URI哪一段為頁數
                 'num_links' => 3,                               //頁碼前後連結頁數
             );
-        $res = $this->website_model->get_news($category_id, $page_variable);
+        if($category_id!=''){
+            $res = $this->website_model->get_news($category_id, $page_variable);
+        } else{
+            $res = $this->website_model->get_all_news($page_variable);            
+        }
+
+
 
         foreach($res['table_list'] as $key=> $val){
             if(mb_strlen($val['content'],"utf-8")>20){

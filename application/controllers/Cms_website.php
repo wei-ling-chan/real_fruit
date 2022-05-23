@@ -157,7 +157,7 @@ class Cms_website extends CMS_Controller
 		$res = json_decode($res, TRUE);
 		$og_image = $res['og_image'];
 		// muki_printr($og_image);exit;
-
+		$og_image_name = $og_image!='' ? $og_image: '';
 
 		$og_image_url = ($og_image != '') ? "assets/uploads/ori/{$og_image}" : '';
 

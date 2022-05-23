@@ -238,7 +238,7 @@
                             </li>
                         </ul>
                     </form>
-                    <div class="info-tab wow js-scroll-fade">
+                    <div class="info-tab wow js-scroll-fade" style="margin-bottom: 5rem">
                         <nav>
                             <div class="nav nav-tabs" id="nav-tab" role="tablist">
                                 <a class="nav-link active" id="nav-1-tab" data-toggle="tab" href="#nav-1" role="tab" aria-controls="nav-1" aria-selected="true">
@@ -272,6 +272,22 @@
                             </div>
                             <div class="tab-pane fade" id="nav-2" role="tabpanel" aria-labelledby="nav-2-tab">
                                 <?= $product_detailed['des2'];?>
+
+                                <?php if(isset($product_detailed['spec_array'])){ ?>
+                                <div class="table-responsive">
+                                  <table class="table table-striped">
+                                    <?php foreach($product_detailed['spec_array'] as $key =>$val){ ?>
+                                    <?php if($val!=''){ ?>
+                                        <tr>
+                                            <th scope="row" style="width:20%"><?= $product_detailed['product_spec_name'][$key]; ?></th>
+                                            <td><?= $val;?></td>
+                                        </tr>
+                                    <?php } ?>                                    
+                                    <?php } ?>
+                                  </table>
+                                </div>
+                                <?php } ?>
+
 
                                 <?php $index=1; ?>
                                 <?php if(is_array($product_detailed['inner_pic_array'])){ ?>                                                                

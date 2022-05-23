@@ -1,12 +1,14 @@
 
+
+
 <?php $this->load->view($_header);?>
 
-    <section id="section-bn">
+    <section id="section-bn" style="padding-bottom: 200px">
 
-        <div class="wrap-scroll">
+<!--         <div class="wrap-scroll">
             <span class="line"></span>
             <a href="javascript:;" class="scroll-link">Scroll</a>
-        </div>
+        </div> -->
 
         <?php /* ==== 多圖輪播 ==== */ ?>
         <?php if(isset($banner['banner'])){?>
@@ -24,123 +26,140 @@
                     </a>
                 </div>
                 <?php } ?>
+
+                <!-- <div class="swiper-slide">
+                    <video muted="" playsinline="" loop="loop" autoplay="true" style="width:100%"> 
+                        <source src="/assets/uploads/ori/machine.mp4" type="video/mp4">
+                    </video>
+                </div> -->
+
             </div>
         </div>
         <?php } ?>
 
+
     </section>
 
-    <section id="section-bn"></section>
-    <div class="font-wrap indx-form-wrap">
-        <section id="section-about" class=" wow js-scroll-fade">
-            <!-- 首頁關於我們 -->
-            <?php foreach($block_list as $block){ ?>
-            <?php if($block['group_code']=='ABOUT' ){ ?>                 
-            <h2 class="title"><?= $block['title'];?></h2>
-            <div class="about-txt-wrap">
-                <div class="text-wrap">
-                    <p><?= $block['content']?></p>
-                </div>
-                <div class="btn-list">
-                    <!-- $block['url_link'] -->
-                    <a href="/website/about/" class="more-btn">MORE</a> 
-                </div>
-            </div>
-            <div class="about-img-wrap">
-                <div class="img-wrap" style="background-image: url(/assets/uploads/ori/<?= $block['pic']?>);"></div>
-            </div>
-            <?php } ?>
-            <?php } ?>    
-
-            <div class="gray-bg"></div>
-        </section>
-        <section id="section-hot" class=" wow js-scroll-fade">
-            <h2 class="title">熱門產品</h2>
-            <div class="hotSwiper swiper">
-                <div class="swiper-wrapper">
-
-                    <?php if($product_hot!=''){ ?>                 
-                    <?php foreach($product_hot as $product_id => $hot){ ?>
-                    
-                    <div class="swiper-slide">
-                        <a href="/website/product_detailed/<?= $hot['path_name']?>" class="swiper-slide-btn">
-                            <div class="img-card" style="background-image: url('<?= $product_picture_src;?><?= $hot['pic']?>');"></div>
-                            <h3 class="title-tw"><?= $hot["product_name"]?></h3>
-                        </a>
-                        <span class="line"></span>
-                    </div>
-                    <?php } ?>
-                    <?php } ?>
-
-                </div>
-                <div class="swiper-button-next d-none"></div>
-                <div class="swiper-button-prev d-none"></div>
-
-            </div>
-            <div class="swiper-arrow">
-                <a href="javascript:;" class="prev-btn" onclick="$('.swiper-button-prev').click()"><img
-                        src="/assets/images/arrow_left.png"></a>
-                <a href="javascript:;" class="next-btn" onclick="$('.swiper-button-next').click()"><img
-                        src="/assets/images/arrow_right.png"></a>
+    <!-- <section id="section-bn"></section> -->
+    <!-- <div class="font-wrap indx-form-wrap" > -->
+    <section id="section-about" class=" wow js-scroll-fade" >
+        <!-- 首頁關於我們 -->
+        <?php foreach($block_list as $block){ ?>
+        <?php if($block['group_code']=='ABOUT' ){ ?>                 
+        <h2 class="title"><?= $block['title'];?></h2>
+        <div class="about-txt-wrap">
+            <div class="text-wrap">
+                <p><?= $block['content']?></p>
             </div>
             <div class="btn-list">
-                <a href="/website/product_list/" class="more-btn">MORE</a>
+                <!-- $block['url_link'] -->
+                <a href="/website/about/" class="more-btn">MORE</a> 
             </div>
-        </section>
+        </div>
+        <div class="about-img-wrap">
+            <div class="img-wrap" style="background-image: url(/assets/uploads/ori/<?= $block['pic']?>);"></div>
+        </div>
+        <?php } ?>
+        <?php } ?>    
 
-        <section id="section-news">
-            <div class="left-wrap wow js-scroll-fade-left">
-                <h2 class="title">最新消息</h2>
-                <ul class="news-list">
-                    <?php foreach($news_index as $news){ ?>
-                    <li class="news-item">
-                        <a href="/website/news_detailed/<?= $news['path_name']?>" class="news-link">
-                            <div class="date"><?= $news['public_date']?></div>
-                            <div class="text">
-                                <?= $news['title']?>
-                            </div>
-                        </a>
-                    </li>
-                    <?php } ?>
+        <div class="gray-bg"></div>
+    </section>
 
+    <?php if($product_hot!=''){ ?>                         
+    <section id="section-hot" class=" wow js-scroll-fade">
+        <h2 class="title">熱門產品</h2>
+        <div class="hotSwiper swiper">
+            <div class="swiper-wrapper">
 
-                </ul>
-                <div class="btn-list">
-                    <a href="/website/news_list" class="more-btn">MORE</a>
+                <?php foreach($product_hot as $product_id => $hot){ ?>
+                
+                <div class="swiper-slide">
+                    <a href="/website/product_detailed/<?= $hot['path_name']?>" class="swiper-slide-btn">
+                        <div class="img-card" style="background-image: url('<?= $product_picture_src;?><?= $hot['pic']?>');"></div>
+                        <h3 class="title-tw"><?= $hot["product_name"]?></h3>
+                    </a>
+                    <span class="line"></span>
                 </div>
+                <?php } ?>
             </div>
-            <div class="right-wrap wow js-scroll-fade-right">
-                <div class="img-wrap" style="background-image: url(/assets/images/news.jpg);"></div>
+            <div class="swiper-button-next d-none"></div>
+            <div class="swiper-button-prev d-none"></div>
+
+        </div>
+        <div class="swiper-arrow">
+            <a href="javascript:;" class="prev-btn" onclick="$('.swiper-button-prev').click()"><img
+                    src="/assets/images/arrow_left.png"></a>
+            <a href="javascript:;" class="next-btn" onclick="$('.swiper-button-next').click()"><img
+                    src="/assets/images/arrow_right.png"></a>
+        </div>
+        <div class="btn-list">
+            <a href="/website/product_list/" class="more-btn">MORE</a>
+        </div>
+    </section>
+    <?php } else{ ?>
+    <section style="padding-bottom: 150px"></section>
+    <?php } ?>
+
+    <section id="section-news">
+        <div class="left-wrap wow js-scroll-fade-left">
+            <h2 class="title">最新消息</h2>
+            <ul class="news-list">
+                <?php foreach($news_index as $news){ ?>
+                <li class="news-item">
+                    <a href="/website/news_detailed/<?= $news['path_name']?>" class="news-link">
+                        <div class="date"><?= $news['public_date']?></div>
+                        <div class="text">
+                            <?= $news['title']?>
+                        </div>
+                    </a>
+                </li>
+                <?php } ?>
+
+
+            </ul>
+            <div class="btn-list">
+                <a href="/website/news_list" class="more-btn">MORE</a>
             </div>
-        </section>
+        </div>
+        <?php foreach($block_list as $block){ ?>
+        <?php if($block['group_code']=='NEWS' ){ ?>           
+        <div class="right-wrap wow js-scroll-fade-right">
+            <div class="img-wrap" style="background-image: url(/assets/uploads/ori/<?= $block['pic']?>);"></div>
+        </div>
+        <?php } ?>
+        <?php } ?>           
+    </section>
 
-        <section id="section-category">  
-            <?php foreach($block_list as $block){ ?>
-            <?php if($block['group_code']=='SERVICE' ){ ?>            
-            <?php if($block['internal_link']!='' ){ ?>                        
-            <a href="<?= $block['internal_link']; ?>" class="category-item wow js-scroll-fade">
-            <?php }elseif($block['url_link']!=''){ ?>
-            <a href="<?= $block['url_link']; ?>" class="category-item wow js-scroll-fade">
-            <?php }else{ ?>
-            <a href="javascript:;" class="category-item wow js-scroll-fade">
-            <?php } ?>
+    <section id="section-category">  
+        <?php foreach($block_list as $block){ ?>
+        <?php if($block['group_code']=='SERVICE' ){ ?>            
+        <?php if($block['internal_link']!='' ){ ?>                        
+        <a href="<?= $block['internal_link']; ?>" class="category-item wow js-scroll-fade">
+        <?php }elseif($block['url_link']!=''){ ?>
+        <a href="<?= $block['url_link']; ?>" class="category-item wow js-scroll-fade">
+        <?php }else{ ?>
+        <a href="javascript:;" class="category-item wow js-scroll-fade">
+        <?php } ?>
+
+  
+        <div class="img-wrap" style="">
+            <div class="img-card" style="background-image: url(/assets/uploads/ori/<?= $block['pic'];?>);"></div>
+        </div>
+ 
+        <div class="font-mask">
+            <div class="font-mask-inner">
+                <h3 class="title-tw"><?= $block['title']?></h3>
+                <span class="line"></span>
+                <h3 class="title-en"><?= $block['content']?></h3>
+            </div>
+        </div>
+        </a>
+        <?php } ?>
+        <?php } ?>            
 
 
-                <div class="img-card" style="background-image: url(/assets/uploads/ori/<?= $block['pic'];?>);"></div>
-                <div class="font-mask">
-                    <div class="font-mask-inner">
-                        <h3 class="title-tw"><?= $block['title']?></h3>
-                        <span class="line"></span>
-                        <h3 class="title-en"><?= $block['content']?></h3>
-                    </div>
-                </div>
-            </a>
-            <?php } ?>
-            <?php } ?>            
-
-   
-        </section>
-    </div>
+    </section>
+    <!-- </div> -->
 
 
 <?php $this->load->view($_footer);?>

@@ -74,12 +74,12 @@
                 <div class="right-container">
 
                     <div class="news-list row">
+                        <?php if(isset($news_detailed['pic_src']) AND $news_detailed['pic_src']!=''){ ?>
                         <div class="col-12 col-lg-6 wow js-scroll-fade">
                             <div class="news-img-box">
                                 <img src="<?= $news_detailed['pic_src']; ?>" alt="" class="img-cover img-min-h">
                             </div>
-
-                        </div>
+                        </div>                        
                         <div class="col-12 col-lg-6 wow js-scroll-fade">
                             <div class="info">
                                 <div class="title" style="border-bottom:0px">
@@ -90,10 +90,20 @@
                                     <?=$news_detailed['category_name'];?></span>
                                 <p><?=$news_detailed['content'];?></p></li>
                             </div>
-
-
                         </div>
-
+                        <?php } else{ ?>
+                        <div class="wow js-scroll-fade">
+                            <div class="info">
+                                <div class="title" style="border-bottom:0px">
+                                    <h3 class="news-title"><?= $news_detailed['title']; ?></h3>
+                                </div>
+                                <li class="news_list-item"><span class="date">
+                                <?=$news_detailed['public_date'];?>｜ </span><span class="category">
+                                    <?=$news_detailed['category_name'];?></span>
+                                <p><?=$news_detailed['content'];?></p></li>
+                            </div>
+                        </div>
+                        <?php } ?>
                     </div>
 
                 </div>

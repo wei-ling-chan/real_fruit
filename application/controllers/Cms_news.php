@@ -273,8 +273,11 @@ class Cms_news extends CMS_Controller
             'status' => isset($post_data['status']) ? $post_data['status'] : 0,
             'modify_time' => date('Y-m-d H:i:s'),
             'modifier' => $_SESSION['admin_info']['account']
-        );
+        );  
         $unset_data = array('id','sort','old_sort','sort_value');
+        if($post_data['path_name']==''){
+            array_push($unset_data,'path_name');
+        }              
         $input_data = muki_data_arrange($post_data,$append_data,$unset_data);
 
         // 修改資料
@@ -579,41 +582,45 @@ class Cms_news extends CMS_Controller
         $input_data = muki_data_arrange($post_data, $append_data, $unset_data);
 
 
+        if(isset($_FILES["pic"]["tmp_name"])){
 
-        // 取得圖片寬高設定與路徑
-        $pic_size_pic             = $this->data['_phrase']['pic_size_list']['news_pic'];
-        $pic_size_pic_detail      = muki_getPicSize($pic_size_pic);
+            // 取得圖片寬高設定與路徑
+            $pic_size_pic             = $this->data['_phrase']['pic_size_list']['news_pic'];
+            $pic_size_pic_detail      = muki_getPicSize($pic_size_pic);
 
-        // 記錄上傳資料
-        $files_elem_name = 'pic'; //上傳元素名稱
-        $files_tmp_name  = $_FILES["pic"]["tmp_name"]; //上傳檔案暫存檔名
-        /** 定義上傳設定
-         * upload_path: 上傳路徑
-         * file_name: 定義檔案名稱
-         * allowed_types: 允許上傳檔類型
-         * max_size: 檔案大小限制
-         *
-         **/
-        $upload_config = array(
-            'upload_path'   => ".{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['ori']}",
-            'file_name'     => 'news_' . date("YmdHis" . rand(1, 999999)),
-            'allowed_types' => 'jpg|jpeg|png',
-            'max_size'      => '102400000',
-        );
+            // 記錄上傳資料
+            $files_elem_name = 'pic'; //上傳元素名稱
+            $files_tmp_name  = $_FILES["pic"]["tmp_name"]; //上傳檔案暫存檔名
+            /** 定義上傳設定
+             * upload_path: 上傳路徑
+             * file_name: 定義檔案名稱
+             * allowed_types: 允許上傳檔類型
+             * max_size: 檔案大小限制
+             *
+             **/
+            $upload_config = array(
+                'upload_path'   => ".{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['ori']}",
+                'file_name'     => 'news_' . date("YmdHis" . rand(1, 999999)),
+                'allowed_types' => 'jpg|jpeg|png',
+                'max_size'      => '102400000',
+            );
 
-        $result_data = muki_files_upload($files_elem_name, $files_tmp_name, $upload_config);
+            $result_data = muki_files_upload($files_elem_name, $files_tmp_name, $upload_config);
 
-        // 有上傳圖片才做圖片處理
-        if ($result_data != '') {
-            $input_data['pic'] = $result_data['file_name'];
+            // 有上傳圖片才做圖片處理
+            if ($result_data != '') {
+                $input_data['pic'] = $result_data['file_name'];
 
-            // 判斷縮圖資料夾是否存在，不存在就建立
-            $thumb_dir = "assets/uploads/{$pic_size_pic}/";
-            $this->load->helper('file');
-            muki_produced_dir($thumb_dir);
+                // 判斷縮圖資料夾是否存在，不存在就建立
+                $thumb_dir = "assets/uploads/{$pic_size_pic}/";
+                $this->load->helper('file');
+                muki_produced_dir($thumb_dir);
 
-            muki_ImageResize('assets/uploads/ori/'.$result_data['file_name'], $thumb_dir.$result_data['file_name'], $pic_size_pic_detail['width'], $pic_size_pic_detail['height'], 80);
+                muki_ImageResize('assets/uploads/ori/'.$result_data['file_name'], $thumb_dir.$result_data['file_name'], $pic_size_pic_detail['width'], $pic_size_pic_detail['height'], 80);
+            }
+
         }
+
 
 
         // 新增資料
@@ -710,8 +717,11 @@ class Cms_news extends CMS_Controller
             'status'      => isset($post_data['status']) ? $post_data['status'] : 0,
             'modify_time' => date('Y-m-d H:i:s'),
             'modifier'    => $_SESSION['admin_info']['account'],
-        );
+        );      
         $unset_data = array('id', 'sort', 'old_sort', 'sort_value');
+        if($post_data['path_name']==''){
+            array_push($unset_data,'path_name');
+        }          
         $input_data = muki_data_arrange($post_data, $append_data, $unset_data);
 
         // 取得圖片寬高設定與路徑
@@ -723,37 +733,40 @@ class Cms_news extends CMS_Controller
         $old_file      = $this->common->get_data_f1('pic', $table_name, 'id = ? ', $filter_data);
         $ori_file_path = ".{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['ori']}/{$old_file}";
 
-        // 記錄上傳資料
-        $files_elem_name = 'pic'; //上傳元素名稱
-        $files_tmp_name  = $_FILES["pic"]["tmp_name"]; //上傳檔案暫存檔名
 
-        /** 定義上傳設定
-         * upload_path: 上傳路徑
-         * file_name: 定義檔案名稱
-         * allowed_types: 允許上傳檔類型
-         * max_size: 檔案大小限制
-         *
-         **/
-        $upload_config = array(
-            'upload_path'   => ".{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['ori']}",
-            'file_name'     => 'news_' . date("YmdHis" . rand(1, 999999)),
-            'allowed_types' => 'jpg|jpeg|png',
-            'max_size'      => '102400000',
-        );
+        if(isset($_FILES["pic"]["tmp_name"])){
 
-        $result_data = muki_files_upload($files_elem_name, $files_tmp_name, $upload_config, $ori_file_path, 1);
+            // 記錄上傳資料
+            $files_elem_name = 'pic'; //上傳元素名稱
+            $files_tmp_name  = $_FILES["pic"]["tmp_name"]; //上傳檔案暫存檔名
 
-        // 有上傳圖片才做圖片處理
-        if ($result_data != '') {
-            $input_data['pic'] = $result_data['file_name'];
+            /** 定義上傳設定
+             * upload_path: 上傳路徑
+             * file_name: 定義檔案名稱
+             * allowed_types: 允許上傳檔類型
+             * max_size: 檔案大小限制
+             *
+             **/
+            $upload_config = array(
+                'upload_path'   => ".{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['ori']}",
+                'file_name'     => 'news_' . date("YmdHis" . rand(1, 999999)),
+                'allowed_types' => 'jpg|jpeg|png',
+                'max_size'      => '102400000',
+            );
 
-            // 刪除舊縮圖
-            muki_file_del('./assets/uploads/' . $pic_size_pic . '/' . $old_file);
+            $result_data = muki_files_upload($files_elem_name, $files_tmp_name, $upload_config, $ori_file_path, 1);
 
-            // 做縮圖
-            muki_ImageResize('assets/uploads/ori/' . $result_data['file_name'], 'assets/uploads/' . $pic_size_pic . '/' . $result_data['file_name'], $pic_size_pic_detail['width'], $pic_size_pic_detail['height'], 80);
+            // 有上傳圖片才做圖片處理
+            if ($result_data != '') {
+                $input_data['pic'] = $result_data['file_name'];
+
+                // 刪除舊縮圖
+                muki_file_del('./assets/uploads/' . $pic_size_pic . '/' . $old_file);
+
+                // 做縮圖
+                muki_ImageResize('assets/uploads/ori/' . $result_data['file_name'], 'assets/uploads/' . $pic_size_pic . '/' . $result_data['file_name'], $pic_size_pic_detail['width'], $pic_size_pic_detail['height'], 80);
+            }
         }
-
 
         // 修改資料
         $data = array(

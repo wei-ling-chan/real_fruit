@@ -34,6 +34,9 @@ $config['phrase'] = array(
     'product_category_level' => array(1 => '一層', 2 => '二層', 3 => '三層'),
     'product_spec_level' => array(0 => '無規格', 1 => '一層規格', 2 => '二層規格'),
     'temperature_level' => array(1 => '常溫', 2 => '冷藏', 3 => '冷凍'),
+    'product_spec_name' => array('spec1'=>'封口方式：', 'spec2'=>'包裝容量：', 'spec3'=>'包裝成品尺寸：', 'spec4'=>'包裝速度：', 'spec5'=>'包裝材質：', 
+        'spec6'=>'所需電力：', 'spec7'=>'機台尺寸：', 'spec8'=>'裝箱尺寸：', 'spec9'=>'機台淨重：', 'spec10'=>'機台毛重：'),
+
     //產品檔案類型
     'product_files_type' => array(''=>'未分類' ,1=>'型錄1', 2=>'型錄2', 3=>'附件1', 4=>'附件2', 5=>'附件3', 6=>'附件4'),
     'inner_pic_position' => array(1=>'產品敘述', 2=>'規格', 3=>'注意事項', 4=>'檔案下載'),

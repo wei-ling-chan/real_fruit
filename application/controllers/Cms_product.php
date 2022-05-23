@@ -937,12 +937,13 @@ class Cms_product extends CMS_Controller
             //整理上傳資料
             $escape_col= array();
             $modify= array( 
-                'path_name' => empty($row_data['id'])? $this->common->get_data_f1('max(id)',$table_name) + 1: $row_data['path_name'],                              
+                'path_name' => empty($row_data['id'])? $this->common->get_data_f1('max(id)',$table_name) + 1: $row_data['path_name'],        
+                'finish_step' => (isset($excel_data['product_picture'][$row]) AND $excel_data['product_picture'][$row]['pic']!='')? 3: 1,
+                'is_finish' => (isset($excel_data['product_picture'][$row]) AND $excel_data['product_picture'][$row]['pic']!='')? 1: 0,
                 'modifier'=> $_SESSION['admin_info']['account'],
                 'create_time'=> date('Y-m-d H:i:s')
             );
             $input_data= $this->cms_common->arrange_input($row_data,$escape_col,$modify);
-
 
             if(empty($row_data['id'])){              
                 $data = array(
@@ -1056,7 +1057,7 @@ class Cms_product extends CMS_Controller
                     $input_data = array(
                         'product_id' => $product_id[$row],
                         'pic' => $val,
-                        'list_show' => $key==1? 1: 0,
+                        'list_show' => $key==0? 1: 0,
                         'sort_id' => $key,
                         'status' => 1,
                         'modifier' => $_SESSION['admin_info']['account'],
@@ -2104,12 +2105,11 @@ class Cms_product extends CMS_Controller
         $this->data['product_files_type'] = $product_files_type;
         $inner_pic_position = $this->data['_phrase']['inner_pic_position'];
         $this->data['inner_pic_position'] = $inner_pic_position;
-// muki_printr($inner_pic_position);exit;        
 
         //設定JSON格式欄位decode後的數量
         $json_col=array('inner_pic','spec','digital_spec','binary_switch','youtube_url','file_url');
         $col_num=array('inner_pic' =>15,
-            'spec'=>3,
+            'spec'=>10,
             'digital_spec'=>15,
             'binary_switch'=>0,
             'youtube_url'=>5,
@@ -2326,13 +2326,12 @@ class Cms_product extends CMS_Controller
 
         // 取既有產品路徑名稱
         $res= $this->db->select('path_name')->from($table_name)->get()->result_array();
-        if($res==''){
-            $path_array= array();
-        } else{
+        $path_array= array();        
+        if($res!=''){
             foreach($res as $val){
                 $path_array[]= $val['path_name'];
-            }    
-        }
+            }                
+        } 
 
          
         //取產品檔案類型
@@ -2370,6 +2369,15 @@ class Cms_product extends CMS_Controller
 
         unset($post_data['youtube_url1'],$post_data['youtube_url2'],$post_data['youtube_url3'],$post_data['youtube_url4'],$post_data['youtube_url5']);
         $post_data['youtube_url']=$youtube_url;
+
+        $spec= array('spec1'=>$post_data['spec1'], 'spec2'=>$post_data['spec2'], 'spec3'=>$post_data['spec3'],'spec4'=>$post_data['spec4'], 'spec5'=>$post_data['spec5'],
+            'spec6'=>$post_data['spec6'], 'spec7'=>$post_data['spec7'], 'spec8'=>$post_data['spec8'],'spec9'=>$post_data['spec9'], 'spec10'=>$post_data['spec10'],);
+        $post_spec= json_encode($spec,JSON_UNESCAPED_UNICODE);
+
+        unset($post_data['spec1'],$post_data['spec2'],$post_data['spec3'],$post_data['spec4'],$post_data['spec5'],
+            $post_data['spec6'],$post_data['spec7'],$post_data['spec8'],$post_data['spec9'],$post_data['spec10']);
+        $post_data['spec']=$post_spec;
+
 
 
         $inner_pic_position = $this->common->get_data_f1('digital_spec','product_list',"id = ? ", $product_id);

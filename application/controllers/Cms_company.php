@@ -275,31 +275,35 @@ class Cms_company extends CMS_Controller
         // 定義舊上傳資料
         $old_file = $this->common->get_data_f1('pic',$table_name,"id = '{$id}'");
         $old_upload = ($old_file != '') ? "./assets/uploads/ori/".$old_file : '';  
-        // 記錄上傳資料
-        $files_elem_name = 'pic';                           // 上傳元素名稱
-        $files_tmp_name = $_FILES["pic"]["tmp_name"];       // 上傳檔案暫存檔名
 
-        $upload_config = array(
-            'upload_path' => ".{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['ori']}",
-            'file_name' => 'company_list_' . date("YmdHis" . rand(1, 999999)),
-            'allowed_types' => 'jpg|jpeg|png',
-            'max_size' => '102400000'
-        );
+        if($_FILES["pic"]["tmp_name"]!=''){
+            // 記錄上傳資料
+            $files_elem_name = 'pic';                           // 上傳元素名稱
+            $files_tmp_name = $_FILES["pic"]["tmp_name"];       // 上傳檔案暫存檔名
 
-        $result_data = muki_files_upload($files_elem_name,$files_tmp_name,$upload_config,$old_upload,'1'); 
+            $upload_config = array(
+                'upload_path' => ".{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['ori']}",
+                'file_name' => 'company_list_' . date("YmdHis" . rand(1, 999999)),
+                'allowed_types' => 'jpg|jpeg|png',
+                'max_size' => '102400000'
+            );
 
-        // 上傳成功則更新SQL pic欄位
-        if($result_data != '') {
-            $input_data['pic'] = $result_data['file_name'];
+            $result_data = muki_files_upload($files_elem_name,$files_tmp_name,$upload_config,$old_upload,'1'); 
+
+            // 上傳成功則更新SQL pic欄位
+            if($result_data != '') {
+                $input_data['pic'] = $result_data['file_name'];
+            }
+
+            // 修改資料
+            $data = array(
+                'filed_data' => $input_data,
+                'cond' => array('id' => $id)
+            );
+
+            $res =$this->common->command('update',$table_name,$data,'cms_update_after',array("{$menu_data['short_name']}_EDIT","修改{$menu_data['short_topic']} ID: ({$id})"));            
         }
 
-        // 修改資料
-        $data = array(
-            'filed_data' => $input_data,
-            'cond' => array('id' => $id)
-        );
-
-        $res =$this->common->command('update',$table_name,$data,'cms_update_after',array("{$menu_data['short_name']}_EDIT","修改{$menu_data['short_topic']} ID: ({$id})"));
 
 
 

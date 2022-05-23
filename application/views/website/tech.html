@@ -89,7 +89,9 @@
                                 <div class="card-body">
                                   <h3 class="card-title" style="text-align: center;font-weight: bold;"><?= $block['title']; ?></h3>
                                   <p class="card-text" style="text-align: center; font-size: 1.15rem;"><?= $block['brief_introduction']; ?></p>
-                                  <!-- <center> <a href="<?= $block['ref_url']; ?>" class="btn btn-primary" target="_blank">了解更多</a> </center> -->
+                                  <?php if($block['ref_url']!=''){ ?>
+                                  <center> <a href="<?= $block['ref_url']; ?>" class="btn btn-primary" target="_blank">了解更多</a> </center>
+                                  <?php ?>
                                 </div>
                             </div>
                         </div>
