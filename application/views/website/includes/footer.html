@@ -1,54 +1,42 @@
+<footer id="footer">
+    <div class="container">
+        <div class="flex">
+            <div class="left">
+                <a href="/" class="footer-logo"><img src="<?= $footer_logo; ?>"></a>
+                <div class="trd-list">
+                    <!-- <a href="javascript:;" class="footer-icon"><img src="/assets/images/icon_we.png"></a> -->
+                    <a href="<?=$connection_info['facebook']?>" class="footer-icon" target="_blank"><img src="/assets/images/footer_fb.png"></a>
+                    <a href="<?=$connection_info['instagram']?>" class="footer-icon" target="_blank"><img src="/assets/images/footer_ig.png"></a>
 
-    <footer>
-        <div class="footer-wrap">
-            <div class="footer-logo">
-                <a href="/" class="footer-logo-btn"><img src="<?= $footer_logo; ?>"></a>
-            </div>
-            <div class="info-wrap">
-                <ul>
-                    <li>TEL <?=$connection_info['connection_tel']?></li>
-                    <li>FAX <?=$connection_info['fax']?></li>
-                    <li><a href="mailto:hfcoltd@ms64.hinet.net" target="_blank">hfcoltd@ms64.hinet.net</a></li>
-                    <li>ADD <?=$connection_info['address']?></li>
-                </ul>
-            </div>
-
-            <div class="link-wrap">
-                <ul class="nav-list">
-                    <li class="list-item ">
-                        <a href="/website/about/" class="nav-btn">關於我們</a>
-                    </li>
-                    <li class="list-item ">
-                        <a href="/website/product_list/" class="nav-btn">產品介紹</a>
-                    </li>
-                    <li class="list-item ">
-                        <a href="/website/news_list/breaking_news" class="nav-btn">最新消息</a>
-                    </li>
-<!--                     <li class="list-item ">
-                        <a href="/website/tech/" class="nav-btn">專利證書</a>
-                    </li> -->
-                    <li class="list-item ">
-                        <a href="/website/contact_us/" class="nav-btn">聯絡我們</a>
-                    </li>
-                </ul>
-            </div>
-        </div>
-        <div class="copyright-wrap">
-            <div class="copyright-inner">
-                <div class="copyright-txt">
-                    <span>Copyright © 有限公司. All rights reserved.</span>
+                    <a href="<?=$connection_info['youtube']?>" class="footer-icon" target="_blank"><img src="/assets/images/footer_youtube.png"></a>
+                    <a href="<?=$connection_info['line']?>" class="footer-icon" target="_blank"><img src="/assets/images/footer_line.png"></a>
+                    <a href="<?=$connection_info['google_map_url']?>" class="footer-icon" target="_blank"><img src="/assets/images/footer_map.png"></a>
                 </div>
-                <div class="link-other">
-                    <a href="<?=$connection_info['facebook']?>" target="_blank" class="fb-btn"><img src="/assets/images/fb.png"></a>
-                    <a href="<?=$connection_info['youtube']?>" target="_blank" class="youtube-btn"><img src="/assets/images/youtube.png"></a>
-
-                    <!-- <a target="_blank" href="<?=$connection_info['line']?>" class="btn nav-btn"><span class="icon-line"></span></a>                      
-                    <a target="_blank" href="mailto:<?=$connection_info['connection_email']?>" class="btn nav-btn"><span class="icon-mail"></span></a> -->
-                    <!--<a href="javascript:;" class="quicky-btn btn-search" onclick="aa( );"><span class="icon-search"></span></a>-->
-                    <!-- <a target="_blank" href="<?=$connection_info['twitter']?>" class="btn nav-btn"><span class="icon-twitter"></span></a> -->
-
+            </div>
+            <div class="right">
+                <div class="item">
+                    <div class="title">地址｜</div>
+                    <div class="info"><?=$connection_info['address']?></div>
+                </div>
+                <div class="item">
+                    <div class="title">電話｜</div>
+                    <div class="info"><?=$connection_info['connection_tel']?></div>
+                </div>
+                <div class="item">
+                    <div class="title">信箱｜</div>
+                    <div class="info"><?=$connection_info['connection_email']?></div>
                 </div>
             </div>
         </div>
-    </footer>
+        <div class="wrap-info">
+            <div class="copyright text-left">
+                <span class="text">Copyrights © 2022 <?=$connection_info['company_name']?> All Rights Reserved</span>
+            </div>
+        </div>
+        <a href="javascript:;" class="goTop"><img src="/assets/images/gotop.png"></a>
+    </div>
+</footer>
 
+</body>
+
+</html>

@@ -7,90 +7,302 @@
     <meta name="HandheldFriendly" content="true" />
     <meta name="viewport" content="width=device-width, initial-scale=1, min-scale=1, max-scale=1, shrink-to-fit=no" />
     <meta name="format-detection" content="telephone=no" />
-
-    <!-- SEO -->
-    <meta name="keywords" content="<?=$_SESSION['seo_array']['keyword']?>">
-    <meta name="description" content="<?=$_SESSION['seo_array']['desc']?>" />
-    <!-- og 社群相關 tag -->
-    <meta property="og:title" content="<?=$_SESSION['seo_array']['title']?>">
-    <meta name="og:description" content="<?=$_SESSION['seo_array']['desc']?>" />
-    <meta name="og:image" content="<?= $_base_url; ?>assets/uploads/ori/<?=$_SESSION['seo_array']['og_image']?>" />
-
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-
     <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@700&display=swap" rel="stylesheet" />
     <link rel="shortcut icon" href="<?= $_favicon;?>" />
     <!-- project_css -->
     <link rel="stylesheet" href="/assets/icomoon/style.css" />
     <link rel="stylesheet" href="/assets/css/custom/style.css?" />
     <!-- ---------------------------------------- -->
-<!--     <link rel="stylesheet" href="/assets/js/slick-1.8.1/slick/slick.css" />
-    <link rel="stylesheet" href="/assets/js/slick-1.8.1/slick/slick-theme.css" />
-    <link rel="stylesheet" href="/assets/css/fontawesome-free-5.13.0-web/css/all.min.css" />
-    <link rel="stylesheet" href="/assets/css/layout.css" />
-    <link rel="stylesheet" href="/assets/css/activity.css" /> -->
     <title>
-        <?=$_SESSION['seo_array']['title']?>
+        <?= isset($pages_seo['title'])? $pages_seo['title']: $_seo_data['title'];?>
     </title>
+    <!--   <title>愛心機械廠有限公司</title>
+ -->
     <!-- ---------------------------------------- -->
+    <!-- META -->
+    <meta property="og:title" content="<?= isset($pages_seo['title'])? $pages_seo['title']: $_seo_data['meta_title'];?>" />
+    <meta name="description" content="<?= isset($pages_seo['desc'])? $pages_seo['desc']: $_seo_data['desc'];?>" />
+    <meta property="og:description" content="<?= isset($pages_seo['desc'])? $pages_seo['desc']: $_seo_data['desc'];?>" />
+    <meta name="keywords" content="<?= isset($pages_seo['keyword'])? $pages_seo['keyword']: $_seo_data['keyword'];?>" />
+    <meta name="og:image" content="<?= $_base_url; ?>assets/uploads/ori/<?= isset($pages_seo['og_image'])? $pages_seo['og_image']: $_SESSION['seo_array']['og_image'];?>" />
+    <!-- 結構化 -->
+    <script type="application/ld+json">
+    [{
+            "@context": "http:\/\/schema.org",
+            "@type": "Organization",
+            "url": "<?=base_url();?>",
+            "name": "<?=$_seo_data['title'];?>",
+            "legalName": "<?=$_seo_data['meta_title'];?>",
+            "description": "<?=$_seo_data['desc'];?>",
+            "logo": {
+                "@type": "ImageObject",
+                "url": "<?=base_url();?>assets/images/logo.png"
+            },
+            "image": ["<?=base_url();?>assets/images/logo.png"],
+            "telephone": "<?=$connection_info['connection_tel']?>",
+            "faxNumber": "<?=$connection_info['fax']?>",
+            "email": "<?=$connection_info['connection_email']?>",
+            "address": "<?=$connection_info['address']?>"
+        },
+        {
+            "@context": "http:\/\/schema.org",
+            "@type": "BreadcrumbList",
+            "itemListElement": [{
+                    "@type": "ListItem",
+                    "position": 1,
+                    "item": { "@id": "<?=base_url();?>", "name": "首頁" }
+                },
+                {
+                    "@type": "ListItem",
+                    "position": 2,
+                    "item": {
+                        "@id": "<?=base_url();?>website/product_list",
+                        "name": "產品一覽"
+                    }
+                },
+                {
+                    "@type": "ListItem",
+                    "position": 3,
+                    "item": {
+                        "@id": "<?=base_url();?>website/tech",
+                        "name": "技術支援"
+                    }
+                },
+                {
+                    "@type": "ListItem",
+                    "position": 3,
+                    "item": {
+                        "@id": "<?=base_url();?>website/about",
+                        "name": "公司資訊"
+                    }
+                },
+                {
+                    "@type": "ListItem",
+                    "position": 4,
+                    "item": {
+                        "@id": "<?=base_url();?>website/contact_us",
+                        "name": "聯絡我們"
+                    }
+                }
+            ]
+        }
+    ]
+    </script>
 
-<style>
-    #header-top .wrap-logo:after {
-        background-color: #0000;
+    <style>
+        #header-top .nav-icon-btn {
+
+            font-size: 27px;
+            color: #c30d23;
+            width: 50px;
+            height: 50px;
+            line-height: 50px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 77px;
+        }
+        #num_rows {
+            position: absolute;
+            bottom: 25px;
+            left: 0px;
+            background: #930a1a;
+            width: 20px;
+            height: 20px;
+            font-size: 12px;
+            border-radius: 50%;
+            color: #fff;
+            transform: scale(0.8);
+        }
+        @media(min-width: 1368px) {
+            #num_rows {
+                left: 10px;
+                top: 30px;                  
+            }
+
+        }
+
+        @media (max-width: 1024px)
+        #header-top .icon-btn img {
+            display: block;
+            width: 44px;
+            padding: 0 10px;
+        }
+
+
+<?php if(isset($theme['primary'])){ ?> 
+
+    #header-top .nav-btn::after {
+        background: <?= $theme['primary']; ?> !important;
     }
-</style>
+    .breadcrumbs-btn:hover {
+        color: <?= $theme['primary']; ?> !important;
+    }
+    .news-item:before {
+        background: <?= $theme['primary']; ?> !important;        
+    }
 
+    .btn-primary{
+        background-color: <?= $theme['primary']; ?> !important;
+        border-color: <?= $theme['primary']; ?> !important;
+    }
+    h2 .en-title, li .en-title{
+        background-color: <?= $theme['primary']; ?> !important;
+    }
+    .btn-outline{
+        background-color: <?= $theme['primary']; ?> !important;
+    }
+    .swiper-button-prev, .swiper-button-next{
+        background-color: <?= $theme['primary']; ?> !important;
+    }
+    .breadcrumbs li:before {
+        background: <?= $theme['primary']; ?> !important;        
+    }    
+    .swal2-styled.swal2-confirm {
+        background: <?= $theme['primary']; ?> !important;                
+    }
+<?php } ?>
+
+<?php if(isset($theme['secondary'])){ ?> 
+
+    .btn-secondary{
+        background-color: <?= $theme['secondary']; ?> !important;
+        border-color: <?= $theme['secondary']; ?> !important;
+    }
+    .form-control{
+        border: 2px solid <?= $theme['secondary']; ?>;
+    }
+    .btn-outline-secondary {
+        color: <?= $theme['secondary']; ?>;
+        background-color: transparent;
+        background-image: none;
+        border-color: <?= $theme['secondary']; ?>;
+    }
+    .btn-outline-secondary:hover {
+        color: #fff;
+        background-color: <?= $theme['secondary']; ?>;
+        border-color: <?= $theme['secondary']; ?>;
+    }
+    .border-secondary{
+        border-color: <?= $theme['secondary']; ?> !important;
+    }
+
+<?php } ?>
+
+<?php if(isset($theme['info'])){ ?> 
+
+    .tag{
+        background-color: <?= $theme['info']; ?> !important;
+    }
+
+<?php } ?>
+
+<?php if(isset($theme['text'])){ ?> 
+
+    .text-secondary ,main .title, header .title, main .en-title {
+        color: <?= $theme['text']; ?> !important;
+    }
+
+<?php } ?>
+
+
+<?php if(isset($theme['primary_dark'])){ ?> 
+    .swiper-button-prev, .swiper-button-next{
+        color: <?= $theme['primary_dark']==1 ? '#FFFFFF' : '#000000' ; ?> !important;
+    }
+    .swal2-styled.swal2-confirm {
+        color: <?= $theme['primary_dark']==1 ? '#FFFFFF' : '#000000' ; ?> !important;
+    }    
+    .btn-primary{
+        color: <?= $theme['secondary_dark']==1 ? '#FFFFFF' : '#000000' ; ?> !important;
+    }        
+<?php } ?>
+
+<?php if(isset($theme['secondary_dark'])){ ?> 
+    .btn-secondary{
+        color: <?= $theme['secondary_dark']==1 ? '#FFFFFF' : '#000000' ; ?> !important;
+    }    
+    .btn-outline-secondary {
+        <?= $theme['secondary_dark']==1 ? '' : 'color: #000000 !important;' ; ?> 
+    }    
+<?php } ?>
+
+<?php if(isset($theme['info_dark'])){ ?> 
+    .tag{
+        color: <?= $theme['info_dark']==1 ? '#FFFFFF' : '#000000' ; ?> !important;
+    }    
+<?php } ?>
+
+
+
+    </style>
 </head>
 
-<body class="<?=($uri_second=='home')?'':'main-page';?>">
-
-
+<body>
     <header id="header-top">
-        <div class="container">
+        <div class="container" style="padding-left: 0px">
             <div class="wrap-logo">
-                <h2 class="logo"><a href="/" class="logo-btn"><img src="<?= $_logo;?>"></a></h2>
+                <h2 class="logo">
+                    <a href="/" class="logo-btn"><img src="<?= $_logo; ?>" /></a>
+                </h2>
             </div>
-            <div class="wrap-nav">
-                <input id="menu-7" type="checkbox">
-                <label for="menu-7">
-                    <div class="menu">
-                        <div class="menu_part"></div>
-                        <div class="menu_part"></div>
-                    </div>
-                </label>
-                <nav class="nav">
-                    <div class="wrap-nav">
-                        <ul class="nav-list">
-                            <li class="list-item ">
-                                <a href="/website/about/" class="nav-btn">關於我們</a>
-                            </li>
-                            <li class="list-item ">
-                                <a href="/website/product_list/" class="nav-btn">產品介紹</a>
-                            </li>
-                            <li class="list-item ">
-                                <a href="/website/news_list/breaking_news" class="nav-btn">最新消息</a>
-                            </li>
-<!--                             <li class="list-item ">
-                                <a href="/website/tech/" class="nav-btn">專利證書</a>
-                            </li> -->
-                            <li class="list-item ">
-                                <a href="/website/contact_us/" class="nav-btn">聯絡我們</a>
-                            </li>
-                        </ul>
-                        <div class="icon-wrap">
+            <input id="menu-7" type="checkbox" onchange="hiddenScroll(this)" />
+            <label for="menu-7">
+                <div class="menu">
+                    <div class="menu_part"></div>
+                    <div class="menu_part"></div>
+                </div>
+            </label>
+            <nav class="nav">
+                <div class="wrap-nav">
+                    <ul class="wrap-nav-list">
+                        <li>
+                            <a href="/website/about" class="btn nav-btn no-arrow">公司介紹</a>
+                        </li>
+                        <li>
+                            <a href="/website/news_list" class="btn nav-btn no-arrow">最新訊息</a>
+                        </li>
+<!--                         <?php foreach($category_list as $key =>$val){ ?>
+                        <?php if($key!=0){ ?>
+                        <li>
+                            <a href="/website/product_list/<?= $key; ?>" class="btn nav-btn no-arrow">
+                                <?= $val['category_name']; ?></a>
+                        </li>
+                        <?php } ?>
+                        <?php } ?> -->
 
+                        <li><a href="/website/product_list" class="btn nav-btn no-arrow">產品列表</a></li>
+                        <?php if($tech['num_rows']>0){ ?>
+                        <li>
+                            <a href="/website/tech" class="btn nav-btn no-arrow">電子型錄</a>
+                        </li>
+                        <?php } ?>
+                        <li>
+                            <a href="/website/contact_us" class="btn nav-btn no-arrow">聯絡我們</a>
+                        </li>
+                        <li>
                             <a href="javascript:;" class="search-btn " onclick="aa( );">
                                 <img src="/assets/images/icons/search.png" class="icon">
-                            </a>
-
-                            <a href="/website/cart_list" class="inquiry-btn en-bold">
-                                <img src="/assets/images/icons/inquiry.png" class="icon"> INQUIRY
-                            </a>
-                        </div>
-                    </div>
-                </nav>
-            </div>
+                            </a>                            
+                        </li>
+                        <li>
+                            <a href="/website/cart_list" class="btn nav-btn no-arrow " data-txt="詢價單">
+                                <img src="/assets/images/icons/inquiry.png" class="icon" style="max-width: 100%;"> 
+                                <?php if(isset($_SESSION['buy_array'])){ ?>
+                                <span id="num_rows" class="my-auto">
+                                    <?= count($_SESSION['buy_array'])?></span>
+                                <?php }else{ ?>
+                                <span id="num_rows" class="my-auto">0</span>
+                                <?php } ?>         
+                                <span style="padding-left: 5px;">詢價單</span>       
+                            </a>    
+                        </li>
+                    
+                    </ul>
+                </div>
+            </nav>
         </div>
     </header>
     <script type="text/javascript">
@@ -117,3 +329,4 @@
         });
     }
     </script>
+</html>

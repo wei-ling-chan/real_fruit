@@ -194,14 +194,6 @@
     height: $h;
 }
 
-@mixin imgCardE($w, $p){
-	width: $w;
-	height: 0;
-	padding-bottom:  $p;
-	background-repeat: no-repeat;
-	background-size: cover;
-	background-position: center;
-}
 
 /*-------------------------------------------------------------------
 	Table
@@ -386,7 +378,7 @@
             width:90%;
             margin: 0 auto;
         }
-
+        
         .tw {
             max-width: 336px;
             width:90%;
@@ -394,7 +386,7 @@
             font-size: 28px;
             opacity: 0.5;
         }
-
+        
         .icon-arrow {
             display: block;
             max-width: 336px;
@@ -404,8 +396,8 @@
             color: $arrow-color;
         }
     }
-
-
+	
+    
     .section-info {
         width: 75vw;
         background: $info-bg-color;
@@ -431,7 +423,7 @@
 			.tw {
 				margin-bottom: 40px;
 			}
-
+			
 			.icon-arrow {
 				position: absolute;
 				top:50px;
@@ -442,7 +434,7 @@
 			width: 96%;
 		}
 	}
-
+    
 }
 
 @mixin skewBg($bg, $border) {

@@ -1375,7 +1375,7 @@ class website_product_model extends CI_Model {
             $filter_data[] = $search_data['level'];
         }
 
-        $sql .= ' ORDER BY pm.sort_id ';
+        $sql .= ' ORDER BY pl.sort_id ';
 
         // muki_printr($sql);exit;
 
@@ -1428,6 +1428,7 @@ class website_product_model extends CI_Model {
             ->get()->result_array();
 
         if(!empty($product_id)){
+            $product_hot=array();
             foreach($product_id as $id)
             {
                 $id= $id['id'];
@@ -1445,8 +1446,6 @@ class website_product_model extends CI_Model {
 
                 if(isset($res[0])){
                     $product_hot[$id] = $res[0];
-                }else{
-                    $product_hot= array();
                 }
             }
         } else{

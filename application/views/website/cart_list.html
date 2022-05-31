@@ -1,39 +1,70 @@
 <?php $this->load->view($_header);?>
 
-<section id="ms-header-bn">
-    <div class="wrap-scroll">
-        <span class="line"></span>
-        <a href="javascript:;" class="scroll-link">Scroll</a>
-    </div>
+<style>
+.page_title {
+    color: #3c2867;
+    font-size: 2.291vmax;
+    font-weight: 900;
+    margin-bottom: 30px;
+}
+.text-editor-block h2 {
+    font-size: 1.5em;
+    margin-block-start: 0.83em;
+    margin-block-end: 0.83em;
+}
+.page_title_en {
+    font-size: 1.093vmax;
+    background-color: #f8b856;
+    font-weight: 500;
+    letter-spacing: 1px;
+    padding: 8px 15px;
+    margin: 0px 18px;
+    vertical-align: middle !important;
+}
 
+</style>
+
+<section id="section-banner">
     <?php if(isset($banner[0])){ ?>
-<!--     <div class="wrap-circle">
-        <img src="/assets/images/circle.png" class="circle-img">
-    </div>  -->   
     <div class="img-wrap">
         <?php foreach($banner as $value){ ?>
             <img src="<?= $banner_src;?>/<?= $value['pic_pc']?>">
         <?php } ?>
     </div>
-    <?php } ?>                
+    <?php } ?>   
 </section>
 
-    <div class="font-wrap ms-font-wrap">
+<!-- <section id="section-breadcrumbs">
+      
+</section> -->
 
-        <nav aria-label="breadcrumb">
-            <ol class="breadcrumb">
-              <li class="breadcrumb-item"><a href="/">首頁</a></li>
-              <li class="breadcrumb-item" aria-current="page">詢價</li>
-            </ol>
-        </nav>
-
-            <section id="ms-about">
+<section id="section-about">
+    <div class="container breadcrumbs-wrap p30">
+        <ul class="breadcrumbs" style="padding-left: 0">
+            <li><a href="/" class="breadcrumbs-btn">首頁</a></li>
+            <li><a href="javascript:;" class="breadcrumbs-btn">詢價單</a></li>
+        </ul>
+    </div>           
+    <div class="container">
+        <div class="wrap-main flex">
+<!--             <div class="text-editor-block">
                 <header class="section-header wow js-scroll-fade">
-                    <h2 class="title"><img src="/assets/images/title-icon.jpg" class="title-icon" >詢價單</h2>
+                    <h2 class="title">
+                        <img src="/assets/images/title-icon.jpg" class="title-icon" >詢價單
+                    </h2>
                 </header>
-                <div class="text-editor-block">
+            </div> -->
 
-                <table class="table" style="margin-top:40px;border:0.5px solid #9f9f9f;;">
+            <div class="text-editor-block">
+                <!-- <h2 class="text-wrap-title title">聯絡我們</h2> -->
+                <header class="wow js-scroll-fade-left">
+                    <h2 class="text-wrap-title page_title title">詢價單<span class="page_title_en en-title">Inquery</span></h2>
+                </header>
+                <p>
+            </div>
+
+            <div class="inquiry-table-block">
+                <table class="table" style="margin-top:40px;border:0.5px solid #9f9f9f;">
                     <thead class="">
                         <tr>
                             <th scope="col">項目</th>
@@ -70,115 +101,105 @@
                         <?php $i++; }?>
                     </tbody>
                 </table>
+            </div>
 
-                <section class="inquiry-form-wrap" style="padding-top: 0px;">
-                    <div>
-                        <div class="inquiry-form" style="padding-top: 0px;">
-                            <div class="inquiry-form-shadow">
-                                <div class="form">
-                                    <form method="POST" action="/website/cart_check" id="member_data_validation">
-                                        <input type="hidden" name="recaptcha_token" id="recaptcha_token" value="">
+            <div class="inquiry-form" style="padding-top: 0px;">
+                <div class="inquiry-form-shadow">
+                    <div class="form">
+                        <form method="POST" action="/website/cart_check" id="member_data_validation">
+                            <input type="hidden" name="recaptcha_token" id="recaptcha_token" value="">
 
-                                        <input type="hidden" name="product_id" value="<?= (isset($product_list['id']))?$product_list['id']:0; ?>">
-                                        <input type="hidden" name="product_name" value="<?= (isset($product_list['product_name']))?$product_list['product_name']:''; ?>">
-                                        <input type="hidden" name="product_price" value="<?= (isset($product_list['price']))?$product_list['price']:0; ?>">
-                                        <?php $this->load->view($_csrf);?>
-                                        <br />
-                                        <div class="classify">
-                                            <?php if(isset($product_list['id'])){ ?>
-                                            <div class="form-group">
-                                                <label class="col-title required" style="color:black">
-                                                    商品名稱
-                                                </label>
-                                                <div class="col-ipt" style="color:black">
-                                                    <?= $product_list['product_name']?>
-                                                </div>
-                                            </div>
-                                            <div class="form-group">
-                                                <label class="col-title required" style="color:black">
-                                                    商品價錢
-                                                </label>
-                                                <div class="col-ipt" style="color:black">
-                                                    $
-                                                    <?= $product_list['price']?>
-                                                </div>
-                                            </div>
-                                            <?php } ?>
-                                            <div class="form-group">
-                                                <label class="col-title required" style="color:black">
-                                                    姓名<span style="color:red">*</span>
-                                                </label>
-                                                <div class="col-ipt">
-                                                    <!-- <i class="icon icon-i_user"></i> -->
-                                                    <input type="text" class="form-control" name="username" value="<?= (isset($_SESSION['member_info']['member_name']))?$_SESSION['member_info']['member_name']:''; ?>">
-                                                </div>
-                                            </div>
-                                            <div class="form-group">
-                                                <label for="email" class="col-title required" style="color:black">
-                                                    信箱<span style="color:red">*</span>
-                                                </label>
-                                                <div class="col-ipt">
-                                                    <!-- <i class="icon icon-i_email"></i> -->
-                                                    <input type="text" inputmode="email" class="form-control" name="email" value="<?= (isset($_SESSION['member_info']['email']))?$_SESSION['member_info']['email']:''; ?>">
-                                                </div>
-                                            </div>
-                                            <div class="form-group">
-                                                <label for="tel" class="col-title required" style="color:black">
-                                                    電話<span style="color:red">*</span>
-                                                </label>
-                                                <div class="col-ipt">
-                                                    <!-- <i class="icon icon-i_phone"></i> -->
-                                                    <input type="text" inputmode="tel" class="form-control" name="tel" value="<?= (isset($_SESSION['member_info']['mobile']))?$_SESSION['member_info']['mobile']:''; ?>">
-                                                </div>
-                                            </div>
-                                            <div class="classify pb-0">
-                                                <div class="form-group">
-                                                    <label for="subject" class="col-title required" style="color:black">
-                                                        提問標題<span style="color:red">*</span>
-                                                    </label>
-                                                    <div class="col-ipt">
-                                                        <input type="text" class="form-control" name="subject" value="">
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <div class="classify pb-0">
-                                                <div class="form-group">
-                                                    <label for="content" class="col-title required" style="color:black">
-                                                        提問內容<span style="color:red">*</span>
-                                                    </label>
-                                                    <div class="col-ipt">
-                                                        <!-- <input type="textarea" class="ce1 form-control" name="content" value=""> -->
-                                                        <textarea id="content" class=" form-control" name="content" rows="4"></textarea>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                    </form>
+                            <input type="hidden" name="product_id" value="<?= (isset($product_list['id']))?$product_list['id']:0; ?>">
+                            <input type="hidden" name="product_name" value="<?= (isset($product_list['product_name']))?$product_list['product_name']:''; ?>">
+                            <input type="hidden" name="product_price" value="<?= (isset($product_list['price']))?$product_list['price']:0; ?>">
+                            <?php $this->load->view($_csrf);?>
+                            <br />
+                            <div class="classify">
+                                <?php if(isset($product_list['id'])){ ?>
+                                <div class="form-group">
+                                    <label class="col-title required" style="color:black">
+                                        商品名稱
+                                    </label>
+                                    <div class="col-ipt" style="color:black">
+                                        <?= $product_list['product_name']?>
+                                    </div>
                                 </div>
-                                <div class="form-footer">
-                                    <div>
-                                        <!-- <p>By submitting your contact information, you acknowledge that you consent to our processing data in accordance with the Privacy and Cookie Policy.</p> -->
-                                        <div class="btn-wrap ">
-                                            <!-- <button type="button" onclick="$('#member_data_validation').submit()" class="btn btn-outline-primary">Reset</button> -->
-                                            <!-- <button style="color: white;" type="button" class="btn btn-primary page-form-confirm" onclick="$('#member_data_validation').submit()">送出</button> -->
-                                            <button style="color: white;" type="button" class="g-recaptcha  btn btn-primary page-form-confirm" data-sitekey="<?= $captcha_v3_code; ?>" data-action="verify" data-callback="onSubmitcallback">送出</button>
-
-
+                                <div class="form-group">
+                                    <label class="col-title required" style="color:black">
+                                        商品價錢
+                                    </label>
+                                    <div class="col-ipt" style="color:black">
+                                        $
+                                        <?= $product_list['price']?>
+                                    </div>
+                                </div>
+                                <?php } ?>
+                                <div class="form-group">
+                                    <label class="col-title required" style="color:black">
+                                        姓名<span style="color:red">*</span>
+                                    </label>
+                                    <div class="col-ipt">
+                                        <!-- <i class="icon icon-i_user"></i> -->
+                                        <input type="text" class="form-control" name="username" value="<?= (isset($_SESSION['member_info']['member_name']))?$_SESSION['member_info']['member_name']:''; ?>">
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="email" class="col-title required" style="color:black">
+                                        信箱<span style="color:red">*</span>
+                                    </label>
+                                    <div class="col-ipt">
+                                        <!-- <i class="icon icon-i_email"></i> -->
+                                        <input type="text" inputmode="email" class="form-control" name="email" value="<?= (isset($_SESSION['member_info']['email']))?$_SESSION['member_info']['email']:''; ?>">
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="tel" class="col-title required" style="color:black">
+                                        電話<span style="color:red">*</span>
+                                    </label>
+                                    <div class="col-ipt">
+                                        <!-- <i class="icon icon-i_phone"></i> -->
+                                        <input type="text" inputmode="tel" class="form-control" name="tel" value="<?= (isset($_SESSION['member_info']['mobile']))?$_SESSION['member_info']['mobile']:''; ?>">
+                                    </div>
+                                </div>
+                                <div class="classify pb-0">
+                                    <div class="form-group">
+                                        <label for="subject" class="col-title required" style="color:black">
+                                            提問標題<span style="color:red">*</span>
+                                        </label>
+                                        <div class="col-ipt">
+                                            <input type="text" class="form-control" name="subject" value="">
                                         </div>
                                     </div>
                                 </div>
+                                <div class="classify pb-0">
+                                    <div class="form-group">
+                                        <label for="content" class="col-title required" style="color:black">
+                                            提問內容<span style="color:red">*</span>
+                                        </label>
+                                        <div class="col-ipt">
+                                            <!-- <input type="textarea" class="ce1 form-control" name="content" value=""> -->
+                                            <textarea id="content" class=" form-control" name="content" rows="4"></textarea>
+                                        </div>
+                                    </div>
+                                </div>
+                        </form>
+                    </div>
+                    <div class="form-footer">
+                        <div>
+                            <!-- <p>By submitting your contact information, you acknowledge that you consent to our processing data in accordance with the Privacy and Cookie Policy.</p> -->
+                            <div class="btn-wrap text-center">
+                                <!-- <button type="button" onclick="$('#member_data_validation').submit()" class="btn btn-outline-primary">Reset</button> -->
+                                <!-- <button style="color: white;" type="button" class="btn btn-primary page-form-confirm" onclick="$('#member_data_validation').submit()">送出</button> -->
+                                <button style="color: white;" type="button" class="g-recaptcha  btn btn-primary page-form-confirm" data-sitekey="<?= $captcha_v3_code; ?>" data-action="verify" data-callback="onSubmitcallback">確定送出</button>
                             </div>
                         </div>
                     </div>
-                </section>
-                <input type="hidden" name="inquire_file" id="inquire_file">
+                </div>
             </div>
-        </section>
+
+        </div>
     </div>
-
-
-
-
-
+</section>
 
 <!-- ------------------------------------------------------------------------ -->
 <?php $this->load->view($_footer);?>

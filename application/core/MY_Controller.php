@@ -194,6 +194,14 @@ class WEBSITE_Controller extends MY_Controller {
         //讀取website model
         $this->load->model('website_model');
 
+        //取得聯絡資訊
+        $theme_info = $this->common->get_data_f1('content', 'system_conf', "code = 'THEME_INFO'");
+        $result_data = json_decode($theme_info,true);
+        if($result_data['status']>0){
+            $this->data['theme']= $result_data;
+        }
+        
+
         //取得關鍵字
         $search = array();
         $this->data['keyword'] = $this->website_model->get_keyword_data($search);
@@ -330,6 +338,7 @@ class WEBSITE_Controller extends MY_Controller {
         $seo_data = $system_conf_data['SEO_DATA'];
         $define_data = array(
             'title' => $seo_data['title'],
+            'meta_title'=>$seo_data['title'],            
             'keyword' => $seo_data['keyword'],
             'desc' => $seo_data['desc'],
             'analysis_code' => $seo_data['analysis_code'],

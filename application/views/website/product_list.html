@@ -1,6 +1,40 @@
 <?php $this->load->view($_header);?>
 <style>
-    .img-min-h {
+.breadcrumbs {
+    padding-left: 0 !important;
+}
+
+.page_title {
+    color: #3c2867;
+    font-size: 2.291vmax;
+    font-weight: 900;
+    margin-bottom: 30px;
+
+}
+
+.breadcrumbs {
+    padding-left: 0 !important;
+}
+
+.page_title_en {
+    font-size: 1.093vmax;
+    background-color: #f8b856;
+    font-weight: 500;
+    letter-spacing: 1px;
+    padding: 8px 15px;
+    margin: 0px 18px;
+    vertical-align: middle !important;
+
+}
+
+@media (min-width: 1000px) {
+    #product_content {
+        padding-left: 48px;
+
+    }
+}
+
+.img-min-h {
     left: 0;
     right: 0;
     top: 0;
@@ -20,92 +54,70 @@
     position: relative;
     height: 0;
     padding-bottom: 100%;
-}    
-.hot-item {
-    padding: 0 8px;
-    margin: 0 0 16px 0;
 }
 
-/*#ms-product .flex .right-wrap::before {
-    transform: translateY(0%);
-}*/
-.right-wrap{
-    background: #f8f8f8;
+#section-hot .hot-item .hot-pro .img-min-h {
+     height: auto; 
 }
-
 </style>
-<section id="ms-header-bn">
-    <div class="wrap-scroll">
-        <span class="line"></span>
-        <a href="javascript:;" class="scroll-link">Scroll</a>
-    </div>
-
+<main>
 
     <?php /* ==== 多圖輪播 ==== */ ?>
     <?php if(isset($banner['banner'])){?>
-<!--     <div class="wrap-circle">
-        <img src="/assets/images/circle.png" class="circle-img">
-    </div> -->
     
     <div class="bnSwiper swiper img-wrap" style="" id="bnSwiper-swiper">
         <div class="swiper-wrapper">
             <?php foreach($banner['banner'] as $key => $val){ ?>
             <div class="swiper-slide">
                 <!-- <a href="<?=$val['url_link'];?>" class="swiper-slide-btn" target="<?=($val['is_open_another']==1)?'_blank':'';?>"> -->
-                    <img src="<?=$banner_src.$val['pic_pc']?>">
+                    <img src="<?=$banner_src.$val['pic_pc']?>" style="width: 100%;">
                 <!-- </a> -->
             </div>
             <?php } ?>
         </div>
     </div>
     <?php } ?>
-</section>
-<div class="font-wrap ms-font-wrap">
-    <nav aria-label="breadcrumb">
-        <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="/">首頁</a></li>
-            <li class="breadcrumb-item"><a href="/website/product_list/">產品列表</a></li>
-            <!-- <li class="breadcrumb-item"><a href="#">鋁合金轉盤</a></li>
-                <li class="breadcrumb-item" aria-current="page">HF-23,HF-30</li> -->
+
+    <div class="container breadcrumbs-wrap p30 mt-5">
+        <ul class="breadcrumbs">
+            <li><a href="javascript:;" class="breadcrumbs-btn">首頁</a></li>
+            <li><a href="/website/product_list/" class="breadcrumb-item">產品列表</a></li>
             <?php if(isset($category_list['category1']) && $category_list['category1']!='') {?>
-            <li class="breadcrumb-item">
-                <a href="/website/product_list/<?=$category_list['category_path1'];?>">
+            <li>
+                <a href="/website/product_list/<?=$category_list['category_path1'];?>" class="breadcrumb-item">
                     <?=$category_list['category_name1'];?></a></li>
             <?php }?>
             <?php if(isset($category_list['category2']) && $category_list['category2']!='') {?>
-            <li class="breadcrumb-item">
-                <a href="/website/product_list/<?=$category_list['category_path2'];?>">
+            <li>
+                <a href="/website/product_list/<?=$category_list['category_path2'];?>" class="breadcrumb-item">
                     <?=$category_list['category_name2'];?></a></li>
             <?php }?>
             <?php if(isset($category_list['category3']) && $category_list['category3']!='') {?>
-            <li class="breadcrumb-item" aria-current="page">
-                <a href="/website/product_list/<?=$category_list['category_path3'];?>">
+            <li aria-current="page">
+                <a href="/website/product_list/<?=$category_list['category_path3'];?>" class="breadcrumb-item">
                     <?=$category_list['category_name3'];?></a></li>
             <?php }?>
-        </ol>
-    </nav>
-    <section id="ms-product">
-        <header class="section-header wow js-scroll-fade-right">
-            <h2 class="title"><img src="/assets/images/title-icon.jpg" class="title-icon">產品列表</h2>
-        </header>
-        <div class="flex">
-            <input type="checkbox" id="aside-nav" onchange="navShow(this)">
-            <label for="aside-nav" class="aside-nav-label">
-                <header class="aside-header">
-                    <h2 class="title-tw">產品列表</h2>
-                </header>
-                <span class="icon-arrow-right"></span>
-            </label>
-            <div class="left-wrap wow js-scroll-fade-right">
-                <div class="close-btn" onclick="closeSubMenu()">
-                    <a href="javascript:;"></a>
-                </div>
-                <div class="left-container">
-                    <ul class="aside-nav-list">
+        </ul>
+    </div>
+    <br>
+
+    <div class="container">
+<!--         <header class="wow js-scroll-fade-left">
+            <h2 class="text-wrap-title page_title">產品列表<span class="page_title_en">product</span></h2>
+        </header> -->
+        <div class="row no-gutters">
+            <section class="col-12 col-lg-3 pb-0" id="product_sort">
+                <nav class="navbar navbar-expand-lg navbar-light bg-white px-0">
+                    <!--                     <button class="navbar-toggler w-100" type="button" data-toggle="collapse" data-target="#navbarTogglerDemo01" aria-controls="navbarTogglerDemo01" aria-expanded="false" aria-label="Toggle navigation">
+                        產品搜尋及分類<i class="fa-solid fa-caret-down ml-3"></i>
+                    </button> -->
+
+                    <div class="collapse navbar-collapse" id="navbarTogglerDemo01"  style="padding-top: 30px;">    
                         <?php foreach($product_category[1] as $categoryData){ ?>
-                        <li class="left-nav-item <?= ($categoryData['id']==$category_list['category1'])? 'has-sub active':'' ;?>">
+                        <h3 class="left-nav-item <?= ($categoryData['id']==$category_list['category1'])? 'has-sub active':'' ;?> text-secondary border-bottom border-secondary font-weight-bold">
                             <a href="/website/product_list/<?= $categoryData['path_name'] ?>" class="item-link" onclick="closeSubMenu()">
                                 <?= $categoryData['category_name']; ?></a>
+                        </h3>
                             <?php if(isset($product_category[2]) AND $categoryData['id']==$category_list['category1']){ ?>
                             <ul class="sub-nav">
                                 <?php foreach($product_category[2] as $categoryData2){ ?>
@@ -126,167 +138,66 @@
                                 <?php } ?>
                             </ul>
                             <?php } ?>
-                        </li>
-                        <?php } ?>
-                    </ul>
-                </div>
-            </div>
-            <div class="right-wrap">
-                <div class="right-container">
-                    <div class="pro-list row ">
-                        <?php foreach($product_list as $key => $val){ ?>
-                        <div class="hot-item col-12 col-lg-4 wow js-scroll-fade">
-                            <a href="/website/product_detailed/<?= $val['path_name']?>" class="hot-pro shadow-sm">
-                                <div class="pro-img-box">
-                                    <img src="<?= $product_picture_src; ?><?= $product_list[$key]['pic']; ?>" alt="" class="img-cover img-min-h">
-                                </div>
-                                <div class="info">
-                                    <div class="title" style="border-bottom:0px">
-                                        <?=$val['product_name'];?>
-                                    </div>
-                                </div>
-                            </a>
-                        </div>
                         <?php } ?>
                     </div>
-                </div>
-            </div>
+
+                </nav>
+            </section>
+            <!-- ./產品搜尋及分類 -->
+            <section class="col-12 col-lg-9" id="product_content">
+                <br>
+                <section id="section-hot">
+                    <div class="container" style="margin:0;padding:0;width: 100%;">
+                        <header class="wow js-scroll-fade">
+                            <!-- <h2 class="title">熱門產品<span class="en-title">Popular Product</span></h2> -->
+                        </header>
+                        <div class="hot-list row no-gutters">
+                            <?php foreach($product_list as $key => $val){ ?>
+                            <div class="hot-item col-12 col-lg-4 wow js-scroll-fade">
+                                <a href="/website/product_detailed/<?= $val['path_name']?>" class="hot-pro shadow-sm">
+                                    <div class="pro-img-box">
+                                        <img src="<?= $product_picture_src; ?><?= $product_list[$key]['pic']; ?>" alt="" class="img-cover img-min-h">
+                                    </div>
+                                    <span class="tag">詳細商品</span>
+                                    <div class="info">
+                                        <div class="title" style="border-bottom:0px"> <?=$val['product_name'];?></div>
+                                        <!-- <div class="info-text info-type">
+                                            <?=$val['varchar1'];?>
+                                        </div>
+                                        <div class="info-text info-pro">
+                                            <?=$val['varchar2'];?>
+                                        </div> -->
+                                    </div>
+                                </a>
+                            </div>
+                            <?php } ?>
+                            <?php if(!isset($product_list[0])){ ?>
+                                <div class="hot-item col-12 col-lg-4 wow js-scroll-fade">
+                                    <a href="/website/product_detailed" class="hot-pro shadow-sm">
+                                        <div class="pro-img-box">
+                                            <img src="/assets/images/no_product.png" alt="" class="img-cover img-min-h">
+                                        </div>
+                                        <span class="tag">即將上架</span>
+                                        <div class="info">
+                                            <div class="title" style="border-bottom:0px"> 目前此分類尚無產品</div>
+                                            <div class="info-text info-type">
+                                            </div>
+                                            <div class="info-text info-pro">
+                                            </div>
+                                        </div>
+                                    </a>
+                                </div>
+                            <?php } ?>
+                        </div>
+                    </div>
+                </section>
         </div>
-    </section>
-</div>
+        </aside>
+        <!-- ./相關產品 -->
+        </section>
+        <!-- ./產品內容 -->
+    </div>
+    </div>
+</main>
 <?php $this->load->view($_footer);?>
 <?php $this->load->view($_footer_js);?>
-<!-- Bootstrap -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.12.9/umd/popper.min.js" integrity="sha384-ApNbgh9B+Y1QKtv3Rn7W3mgPxhU9K/ScQsAP7hUibX39j7fakFPskvXusvfa0b4Q" crossorigin="anonymous"></script>
-<script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/js/bootstrap.min.js" integrity="sha384-JZR6Spejh4U02d8jOt6vLEHfe/JQGiRRSQQxSfFWpi1MquVdAyjUar5+76PVCmYl" crossorigin="anonymous"></script>
-<!-- 滾動視差 -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/wow/1.1.2/wow.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/paroller.js/1.4.1/jquery.paroller.min.js"></script>
-<script type="text/javascript" src="/assets/js/custom/main.js"></script>
-<!-- 輪播 -->
-<link rel="stylesheet" href="https://unpkg.com/swiper/swiper-bundle.min.css" />
-<script src="https://unpkg.com/swiper/swiper-bundle.min.js"></script>
-<script src="/assets/js/main.js"></script>
-<script>
-$(function() {
-    $('.aside-nav-list > .left-nav-item').on('click', function(e) {
-        $('.has-sub .left-nav-item.active').removeClass('active');
-        $('.has-sub.active').removeClass('active');
-        $(this).addClass('active');
-        e.stopPropagation();
-    })
-    $('.has-sub .left-nav-item').on('click', function(e) {
-        $('.has-sub .left-nav-item.active').removeClass('active');
-        $(this).addClass('active');
-        e.stopPropagation();
-    })
-})
-var galleryThumbs = new Swiper(".gallery-thumbs", {
-    direction: 'vertical',
-    loop: false,
-    spaceBetween: 10,
-    slidesPerView: 3,
-    freeMode: true,
-    watchSlidesProgress: true,
-});
-
-var galleryMain = new Swiper(".gallery-main", {
-    watchOverflow: true,
-    watchSlidesVisibility: true,
-    watchSlidesProgress: true,
-    preventInteractionOnTransition: true,
-    navigation: {
-        nextEl: '.swiper-button-next',
-        prevEl: '.swiper-button-prev',
-    },
-    effect: 'fade',
-    fadeEffect: {
-        crossFade: true
-    },
-    thumbs: {
-        swiper: galleryThumbs
-    }
-});
-
-galleryMain.on('slideChangeTransitionStart', function() {
-    galleryThumbs.slideTo(galleryMain.activeIndex);
-});
-
-galleryThumbs.on('transitionStart', function() {
-    galleryMain.slideTo(galleryThumbs.activeIndex);
-});
-
-
-var hotSwiper = new Swiper('.hotSwiper', {
-    slidesPerView: 3,
-    spaceBetween: 0,
-    loop: true,
-    navigation: {
-        nextEl: ".hotSwiper .swiper-button-next",
-        prevEl: ".hotSwiper .swiper-button-prev",
-    },
-    pagination: {
-        el: ".hotSwiper .swiper-pagination",
-        clickable: true,
-    },
-    breakpoints: {
-        0: {
-            slidesPerView: 2,
-        },
-        440: {
-            slidesPerView: 2,
-        },
-        // when window width is >= 768
-        768: {
-            slidesPerView: 3,
-        },
-    },
-})
-
-
-
-function closeSubMenu() {
-    console.log('????')
-    $('#aside-nav').prop('checked', false);
-}
-
-function navShow(el) {
-    // if($(el).prop('checked')) {
-    //     $('.left-wrap').addClass('show');
-    // } else {
-    //     $('.left-wrap').removeClass('show');
-    // }
-}
-
-function changNum(type, num) {
-    var now = $('#amount').val() * 1;
-    var nowNum = 0;
-    if (type == 'less') {
-        nowNum = now - 1;
-        if (nowNum > num) {
-            $('#amount').val(nowNum);
-        } else {
-            swal({
-                title: "",
-                text: "數量不可以低於" + (num + 1),
-                type: "warning",
-                showCancelButton: false,
-                confirmButtonText: "確定",
-            }).then(function(result) {}).catch(swal.noop)
-        }
-    } else if (type == 'add') {
-        nowNum = now + 1;
-        if (num > nowNum) {
-            $('#amount').val(nowNum);
-        } else {
-            swal({
-                title: "",
-                text: "已超過可購數量",
-                type: "warning",
-                showCancelButton: false,
-                confirmButtonText: "確定",
-            }).then(function(result) {}).catch(swal.noop)
-        }
-    }
-}
-</script>

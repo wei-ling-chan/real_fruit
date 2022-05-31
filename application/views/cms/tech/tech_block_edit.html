@@ -146,7 +146,21 @@
 									</div>
 								</div>
 							</div>
-
+              <div class="form-group row">
+                  <label class="col-3">檔案上傳</label>
+                  <div class="col-9">
+                      <div class="clearfix pt-1">
+                          <input type="file" class="d-none" name="product_file" id="product_file" accept="*" value="">
+                          <button class="btn btn-primary btn-sm font-weight-bold" type="button" onclick="$('#product_file').click()"><strong>選擇檔案</strong></button>
+                          檔名 :
+                          <span id="product_file_name">
+                            <?php if(isset($form_list['file_name'])){?>
+                            <?=$form_list['file_name']?>
+                            <?php }?>                            
+                          </span>
+                      </div>
+                  </div>
+              </div>
               <!-- #form -->
               <div class="form-group row">
                 <label class="col-3">Meta title</label>
@@ -387,4 +401,10 @@
       icon_remove: null, //不出現叉叉
     });
   });
+  // 選檔預覽
+$('#product_file').change(function(e) {
+    var url = URL.createObjectURL(this.files[0]);
+    $('#product_file_preview').attr('src', url)
+    $('#product_file_name').text(this.files[0].name)
+});
 </script>

@@ -3,7 +3,7 @@ $(function(){
     /*-----------------------------------------------------------------
         滑動至指定區塊
     -----------------------------------------------------------------*/
-
+    
     $('.goTop').on('click', function () {
         var speed = 500;
         $("html, body").animate({ scrollTop: 0 }, speed, "swing");
@@ -38,15 +38,5 @@ $(function(){
     //     $('body').removeClass('hidden');
     //     $('.page-mask').remove();
     // }, 2000);
-
-    $('.nav-list a').on('click',function(){
-        $(this).toggleClass('active');
-        $(this).parent('.list-item').toggleClass('active');
-    });
-    $('.nav-list li').hover(function(){
-        $(this).addClass('hover')
-    },function(){
-        $(this).removeClass('hover')
-    })
 });
 

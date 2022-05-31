@@ -1,95 +1,103 @@
-
-@mixin pc-xxl { //  1366
+//  1920
+@mixin tv { 
+	@media (min-width: map-get($breakpoints, tv)) {
+		@content
+	}
+}
+//  1441
+@mixin mac-down { 
+	@media (max-width: map-get($breakpoints, mac-down)) {
+		@content
+	}
+}
+//  1366
+@mixin pc-xxl { 
 	@media (min-width: map-get($breakpoints, pc-xxl)) {
 		@content
 	}
 }
 
-
-@mixin pc-xl { //  1365.98
+//  1366
+@mixin pc-xl-up { 
+	@media (min-width: map-get($breakpoints, pc-xxl)) {
+		@content
+	}
+}
+//  1365.98
+@mixin pc-xl { 
 	@media (max-width: map-get($breakpoints, pc-xl)) {
 		@content
 	}
 }
 
-
-@mixin pc-lg { //  1199.98
+//  1199.98
+@mixin pc-lg { 
 	@media (max-width: map-get($breakpoints, pc-lg)) {
 		@content
 	}
 }
 
-@mixin pc-up { //  1024
-	@media (min-width: map-get($breakpoints, pc-up)) {
-		@content
-	}
-}
-
-@mixin pc { //  1024
+//  1024
+@mixin pc { 
 	@media (max-width: map-get($breakpoints, pc)) {
 		@content
 	}
 }
-
-@mixin pc-down { //  1023.98
+//  1023.98
+@mixin pc-down { 
 	@media (max-width: map-get($breakpoints, pc-down)) {
 		@content
 	}
 }
 
-
-@mixin tablet { //  768
+//  768
+@mixin tablet { 
+	@media (max-width: map-get($breakpoints, tablet)) {
+		@content
+	}
+}
+// 767.98
+@mixin tablet-down { 
 	@media (max-width: map-get($breakpoints, tablet)) {
 		@content
 	}
 }
 
-@mixin tablet-down { // 767.98
-
-	//  768
-	@media (max-width: map-get($breakpoints, tablet)) {
-		@content
-	}
-}
-
-
-@mixin mobile-xl { //  575.98
+//  575.98
+@mixin mobile-xl { 
 	@media (max-width: map-get($breakpoints, mobile-xl)) {
 		@content
 	}
 }
 
-
-@mixin mobile-lg { //  414
+//  414
+@mixin mobile-lg { 
 	@media (max-width: map-get($breakpoints, mobile-lg)) {
 		@content
 	}
 }
 
-
-@mixin mobile { //  375
+//  375
+@mixin mobile { 
 	@media (max-width: map-get($breakpoints, mobile)) {
 		@content
 	}
 }
 
-
-@mixin mobile-xs { //  320
+//  320
+@mixin mobile-xs { 
 	@media (max-width: map-get($breakpoints, mobile-xs)) {
 		@content
 	}
 }
-
+//  1320
 @mixin menu-up {
-
-	//  1320
 	@media (min-width: map-get($breakpoints, menu-up)) {
 		@content
 	}
 }
+//  1319.88
 @mixin menu-down {
-
-	//  1319.88
 	@media (max-width: map-get($breakpoints, menu-up) - 0.22) {
 		@content
 	}

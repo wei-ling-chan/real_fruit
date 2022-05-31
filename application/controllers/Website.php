@@ -55,7 +55,7 @@ class Website extends WEBSITE_Controller {
 
 	public function index()
 	{
-        // muki_printr($this->data['_logo']);
+        // muki_printr($this->data['tech']);
         // exit;
         //橫幅
         $banner = $this->website_model->get_banner_list('home');
@@ -81,6 +81,10 @@ class Website extends WEBSITE_Controller {
         $news_index = $this->website_model->get_news_index();
         $this->data['news_index'] = $news_index['result_data'];
 
+        //company
+        $company_index= $this->website_model->get_company_list_data(array('group_code'=>'INDEX'),"SINGLE");
+        $this->data['company_index']= $company_index['result_data'];
+
 
         $product_index =$this->website_product_model->get_product_data(array('hot'=>1));
         $product_hot =$this->website_product_model->get_product_hot();
@@ -92,7 +96,7 @@ class Website extends WEBSITE_Controller {
         
         $this->data['uri_second']="home";
 
-        // muki_printr($news_index);
+        // muki_printr($product_hot);
         // exit;
 
 
@@ -753,6 +757,10 @@ class Website extends WEBSITE_Controller {
 //搜尋產品
     public function product_list_search($search_text='', $page=1){
 
+        // 輸入資料做XSS處理
+        $not_xss_clean_data = array();
+        $post_data = muki_data_xssclean($this->input->post(), $not_xss_clean_data);
+
         $banner = $this->website_model->get_banner_list('product');
         $this->data['banner'] = $banner;
          //定義所選分類id
@@ -814,7 +822,16 @@ class Website extends WEBSITE_Controller {
                 $sql.=" AND (pl.product_name LIKE '%" . $this->db->escape_like_str($search_text)."%' ESCAPE '!'"; 
                 $sql.="OR pl.product_model LIKE '%" . $this->db->escape_like_str($search_text)."%' ESCAPE '!')";
             }
+            if(isset($post_data['keyword']) AND $post_data['keyword']!=''){
 
+                // 使用escape_like_str()防止 SQL Injection
+                $sql.=" AND (pl.product_name LIKE '%" . $this->db->escape_like_str($post_data['keyword'])."%' ESCAPE '!'"; 
+                $sql.="OR pl.product_model LIKE '%" . $this->db->escape_like_str($post_data['keyword'])."%' ESCAPE '!')";
+            }
+
+            if(isset($post_data['category_id']) AND $post_data['category_id']!=0){
+                $sql.=" AND (pm.category_id = {$post_data['category_id']} )";                 
+            }
 
             $sql.="ORDER BY pm.sort_id";
 
@@ -838,15 +855,14 @@ class Website extends WEBSITE_Controller {
 
             $category_have_product= $this->common->get_data_distinct('category_id','product_category_map');
             // 移除沒有產品的分類
-            if($result!='' AND $category_have_product!=''){
-                foreach($result as $key => $value){
+            if($product_category!='' AND $category_have_product!=''){
+                foreach($product_category[1] as $key => $value){
                     if(!in_array($value['id'], $category_have_product)){
-                        unset($result[$key]);
+                        unset($product_category[1][$key]);
                     }
                 }
             }
             $this->data['product_category'] = $product_category;
-
 
      $this->load->view('/website/product_list.html',$this->data);
     }
@@ -985,17 +1001,34 @@ class Website extends WEBSITE_Controller {
 //產品明細頁-----------------------------------------------------------------------------------------------------------
 
     public function product_detailed($path_name)
-    {
+    {        
         $product_id= $this->common->get_data_f1('id','product_list','path_name= ?',rawurldecode($path_name));
 
+        /**
+         * 定義頁面參數
+         *
+         * own_pages_url : 定義自身頁面
+         * search_url : 定義搜尋頁面連結
+         * seo_pages_url : 定義SEO頁面群組連結                  
+         **/
+        $this->data['own_pages_url'] = "/{$this->data['uri_first']}/{$this->data['uri_second']}/$product_id";
+        $this->data['search_url'] = "/{$this->data['uri_first']}/product_list_search";
+        $seo_pages_url = "{$this->data['uri_first']}/{$this->data['uri_second']}/";
+
+
+
+        // 取產品Banner資訊
         $banner = $this->website_model->get_banner_list('product');
+        $banner['pic_b1_src'] = $banner['banner'][0]['pic_pc']!=''? '/assets/uploads/1920x750/'.$banner['banner'][0]['pic_pc'] :'';
+        $banner['pic_b2_src'] = $banner['banner'][0]['pic_pc2']!=''? '/assets/uploads/1920x750/'.$banner['banner'][0]['pic_pc2'] :'';
+
         $this->data['banner'] = $banner;
         $search_data = array(
             'product_id' => $product_id,
         );
         $res = $this->website_product_model->get_product_data($search_data, 'SINGLE');
         // muki_printr('維修中');
-        // muki_printr($res);exit;
+        // muki_printr($banner);exit;
         $product_detailed=$res['result_data'];
 
         //整理JSON格式欄位資料
@@ -1059,15 +1092,24 @@ class Website extends WEBSITE_Controller {
         $product_related =$this->website_product_model->get_product_data(array('product_category_id'=>$product_category_id));
         $this->data['product_related'] = $product_related['result_data'];
 
-
-
-
+        //取有產品的所有分類
+        $category_all =$this->db->select('pc.category_name, pc.id as category_id')
+            ->from('product_category_map as pcm')
+            ->join('product_category as pc', 'pcm.category_id= pc.id')
+            ->where('pc.status',1)
+            ->order_by('pc.id','ASC')
+            ->order_by('pc.level','ASC')
+            ->distinct()
+            ->get()->result_array();
+        $this->data['category_all'] = $category_all;
+        // muki_printr($this->data['category_all']);exit;
 
         $max_level= $this->common->get_data_f1('max(level)', 'product_category');
         $level= $this->common->get_data_f1('level', 'product_category',"id={$product_category_id}");
         //取側標分類
         $res= $this->website_product_model->get_product_category_map($product_category_id);
         $this->data['category_list']=$res['category_list'];
+
         $category_have_product= $this->common->get_data_distinct('category_id','product_category_map');
         for($i=0; $i<=$level; $i++){
             $next_level= $i+1;
@@ -1127,7 +1169,7 @@ class Website extends WEBSITE_Controller {
         $product_files_type = $this->data['_phrase']['product_files_type'];
         $this->data['product_files_type'] = $product_files_type;
 
-        // muki_printr($res);exit;
+        // muki_printr($product_detailed['product_files']);exit;
 
 
         // $product_belong_category_analysis = explode('###interval###', $product_detailed['product_category_map_group']);
@@ -1498,6 +1540,8 @@ class Website extends WEBSITE_Controller {
             }
         }
         // muki_printr($this->data['company_list']);exit;
+        $this->data['history'] = $this->website_model-> get_company_list_history();
+        $this->data['history_count'] = count($this->data['history']);
 
         $this->load->view('website/about.html',$this->data);
     }

@@ -1937,6 +1937,11 @@ class Cms_product extends CMS_Controller
                     if(isset($filed_data['id'])) {
                         unset($filed_data['id']);
                     }
+                    // 如果存在path_name欄位，自動以目前最大的product_id+1生成
+                    if(isset($filed_data['path_name'])) {
+                        $max_product = $this->common->get_data_f1('max(id)', 'product_list', ' `status` > -2 ');
+                        $filed_data['path_name'] = $max_product+1;
+                    }
 
                     // 如果處理的為履歷主表且存在是否公開欄位，將其改為0
                     if(isset($filed_data['status']) AND $table_name == 'product_list') {
@@ -1998,7 +2003,11 @@ class Cms_product extends CMS_Controller
                         if(isset($filed_value['id'])) {
                             unset($filed_value['id']);
                         }
-
+                        // 如果存在path_name欄位，自動以目前最大的product_id+1生成
+                        if(isset($filed_data['path_name'])) {
+                            $max_product = $this->common->get_data_f1('max(id)', 'product_list', ' `status` > -2 ');
+                            $filed_data['path_name'] = $max_product+1;
+                        }
                         // 存在產品ID，就將新的產品ID帶過去
                         if(isset($filed_value['product_id'])) {
                             $filed_value['product_id'] = $new_product_id;

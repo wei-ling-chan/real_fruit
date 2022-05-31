@@ -128,6 +128,15 @@
 													<a href="<?= $value['del_url']; ?>" class="btn btn-danger no-radius" onClick="confirm_custom('確定要刪除資料嗎？會連同分類下的資料一起刪除!',this);">
 														<i class="ace-icon fa fa-trash-o bigger-100"></i>刪除
 													</a>
+
+													<?php if( $value['group_code']=='LOCATION'){
+														echo"<a href='/cms_company/company_location/' class='btn btn-warning no-radius'>據點列表</a>";
+													}?>
+
+													<?php if( $value['group_code']=='HISTORY'){
+														echo"<a href='/cms_company/company_history/' class='btn btn-warning no-radius'>歷史沿革列表</a>";
+													}?>
+
 												</div>
 											</td>
 										</tr>

@@ -11,16 +11,18 @@
 	Theme Color 主/輔 顏色
 -----------------------------------------------------------*/
 // 主色
-$color-primary: #1a5999;
-$color-primary-light: #036bdf;
+$color-primary: #f8b856;
+$color-primary-dark: #29232A;
 
 // 輔色 1
-$color-sec: #373737;
-$color-sec-dark: $color-sec;
+$color-sec: #3c2867;
+$color-sec-dark: #65588f;
+$color-sec-dark2: #c4bfd4;
 
 // 輔色 2
-$color-trd: #707070;
-$color-trd-dark: #3D3B39;
+$color-trd: #000000;
+$color-trd-dark: #231F20;
+$color-trd-dark2: #323232;
 
 // 黑
 $color-black: #000;
@@ -31,11 +33,15 @@ $color-gray-dark2:#0A1722;
 $color-gray:#606060;
 $color-gray-light:#eaeaea;
 $color-gray-light2:#f1f1f1;
-
+$boxshadow: -5px 5px 10px rgba(0,0,0,.25);
+$skewDeg: -36deg;
+$skewNum: 36;
+$skew2Deg: -24deg;
+$skew2Num: 24;
 /*----------------------------------------------------------
 	文字顏色
 -----------------------------------------------------------*/
-$color-font: #515151;
+$color-font: $color-trd-dark2;
 
 /*----------------------------------------------------------
 	錯誤顏色
@@ -194,7 +200,7 @@ $box-shadow-hover: rgba(0,0,0,.4);
 /***********************************************************
 	Font 文字
 ***********************************************************/
-$ff-note: "arial", "微軟正黑體", "Microsoft JhengHei" , sans-serif, "黑體", "蘋果儷中黑";
+$ff-note: "arial", "微軟正黑體", "Microsoft JhengHei", "黑體", "蘋果儷中黑" , sans-serif;
 
 
 /*----------------------------------------------------------
@@ -249,10 +255,11 @@ $color-footer-bg:#000; // 背景
 	Breakpoints
 ***********************************************************/
 $breakpoints: (
+	"tv"			: 1921px,
+	"mac-down"		: 1441px,
 	"pc-xxl"		: 1370px,
 	"pc-xl"			: 1369.98px,
 	"pc-lg"			: 1199.98px,
-	"pc-up"			: 1025px,
 	"pc"			: 1024px,
 	"pc-down"		: 1023.98px,
 	"tablet"		: 768px,

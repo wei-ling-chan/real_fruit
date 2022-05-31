@@ -351,6 +351,37 @@ class Website_model extends CI_Model {
 
         return $res;
     }
+    public function get_company_list_history()
+    {
+        $sql = "SELECT * FROM company_list_history WHERE status = 1 ";
+
+        $filter_data = array();
+
+        $sql .= "ORDER BY sort_id ASC";
+
+        $res = $this->common->get_data($sql);
+
+        return $res['result_data'];
+    }
+
+    public function get_company_list_location()
+    {
+        $sql = "SELECT * FROM company_list_location WHERE status = 1 ";
+
+        $filter_data = array();
+
+        $sql .= "ORDER BY sort_id ASC";
+
+        $res = $this->common->get_data($sql);
+
+        $final=array();
+
+        foreach ($res['result_data'] as $key =>$val){
+            $final[$val['type']][$val['id']]=$val;
+        }
+
+        return $final;
+    }
 
     public function get_tech_default_page($type = 'SINGLE')
     {

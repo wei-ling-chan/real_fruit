@@ -49,6 +49,16 @@
 									</div>
 								</div>
 							</div>
+							<!-- #form -->
+							<div class="form-group row">
+								<label class="col-3 required">圖片2</label>
+								<div class="col-9">
+									<div class="clearfix">
+										<input type="file" name="pic_pc2" id="pic_pc2" img="<?= $form_list['pic_pc2_src']; ?>" accept="image/jpg,image/jpeg,image/png" >
+										<label style="color:blue;">建議尺寸：<?php echo $pic_size; ?></label>
+									</div>
+								</div>
+							</div>							
 							<?php if ($pic_size_mobile != ''): ?>
 							<!-- #form -->
 							<!-- <div class="form-group row">
@@ -198,6 +208,20 @@
 	                allowMime: ['image/jpg', 'image/jpeg', 'image/png'], 	//html5 browsers only
 	                maxSize: 102400000,										//檔案限制大小
 	                defaultImg:$('#pic_pc').attr("img"),					//預設圖片
+					thumbnail: 'fit',										//縮圖尺寸
+					icon_remove:null										//不出現叉叉
+				});
+				$('#pic_pc2').ace_file_input({
+					style: 'well',
+					btn_choose:'上傳圖片，建議尺寸<?php echo $pic_size; ?>',
+					btn_change: null,
+					no_icon:'ace-icon fa fa-picture-o',
+					no_file:'',
+					droppable: false,										//拖拉功能
+					allowExt:  ['jpg', 'jpeg', 'png'],						//允許檔案
+	                allowMime: ['image/jpg', 'image/jpeg', 'image/png'], 	//html5 browsers only
+	                maxSize: 102400000,										//檔案限制大小
+	                defaultImg:$('#pic_pc2').attr("img"),					//預設圖片
 					thumbnail: 'fit',										//縮圖尺寸
 					icon_remove:null										//不出現叉叉
 				});

@@ -687,8 +687,6 @@ class Cms_tech extends CMS_Controller
 
         $result_data = muki_files_upload($files_elem_name,$files_tmp_name,$upload_config);
 
-
-
         if($result_data != '') {
             $pic_pc = $result_data['file_name'];
         }
@@ -713,9 +711,42 @@ class Cms_tech extends CMS_Controller
             muki_ImageResize("{$ori_path}/{$result_data['file_name']}", "{$save_path}/{$result_data['file_name']}", $pic_data['width'], $pic_data['height'], 80);
         }
 
+        $product_file_dir = "{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['files']}";
+        // 記錄上傳資料
+        $files_elem_name = "product_file";                          // 上傳元素名稱
+        $files_tmp_name = isset($_FILES['product_file']["tmp_name"])? $_FILES['product_file']["tmp_name"]: '';      // 上傳檔案暫存檔名   
+
+        if (!empty($files_tmp_name))
+        {
+            /** 定義上傳設定
+             * upload_path: 上傳路徑
+             * file_name: 定義檔案名稱
+             * allowed_types: 允許上傳檔類型
+             * max_size: 檔案大小限制
+             *
+            **/
+            $upload_config = array(
+                'upload_path' => ".{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['files']}",
+                'file_name' => "pf_catalog_".date('YmdHis'.rand(1,999999)),
+                'allowed_types' => '*',
+                'max_size' => '102400000'
+            );
+
+            // 處理檔案上傳
+            $result_data = muki_files_upload($files_elem_name,$files_tmp_name,$upload_config,$product_file_dir,'1');  
+
+            // 處理存檔資訊
+            $save_path = "{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['files']}";
+            $files_name = $_FILES['product_file']["name"];
+
+            $product_files= $result_data['file_name'];
+        }
+
         // 整理輸入資料
         $append_data = array(
             'pic_pc' => isset($pic_pc)? $pic_pc: "",
+            'file_name' => isset($files_name)? $files_name:'',
+            'file_url' => isset($product_files)? $save_path.'/'.$product_files:'',
             'list_show' => 1,
             'sort_id' => $sort_id,
             'status' => isset($post_data['status']) ? $post_data['status'] : 0,
@@ -866,6 +897,45 @@ class Cms_tech extends CMS_Controller
             // 做縮圖
             muki_ImageResize("{$ori_path}/{$result_data['file_name']}", "{$save_path}/{$result_data['file_name']}", $pic_data['width'], $pic_data['height'], 80);
         }
+
+
+        $product_file_dir = "{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['files']}";
+        // 記錄上傳資料
+        $files_elem_name = "product_file";                          // 上傳元素名稱
+        $files_tmp_name = isset($_FILES['product_file']["tmp_name"])? $_FILES['product_file']["tmp_name"]: '';      // 上傳檔案暫存檔名   
+
+        if (!empty($files_tmp_name))
+        {
+            /** 定義上傳設定
+             * upload_path: 上傳路徑
+             * file_name: 定義檔案名稱
+             * allowed_types: 允許上傳檔類型
+             * max_size: 檔案大小限制
+             *
+            **/
+            $upload_config = array(
+                'upload_path' => ".{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['files']}",
+                'file_name' => "pf_catalog_".date('YmdHis'.rand(1,999999)),
+                'allowed_types' => '*',
+                'max_size' => '102400000'
+            );
+
+            // 處理檔案上傳
+            $result_data = muki_files_upload($files_elem_name,$files_tmp_name,$upload_config,$product_file_dir,'1');  
+
+            // 處理存檔資訊
+            $save_path = "{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['files']}";
+            $files_name = $_FILES['product_file']["name"];
+
+            $product_files= $result_data['file_name'];
+
+            if(isset($product_files)){
+                $input_data['file_name']= $files_name;
+                $input_data['file_url']= $save_path.'/'.$product_files;
+            }
+        }
+
+
 
         // 修改資料
         $data = array(
