@@ -23,7 +23,9 @@ class Website extends WEBSITE_Controller {
         $this->load->model('website_model');
         $this->load->model('website_product_model');
         $this->load->library('auto_message/email_message', array('display_show' => False));
-         $this->data['banner_src'] = "{$this->data['_upload_path']}/{$this->data['_pic_size_list']['index_banner_pc']}/";
+        $this->data['banner_src'] = "{$this->data['_upload_path']}/{$this->data['_pic_size_list']['index_banner_pc']}/";
+        $default_banner = $this->website_model->get_banner_list('default');
+        $this->data['default_banner'] = isset($default_banner['banner'])?$default_banner:'';
 
         // 取得SEO
         $sql = "SELECT content FROM system_conf
@@ -59,7 +61,7 @@ class Website extends WEBSITE_Controller {
         // exit;
         //橫幅
         $banner = $this->website_model->get_banner_list('home');
-        $this->data['banner'] = $banner;
+        $this->data['banner'] = isset($banner['banner'])?$banner:'';
 
         $this->data['block_list']=$this->website_model->get_home_block_list();
 
@@ -309,11 +311,14 @@ class Website extends WEBSITE_Controller {
         }
         //橫幅
         $banner = $this->website_model->get_banner_list('inquire');
-        $this->data['banner'] = isset($banner['banner'])?$banner['banner']:'';
+        $this->data['banner'] = isset($banner['banner'])?$banner:'';
         //定義banner圖片路徑
         $this->data['banner_src'] = "{$this->data['_upload_path']}/{$this->data['_pic_size_list']['index_banner_pc']}/";
         //reCAPTCHA驗證
         $this->data['captcha_v3_code'] = $this->data['_phrase']['captcha_v3_code']['front_end'];
+
+// muki_printr($this->data['product_list']);
+// muki_printr($_SESSION['buy_array']);exit;
 
         $this->load->view('website/cart_list.html',$this->data);
     }
@@ -417,11 +422,11 @@ class Website extends WEBSITE_Controller {
 
         //判斷是否重複提交
 
-        // if (isset($_COOKIE['formFlag'])) {
-        //     muki_printr('請勿重複操作');
-        //     // Redirect  page after 3 sec
-        //     echo "<script type='text/javascript'>setTimeout(function(){ window.location='/website/cart_list'; },3000);</script>";
-        // }else{
+        if (isset($_COOKIE['formFlag'])) {
+            muki_printr('請勿重複操作');
+            // Redirect  page after 3 sec
+            echo "<script type='text/javascript'>setTimeout(function(){ window.location='/website/cart_list'; },3000);</script>";
+        }else{
 
 
             muki_printr('設定時間內沒有送交過');
@@ -440,6 +445,7 @@ class Website extends WEBSITE_Controller {
             //取得 google 回傳值
             $request=file_get_contents($url.'?secret='.$secret.'&response='.$response);
             $result_data=json_decode($request,true);
+
             muki_printr($result_data);
 
             //google recaptcha result_data格式如下：
@@ -452,7 +458,6 @@ class Website extends WEBSITE_Controller {
             // )
 
             if($result_data['success']){
-
                 $this->cart_check_send_mail();
             }else{
                 muki_printr('驗證異常');
@@ -460,13 +465,14 @@ class Website extends WEBSITE_Controller {
             echo "<script type='text/javascript'>setTimeout(function(){ window.location='/website/cart_list'; },3000);</script>";
             }
 
-        // }
+        }
 
         exit;
 
     }
     public function cart_check_send_mail()
     {
+
 
         $this->load->library('auto_message/email_message', array('display_show' => False));
         // 輸入資料做XSS處理
@@ -507,7 +513,53 @@ class Website extends WEBSITE_Controller {
              // muki_printr($filed_data);exit;
             $res = $this->website_member_model->insert_member_data($filed_data);
         }
-        
+
+
+
+        // muki_printr($post_data);        
+        // 整理詢價商品列表
+        foreach($post_data['product_id'] as $key => $product_id){
+            $product_inquiry_list[$product_id]= array(
+                'product_name' => $post_data['product_name'][$key],
+                'product_price' => $post_data['product_price'][$key], //產品原定價
+                'product_amount' => $post_data['product_amount'][$key],
+                'default_pic_src' =>  $post_data['default_pic_src'][$key]             
+            );
+        }
+
+        foreach($product_inquiry_list as $product_id => $product_data){
+
+            $product_auto_quote['table_topic']= "報價清單";
+
+            $amount = $product_data['product_amount'];
+            $res= $this->db->select('*')->from('product_auto_quote')->where('product_id', $product_id)->where('status', 1)->get()->result_array();            
+            
+            $product_auto_quote['table_content'][$product_id]= array(
+                'product_name' => $product_data['product_name'],
+                'default_pic_src' => $product_data['default_pic_src'],
+                'product_amount' => $product_data['product_amount'],
+                'inquiry_reply' => "業務人員將與您接洽，感謝您的詢問。"
+            );
+
+            if(isset($res[0])){
+                $res= $res[0];
+                $content= json_decode($res['content'],TRUE);
+                //整理報價區間(小到大)
+                ksort($content);
+                $quote_list= $content;
+
+                // 詢價數量有在報價區間才取出報價單價
+                foreach($quote_list as $key => $val){
+                    if($amount>$val['min'] AND $amount<= $val['max']){
+                        // 提供商品報價
+                        $product_auto_quote['table_content'][$product_id]['inquiry_reply']= "您詢問的商品報價單價為".$val['price']."元，感謝您的詢問。";
+                    } 
+                }
+            }        
+        }
+
+        // muki_printr($product_auto_quote);
+
         //寫入洽詢主表
         $filed_data = array(
             'inquiry_item' => '',
@@ -550,7 +602,8 @@ class Website extends WEBSITE_Controller {
             'phone'=>$post_data['tel'],
             'create_time'=>date("Y-m-d H:i:s"),
             'subject'=>$post_data['subject'],
-            'product_list'=>$product_list
+            'product_list'=>$product_list,
+            'product_auto_quote'=>isset($product_auto_quote)? $product_auto_quote: ''
         );
         // muki_printr(base_url());exit;
 
@@ -561,7 +614,7 @@ class Website extends WEBSITE_Controller {
         if(in_array(base_url(),$local_url)){
             // 測試環境不發信
         } else{
-            $this->email_message->inquiry_notice($send_data, $post_data['content']);            
+            $this->email_message->inquiry_notice($send_data, $post_data['content']);   
         }
 
          unset($_SESSION['buy_array']);
@@ -762,7 +815,7 @@ class Website extends WEBSITE_Controller {
         $post_data = muki_data_xssclean($this->input->post(), $not_xss_clean_data);
 
         $banner = $this->website_model->get_banner_list('product');
-        $this->data['banner'] = $banner;
+        $this->data['banner'] = isset($banner['banner'])?$banner:'';
          //定義所選分類id
         $this->data['category_id'] = '';
          /**
@@ -871,7 +924,7 @@ class Website extends WEBSITE_Controller {
 
     public function product_list($path_name='', $page=1){
         $banner = $this->website_model->get_banner_list('product');
-        $this->data['banner'] = $banner;
+        $this->data['banner'] = isset($banner['banner'])?$banner:'';
         
         $res= $this->common->get_data_f1('id', 'product_category',"path_name='{$path_name}'");
         $category_id= $res!=''? $res: 0;
@@ -1019,10 +1072,8 @@ class Website extends WEBSITE_Controller {
 
         // 取產品Banner資訊
         $banner = $this->website_model->get_banner_list('product');
-        $banner['pic_b1_src'] = $banner['banner'][0]['pic_pc']!=''? '/assets/uploads/1920x750/'.$banner['banner'][0]['pic_pc'] :'';
-        $banner['pic_b2_src'] = $banner['banner'][0]['pic_pc2']!=''? '/assets/uploads/1920x750/'.$banner['banner'][0]['pic_pc2'] :'';
 
-        $this->data['banner'] = $banner;
+        $this->data['banner'] = isset($banner['banner'])? $banner: '';
         $search_data = array(
             'product_id' => $product_id,
         );
@@ -1259,9 +1310,9 @@ class Website extends WEBSITE_Controller {
     {
         $category_id= $this->common->get_data_f1('id','news_category','path_name= ?',rawurldecode($path_name));
 
-
         $banner = $this->website_model->get_banner_list('news');
-        $this->data['banner'] = $banner;
+
+        $this->data['banner'] = isset($banner['banner'])?$banner:'';
         //定義所選分類id
         $this->data['category_id'] = $category_id;
         //取得分類
@@ -1314,7 +1365,7 @@ class Website extends WEBSITE_Controller {
         $news_id= $this->common->get_data_f1('id','news','path_name= ?',rawurldecode($path_name));
 
         $banner = $this->website_model->get_banner_list('news');
-        $this->data['banner'] = $banner;
+        $this->data['banner'] = isset($banner['banner'])?$banner:'';
         $search_data = array(
             'id' => $news_id
         );
@@ -1520,7 +1571,8 @@ class Website extends WEBSITE_Controller {
     public function about($company_id = 1)
     {
         $banner = $this->website_model->get_banner_list('about');
-        $this->data['banner'] = isset($banner['banner'])?$banner['banner']:'';
+        $this->data['banner'] = isset($banner['banner'])?$banner:'';
+
         // 定義圖片目錄
         $this->data['pic_pc_src'] = 
             "{$this->data['_upload_path']}/{$this->data['_pic_size_list']['banner_pc']}";
@@ -1549,7 +1601,7 @@ class Website extends WEBSITE_Controller {
     public function tech($tech_id = 0)
     {
         $banner = $this->website_model->get_banner_list('tech');
-        $this->data['banner'] = $banner;
+        $this->data['banner'] = isset($banner['banner'])?$banner:'';
 
         //未選定則導流至最小排序,若無tech則導回首頁
         if($tech_id==0){
@@ -1605,7 +1657,7 @@ class Website extends WEBSITE_Controller {
     // public function search_result()
     // {
     //     $banner = $this->website_model->get_banner_list('product');
-    //     $this->data['banner'] = $banner;
+    //     $this->data['banner'] = isset($banner['banner'])?$banner:'';
     //     $this->load->view('website/search_result.html',$this->data);
     // }
 

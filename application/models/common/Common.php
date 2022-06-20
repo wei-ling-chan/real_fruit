@@ -84,6 +84,10 @@ class Common extends CI_Model {
 
         $res = $this->get_data($sql, $filed_data, $type);
 
+        if($res['num_rows']==0){
+            muki_printr("Could't find {$name} from sending_list, please check sending_list table.");exit;
+        }
+
         // 根據取得資料的類型來整理資料
         if($type == 'MULTIPLE') {
             if ($res['num_rows'] > 0) {

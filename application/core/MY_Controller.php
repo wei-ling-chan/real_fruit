@@ -201,6 +201,9 @@ class WEBSITE_Controller extends MY_Controller {
             $this->data['theme']= $result_data;
         }
         
+        //取得上/下方選單導覽列
+        $this->data['navbar_list'] = $this->website_model->get_navbar_list();
+
 
         //取得關鍵字
         $search = array();
@@ -211,7 +214,7 @@ class WEBSITE_Controller extends MY_Controller {
         $this->data['company'] = $this->website_model->get_company_list_data($search);
         $this->data['tech'] = $this->website_model->get_tech_list_data($search);
 
-// muki_printr($this->data['company']);exit;
+// muki_printr($this->data['navbar_list']);exit;
         //取得所有工業與品質資料
         $search = array();
         $this->data['quality'] = $this->website_model->get_quality_list_data($search);

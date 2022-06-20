@@ -94,11 +94,40 @@
             </tr>
 <?php foreach($table_content as $value) : ?>
             <tr>
-                <td>主旨：<?= $value['topic'] != ''?$value['topic'].'：':''; ?><br><span>內容：<?= $value['content']; ?></span></td>
+                <td>主旨：<?= $value['topic'] != ''?$value['topic']:''; ?><br><span>內容：<?= $value['content']; ?></span></td>
             </tr>
 <?php endforeach; ?>
         </table>
 <?php endif; ?>
+
+<?php if(isset($product_auto_quote) AND isset($product_auto_quote)) : ?>
+
+        <br>
+        <br>
+        <table class="table_sty_g">
+            <tr>
+                <th colspan="4"><?= $product_auto_quote['table_topic']; ?></th>
+            </tr>
+            <tr>
+                <th>產品名稱</th>
+                <th>產品圖片</th>
+                <th>詢價數量</th>
+                <th>回覆</th>
+
+            </tr>
+            <?php foreach($product_auto_quote['table_content'] as $product_id => $value) : ?>
+            <tr>
+                <td style="width: 25%; text-align: center; "><span><?= $value['product_name']?></span></td>
+                <td style="width: 20%; text-align: center; "><img src="<?= $value['default_pic_src']?>" style="height: 80px;"></td>
+                <td style="width: 10%; text-align: center; "><span><?= $value['product_amount']?></span></td>
+                <td style="width: 45%; text-align: center; "><span><?= $value['inquiry_reply']?></span></td>
+            </tr>
+            <?php endforeach; ?>
+        </table>
+
+<?php endif; ?>
+
+
         <br>
         <p class=""><?= $blessings; ?></p>
         <br>

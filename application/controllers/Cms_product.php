@@ -646,35 +646,68 @@ class Cms_product extends CMS_Controller
 	}
 
     /*
-     * @param   string  $type               匯出類型(all:所有資料、schema:只匯出資料表欄位資訊的空表單)
+     * @param   string  $type               匯出類型(list_all:列表所有資料、list_schema:只匯出列表欄位資訊的空表單)
     */
-    public function product_export($type="all")
+    public function product_export($type="list_all")
     {
         $this->load->model('common/cms_common');
 
-        $table= array('product_category','product_picture','product_files','product_list'); //,'product_video'
-        $table_cond= array(
-            'product_category' => 'selected',
-            'product_list' => 'escape',
-            'product_picture' => 'selected',
-            'product_files' => 'selected'
-        ); //            'product_video' => 'selected',
+        if($type=="list_all" OR $type=="list_schema"){
+            $table= array('product_category','product_picture','product_files','product_list'); //,'product_video'
+            $table_cond= array(
+                'product_category' => 'selected',
+                'product_list' => 'escape',
+                'product_picture' => 'selected',
+                'product_files' => 'selected'
+            ); //            'product_video' => 'selected',
 
+            $cond_col= array(
+                'product_category' => array('category_name'),
+                'product_list' => array('modifier','create_time','modify_time','finish_step','is_finish','create_time'),
+                'product_picture' => array('pic'),
+                'product_files' => array('files')
+            ); //            'product_video' => array('video'),
 
-        $cond_col= array(
-            'product_category' => array('category_name'),
-            'product_list' => array('modifier','create_time','modify_time','finish_step','is_finish','create_time'),
-            'product_picture' => array('pic'),
-            'product_files' => array('files')
-        ); //            'product_video' => array('video'),
+            $multi_col= array(
+                'product_category' => array('category_name' => 4),
+                'product_list' => array('inner_pic' => 5, 'spec' => 10, 'digital_spec' => 10, 'binary_switch' => 5)
+            );
 
-        $multi_col= array(
-            'product_category' => array('category_name' => 4),
-            'product_list' => array('inner_pic' => 5, 'spec' => 10, 'digital_spec' => 10, 'binary_switch' => 5)
-        );
+            // 取得各資料表欄位
+            $fields= $this->cms_common->get_DB_field($table,$table_cond, $cond_col,$multi_col);
 
-        // 取得各資料表欄位
-        $fields= $this->cms_common->get_DB_field($table,$table_cond, $cond_col,$multi_col);
+        } elseif($type=="quote_all" OR $type=="quote_schema"){
+            $table= array('product_list','product_auto_quote'); 
+
+            $table_cond= array(
+                'product_list' => 'selected',
+                'product_auto_quote' => 'escape'
+            ); 
+
+            $cond_col= array(
+                'product_list' => array('product_name'),
+                'product_auto_quote' => array()
+            ); 
+            $multi_col= array(
+                'product_auto_quote' => array('content' => 3)
+            );
+
+            // 取得各資料表欄位
+            $fields= $this->cms_common->get_DB_field($table, $table_cond, $cond_col,$multi_col);
+            // 修改報價內容的欄位名稱
+            foreach($fields as $key=> $field_data){
+                if($field_data['name']=='content|1'){
+                    $fields[$key]['comment']= "最低報價區間(>min)";
+                }elseif($field_data['name']=='content|2'){
+                    $fields[$key]['comment']= "最高報價區間(<=max)";
+                }elseif($field_data['name']=='content|3'){
+                    $fields[$key]['comment']= "區間單價";
+                }
+            }
+
+        }
+ 
+
 
         // ====================== 匯出資料 =====================================================
         $column_letter= array('A','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P','Q','R','S','T','U','V','W','X','Y','Z',
@@ -699,7 +732,7 @@ class Cms_product extends CMS_Controller
         $this->excel->setActiveSheetIndex(0);
         $this->excel->getActiveSheet()->setTitle('Upload_Sheet');
 
-        if($type=="all")
+        if($type=="list_all")
         {
             //取得產品分類
             $sql= "SELECT pl.id as product_id ";
@@ -777,13 +810,77 @@ class Cms_product extends CMS_Controller
             } else{
                 $export_data= array();
             }
-        } elseif($type=="schema"){
-            $export_data= array();
-        } else{
-            //保留區塊, 還沒設計
+        } elseif($type=="quote_all"){ 
+
+            $sql= "Select pl.product_name, paq.* from product_auto_quote AS paq LEFT JOIN product_list AS pl ON pl.id= paq.product_id";
+            $res= $this->common->get_data($sql,[],"MULTIPLE");
+            $res= $res['result_data'];
+
+
+            if(isset($res[0])){
+                foreach($res as $key => $product){
+
+                    // 處理json格式的content
+                    $content_arr= json_decode($product['content'], TRUE);  
+                    if(!empty($content_arr)){
+                        // 計算該產品的報價區間筆數
+                        $cnt= count($content_arr);
+
+                        $key_arr= array_keys($content_arr);
+                        for($i=1; $i<=$cnt; $i++){
+                            $key_now= $product['product_id']."|".$key_arr[$i-1];
+                            // 放入原始資料
+                            $product_quote_data[$key_now]= $product;
+                            // 替代為報價區間
+                            // 分別存入報價區間的max/min/price
+                            $product_quote_data[$key_now]['content|1']= $content_arr[$key_arr[$i-1]]['min'];
+                            $product_quote_data[$key_now]['content|2']= $content_arr[$key_arr[$i-1]]['max'];
+                            $product_quote_data[$key_now]['content|3']= $content_arr[$key_arr[$i-1]]['price'];
+                            unset($product_quote_data[$key_now]['content']);
+                        }
+                    }
+                }
+                // 為KEY值加上資料表名稱
+                foreach($product_quote_data as $key => $data){
+                    foreach($data as $col_name => $col_data){
+                        if($col_name=='product_name'){
+                            $table="product_list";
+                            $export_data[$key][$table."||".$col_name]= $col_data; 
+                        } else{
+                            $table="product_auto_quote";
+                            $export_data[$key][$table."||".$col_name]= $col_data; 
+                        }
+                        
+                    }
+                }
+            } else{
+                $export_data= array();                            
+            }
+
+        } elseif($type=="quote_schema"){
+            $sql= "Select product_name, id as product_id from product_list ";
+            $res= $this->common->get_data($sql,[],"MULTIPLE");
+            $res= $res['result_data'];
+            if(isset($res[0])){
+                // 為KEY值加上資料表名稱
+                foreach($res as $key => $data){
+                    foreach($data as $col_name => $col_data){
+                        if($col_name=='product_name'){
+                            $table="product_list";
+                            $export_data[$key][$table."||".$col_name]= $col_data; 
+                        } else{
+                            $table="product_auto_quote";
+                            $export_data[$key][$table."||".$col_name]= $col_data; 
+                        }              
+                    }
+                }
+            } else{
+                $export_data= array();                            
+            }
+
+        } else{ //只印出schema,不含資料
             $export_data= array();            
         }
-
 
         foreach ($fields as $key=> $field)
         {
@@ -813,10 +910,13 @@ class Cms_product extends CMS_Controller
             // ================ 處理標題列END ===================================
             // ================ 載入資料 ================================
 
+
+
             if(count($export_data)>0){
                 $row_now=4;
                 foreach($export_data as $product_id => $product_data){
                     foreach($product_data as $col_name => $col_data){
+
                         if($col_name==$column_now){
                             $this->excel->getActiveSheet()->setCellValue($column_letter[$key].$row_now, $col_data);
                         }
@@ -825,7 +925,6 @@ class Cms_product extends CMS_Controller
                 }
             }
         }       
-
 
         //待補REF==================================================================
         // $this->excel->createSheet();
@@ -859,6 +958,8 @@ class Cms_product extends CMS_Controller
 
         $this->data['own_pages_title'] = "{$menu_topic}";
         $this->data['check_pages_url'] = "/{$this->data['uri_first']}/import_excel_check";
+        $this->data['quote_check_pages_url'] = "/{$this->data['uri_first']}/import_quote_check";
+
         // $this->data['category_check_pages_url'] = "/{$this->data['uri_first']}/import_category_check";
         // 定義返回上頁網址
         $this->history_page->clearHistory();
@@ -1118,6 +1219,129 @@ class Cms_product extends CMS_Controller
             
         redirect('cms_product/product_management');
     }
+
+    public function import_quote_check()
+    {
+        //產品Excel匯入
+        $not_xss_clean_data = array();
+        $post_data = muki_data_xssclean($this->input->post(), $not_xss_clean_data);
+
+        // 取得選單名稱
+        $menu_name_list = $this->cms_menu_generate->analysis_data($_SESSION['menu_name_list']);
+        $menu_topic = $menu_name_list[$_SESSION['left_list_main_class']][$_SESSION['left_list_sub_class']]['short_topic'];
+
+        $this->load->library('excel');
+        $this->load->model('common/cms_common');
+
+        $excel_data= $this->cms_common->import_from_excel();
+
+
+
+
+
+        // muki_printr($excel_data);
+        // muki_printr("---------------------");    
+        // exit;
+
+        $import_cnt=0;
+        $table_name= 'product_auto_quote';
+        // 整理匯入資料
+        foreach($excel_data[$table_name] as $row => $row_data){
+            //若無product_id則由product_name搜尋
+            $product_name= $excel_data['product_list'][$row]['product_name'];
+            if($row_data['product_id']=='' AND $product_name!=''){
+                $product_id= $this->common->get_data_f1('id','product_list','product_name= ? ',$product_name);
+                $excel_data[$table_name][$row]['product_id']= $product_id;
+            }
+            $temp=array(); $json_data=array();
+            $replace_content= str_replace('content1','min',$row_data['content']);
+            $replace_content= str_replace('content2','max',$replace_content);
+            $replace_content= str_replace('content3','price',$replace_content);
+            $temp= json_decode($replace_content,TRUE);
+            // $json_data[$temp['min']]= $temp;
+            
+            $excel_data[$table_name][$row]['content']= $temp;
+
+
+
+        }
+        // muki_printr($excel_data);
+
+        // 合併產品的報價區間
+        foreach($excel_data[$table_name] as $row => $row_data){
+            if($row_data['product_id']!=''){
+                $product_id= $row_data['product_id'];
+                foreach($row_data as $col => $col_data){
+                    if($col=='content'){
+                        if($col_data['max']!="" ){
+                            $arrange_data[$table_name][$product_id]['content'][$col_data['min']]= $col_data;
+                        } else{
+                            // 資料不完整
+                            $arrange_data[$table_name][$product_id]['content']= array();
+                        }
+                        
+                    } else{
+                        $arrange_data[$table_name][$product_id][$col]= $col_data;
+                    }
+                }
+            } else{
+                //找無對應產品, 不處理
+            }
+
+        }
+        // exit;
+
+        // 將content進行json encode
+        foreach($arrange_data[$table_name] as $product_id => $row_data){
+            foreach($row_data as $col => $col_data){
+                if($col=='content'){
+                    if($col_data!=array()){
+                        $arrange_data[$table_name][$product_id]['content']= json_encode($col_data,JSON_FORCE_OBJECT);
+                    } else{
+                        unset($arrange_data[$table_name][$product_id]);
+                    }
+                }
+            }
+        }
+
+        $exist_map= $this->cms_common->get_exist_item($table_name,'product_id');
+
+        foreach($arrange_data[$table_name] as $row => $row_data){
+
+            //整理上傳資料
+            $escape_col= array();
+            $modify= array( 
+                'modifier'=> $_SESSION['admin_info']['account'],
+                'modify_time'=> date('Y-m-d H:i:s')
+            );
+            $input_data= $this->cms_common->arrange_input($row_data,$escape_col,$modify);
+
+            // 若已存在則刪除舊資料
+            if(in_array($input_data['product_id'],$exist_map)){
+                $data = array(
+                    'filed_data' => array(),
+                    'cond' => array('product_id'=> $row_data['product_id'])
+                );
+                $res = $this->common->command('delete', $table_name, $data);   
+                muki_printr($res);             
+            }
+
+
+            $data = array(
+                'filed_data' => $input_data,
+                'cond' => array()
+            );  
+            $result = $this->common->command('insert',$table_name,$data);
+                muki_printr($result);             
+
+            $import_cnt++;
+
+        }
+        
+        $_SESSION['IMPORT_SUCCESS']= "成功匯入 {$import_cnt} 筆產品!";
+        redirect('cms_product/product_management');
+    }
+
 
 	// 多選刪除處理
     public function product_category_multiple_del($page_name)
@@ -1682,7 +1906,8 @@ class Cms_product extends CMS_Controller
             $value['product_belong_category_num'] = count($value['product_belong_category_data']);
 
 			// 定義每筆資料的操作連結
-			$value['edit_url'] = ($value['is_finish'] == 0) ? "/{$this->data['uri_first']}/product_add/{$step_data[$current_step]['name']}/{$value['id']}" : "/{$this->data['uri_first']}/product_edit/{$step_data[1]['name']}/{$value['id']}";          
+			$value['edit_url'] = ($value['is_finish'] == 0) ? "/{$this->data['uri_first']}/product_add/{$step_data[$current_step]['name']}/{$value['id']}" : "/{$this->data['uri_first']}/product_edit/{$step_data[1]['name']}/{$value['id']}";     
+            $value['quote_pages_url'] = "/{$this->data['uri_first']}/product_auto_quote/{$value['id']}";
 			$value['copy_url'] = "/{$this->data['uri_first']}/product_copy/{$value['id']}";
 			$value['del_url'] = "/{$this->data['uri_first']}/product_del/{$value['id']}";
 
@@ -2066,6 +2291,108 @@ class Cms_product extends CMS_Controller
             $_SESSION['SYSTEM_CODE'] = '0';
             $_SESSION['SYSTEM_MESSAGE'] = '資料複製失敗!';
             $this->session->mark_as_flash(array('SYSTEM_CODE','SYSTEM_MESSAGE'));       //設定一次性SESSION
+        }
+
+        redirect($_SESSION['go_back_page']['url']);
+    }
+
+    public function product_auto_quote($product_id)
+    {
+        // 定義選單
+        $_SESSION['left_list_main_class'] = 'cms_product';
+        $_SESSION['left_list_sub_class'] = 'product_list';
+
+        //權限判斷
+        auth_check($_SESSION['left_list_sub_class']);
+
+        /**
+         * 定義頁面參數
+         *
+         * own_pages_title : 定義自身頁面標題
+        **/
+        $this->data['own_pages_title'] = "編輯自動報價";
+        $this->data['check_pages_url'] = "/{$this->data['uri_first']}/product_auto_quote_check";
+
+        // 根據最後一筆瀏覽紀錄，判斷上頁網址是否不同，不同才定義返回上頁網址
+        $last_history_url = end($_SESSION['history_url']);
+        if(!strstr($last_history_url['url'], "/{$this->data['uri_first']}/{$this->data['uri_second']}")) {
+            // 定義返回上頁網址
+            $this->history_page->pushPage('/' . $this->uri->uri_string(), $this->data['own_pages_title']);
+        }
+
+        // 定義返回頁面
+        $_SESSION['go_back_page']['url'] = "/{$this->data['uri_first']}/product_list";
+
+        // 取得麵包屑
+        $this->data['bread_html'] = $this->history_page->getHistoryToBreadHTML();
+
+        $this->data['form_list']['product_id'] = $product_id;
+
+        $res= $this->db->select('*')->from('product_auto_quote')->where('product_id', $product_id)->get()->result_array();
+        if(isset($res[0])){
+            $res= $res[0];
+            $content= json_decode($res['content'],TRUE);
+            ksort($content);
+            $res['content']= $content;
+            $this->data['form_list']= $res;
+        } else{
+            $this->data['form_list']['product_id'] = $product_id;
+            $this->data['form_list']['content'] = '';            
+            $this->data['form_list']['modify_time'] = '';
+            $this->data['form_list']['modifier'] = $_SESSION['admin_info']['account'];
+            $this->data['form_list']['status'] = 1;            
+        }
+
+        $this->load->view('/cms/product/product_auto_quote.html',$this->data);
+    }
+
+    public function product_auto_quote_check()
+    {
+        $table_name='product_auto_quote';
+
+        // 取得選單資料
+        $menu_name_list = $this->cms_menu_generate->analysis_data($_SESSION['menu_name_list']);
+        $menu_data = $menu_name_list[$_SESSION['left_list_main_class']][$_SESSION['left_list_sub_class']];
+
+        // 輸入資料做XSS處理
+        $not_xss_clean_data = array();
+        $post_data = muki_data_xssclean($this->input->post(), $not_xss_clean_data);        
+
+
+
+        $res= $this->db->select('*')->from($table_name)->where('product_id', $post_data['product_id'])->where('product_id', $post_data['product_id'])->get()->result_array();
+
+            foreach($post_data['min'] as $key => $val){
+                $json_data[$val]= array(
+                    'min'=> $val,
+                    'max'=> $post_data['max'][$key],
+                    'price'=> $post_data['price'][$key]
+                );
+            }
+            $append_data = array(
+                'content' => json_encode($json_data, JSON_UNESCAPED_UNICODE),
+                'modify_time' => date('Y-m-d H:i:s'),
+                'modifier' => $_SESSION['admin_info']['account']
+            );
+            $unset_data= array('min', 'max', 'price');
+            $input_data = muki_data_arrange($post_data, $append_data, $unset_data);
+
+        if(isset($res[0])){
+
+            // 修改資料
+            $data = array(
+                'filed_data' => $input_data,
+                'cond' => array('product_id'=>$post_data['product_id'])
+            );
+
+            $this->common->command('update', $table_name, $data, 'cms_update_after', array("{$menu_data['short_name']}_AUTO_QUOTE_SET", "{$menu_data['short_topic']}自動報價設定"));
+        } else{
+            // 新增資料
+            $data = array(
+                'filed_data' => $input_data,
+                'cond' => array('product_id'=>$post_data['product_id'])
+            );
+            $this->common->command('insert',$table_name,$data);
         }
 
         redirect($_SESSION['go_back_page']['url']);

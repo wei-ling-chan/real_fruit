@@ -138,13 +138,12 @@ class Cms_common extends CI_Model {
 					->where('TABLE_NAME',$table_name)
 					->get()->result_array();
 
-
 				if(isset($table_cond[$table_name]) AND $table_cond[$table_name]=='selected'){
 					//selected, 只留下有選到的的欄位,移除未選到的
 					foreach($res as $key => $val){
 						if(!in_array($val['name'],$cond_col[$table_name])){
 							unset($res[$key]);
-						}
+						}						
 					}					
 				} elseif(isset($table_cond[$table_name]) AND $table_cond[$table_name]=='escape'){
 					//escape, 移除指定要忽略的欄位
@@ -193,6 +192,7 @@ class Cms_common extends CI_Model {
 			}
 		} else{ // 單一資料表
 			//取資料表資料
+			$table_name= $table[0];
 			$res =$this->db->select('COLUMN_NAME as name, DATA_TYPE as type, COLUMN_KEY as primary_key, COLUMN_COMMENT as comment, EXTRA')
 				->from('INFORMATION_SCHEMA.COLUMNS')
 				->where('TABLE_SCHEMA',$this->db->database)
@@ -217,7 +217,7 @@ class Cms_common extends CI_Model {
 				}
 
 				//為多值屬性欄位增加資料行
-				if(isset($multi_col)){
+				if(isset($multi_col) AND !empty($multi_col)){
 					$temp_arr=array(); 
 					$multi_col_name= array_keys($multi_col);
 
@@ -238,6 +238,10 @@ class Cms_common extends CI_Model {
 					}
 					$res= $temp_arr;
 				}
+				foreach($res as $k => $v)
+				{
+					$res[$k]['table_name']= $table_name;
+				}				
 			$fields= $res;
 			// muki_printr($fields);exit;
 		}
@@ -647,6 +651,7 @@ class Cms_common extends CI_Model {
 			if(in_array($row, $escape_row)){
 				continue;
 			}
+			$idx=0;
 			foreach($row_data as $column_num => $val)
 			{
 				//切分資料表資料
@@ -655,7 +660,7 @@ class Cms_common extends CI_Model {
 
 					if(isset($arr[1])){
 						$ref_table[$column_num]= $arr[0];
-						
+
 						$tmp_arr= explode("|", $arr[1]);
 						if(isset($tmp_arr[1])){
 							$column_name[$column_num]= $tmp_arr[0];
@@ -676,24 +681,12 @@ class Cms_common extends CI_Model {
 					continue;
 				}
 
-				if(!isset($input_data[$ref_table[$column_num]][$input_row]))
-				{
-					$idx=0;
-					if($row==0){
-						$input_data[$ref_table[$column_num]][$row][$idx]= $column_name[$column_num];
-					} else{
-						$input_data[$ref_table[$column_num]][$input_row][$idx]= $val;
-					}
-					$idx++;
-				} else{
-					if($row==0){
-						$input_data[$ref_table[$column_num]][$row][$idx]= $column_name[$column_num];
-					} else{
-						$input_data[$ref_table[$column_num]][$input_row][$idx]= $val;
-					}
-					$idx++;
+				if($row==0){
+					$input_data[$ref_table[$column_num]][$row][]= $column_name[$column_num];
+				} else{			
+					$input_data[$ref_table[$column_num]][$input_row][]= $val;
 				}
-				$input_col++;
+
 			}
 			$input_row++;
 		}

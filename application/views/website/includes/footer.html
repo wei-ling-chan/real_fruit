@@ -5,26 +5,35 @@
                 <a href="/" class="footer-logo"><img src="<?= $footer_logo; ?>"></a>
                 <div class="trd-list">
                     <!-- <a href="javascript:;" class="footer-icon"><img src="/assets/images/icon_we.png"></a> -->
-                    <a href="<?=$connection_info['facebook']?>" class="footer-icon" target="_blank"><img src="/assets/images/footer_fb.png"></a>
-                    <a href="<?=$connection_info['instagram']?>" class="footer-icon" target="_blank"><img src="/assets/images/footer_ig.png"></a>
-
-                    <a href="<?=$connection_info['youtube']?>" class="footer-icon" target="_blank"><img src="/assets/images/footer_youtube.png"></a>
-                    <a href="<?=$connection_info['line']?>" class="footer-icon" target="_blank"><img src="/assets/images/footer_line.png"></a>
-                    <a href="<?=$connection_info['google_map_url']?>" class="footer-icon" target="_blank"><img src="/assets/images/footer_map.png"></a>
+                    <?php if(isset($connection_info['facebook']) AND !empty($connection_info['facebook'])){ ?> 
+                        <a href="<?=$connection_info['facebook']?>" class="footer-icon" target="_blank"><img src="/assets/images/footer_fb.png"></a>                    
+                    <?php } ?>
+                    <?php if(isset($connection_info['instagram']) AND !empty($connection_info['instagram'])){ ?> 
+                        <a href="<?=$connection_info['instagram']?>" class="footer-icon" target="_blank"><img src="/assets/images/footer_ig.png"></a>
+                    <?php } ?>
+                    <?php if(isset($connection_info['youtube']) AND !empty($connection_info['youtube'])){ ?> 
+                        <a href="<?=$connection_info['youtube']?>" class="footer-icon" target="_blank"><img src="/assets/images/footer_youtube.png"></a>
+                    <?php } ?>
+                    <?php if(isset($connection_info['line']) AND !empty($connection_info['line'])){ ?> 
+                        <a href="<?=$connection_info['line']?>" class="footer-icon" target="_blank"><img src="/assets/images/footer_line.png"></a>                    
+                    <?php } ?>
+                    <?php if(isset($connection_info['google_map_url']) AND !empty($connection_info['google_map_url'])){ ?> 
+                        <a href="<?=$connection_info['google_map_url']?>" class="footer-icon" target="_blank"><img src="/assets/images/footer_map.png"></a>                    
+                    <?php } ?>
                 </div>
             </div>
-            <div class="right">
+            <div class="right">                
                 <div class="item">
                     <div class="title">地址｜</div>
-                    <div class="info"><?=$connection_info['address']?></div>
+                    <div class="info"><a href="<?=$connection_info['google_map_url']?>" target="_blank"><?=$connection_info['address']?></a></div>
                 </div>
                 <div class="item">
                     <div class="title">電話｜</div>
-                    <div class="info"><?=$connection_info['connection_tel']?></div>
+                    <div class="info"><a href="tel:<?=$connection_info['connection_tel']?>"><?=$connection_info['connection_tel']?></a></div>
                 </div>
                 <div class="item">
                     <div class="title">信箱｜</div>
-                    <div class="info"><?=$connection_info['connection_email']?></div>
+                    <div class="info"><a href="mailto:<?=$connection_info['connection_email']?>"><?=$connection_info['connection_email']?></a></div>
                 </div>
             </div>
         </div>
@@ -35,8 +44,39 @@
         </div>
         <a href="javascript:;" class="goTop"><img src="/assets/images/gotop.png"></a>
     </div>
+
+    <div style="position: fixed;right: 0;top: 30%;background: #dcd9dc;z-index: 2;display: flex;align-items: center;justify-content: center;flex-wrap: wrap;border-radius: 8px 0 0 8px;z-index: 10;font-size: 30px;">
+    
+    
+        <a href="<?=$connection_info['line']?>" target="_blank" style="padding: 10px; width:130px;right: 0px;position: fixed;
+            z-index: 90;
+            bottom: 105px;
+            right: 0px;
+            background: #fff;
+            display: -webkit-box;
+            display: -ms-flexbox;
+            display: flex;
+            -webkit-box-pack: center;
+            -ms-flex-pack: center;
+            justify-content: center;
+            -webkit-box-align: center;
+            -ms-flex-align: center;
+            align-items: center;
+            text-decoration: none;
+            padding: 5px 5px;
+            border-radius: 30px 0 0 30px;
+            color: #555;
+            box-shadow: 1px 1px 5px #aaa;
+            -webkit-box-shadow: 1px 1px 5px #aaa;
+            -moz-box-shadow: 1px 1px 5px #aaa;
+            -o-box-shadow: 1px 1px 5px #aaa;">
+        
+            <img src="/assets/images/line2.png" style="  display: block;
+              margin-left: auto;
+              margin-right: auto;
+              width:50px;">
+             <p  style="font-size:16px;margin-bottom: 0px;">線上客服</p>
+        </a>
+    </div>    
 </footer>
 
-</body>
-
-</html>

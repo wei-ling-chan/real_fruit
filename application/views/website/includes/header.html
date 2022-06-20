@@ -18,8 +18,6 @@
     <title>
         <?= isset($pages_seo['title'])? $pages_seo['title']: $_seo_data['title'];?>
     </title>
-    <!--   <title>愛心機械廠有限公司</title>
- -->
     <!-- ---------------------------------------- -->
     <!-- META -->
     <meta property="og:title" content="<?= isset($pages_seo['title'])? $pages_seo['title']: $_seo_data['meta_title'];?>" />
@@ -92,6 +90,24 @@
     </script>
 
     <style>
+        #header-top #menu-7 + label .menu {
+
+        background: #6e6e6e!important;
+        }
+        .item-link{
+            color: #6e6e6e!important;
+                font-size: 18px;
+        }
+        
+        .text-secondary, main .title, header .title{
+        color: #6e6e6e!important;
+        }
+
+        .en-title2 {
+        color: #ffffff !important;
+
+        }
+
         #header-top .nav-icon-btn {
 
             font-size: 27px;
@@ -124,118 +140,118 @@
 
         }
 
-        @media (max-width: 1024px)
-        #header-top .icon-btn img {
-            display: block;
-            width: 44px;
-            padding: 0 10px;
-        }
 
 
-<?php if(isset($theme['primary'])){ ?> 
 
-    #header-top .nav-btn::after {
-        background: <?= $theme['primary']; ?> !important;
-    }
-    .breadcrumbs-btn:hover {
-        color: <?= $theme['primary']; ?> !important;
-    }
-    .news-item:before {
-        background: <?= $theme['primary']; ?> !important;        
-    }
+        <?php if(isset($theme['primary'])){ ?> 
 
-    .btn-primary{
-        background-color: <?= $theme['primary']; ?> !important;
-        border-color: <?= $theme['primary']; ?> !important;
-    }
-    h2 .en-title, li .en-title{
-        background-color: <?= $theme['primary']; ?> !important;
-    }
-    .btn-outline{
-        background-color: <?= $theme['primary']; ?> !important;
-    }
-    .swiper-button-prev, .swiper-button-next{
-        background-color: <?= $theme['primary']; ?> !important;
-    }
-    .breadcrumbs li:before {
-        background: <?= $theme['primary']; ?> !important;        
-    }    
-    .swal2-styled.swal2-confirm {
-        background: <?= $theme['primary']; ?> !important;                
-    }
-<?php } ?>
+            #header-top .nav-btn::after {
+                background: <?= $theme['primary']; ?> !important;
+            }
+            .breadcrumbs-btn:hover {
+                color: <?= $theme['primary']; ?> !important;
+            }
+            .news-item:before {
+                background: <?= $theme['primary']; ?> !important;        
+            }
 
-<?php if(isset($theme['secondary'])){ ?> 
+            .btn-primary{
+                background-color: <?= $theme['primary']; ?> !important;
+                border-color: <?= $theme['primary']; ?> !important;
+            }
+            h2 .en-title, li .en-title{
+                background-color: <?= $theme['primary']; ?> !important;
+            }
+            .btn-outline{
+                background-color: <?= $theme['primary']; ?> !important;
+            }
+            .swiper-button-prev, .swiper-button-next{
+                background-color: <?= $theme['primary']; ?> !important;
+            }
+            .breadcrumbs li:before {
+                background: <?= $theme['primary']; ?> !important;        
+            }    
+            .swal2-styled.swal2-confirm {
+                background: <?= $theme['primary']; ?> !important;                
+            }
+        <?php } ?>
 
-    .btn-secondary{
-        background-color: <?= $theme['secondary']; ?> !important;
-        border-color: <?= $theme['secondary']; ?> !important;
-    }
-    .form-control{
-        border: 2px solid <?= $theme['secondary']; ?>;
-    }
-    .btn-outline-secondary {
-        color: <?= $theme['secondary']; ?>;
-        background-color: transparent;
-        background-image: none;
-        border-color: <?= $theme['secondary']; ?>;
-    }
-    .btn-outline-secondary:hover {
-        color: #fff;
-        background-color: <?= $theme['secondary']; ?>;
-        border-color: <?= $theme['secondary']; ?>;
-    }
-    .border-secondary{
-        border-color: <?= $theme['secondary']; ?> !important;
-    }
+        <?php if(isset($theme['secondary'])){ ?> 
 
-<?php } ?>
+            .btn-secondary{
+                background-color: <?= $theme['secondary']; ?> !important;
+                border-color: <?= $theme['secondary']; ?> !important;
+            }
+            .form-control{
+                border: 2px solid <?= $theme['secondary']; ?>;
+            }
+            .btn-outline-secondary {
+                color: <?= $theme['secondary']; ?>;
+                background-color: transparent;
+                background-image: none;
+                border-color: <?= $theme['secondary']; ?>;
+            }
+            .btn-outline-secondary:hover {
+                color: #fff;
+                background-color: <?= $theme['secondary']; ?>;
+                border-color: <?= $theme['secondary']; ?>;
+            }
+            .border-secondary{
+                border-color: <?= $theme['secondary']; ?> !important;
+            }
 
-<?php if(isset($theme['info'])){ ?> 
+        <?php } ?>
 
-    .tag{
-        background-color: <?= $theme['info']; ?> !important;
-    }
+        <?php if(isset($theme['info'])){ ?> 
 
-<?php } ?>
+            .tag{
+                background-color: <?= $theme['info']; ?> !important;
+            }
 
-<?php if(isset($theme['text'])){ ?> 
+        <?php } ?>
 
-    .text-secondary ,main .title, header .title, main .en-title {
-        color: <?= $theme['text']; ?> !important;
-    }
+        <?php if(isset($theme['text'])){ ?> 
 
-<?php } ?>
+            .text-secondary ,main .title, header .title{
+                color: <?= $theme['text']; ?> !important;
+            }
 
+        <?php } ?>
 
-<?php if(isset($theme['primary_dark'])){ ?> 
-    .swiper-button-prev, .swiper-button-next{
-        color: <?= $theme['primary_dark']==1 ? '#FFFFFF' : '#000000' ; ?> !important;
-    }
-    .swal2-styled.swal2-confirm {
-        color: <?= $theme['primary_dark']==1 ? '#FFFFFF' : '#000000' ; ?> !important;
-    }    
-    .btn-primary{
-        color: <?= $theme['secondary_dark']==1 ? '#FFFFFF' : '#000000' ; ?> !important;
-    }        
-<?php } ?>
+        <?php if(isset($theme['text_with_bg'])){ ?> 
 
-<?php if(isset($theme['secondary_dark'])){ ?> 
-    .btn-secondary{
-        color: <?= $theme['secondary_dark']==1 ? '#FFFFFF' : '#000000' ; ?> !important;
-    }    
-    .btn-outline-secondary {
-        <?= $theme['secondary_dark']==1 ? '' : 'color: #000000 !important;' ; ?> 
-    }    
-<?php } ?>
+            main .en-title {
+                color: <?= $theme['text_with_bg']; ?> !important;
+            }
 
-<?php if(isset($theme['info_dark'])){ ?> 
-    .tag{
-        color: <?= $theme['info_dark']==1 ? '#FFFFFF' : '#000000' ; ?> !important;
-    }    
-<?php } ?>
+        <?php } ?>
 
+        <?php if(isset($theme['primary_dark'])){ ?> 
+            .swiper-button-prev, .swiper-button-next{
+                color: <?= $theme['primary_dark']==1 ? '#FFFFFF' : '#000000' ; ?> !important;
+            }
+            .swal2-styled.swal2-confirm {
+                color: <?= $theme['primary_dark']==1 ? '#FFFFFF' : '#000000' ; ?> !important;
+            }    
+            .btn-primary{
+                color: <?= $theme['secondary_dark']==1 ? '#FFFFFF' : '#000000' ; ?> !important;
+            }        
+        <?php } ?>
 
+        <?php if(isset($theme['secondary_dark'])){ ?> 
+            .btn-secondary{
+                color: <?= $theme['secondary_dark']==1 ? '#FFFFFF' : '#000000' ; ?> !important;
+            }    
+            .btn-outline-secondary {
+                <?= $theme['secondary_dark']==1 ? '' : 'color: #000000 !important;' ; ?> 
+            }    
+        <?php } ?>
+
+        <?php if(isset($theme['info_dark'])){ ?> 
+            .tag{
+                color: <?= $theme['info_dark']==1 ? '#FFFFFF' : '#000000' ; ?> !important;
+            }    
+        <?php } ?>
 
     </style>
 </head>
@@ -258,32 +274,16 @@
             <nav class="nav">
                 <div class="wrap-nav">
                     <ul class="wrap-nav-list">
+                        <?php foreach($navbar_list as $nav_item){?> 
                         <li>
-                            <a href="/website/about" class="btn nav-btn no-arrow">公司介紹</a>
+                            <a href="<?= $nav_item['internal_link']!=''? $nav_item['internal_link']: $nav_item['url_link'];?>" class="btn nav-btn no-arrow" target="<?= $nav_item['is_open_another']==1? '_blank' :'_self' ;?>" >
+                                <?= $nav_item['topic'];?></a>
                         </li>
-                        <li>
-                            <a href="/website/news_list" class="btn nav-btn no-arrow">最新訊息</a>
-                        </li>
-<!--                         <?php foreach($category_list as $key =>$val){ ?>
-                        <?php if($key!=0){ ?>
-                        <li>
-                            <a href="/website/product_list/<?= $key; ?>" class="btn nav-btn no-arrow">
-                                <?= $val['category_name']; ?></a>
-                        </li>
-                        <?php } ?>
-                        <?php } ?> -->
+                        <?php }?>
 
-                        <li><a href="/website/product_list" class="btn nav-btn no-arrow">產品列表</a></li>
-                        <?php if($tech['num_rows']>0){ ?>
+
                         <li>
-                            <a href="/website/tech" class="btn nav-btn no-arrow">電子型錄</a>
-                        </li>
-                        <?php } ?>
-                        <li>
-                            <a href="/website/contact_us" class="btn nav-btn no-arrow">聯絡我們</a>
-                        </li>
-                        <li>
-                            <a href="javascript:;" class="search-btn " onclick="aa( );">
+                            <a href="javascript:;" class="search-btn " onclick="search_product( );">
                                 <img src="/assets/images/icons/search.png" class="icon">
                             </a>                            
                         </li>
@@ -306,7 +306,7 @@
         </div>
     </header>
     <script type="text/javascript">
-    function aa(base_url) {
+    function search_product(base_url) {
         Swal.fire({
             title: "搜尋產品",
             input: "text",

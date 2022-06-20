@@ -160,6 +160,30 @@ class Website_model extends CI_Model {
         return $result_data;
     }
 
+//上/下方選單導覽列------------------------------------------------------------------------------------------
+
+    public function get_navbar_list($type='')
+    {
+        //選單列
+        $sql = "SELECT * FROM navbar_list WHERE `status` > 0 ";
+        if($type!=''){
+            $filter_data = array($type);
+        }else{
+            $filter_data = array();
+        }
+        $sql .= "ORDER BY sort_id ASC ";        
+
+        $res = $this->common->get_data($sql, $filter_data, 'MULTIPLE');
+        if ($res['num_rows'] > 0) {
+            $result_data = $res['result_data'];
+        }else{
+            $result_data='';
+        }
+
+        return $result_data;
+    }
+
+
 //首頁推薦---------------------------------------------------------------------------------------------------
     //首頁推薦
     public function get_recommend_list()

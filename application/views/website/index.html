@@ -1,4 +1,23 @@
 <?php $this->load->view($_header);?>
+<style>
+    .overlap {
+        background: rgb(244 183 202 / 30%);
+    }
+    
+    .text-secondary, main .title, header .title{
+    color: #6e6e6e!important;
+    }
+
+    .en-title2 {
+    color: #ffffff !important;
+
+    }
+    #section-new li .date {
+    background: #e02416;
+    padding: 8px;
+    }
+
+</style>
 <main>
     <?php if(isset($banner['banner'])){?>
     <section id="section-bn">
@@ -16,11 +35,11 @@
         </div>
     </section>
     <?php } ?>
-    <section id="section-food">
+<!--     <section id="section-food">
         <div class="container">
             <header class="wow js-scroll-fade">
                 <h2 class="title">
-                    解決方案<span class="en-title">Solutions</span>
+                    解決方案<span class="en-title2">Solutions</span>
                 </h2>
             </header>
             <div class="food-list row no-gutters">
@@ -56,12 +75,12 @@
 
             </div>
         </div>
-    </section>
+    </section> -->
     <section id="section-hot">
         <div class="container">
             <header class="wow js-scroll-fade">
                 <h2 class="title">
-                    熱門產品<span class="en-title">Popular Product</span>
+                    熱門產品<span class="en-title2">Popular Product</span>
                 </h2>
             </header>
 
@@ -88,21 +107,6 @@
                     </a>
                 </div>
                 <?php } ?>
-                <!--                 <div class="hot-item col-6 col-lg-3 wow js-scroll-fade">
-                    <a href="product_mold.html" class="hot-pro shadow-sm">
-                        <img src="/assets/images/hotpro2.jpg" alt="" class="img-cover img-min-h">
-                        <span class="tag">詳細商品</span>
-                        <div class="info">
-                            <div class="title">自動定量充填機 YT-1</div>
-                            <div class="info-text info-type">
-                                類型｜方盒、圓盒、不規則
-                            </div>
-                            <div class="info-text info-pro">
-                                適用產品｜泡麵、休閒食品
-                            </div>
-                        </div>
-                    </a>
-                </div> -->
 
             </div>
         </div>
@@ -110,12 +114,12 @@
     <section id="section-new">
         <div class="container">
             <header class="wow js-scroll-fade-left">
-                <h2 class="title">最新消息<span class="en-title">Up To Date</span></h2>
+                <h2 class="title">最新消息<span class="en-title2">Up To Date</span></h2>
             </header>
             <ul class="wow js-scroll-fade-left">
                 <?php foreach($news_index as $news){ ?>
                 <li class="d-flex flex-lg-row align-items-start flex-column">
-                    <span class="date en-title">
+                    <span class="date en-title2">
                         <?=$news['public_date'];?></span><a href="/website/news_detailed/<?=$news['id'];?>" class="news-item"><span class="category title">
                             <?=$news['category_name'];?>｜</span>
                         <?=$news['title'];?>
@@ -130,7 +134,7 @@
             <div class="inner">
                 <h2 class="title wow js-scroll-fade">關於我們</h2>
                 <span class="border wow js-scroll-fade"></span>
-                <span class="en-title wow js-scroll-fade">About</span>
+                <span class="en-title2 wow js-scroll-fade">About</span>
             </div>
         </header>
         <div class="main-about container">
@@ -143,7 +147,7 @@
                         <h2 class="title">
                             <?= $company_index['title']; ?>
                             <?php if(isset($company_index['subtitle']) AND $company_index['subtitle']!=""){ ?>
-                                <span class="en-title"><?= $company_index['subtitle']; ?></span>
+                                <span class="en-title2"><?= $company_index['subtitle']; ?></span>
                             <?php }?>
                         </h2>
                     </header>
@@ -155,36 +159,8 @@
         </div>
     </section>
 </main>
+
+
+
 <?php $this->load->view($_footer);?>
 <?php $this->load->view($_footer_js);?>
-<script type="text/javascript">
-var hotSwiper = new Swiper(".hotSwiper", {
-    slidesPerView: 4,
-    spaceBetween: 0,
-    loop: false,
-    navigation: {
-        nextEl: ".hotSwiper .swiper-button-next",
-        prevEl: ".hotSwiper .swiper-button-prev",
-    },
-    pagination: {
-        el: ".hotSwiper .swiper-pagination",
-        clickable: true,
-    },
-    breakpoints: {
-        0: {
-            slidesPerView: 1,
-        },
-        440: {
-            slidesPerView: 2,
-        },
-        // when window width is >= 768
-        768: {
-            slidesPerView: 2,
-        },
-        // when window width is >= 768
-        1025: {
-            slidesPerView: 4,
-        },
-    },
-});
-</script>

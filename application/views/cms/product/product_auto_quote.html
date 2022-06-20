@@ -1,0 +1,323 @@
+<?php $this->load->view($_header);?>
+<!-- #左側選單 -->
+<?php $this->load->view($_menu);?>
+<style>
+    .table-responsive input.form-control.f-num{
+    min-width: 6rem;
+}
+</style>
+<div class="d-flex flex-column flex-row-fluid wrapper p-logo_set" id="kt_wrapper">
+    <!-- 頁首 -->
+    <?= $bread_html; ?>
+    <!--begin::Entry-->
+    <div class="d-flex flex-column-fluid">
+        <!--begin::Container-->
+        <div class="container">
+            <div class="page-content">
+                <form action="<?= $check_pages_url; ?>" method="POST" class="form-horizontal" role="form" id="validation-form">
+                    <?php $this->load->view($_csrf);?>
+                    <input type="hidden" name="product_id" value="<?= $form_list['product_id']; ?>">
+                    <div class="card card-custom example example-compact">
+                        <div class="card-header">
+                            <div class="card-title">
+                                <h3 class="card-label">
+                                    <?= $own_pages_title; ?>
+                                </h3>
+                            </div>
+                            <div class="card-toolbar">
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="form-group">
+                                <div class="form-group row">
+                                    <label class="col-12 col-sm-3 text-left text-sm-right" style="align-self: center;">設定報價區間</label>
+                                    <div class="col-12 col-sm-9">
+                                        <div class="table-responsive" style="white-space: nowrap; height: 100%; padding: 2rem 2.25rem;">
+                                            <table class="table table-hover">
+                                                <thead>
+                                                    <tr>
+                                                        <th>區段下限</th>
+                                                        <th>區段上限</th>
+                                                        <th>報價單價</th>
+                                                        <th>區段管理</th>
+                                                        <th>新增區段數量</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody id="quote_segment">
+                                                    <?php if($form_list['content']==''){ ?>
+                                                    <tr id="init_segment">
+                                                        <td>
+                                                            <input type="number" class="form-control f-num" name="min[]" value="0" min="0" max="99999" id="ini_min" onchange="" disabled />
+                                                        </td>
+                                                        <td>
+                                                            <input type="number" class="form-control f-num" name="max[]" value="1" min="1" max="99999" id="ini_max" onchange="" />
+                                                        </td>
+                                                        <td>
+                                                            <input type="number" class="form-control f-num" name="price[]" value="0" min="0.00" step="0.01" max="999999999" id="ini_price" onchange="" />
+                                                        </td>
+                                                        <td>
+                                                            <button class="btn btn-info" type="button" id="create_segment">
+                                                                <i class="ace-icon fa fa-pencil bigger-110"></i>
+                                                                產生區段
+                                                            </button>
+                                                        </td>
+                                                        <td>
+                                                            <input type="number" class="form-control f-num" value="" min="1" max="99999" disabled />
+                                                        </td>
+                                                    </tr>
+                                                    <?php } else{ ?>
+                                                    <?php foreach($form_list['content'] as $key=> $val){ ?>
+                                                    <tr id="segment_<?= $val['max']; ?>">
+                                                        <td>
+                                                            <input type="number" class="form-control f-num" name="min[]" value="<?= $val['min']; ?>" min="0" max="99999" id="min_<?= $val['max']; ?>" readOnly />
+                                                        </td>
+                                                        <td>
+                                                            <input type="number" class="form-control f-num" name="max[]" value="<?= $val['max']; ?>" min="1" max="99999" id="max_<?= $val['max']; ?>" readOnly />
+                                                        </td>
+                                                        <td>
+                                                            <input type="number" class="form-control f-num" name="price[]" value="<?= $val['price']; ?>" min="0.00" step="0.01" max="999999999" id="price_<?= $val['max']; ?>" />
+                                                        </td>
+                                                        <td>
+                                                            <div class="btn-group">
+                                                                <button class="btn btn-info" type="button" onClick="addSegment(<?= $val['max']; ?>)" id="addSegment_<?= $val['max']; ?>">
+                                                                    <i class="ace-icon fa fa-pencil bigger-110"></i>增加區段
+                                                                </button>
+                                                                <button class="btn btn-danger" type="button" onClick="deleteSegment(<?= $val['max']; ?>)" id="deleteSegment_<?= $val['max']; ?>">
+                                                                    <i class="ace-icon fa fa-pencil bigger-110"></i>刪除區段
+                                                                </button>
+                                                            </div>
+                                                        </td>
+                                                        <td>
+                                                            <input type="number" class="form-control f-num" value="" min="1" max="99999" id="newSegment_<?= $val['max']; ?>" />
+                                                        </td>
+                                                    </tr>
+                                                    <?php } ?>
+                                                    <?php } ?>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-3">編輯時間</label>
+                                    <div class="col-9">
+                                        <label class="clearfix">
+                                            <?= $form_list['modify_time']; ?>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-3">編輯者</label>
+                                    <div class="col-9">
+                                        <label class="clearfix ">
+                                            <?= $form_list['modifier']; ?>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <label class="col-3">啟用狀態</label>
+                                    <div class="col-9">
+                                        <div class="clearfix">
+                                            <span class="switch switch-outline switch-icon switch-success" style="width:57px">
+                                                <label>
+                                                    <input name="status" class="ace ace-switch ace-switch-3" type="checkbox" value="1" <?php if($form_list['status']=="1" ) { echo "checked" ; } ?>>
+                                                    <span class="lbl"></span>
+                                                </label>
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-footer">
+                            <div class="row">
+                                <div class="col-lg-8 ml-lg-auto">
+                                    <?php if ($_SESSION['go_back_page']['url'] != ''): ?>
+                                    <a href="<?= $_SESSION['go_back_page']['url']; ?>" title="<?= $_SESSION['go_back_page']['name']; ?>" class="btn btn-light-primary btn-lg font-weight-bolder mr-2"><i class="ki ki-long-arrow-back icon-sm"></i>
+                                        返回</a>
+                                    <?php endif ?>
+                                    <div class="btn-group">
+                                        <button type="submit" id="send" class="btn btn-primary btn-lg font-weight-bolder btn-kt-form-submit">
+                                            <i class="ki ki-check icon-sm"></i>
+                                            送出
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <!--end::Container-->
+        </div>
+        <!--end::Entry-->
+    </div>
+    <!-- 主內容 end -->
+</div>
+<?php $this->load->view($_footer_page);?>
+<?php $this->load->view($_footer);?>
+<script>
+$(function() {
+
+    $("#create_segment").click(function() {
+        let ini_max = $('#ini_max').val();
+        let ini_price = $('#ini_price').val();
+
+        if (ini_max > 0 && ini_price > 0) {
+
+            let segment_content = '<tr id="segment_' + ini_max + '" >';
+            //區段下限
+            segment_content += '<td><input type="number" class="form-control f-num" name="min[]" value="0" min="0" max="99999" id="min_' + ini_max + '" readOnly/> </td>';
+            //區段上限
+            segment_content += '<td><input type="number" class="form-control f-num" name="max[]" value="' + ini_max + '" min="1" max="99999" id="max_' + ini_max + '" readOnly/> </td>';
+            //報價單價
+            segment_content += '<td><input type="number" class="form-control f-num" name="price[]" value="' + ini_price + '" min="0.00" step="0.01" max="999999999" id="price_' + ini_max + '" /> </td>';
+            //區段管理                  
+            segment_content += '<td><div class="btn-group">';
+            segment_content += '<button class="btn btn-info" type="button" onClick="addSegment(' + ini_max + ')" id="addSegment_' + ini_max + '"><i class="ace-icon fa fa-pencil bigger-110"></i>增加區段</button>';
+            segment_content += '<button class="btn btn-danger" type="button" onClick="deleteSegment(' + ini_max + ')"id="deleteSegment_' + ini_max + '"><i class="ace-icon fa fa-pencil bigger-110"></i>刪除區段</button>';
+            segment_content += '</div></td>';
+            //新增區段數量
+            segment_content += '<td><input type="number" class="form-control f-num" value="" min="' + ini_max + '" max="99999" id="newSegment_' + ini_max + '"/> </td>';
+            segment_content += '</tr>';
+
+            $("#quote_segment tr:last").remove();
+            $("#quote_segment").append(segment_content);
+        } else {
+            alert("請確認輸入的區段上限數量及報價單價");
+        }
+
+    });
+});
+</script>
+<script>
+function addSegment(segment) {
+    // 取新設定的區段值
+    let new_segment_element = document.getElementById('newSegment_' + segment);
+    let new_segment = new_segment_element.value;
+    // 取原區段的報價單價
+    let price_element = document.getElementById('price_' + segment);
+    let price = price_element.value;
+    // 取原區段的數量下限
+    let min_segment_element = document.getElementById('min_' + segment);
+    let min_segment = min_segment_element.value;
+
+    // 取目前最大/小區段tr的id
+    let start_id = $('#quote_segment tr:first').attr('id');
+    let arr_start = start_id.split("_");
+    let start = arr_start[1];
+    let end_id = $('#quote_segment tr:last').attr('id');
+    let arr_end = end_id.split("_");
+    let end = arr_end[1];
+
+    if (new_segment != '') {
+        if (new_segment != segment) {
+            let segment_content = '<tr id="segment_' + new_segment + '" >';
+            if (new_segment > segment) {
+                //區段下限
+                segment_content += '<td><input type="number" class="form-control f-num" name="min[]" value="' + segment + '" min="' + segment + '" max="99999" id="min_' + new_segment + '" readOnly/> </td>';
+                //區段上限
+                segment_content += '<td><input type="number" class="form-control f-num" name="max[]" value="' + new_segment + '" min="' + segment + '" max="99999" id="max_' + new_segment + '" readOnly/> </td>';
+                //報價單價
+                segment_content += '<td><input type="number" class="form-control f-num" name="price[]" value="' + price + '" min="0.00" step="0.01" max="99999" id="price_' + new_segment + '" /> </td>';
+
+            } else {
+                //區段下限
+                segment_content += '<td><input type="number" class="form-control f-num" name="min[]" value="0" min="0" max="99999" id="min_' + new_segment + '" readOnly/> </td>';
+                //區段上限
+                segment_content += '<td><input type="number" class="form-control f-num" name="max[]" value="' + new_segment + '" min="1" max="99999" id="max_' + new_segment + '" readOnly/> </td>';
+                //報價單價
+                segment_content += '<td><input type="number" class="form-control f-num" name="price[]" value="' + price + '" min="0" step="0.01" max="999999999" id="price_' + new_segment + '" /> </td>';
+            }
+
+            //區段管理                  
+            segment_content += '<td><div class="btn-group">';
+            segment_content += '<button class="btn btn-info" type="button" onClick="addSegment(' + new_segment + ')" id="addSegment_' + new_segment + '"><i class="ace-icon fa fa-pencil bigger-110"></i>增加區段</button>';
+            segment_content += '<button class="btn btn-danger" type="button" onClick="deleteSegment(' + new_segment + ')" id="deleteSegment_' + new_segment + '"><i class="ace-icon fa fa-pencil bigger-110"></i>刪除區段</button>';
+            segment_content += '</div></td>';
+            //新增區段數量
+            segment_content += '<td><input type="number" class="form-control f-num" value="" min="' + new_segment + '" max="99999" id="newSegment_' + new_segment + '"/> </td>';
+            segment_content += '</tr>';
+
+            if (new_segment > segment) {
+                // 若新增的不是最大區間則修改下一個區間的區段下限
+                if (end != segment) {
+
+                    let next_id = $('#segment_' + segment).next().attr('id');
+                    let arr_next = next_id.split("_");
+                    let next = arr_next[1];
+
+                    $('#min_' + next).val(new_segment);
+
+                }
+
+                $("#segment_" + segment).after(segment_content);
+
+            } else {
+
+                let prev_id = $('#segment_' + segment).prev().attr('id');
+                if (typeof(prev_id) != 'undefined') {
+                    let arr_prev = prev_id.split("_");
+                    var prev = arr_prev[1];
+                }
+
+                $("#segment_" + segment).before(segment_content);
+
+                // 若新增的不是最小區間則修改新增區段下限為前一個區間的區段上限
+                if (start < segment) {
+                    let min_segment = $('#newSegment_' + segment).val();
+                    $('#min_' + new_segment).val(prev);
+                    $('#min_' + segment).val(min_segment);
+
+
+                } else {
+                    $('#min_' + segment).val(new_segment);
+                }
+            }
+
+            // 完成後清除增加區段數量的設定欄位
+            $('#newSegment_' + segment).val('');
+
+
+        } else {
+            alert("設定的新增區段數量不可與目前的數量相同");
+        }
+    } else {
+        alert("請輸入新增區段數量");
+    }
+}
+
+function deleteSegment(segment) {
+    // 取目前最大/小區段tr的id
+    let start_id = $('#quote_segment tr:first').attr('id');
+    let arr_start = start_id.split("_");
+    let start = arr_start[1];
+    let end_id = $('#quote_segment tr:last').attr('id');
+    let arr_end = end_id.split("_");
+    let end = arr_end[1];
+
+
+
+    if (segment != end && segment != start) {
+
+        // 取目前刪除的前後區段tr的id
+        let prev_id = $('#segment_' + segment).prev().attr('id');
+        let arr_prev = prev_id.split("_");
+        let prev = arr_prev[1];
+
+        let next_id = $('#segment_' + segment).next().attr('id');
+        let arr_next = next_id.split("_");
+        let next = arr_next[1];
+
+        let next_min = $('#min_' + next).val();
+        $('#max_' + prev).val(next_min);
+    }
+    if (segment != start) {
+        $('#segment_' + segment).remove();
+
+    } else {
+        alert('請勿刪除起始區段');
+    }
+
+}
+</script>

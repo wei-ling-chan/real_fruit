@@ -1,8 +1,7 @@
 <?php $this->load->view($_header);?>
 
 <style>
-    
-<?php if(isset($theme['primary'])){ ?> 
+    <?php if(isset($theme['primary'])){ ?> 
     #section-history .timeline-marker:after{
         background: <?= $theme['primary']; ?> !important;
     }
@@ -14,26 +13,88 @@
     }
 <?php } ?>
 
+
+.breadcrumbs {
+    padding-left: 0 !important;
+}
+
+.page_title {
+    color: #3c2867;    
+    font-size: 2.291vmax;
+    font-weight: 900;
+    margin-bottom: 30px;
+}
+
+.page_title_en {
+    font-size: 1.093vmax;
+    background-color: #f8b856;
+    font-weight: 500;
+    letter-spacing: 1px;
+    padding: 8px 15px;
+    margin: 0px 18px;
+    vertical-align: middle !important;
+
+}
+
+@media (max-width: 1024px) {
+    #section-breadcrumbs {
+        margin-top: 80px;
+        padding-bottom: 10px
+    }
+}
 </style>
 
 <main>
+
+    <section id="ms-header-bn">
+
+        <?php /* ==== 多圖輪播 ==== */ ?>
+        <?php if(isset($banner['banner'])){?>
+        
+        <div class="bnSwiper swiper img-wrap" style="" id="bnSwiper-swiper">
+            <div class="swiper-wrapper">
+                <?php foreach($banner['banner'] as $key => $val){ ?>
+                <div class="swiper-slide">
+                    <!-- <a href="<?=$val['url_link'];?>" class="swiper-slide-btn" target="<?=($val['is_open_another']==1)?'_blank':'';?>"> -->
+                        <img src="<?= $pic_pc_src;?>/<?= $val['pic_pc']?>" style="width: 100%;">
+                    <!-- </a> -->
+                </div>
+                <?php } ?>
+            </div>
+        </div>
+        <?php } elseif(isset($default_banner['banner'])){ ?>
+        <div class="bnSwiper swiper" style="" id="bnSwiper-swiper">
+            <div class="swiper-wrapper">
+
+                <?php foreach($default_banner['banner'] as $key => $val){ ?>
+                <div class="swiper-slide">
+                    <a href="<?=$val['url_link']!=''? $val['url_link']: 'javascript:void(0)';?>" class="swiper-slide-btn" target="<?=($val['is_open_another']==1)?'_blank':'';?>">
+                        <img src="<?=$banner_src.$val['pic_pc']?>" style="width: 100%;">
+                    </a>
+                </div>
+                <?php } ?>
+
+            </div>
+        </div>
+        <?php } ?>
+    </section>
+
     <section id="section-about">
-        <?php if(isset($banner[0])){ ?>
-        <?php foreach($banner as $value){ ?>
-        <header class="header-about bg-cover d-flex justify-content-center flex-column text-center wow js-scroll-fade" style="background-image: url('<?= $pic_pc_src;?>/<?= $value['pic_pc']?>')">
-            <h2 class="title wow js-scroll-fade">
-                <?= $value['topic']?>
-            </h2>
-            <span class="border wow js-scroll-fade"></span>
-            <span class="en-title wow js-scroll-fade">About</span>
-        </header>
-        <?php } ?>
-        <?php } ?>
+
+        <div class="container breadcrumbs-wrap p30">
+            <ul class="breadcrumbs">
+                <li style="border-bottom: 0px;"><a href="/" class="breadcrumbs-btn">首頁</a></li>
+                <li style="border-bottom: 0px;"><a href="javascript:;" class="breadcrumb-item">公司簡介</a></li>
+            </ul>
+        </div>  
+
+        <br>
+
         <?php foreach($company_list as $company){ ?>
         <?php if($company['group_code']=='INTRO'){ ?>
-        <div class="main-about container">
+        <div class="container">
             <div class="d-flex flex-xl-row-reverse flex-column-reverse">
-                <div class="col-xl-6 wow js-scroll-fade">
+                <div class="col-xl-6 wow js-scroll-fade mt-5 mt-xl-0">
                     <img src="/assets/uploads/ori/<?= $company['pic']?>" />
                 </div>
                 <div class="col-xl-6">
@@ -52,12 +113,15 @@
         </div>
         <?php } ?>
         <?php } ?>
-    </section>
+    </section>        
+
+
+
     <?php foreach($company_list as $company){ ?>
-    <?php if($company['group_code']=='PICTURE'){ ?>    
+    <?php if($company['group_code']=='PICTURE' AND $company['pic']!=''){ ?>
     <section><img src="/assets/uploads/ori/<?= $company['pic']?>" alt="" /></section>
     <?php } ?>
-    <?php } ?>    
+    <?php } ?>
     <section id="">
         <div class="container">
             <div class="row">
@@ -81,17 +145,19 @@
         </div>
     </section>
     <?php foreach($company_list as $company){ ?>
-    <?php if($company['group_code']=='HISTORY' AND $company['status']>0){ ?>       
+    <?php if($company['group_code']=='HISTORY' AND $company['status']>0){ ?>
     <section id="section-history">
         <header class="header-history bg-cover d-flex justify-content-center flex-column text-center wow js-scroll-fade" style="background-image: url(/assets/uploads/ori/<?= $company['pic']?>)">
-            <h2 class="title wow js-scroll-fade"><?= $company['title']?></h2>
+            <h2 class="title wow js-scroll-fade">
+                <?= $company['title']?>
+            </h2>
             <span class="border wow js-scroll-fade"></span>
-            <span class="en-title wow js-scroll-fade"><?= $company['subtitle']?></span>
+            <span class="en-title wow js-scroll-fade">
+                <?= $company['subtitle']?></span>
         </header>
-
         <div class="main-history container wow js-scroll-fade">
             <header class="wow js-scroll-fade">
-                <h2 class="title">歷史沿革<span class="en-title" >History</span></h2>
+                <h2 class="title">歷史沿革<span class="en-title">History</span></h2>
             </header>
             <div class="d-flex flex-xl-row flex-column pt-3 wow js-scroll-fade">
                 <div class="col-12 col-lg-6 wow js-scroll-fade">
@@ -130,7 +196,7 @@
         </div>
     </section>
     <?php } ?>
-    <?php } ?>    
+    <?php } ?>
 </main>
 <?php $this->load->view($_footer);?>
 <?php $this->load->view($_footer_js);?>

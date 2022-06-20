@@ -21,14 +21,17 @@ $config['phrase'] = array(
     //reCAPTCHA
     'captcha_v3_code' => array('front_end' =>'6LeJU64fAAAAAM0dXGYi2osVckAKu2r3UmG9jo2e', 
         'backend' =>'6LeJU64fAAAAAHMb1FLtnf3JbK22tsR8R43FiAuy',
-        'domain_name'=> 'huafeng.ycseo.tw', 'user_account'=> 'ycb2bsem@gmail.com'),
+        'domain_name'=> 'ycseo.tw', 'user_account'=> 'ycb2bsem@gmail.com'),
     //語系Language codes
     'language_code'=>array('tw'=>'繁體','en'=>'英文',),
     'language_code_class'=>array('tw'=>'label-success','en'=>'label-primary','cn'=>'label-danger',),
 
     //banner列表
-    'banner_type'=>array(''=>'全部','all'=>'所有頁面','home'=>'首頁','news'=>'最新消息','product'=>'產品頁',
+    'banner_type'=>array(''=>'全部','all'=>'所有頁面','default'=>'預設','home'=>'首頁','news'=>'最新消息','product'=>'產品頁',
         'about'=>'關於我們','contact'=>'聯絡我們','tech'=>'技術支援','inquire'=>'詢價單'),
+
+    //navbar選單列表
+    'navbar_type'=>array('default'=>'固定預設','user_defined'=>'自定義'),
 
     // 產品資訊相關資料===============================================================================
     'product_category_level' => array(1 => '一層', 2 => '二層', 3 => '三層'),

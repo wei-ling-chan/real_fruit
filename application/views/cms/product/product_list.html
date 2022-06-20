@@ -140,6 +140,9 @@
                                         <th class="text-center">順序</th>
                                         <th class="text-center">啟用狀態</th>
                                         <th class="text-center">熱門</th>
+
+                                        <th>報價</th>
+
                                         <th>操作</th>
                                         <th>多語系</th>
                                     </tr>
@@ -200,6 +203,15 @@
                                                     </label>
                                                 </span>
                                             </td>
+
+                                            <td>
+                                                <div class="btn-group">
+                                                    <a href="<?= $value['quote_pages_url']; ?>" class="btn btn-success no-radius">
+                                                        <i class="ace-icon fa fa-pencil-square-o bigger-100"></i>修改
+                                                    </a>
+                                                </div>
+                                            </td>
+
 											<td>
 												<div class="btn-group">
 													<a href="<?= $value['edit_url']; ?>" class="btn btn-success no-radius">

@@ -696,7 +696,7 @@ class Email_message extends CI_Model
 
             // 定義表格資料
             $table_content = array(
-                array('topic' => '','content' => nl2br($ask_content)),
+                array('topic' => $send_data['subject'],'content' => nl2br($ask_content)),
 
             );
 
@@ -710,10 +710,9 @@ class Email_message extends CI_Model
                 'table_topic' => '留言內容',
                 'table_content' => $table_content,
                 'blessings' => $sending_info['blessings'],
-                'base_url' =>$base_url
+                'base_url' =>$base_url,
+                'product_auto_quote' => isset($send_data['product_auto_quote'])? $send_data['product_auto_quote']: ''
             );
-
-
 
             $content = $this->load->view("{$this->email_files_path}/{$sending_info['view_url']}", $data, TRUE);
 
