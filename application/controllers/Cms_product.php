@@ -151,7 +151,6 @@ class Cms_product extends CMS_Controller
 
 			$this->data['table_list'][$key] = $value;
 		}
-
 		$this->load->view('/cms/product/product_category.html',$this->data);
 	}
 
@@ -1626,97 +1625,54 @@ class Cms_product extends CMS_Controller
         $product_info = $this->common->get_system_conf('PRODUCT_INFO');
         $this->data['category_max_level'] = $product_info['category_max_level'];
 
-        // 取得產品主分類
-        $sql = "SELECT id, category_name
-                FROM product_category
-                WHERE level = 1 AND status = 1
-                ORDER BY sort_id";
-        $res = $this->common->get_data($sql);
-        $this->data['product_category_1_num'] = $res['num_rows'];
-        $this->data['product_category_1_data'] = $res['result_data'];
 
-        // 整理產品主分類資料
-        foreach ($this->data['product_category_1_data'] as $key => $value) {
-            // 當前搜尋該分類時紀錄選取
-            $value['selected'] = 0;
-            if($value['id'] == $this->data['product_category_1']) {
-                $value['selected'] = 1;
-            }
-            $this->data['product_category_1_data'][$key] = $value;
-        }
+        for($level=1; $level<=4; $level++)
+        {
+            $parent_level= $level-1;            
+            if($level==1){
+                // 取得產品主分類
+                $sql = "SELECT id, category_name
+                        FROM product_category
+                        WHERE level = 1 AND status = 1
+                        ORDER BY sort_id";
+                $res = $this->common->get_data($sql);
+                $this->data['product_category_1_num'] = $res['num_rows'];
+                $this->data['product_category_1_data'] = $res['result_data'];
 
-
-
-        // 有搜尋第一層分類時取
-        $this->data['product_category_2_num'] = 0;
-        $this->data['product_category_2_data'] = array();
-        if($this->data['product_category_1'] != '') {
-            // 取得產品子分類
-            $sql = "SELECT id, category_name
-                    FROM product_category
-                    WHERE parent_id = ? AND status = 1
-                    ORDER BY sort_id";
-            $filter_data = array($this->data['product_category_1']);
-            $res = $this->common->get_data($sql, $filter_data);
-            $this->data['product_category_2_num'] = $res['num_rows'];
-            $this->data['product_category_2_data'] = $res['result_data'];
-
-            // 整理產品子分類資料
-            foreach ($this->data['product_category_2_data'] as $key => $value) {
-                // 當前搜尋該分類時紀錄選取
-                $value['selected'] = 0;
-                if($value['id'] == $this->data['product_category_2']) {
-                    $value['selected'] = 1;
+                // 整理產品主分類資料
+                foreach ($this->data['product_category_1_data'] as $key => $value) {
+                    // 當前搜尋該分類時紀錄選取
+                    $value['selected'] = 0;
+                    if($value['id'] == $this->data['product_category_1']) {
+                        $value['selected'] = 1;
+                    }
+                    $this->data['product_category_1_data'][$key] = $value;
                 }
-                $this->data['product_category_2_data'][$key] = $value;
-            }
-        }
 
-        $this->data['product_category_3_num'] = 0;
-        $this->data['product_category_3_data'] = array();
-        if($this->data['product_category_2'] != '') {
-            // 取得產品子分類
-            $sql = "SELECT id, category_name
-                    FROM product_category
-                    WHERE parent_id = ? AND status = 1
-                    ORDER BY sort_id";
-            $filter_data = array($this->data['product_category_2']);
-            $res = $this->common->get_data($sql, $filter_data);
-            $this->data['product_category_3_num'] = $res['num_rows'];
-            $this->data['product_category_3_data'] = $res['result_data'];
+            } elseif($level>1 AND $this->data["product_category_{$parent_level}"] != '') {
+    
+                $this->data["product_category_{$level}_num"] = 0;
+                $this->data["product_category_{$level}_data"] = array();
 
-             // 整理產品子分類資料
-            foreach ($this->data['product_category_3_data'] as $key => $value) {
-                // 當前搜尋該分類時紀錄選取
-                $value['selected'] = 0;
-                if($value['id'] == $this->data['product_category_3']) {
-                    $value['selected'] = 1;
+                // 取得產品第N層分類
+                $sql = "SELECT id, category_name
+                        FROM product_category
+                        WHERE parent_id = ? AND status = 1
+                        ORDER BY sort_id";
+                $filter_data = array($this->data["product_category_{$parent_level}"]);
+                $res = $this->common->get_data($sql, $filter_data);                        
+                $this->data["product_category_{$level}_num"] = $res["num_rows"];
+                $this->data["product_category_{$level}_data"] = $res["result_data"];
+
+                // 整理產品分類資料
+                foreach ($this->data["product_category_{$level}_data"] as $key => $value) {
+                    // 當前搜尋該分類時紀錄選取
+                    $value["selected"] = 0;
+                    if($value["id"] == $this->data["product_category_{$level}"]) {
+                        $value["selected"] = 1;
+                    }
+                    $this->data["product_category_{$level}_data"][$key] = $value;
                 }
-                $this->data['product_category_3_data'][$key] = $value;
-            }
-        }
-
-        $this->data['product_category_4_num'] = 0;
-        $this->data['product_category_4_data'] = array();
-        if($this->data['product_category_3'] != '') {
-            // 取得產品子分類
-            $sql = "SELECT id, category_name
-                    FROM product_category
-                    WHERE parent_id = ? AND status = 1
-                    ORDER BY sort_id";
-            $filter_data = array($this->data['product_category_3']);
-            $res = $this->common->get_data($sql, $filter_data);
-            $this->data['product_category_4_num'] = $res['num_rows'];
-            $this->data['product_category_4_data'] = $res['result_data'];
-
-             // 整理產品子分類資料
-            foreach ($this->data['product_category_4_data'] as $key => $value) {
-                // 當前搜尋該分類時紀錄選取
-                $value['selected'] = 0;
-                if($value['id'] == $this->data['product_category_4']) {
-                    $value['selected'] = 1;
-                }
-                $this->data['product_category_4_data'][$key] = $value;
             }
         }
 
@@ -1732,11 +1688,11 @@ class Cms_product extends CMS_Controller
             $step_data[$idx++] = $value;
         }
 
-        // 建立產品分類地圖暫存表
-        $this->temporary_table_model->create_product_category_map_temporary();
+        // // 建立產品分類地圖暫存表
+        // $this->temporary_table_model->create_product_category_map_temporary();
 
-        // 建立產品分類地圖資料暫存表
-        $this->temporary_table_model->create_product_category_map_data_temporary();
+        // // 建立產品分類地圖資料暫存表
+        // $this->temporary_table_model->create_product_category_map_data_temporary();
 
 		// 定義資料庫搜尋
 		/*$sql = "SELECT product_list.id, product_list.product_name,product_list.stock, product_list.price, product_list.start_date, product_list.end_date,
@@ -1750,16 +1706,26 @@ class Cms_product extends CMS_Controller
                     LEFT JOIN product_spec AS ps ON product_list.id = ps.product_id
                 WHERE product_list.product_type = 'general' ";*/
 
-        $sql = "SELECT product_list.id, product_list.path_name, product_list.product_name,product_list.stock, product_list.price, product_list.start_date, product_list.end_date, 
+        // $sql = "SELECT product_list.id, product_list.path_name, product_list.product_name,product_list.stock, product_list.price, product_list.start_date, product_list.end_date, 
+        //                product_list.finish_step, product_list.is_finish, product_picture.pic,
+        //                product_category_map_arrange.product_category_map_group AS product_belong_category_group,
+        //                product_list.status,product_list.hot,product_list.sort_id
+        //         FROM product_list AS product_list
+        //             LEFT JOIN product_picture AS product_picture ON product_list.id = product_picture.product_id AND product_picture.list_show = 1
+        //             LEFT JOIN product_category_map_temporary AS product_category_map_arrange ON product_list.id = product_category_map_arrange.product_id
+        //             LEFT JOIN product_category_map_data_temporary AS product_category_map_data ON product_list.id = product_category_map_data.product_id
+        //             LEFT JOIN product_spec AS ps ON product_list.id = ps.product_id
+        //         WHERE 1=1 ";
+
+        $sql = "SELECT product_list.id, product_list.path_name, product_list.product_name,product_list.stock, product_list.price, 
                        product_list.finish_step, product_list.is_finish, product_picture.pic,
-                       product_category_map_arrange.product_category_map_group AS product_belong_category_group,
                        product_list.status,product_list.hot,product_list.sort_id
                 FROM product_list AS product_list
                     LEFT JOIN product_picture AS product_picture ON product_list.id = product_picture.product_id AND product_picture.list_show = 1
-                    LEFT JOIN product_category_map_temporary AS product_category_map_arrange ON product_list.id = product_category_map_arrange.product_id
-                    LEFT JOIN product_category_map_data_temporary AS product_category_map_data ON product_list.id = product_category_map_data.product_id
+                    LEFT JOIN product_category_map ON product_list.id = product_category_map.product_id
                     LEFT JOIN product_spec AS ps ON product_list.id = ps.product_id
                 WHERE 1=1 ";
+
 
 		$filter_data = array();
 
@@ -1770,34 +1736,51 @@ class Cms_product extends CMS_Controller
 		}
 
         // 定義關鍵字搜尋
+        // if($this->data["product_category_3"] != "") {
+        //     $sql.= "AND product_category_map_data.category_id = ?  ";
+        //     $filter_data[] = array($this->data['product_category_3']);
+        // } else if($this->data["product_category_2"] != "") {
+        //     $sql.= "AND product_category_map_data.category_id = ?  ";
+        //     $filter_data[] = array($this->data['product_category_2']);
+        // } else if($this->data["product_category_1"] != "") {
+        //     $sql.= "AND product_category_map_data.category_id = ?  ";
+        //     $filter_data[] = array($this->data['product_category_1']);
+        // }
+
+
+
+        // 定義關鍵字搜尋
         if($this->data["product_category_3"] != "") {
-            $sql.= "AND product_category_map_data.category_id = ?  ";
+            $sql.= "AND product_category_map.category_id = ?  ";
             $filter_data[] = array($this->data['product_category_3']);
         } else if($this->data["product_category_2"] != "") {
-            $sql.= "AND product_category_map_data.category_id = ?  ";
+            $sql.= "AND product_category_map.category_id = ?  ";
             $filter_data[] = array($this->data['product_category_2']);
         } else if($this->data["product_category_1"] != "") {
-            $sql.= "AND product_category_map_data.category_id = ?  ";
+            $sql.= "AND product_category_map.category_id = ?  ";
             $filter_data[] = array($this->data['product_category_1']);
         }
 
-        // 定義開始時間搜尋
-        if($this->data['start_date'] != "") {
-            $sql.= "AND product_list.start_date >= ? ";
-            $filter_data[] = $this->data['start_date'];
-        }
 
-        // 定義結束時間搜尋
-        if($this->data['end_date'] != "") {
-            $sql.= "AND product_list.end_date <= ? ";
-            $filter_data[] = $this->data['end_date'];
-        }
 
-		// 定義狀態搜尋
-		if($this->data["status_sel"] != "") {
-			$sql.= "AND product_list.status = ? ";
-			$filter_data[] = $this->data["status_sel"];
-		}
+
+        // // 定義開始時間搜尋
+        // if($this->data['start_date'] != "") {
+        //     $sql.= "AND product_list.start_date >= ? ";
+        //     $filter_data[] = $this->data['start_date'];
+        // }
+
+        // // 定義結束時間搜尋
+        // if($this->data['end_date'] != "") {
+        //     $sql.= "AND product_list.end_date <= ? ";
+        //     $filter_data[] = $this->data['end_date'];
+        // }
+
+		// // 定義狀態搜尋
+		// if($this->data["status_sel"] != "") {
+		// 	$sql.= "AND product_list.status = ? ";
+		// 	$filter_data[] = $this->data["status_sel"];
+		// }
 
 		$sql.= "GROUP BY product_list.id ORDER BY product_list.sort_id ASC ";
 
@@ -1816,6 +1799,8 @@ class Cms_product extends CMS_Controller
 		$this->data['total_rows'] = $return_data['total_rows'];
 		$this->data['total_page'] = $return_data['total_page'];
 
+        // muki_printr($return_data);exit;
+
 		// 整理資料
 		foreach ($this->data['table_list'] as $key => $value) {
 			// 如果有勾選紀錄就將is_check設成1，反之為0
@@ -1833,77 +1818,85 @@ class Cms_product extends CMS_Controller
             $value['current_step_str'] = ($value['is_finish'] == 0) ? "未完成，目前步驟{$current_step}：{$step_data[$current_step]['topic']}" : '';
 
             // 定義上架期間
-            $value['shelf_period'] = "{$value['start_date']} ~ ";
-            $value['shelf_period'].= ($value['end_date'] != '9999-12-31') ? $value['end_date'] : '永久';
+            // $value['shelf_period'] = "{$value['start_date']} ~ ";
+            // $value['shelf_period'].= ($value['end_date'] != '9999-12-31') ? $value['end_date'] : '永久';
 
-            // 解析產品所屬分類
-            $value['product_belong_category_data'] = array();
-            $belong_category_data = array();
-            if($value['product_belong_category_group']) {
-                // 定義所屬分類名稱
-                $belong_category_str = '';
 
-                $product_belong_category_analysis = explode('###interval###', $value['product_belong_category_group']);
+            // // 解析產品所屬分類
+            // $value['product_belong_category_data'] = array();
+            // $belong_category_data = array();
+            // if($value['product_belong_category_group']) {
+            //     // 定義所屬分類名稱
+            //     $belong_category_str = '';
 
-                foreach ($product_belong_category_analysis as $belong_category_key => $belong_category_value) {
-                    $belong_category_expload = explode('###gap###', $belong_category_value);
+            //     $product_belong_category_analysis = explode('###interval###', $value['product_belong_category_group']);
 
-                    $belong_category_data[] = array(
-                        'product_id' => $belong_category_expload[0],
-                        'node_type' => $belong_category_expload[1],
-                        'parent_id' => $belong_category_expload[2],
-                        'category_id' => $belong_category_expload[3],
-                        'level' => $belong_category_expload[4],
-                        'category_name' => $belong_category_expload[5],
-                    );
-                }
+            //     foreach ($product_belong_category_analysis as $belong_category_key => $belong_category_value) {
+            //         $belong_category_expload = explode('###gap###', $belong_category_value);
 
-                // 初始化資料夾名稱
-                $first_folder_name = '';
-                $second_folder_name = '';
+            //         $belong_category_data[] = array(
+            //             'product_id' => $belong_category_expload[0],
+            //             'node_type' => $belong_category_expload[1],
+            //             'parent_id' => $belong_category_expload[2],
+            //             'category_id' => $belong_category_expload[3],
+            //             'level' => $belong_category_expload[4],
+            //             'category_name' => $belong_category_expload[5],
+            //         );
+            //     }
 
-                foreach ($belong_category_data as $belong_category_key => $belong_category_value) {
-                    // 根據節點類型做資料處理
-                    if($belong_category_value['node_type'] == 'folder') {
-                        // 根據層級做處理
-                        if($belong_category_value['level'] == 1) {
-                            // 初始化資料夾名稱
-                            $first_folder_name = '';
-                            $second_folder_name = '';
+            //     // 初始化資料夾名稱
+            //     $first_folder_name = '';
+            //     $second_folder_name = '';
 
-                            // 紀錄第一層資料夾名稱
-                            $first_folder_name = $belong_category_value['category_name'];
-                        } else {
-                            // 紀錄第二層資料夾名稱
-                            $second_folder_name = $belong_category_value['category_name'];
-                        }
-                    } else {
-                        // 定義整理的層級名稱
-                        $arrange_category_name = '';
+            //     foreach ($belong_category_data as $belong_category_key => $belong_category_value) {
+            //         // 根據節點類型做資料處理
+            //         if($belong_category_value['node_type'] == 'folder') {
+            //             // 根據層級做處理
+            //             if($belong_category_value['level'] == 1) {
+            //                 // 初始化資料夾名稱
+            //                 $first_folder_name = '';
+            //                 $second_folder_name = '';
 
-                        // 第一層資料夾名稱不為空，且該節點不為第一層就紀錄
-                        if($first_folder_name != '' AND $belong_category_value['level'] != 1) {
-                            $arrange_category_name.= "{$first_folder_name} → ";
-                        }
+            //                 // 紀錄第一層資料夾名稱
+            //                 $first_folder_name = $belong_category_value['category_name'];
+            //             } else {
+            //                 // 紀錄第二層資料夾名稱
+            //                 $second_folder_name = $belong_category_value['category_name'];
+            //             }
+            //         } else {
+            //             // 定義整理的層級名稱
+            //             $arrange_category_name = '';
 
-                        // 第二層資料夾名稱不為空，且該節點不為第二層就紀錄
-                        if($second_folder_name != '' AND $belong_category_value['level'] != 2) {
-                            $arrange_category_name.= "{$second_folder_name} → ";
-                        }
+            //             // 第一層資料夾名稱不為空，且該節點不為第一層就紀錄
+            //             if($first_folder_name != '' AND $belong_category_value['level'] != 1) {
+            //                 $arrange_category_name.= "{$first_folder_name} → ";
+            //             }
 
-                        // 紀錄該節點分類名稱
-                        $arrange_category_name.= $belong_category_value['category_name'];
+            //             // 第二層資料夾名稱不為空，且該節點不為第二層就紀錄
+            //             if($second_folder_name != '' AND $belong_category_value['level'] != 2) {
+            //                 $arrange_category_name.= "{$second_folder_name} → ";
+            //             }
 
-                        // 將整理的分類名稱紀錄
-                        $belong_category_str = $arrange_category_name;
+            //             // 紀錄該節點分類名稱
+            //             $arrange_category_name.= $belong_category_value['category_name'];
 
-                        // 僅記錄最後一層分類資料
-                        $value['product_belong_category_data'][] = $belong_category_str;
-                    }
-                }
-            }
-            // 定義產品所屬分類數量
-            $value['product_belong_category_num'] = count($value['product_belong_category_data']);
+            //             // 將整理的分類名稱紀錄
+            //             $belong_category_str = $arrange_category_name;
+
+            //             // 僅記錄最後一層分類資料
+            //             $value['product_belong_category_data'][] = $belong_category_str;
+            //         }
+            //     }
+            // }
+            // // 定義產品所屬分類數量
+            // $value['product_belong_category_num'] = count($value['product_belong_category_data']);
+
+
+
+
+
+
+
 
 			// 定義每筆資料的操作連結
 			$value['edit_url'] = ($value['is_finish'] == 0) ? "/{$this->data['uri_first']}/product_add/{$step_data[$current_step]['name']}/{$value['id']}" : "/{$this->data['uri_first']}/product_edit/{$step_data[1]['name']}/{$value['id']}";     
@@ -2442,6 +2435,13 @@ class Cms_product extends CMS_Controller
         $inner_pic_position = $this->data['_phrase']['inner_pic_position'];
         $this->data['inner_pic_position'] = $inner_pic_position;
 
+        // 產品分類
+        $exist_category_map= $this->cms_common->get_category_map("product_category");
+        $this->data['exist_category_map'] = $exist_category_map;
+
+
+
+
         //設定JSON格式欄位decode後的數量
         $json_col=array('inner_pic','spec','digital_spec','binary_switch','youtube_url','file_url');
         $col_num=array('inner_pic' =>15,
@@ -2454,15 +2454,17 @@ class Cms_product extends CMS_Controller
         //已有產品資料
         if($this->data['product_id'] > 0) {
             // 取得產品資訊
-            $sql = "SELECT pl.*,pcm.category_id AS category_id1,pcm2.category_id AS category_id2,pcm3.category_id AS category_id3,pcm4.category_id AS category_id4 
-            FROM {$table_name} AS pl
-            LEFT JOIN product_category_map AS pcm on pl.id = pcm.product_id AND pcm.level=1
-            LEFT JOIN product_category_map AS pcm2 on pl.id = pcm2.product_id AND pcm2.level=2
-            LEFT JOIN product_category_map AS pcm3 on pl.id = pcm3.product_id AND pcm3.level=3
-            LEFT JOIN product_category_map AS pcm4 on pl.id = pcm4.product_id AND pcm4.level=4
+            $sql = "SELECT pl.* FROM {$table_name} AS pl
             LEFT JOIN product_spec AS ps on pl.id = ps.product_id
-            WHERE pl.id = ? ";//AND pl.product_type = 'general' pf.files as product_file, pf.name as product_file_name
-            //            LEFT JOIN product_files AS pf on pl.id = pf.product_id AND pf.language_code= '{$this->data['lang_code']}'
+            WHERE pl.id = ? ";
+
+            // ,pcm.category_id AS category_id1,pcm2.category_id AS category_id2,pcm3.category_id AS category_id3,pcm4.category_id AS category_id4 
+            // LEFT JOIN product_category_map AS pcm on pl.id = pcm.product_id AND pcm.level=1
+            // LEFT JOIN product_category_map AS pcm2 on pl.id = pcm2.product_id AND pcm2.level=2
+            // LEFT JOIN product_category_map AS pcm3 on pl.id = pcm3.product_id AND pcm3.level=3
+            // LEFT JOIN product_category_map AS pcm4 on pl.id = pcm4.product_id AND pcm4.level=4            
+            //AND pl.product_type = 'general' pf.files as product_file, pf.name as product_file_name
+            // LEFT JOIN product_files AS pf on pl.id = pf.product_id AND pf.language_code= '{$this->data['lang_code']}'
 
             $filter_data = array($this->data['product_id']);
             $result_data = $this->common->select_edit($sql,$filter_data);
@@ -2496,10 +2498,6 @@ class Cms_product extends CMS_Controller
                 $result_data['inner_pic'.$i.'_url']= 
                     !empty($result_data['inner_pic'.$i])? "/assets/uploads/ori/{$result_data['inner_pic'.$i]}":'';
             }            
-
-
-
-
 
             $this->data['form_list'] = $result_data;
             if($this->data['lang_code']!=''){
@@ -2539,6 +2537,16 @@ class Cms_product extends CMS_Controller
             $this->data['max_sort'] = isset($result_data['sort_id'])?$result_data['sort_id']:'';
 
 
+
+
+            // 產品分類
+            $product_category_map= $this->cms_common->arrange_category_map("product_category", array('product_id'=>$this->data['product_id'])); 
+            // muki_printr($exist_category_map);exit;
+            $this->data['form_list']['product_category_map'] = $product_category_map;
+
+
+
+
             // $this->data['form_list']['brief_description'] = nl2br($this->data['form_list']['brief_description']);
             // $this->data['form_list']['specification_ta'] = nl2br($this->data['form_list']['specification_ta']);
 
@@ -2552,10 +2560,16 @@ class Cms_product extends CMS_Controller
                 'product_name_en' => '',
                 'path_name' => '',                 
                 'product_model' => '',
-                'category_id1' => 0,
-                'category_id2' => 0,
-                'category_id3' => 0,
-                'category_id4' => 0,
+                // 'category_id1' => 0,
+                // 'category_id2' => 0,
+                // 'category_id3' => 0,
+                // 'category_id4' => 0,
+                'product_category_map' =>array(
+                    '0'=> array(
+                        'category_id_map'=>'',
+                        'category_name_map'=>''                        
+                    )
+                ),
                 'brief_description' => '',
                 'des1'=>'',
                 'des2'=>'',
@@ -2596,56 +2610,57 @@ class Cms_product extends CMS_Controller
         }
 
 
-        // 取得產品主分類
-        $sql = "SELECT id, category_name
-                FROM product_category
-                WHERE level = 1 AND status = 1 AND id <> 1
-                ORDER BY sort_id";
-        $res = $this->common->get_data($sql);
-        $this->data['product_category_1_num'] = $res['num_rows'];
-        $this->data['product_category_1_data'] = $res['result_data'];
+
 
 
         $product_data=$this->data['form_list'];
-        $this->data['product_category_2_data'] = array();
-        $this->data['product_category_2_num'] = 0;
-        $this->data['product_category_3_data'] = array();
-         $this->data['product_category_3_num'] = 0;
-        $this->data['product_category_4_data'] = array();
-         $this->data['product_category_4_num'] = 0;
 
-        if(isset($product_data['category_id1'])&&$product_data['category_id1']>0){
-            // 取得產品子分類
-            $sql = "SELECT id, category_name
-                    FROM product_category
-                    WHERE level = 2 AND status = 1 AND parent_id={$product_data['category_id1']}
-                    ORDER BY sort_id";
-            $res = $this->common->get_data($sql);
-            $this->data['product_category_2_num'] = $res['num_rows'];
-            $this->data['product_category_2_data'] = $res['result_data'];
-        }
+        // 取得產品主分類
+        // $sql = "SELECT id, category_name
+        //         FROM product_category
+        //         WHERE level = 1 AND status = 1 AND id <> 1
+        //         ORDER BY sort_id";
+        // $res = $this->common->get_data($sql);
+        // $this->data['product_category_1_num'] = $res['num_rows'];
+        // $this->data['product_category_1_data'] = $res['result_data'];
 
         // 取得產品子分類
-        if(isset($product_data['category_id2'])&&$product_data['category_id2']>0){
-            $sql = "SELECT id, category_name
-                    FROM product_category
-                    WHERE level = 3 AND status = 1 AND parent_id={$product_data['category_id2']}
-                    ORDER BY sort_id";
-            $res = $this->common->get_data($sql);
-            $this->data['product_category_3_num'] = $res['num_rows'];
-            $this->data['product_category_3_data'] = $res['result_data'];
-        }
+        // $this->data['product_category_2_data'] = array();
+        // $this->data['product_category_2_num'] = 0;
+        // $this->data['product_category_3_data'] = array();
+        // $this->data['product_category_3_num'] = 0;
+        // $this->data['product_category_4_data'] = array();
+        // $this->data['product_category_4_num'] = 0;
 
-        // 取得產品子分類
-        if(isset($product_data['category_id3'])&&$product_data['category_id3']>0){
-            $sql = "SELECT id, category_name
-                    FROM product_category
-                    WHERE level = 4 AND status = 1 AND parent_id={$product_data['category_id3']}
-                    ORDER BY sort_id";
-            $res = $this->common->get_data($sql);
-            $this->data['product_category_4_num'] = $res['num_rows'];
-            $this->data['product_category_4_data'] = $res['result_data'];
-        }
+        // if(isset($product_data['category_id1'])&&$product_data['category_id1']>0){
+        //     $sql = "SELECT id, category_name
+        //             FROM product_category
+        //             WHERE level = 2 AND status = 1 AND parent_id={$product_data['category_id1']}
+        //             ORDER BY sort_id";
+        //     $res = $this->common->get_data($sql);
+        //     $this->data['product_category_2_num'] = $res['num_rows'];
+        //     $this->data['product_category_2_data'] = $res['result_data'];
+        // }
+
+        // if(isset($product_data['category_id2'])&&$product_data['category_id2']>0){
+        //     $sql = "SELECT id, category_name
+        //             FROM product_category
+        //             WHERE level = 3 AND status = 1 AND parent_id={$product_data['category_id2']}
+        //             ORDER BY sort_id";
+        //     $res = $this->common->get_data($sql);
+        //     $this->data['product_category_3_num'] = $res['num_rows'];
+        //     $this->data['product_category_3_data'] = $res['result_data'];
+        // }
+
+        // if(isset($product_data['category_id3'])&&$product_data['category_id3']>0){
+        //     $sql = "SELECT id, category_name
+        //             FROM product_category
+        //             WHERE level = 4 AND status = 1 AND parent_id={$product_data['category_id3']}
+        //             ORDER BY sort_id";
+        //     $res = $this->common->get_data($sql);
+        //     $this->data['product_category_4_num'] = $res['num_rows'];
+        //     $this->data['product_category_4_data'] = $res['result_data'];
+        // }
 
         // muki_printr($this->data['form_list']);exit;
 		$this->load->view('/cms/product/product_info.html',$this->data);
@@ -2881,7 +2896,7 @@ class Cms_product extends CMS_Controller
 	            'create_time' => date('Y-m-d H:i:s'),
 	            'modifier' => $_SESSION['admin_info']['account']
 	        );
-	        $unset_data = array('product_id', 'is_forever', 'product_category_1', 'product_category_2','product_category_3','product_category_4','sort', 'sort_value','lang_code','path_edit');
+	        $unset_data = array('product_id', 'is_forever', 'product_category_1', 'product_category_2','product_category_3','product_category_4','sort', 'sort_value','lang_code','path_edit','product_category_map');
 	        $input_data = muki_data_arrange($post_data,$append_data,$unset_data);
 	        // 新增資料
 	        $data = array(
@@ -2975,7 +2990,7 @@ class Cms_product extends CMS_Controller
                 'modifier' => $_SESSION['admin_info']['account']
             );
 
-	        $unset_data = array('product_id', 'is_forever', 'product_category_1', 'product_category_2', 'product_category_3', 'product_category_4','sort', 'old_sort' ,'sort_value','lang_code','path_edit');
+	        $unset_data = array('product_id', 'is_forever', 'product_category_1', 'product_category_2', 'product_category_3', 'product_category_4','sort', 'old_sort' ,'sort_value','lang_code','path_edit','product_category_map');
             if($post_data['path_name']==''){
                 array_push($unset_data,'path_name');
             }
@@ -3025,9 +3040,9 @@ class Cms_product extends CMS_Controller
                 'modifier' => $_SESSION['admin_info']['account']
             );
 
-            $unset_data = array('product_id', 'is_forever', 'product_category_1', 'product_category_2', 'product_category_3', 'product_category_4','sort', 'old_sort' ,'sort_value','lang_code','path_edit');
+            $unset_data = array('product_id', 'is_forever', 'product_category_1', 'product_category_2', 'product_category_3', 'product_category_4','sort', 'old_sort' ,'sort_value','lang_code','path_edit','product_category_map');
 
-            $unset_data = array('product_id', 'is_forever','lang_code','path_name','path_edit');
+            // $unset_data = array('product_id', 'is_forever','lang_code','path_name','path_edit');
             $input_data = muki_data_arrange($post_data,$append_data,$unset_data);
 
             // 修改資料
@@ -3044,7 +3059,6 @@ class Cms_product extends CMS_Controller
 
         }
 
-           
         if($post_data['lang_code']=='')
         {
             $data = array(
@@ -3054,69 +3068,36 @@ class Cms_product extends CMS_Controller
             $res = $this->common->command('delete', 'product_category_map', $data);
 
 
-         // 第一層分類
-            $data = array(
-                'filed_data' => array(
-                    'product_id'=> $product_id,
-                    'node_type' => 'folder',
-                    'parent_id' => 0,
-                    'category_id' => $post_data['product_category_1'],
-                    'level' => 1,
-                    'sort_id' => 1
-                ),
-                'cond' => array()
-            );
+            if(isset($post_data['product_category_map']) AND is_array($post_data['product_category_map'])){
 
+                foreach($post_data['product_category_map'] as $key => $category_data)
+                {
+                    // 切分出各層id
+                    $res = explode('||', $category_data);
+                    $product_category_map=array();
+                    foreach($res as $key => $val){
+                        $product_category_map[$key+1] = $val;
+                    }
+                    for($level=1; $level<=count($product_category_map); $level++){
 
-            $res = $this->common->command('insert', 'product_category_map', $data);
-       
-             // 第二  層分類
-            if(isset($post_data['product_category_2']) && $post_data['product_category_2']>0){
-                $data = array(
-                    'filed_data' => array(
-                        'product_id' => $product_id,
-                        'node_type' => 'node',
-                        'parent_id' => $post_data['product_category_1'],
-                        'category_id' => $post_data['product_category_2'],
-                        'level' => 2,
-                        'sort_id' => 1
-                    ),
-                    'cond' => array()
-                );
-                $res = $this->common->command('insert', 'product_category_map', $data);
-            }
+                        // 第N層分類
+                        $data = array(
+                            'filed_data' => array(
+                                'product_id'=> $product_id,
+                                'node_type' => $level<count($product_category_map)? 'folder': 'node',
+                                'parent_id' => $level==1? 0: $product_category_map[$level-1],
+                                'category_id' => $product_category_map[$level], //$post_data['product_category_1']
+                                'level' => $level,
+                                'sort_id' => 1
+                            ),
+                            'cond' => array()
+                        );
+                        $res = $this->common->command('insert', 'product_category_map', $data);
 
-         
-             // 第三層分類
-            if(isset($post_data['product_category_3']) && $post_data['product_category_3']>0){
-                $data = array(
-                    'filed_data' => array(
-                        'product_id' => $product_id,
-                        'node_type' => 'node',
-                        'parent_id' => $post_data['product_category_2'],
-                        'category_id' => $post_data['product_category_3'],
-                        'level' => 3,
-                        'sort_id' => 1
-                    ),
-                    'cond' => array()
-                );
-                $res = $this->common->command('insert', 'product_category_map', $data);
-            }
+                    }
 
-            // 第四層分類
-            if(isset($post_data['product_category_4']) && $post_data['product_category_4']>0){
-                $data = array(
-                    'filed_data' => array(
-                        'product_id' => $product_id,
-                        'node_type' => 'node',
-                        'parent_id' => $post_data['product_category_3'],
-                        'category_id' => $post_data['product_category_4'],
-                        'level' => 4,
-                        'sort_id' => 1
-                    ),
-                    'cond' => array()
-                );
-                $res = $this->common->command('insert', 'product_category_map', $data);
+                }
+
             }
         }
 

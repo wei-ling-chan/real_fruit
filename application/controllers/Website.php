@@ -88,10 +88,10 @@ class Website extends WEBSITE_Controller {
         $this->data['company_index']= $company_index['result_data'];
 
 
-        $product_index =$this->website_product_model->get_product_data(array('hot'=>1));
+        // $product_index =$this->website_product_model->get_product_data(array('hot'=>1));
         $product_hot =$this->website_product_model->get_product_hot();
 
-        $this->data['product_index'] = $product_index['result_data'];
+        // $this->data['product_index'] = $product_index['result_data'];
         $this->data['product_hot'] = !empty($product_hot)? $product_hot:'';
         $this->data['product_picture_src']="{$this->data['_upload_path']}/{$this->data['_pic_size_list']['product_picture_pic']}/";
 
@@ -1082,6 +1082,7 @@ class Website extends WEBSITE_Controller {
         // muki_printr($banner);exit;
         $product_detailed=$res['result_data'];
 
+
         //整理JSON格式欄位資料
         $json_col= array('inner_pic','spec','digital_spec','binary_switch','youtube_url','file_url');
         foreach($product_detailed as $col => $data){
@@ -1135,11 +1136,15 @@ class Website extends WEBSITE_Controller {
         $this->data['file_src']= "{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['files']}";
 
 
-        $product_category_id=$product_detailed['category_node_id'];
-
+        // $product_category_id=$product_detailed['category_node_id'];
         $product_hot =$this->website_product_model->get_product_data(array('hot'=>1));
         $this->data['product_hot'] = $product_hot['result_data'];
 
+        $res= $this->db->select('category_id')->from('product_category_map')->where('product_id',$product_id)->where('node_type','node')->get()->result_array();
+        $product_category_id= array();
+        foreach($res as $data){
+            $product_category_id[]= $data['category_id'];
+        }
         $product_related =$this->website_product_model->get_product_data(array('product_category_id'=>$product_category_id));
         $this->data['product_related'] = $product_related['result_data'];
 
@@ -1156,9 +1161,11 @@ class Website extends WEBSITE_Controller {
         // muki_printr($this->data['category_all']);exit;
 
         $max_level= $this->common->get_data_f1('max(level)', 'product_category');
-        $level= $this->common->get_data_f1('level', 'product_category',"id={$product_category_id}");
-        //取側標分類
-        $res= $this->website_product_model->get_product_category_map($product_category_id);
+
+
+        $level= $this->common->get_data_f1('level', 'product_category',"id={$product_category_id[0]}");
+        //取側標分類(主分類)
+        $res= $this->website_product_model->get_product_category_map($product_category_id[0]);
         $this->data['category_list']=$res['category_list'];
 
         $category_have_product= $this->common->get_data_distinct('category_id','product_category_map');

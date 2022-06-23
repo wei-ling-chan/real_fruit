@@ -23,11 +23,11 @@
                     <input type="hidden" name="lang_code" value="<?= $lang_code; ?>" />                    
                     <?php if($lang_code==''): ?>                                                                                        
                     <!-- 第二層的數量 -->
-                    <input type="hidden" id="count_category_2" value="<?=count($product_category_2_data);?>">
+                    <!-- <input type="hidden" id="count_category_2" value="<?=count($product_category_2_data);?>"> -->
                     <!-- 第三層的數量 -->
-                    <input type="hidden" id="count_category_3" value="<?=count($product_category_3_data);?>">
+                    <!-- <input type="hidden" id="count_category_3" value="<?=count($product_category_3_data);?>"> -->
                     <!-- 第四層的數量 -->
-                    <input type="hidden" id="count_category_4" value="<?=count($product_category_4_data);?>">
+                    <!-- <input type="hidden" id="count_category_4" value="<?=count($product_category_4_data);?>"> -->
                     <?php if($form_list['sort_id']>0){?>
                     <input type="hidden" name="old_sort" id="old_sort" value="<?= $form_list['sort_id']; ?>" />
                     <?php } ?>
@@ -45,9 +45,9 @@
                             </div>
                         </div>
                         <div class="card-body">
-                            <?php if($lang_code==''): ?>
-                            <!-- #form -->
-                            <div id="div_category_1" class="form-group row">
+                            <?php if($lang_code==''){ ?>
+                            <!-- #form 單獨分類階層-->
+                            <!-- <div id="div_category_1" class="form-group row">
                                 <label class="col-3 required">產品主分類</label>
                                 <div class="col-9">
                                     <div class="clearfix">
@@ -62,690 +62,741 @@
                                     </div>
                                 </div>
                             </div>
-                            <!-- #form -->
-                            <div id="div_category_2" class="form-group row" ">
+                            <div id="div_category_2" class="form-group row">
                                 <label class=" col-3 ">產品分類2</label>
                                 <div class=" col-9">
-                                <div class="clearfix">
-                                    <select id="product_category_2" name="product_category_2" class="chosen-select form-control" onchange="get_next_category(2, this.value);">
-                                        <option value="">請選擇子分類</option>
-                                        <?php if (isset($product_category_2_data) && count($product_category_2_data)>0) { ?>
-                                        <?php foreach ($product_category_2_data as $key => $value) : ?>
-                                        <option value="<?= $value['id']; ?>" <?php if ($value['id']==$form_list['category_id2']) { echo 'selected' ; } ?>>
-                                            <?= $value['category_name']; ?>
-                                        </option>
-                                        <?php endforeach; ?>
-                                        <?php } ?>
-                                    </select>
-                                </div>
-                            </div>
-                        </div>
-                        <!-- #form -->
-                        <div id="div_category_3" class="form-group row">
-                            <label class="col-3  ">產品分類3</label>
-                            <div class="col-9">
-                                <div class="clearfix">
-                                    <select id="product_category_3" name="product_category_3" class="chosen-select form-control" onchange="get_next_category(3, this.value);">
-                                        <option value="">請選擇子分類</option>
-                                        <?php if (isset($product_category_3_data) && count($product_category_3_data)>0) { ?>
-                                        <?php foreach ($product_category_3_data as $key => $value) : ?>
-                                        <option value="<?= $value['id']; ?>" <?php if ($value['id']==$form_list['category_id3']) { echo 'selected' ; } ?>>
-                                            <?= $value['category_name']; ?>
-                                        </option>
-                                        <?php endforeach; ?>
-                                        <?php } ?>
-                                    </select>
-                                </div>
-                            </div>
-                        </div>
-                        <!-- #form -->
-                        <div id="div_category_4" class="form-group row">
-                            <label class="col-3  ">產品分類4</label>
-                            <div class="col-9">
-                                <div class="clearfix">
-                                    <select id="product_category_4" name="product_category_4" class="chosen-select form-control">
-                                        <option value="">請選擇子分類</option>
-                                        <?php if (isset($product_category_4_data) && count($product_category_3_data)>0) { ?>
-                                        <?php foreach ($product_category_4_data as $key => $value) : ?>
-                                        <option value="<?= $value['id']; ?>" <?php if ($value['id']==$form_list['category_id4']) { echo 'selected' ; } ?>>
-                                            <?= $value['category_name']; ?>
-                                        </option>
-                                        <?php endforeach; ?>
-                                        <?php } ?>
-                                    </select>
-                                </div>
-                            </div>
-                        </div>
-                        <?php endif ?>
-                        <!-- #form -->
-                        <div class="form-group row">
-                            <label class="col-3 required">產品名稱</label>
-                            <div class="col-9">
-                                <div class="clearfix">
-                                    <input type="text" name="product_name" value="<?= $form_list['product_name']; ?>" class="form-control" />
-                                </div>
-                            </div>
-                        </div>
-                        <!-- #form -->
-                        <?php if($lang_code==''){ ?>                        
-                        <div class="form-group row">
-                            <label class="col-3 required">產品英文名稱</label>
-                            <div class="col-9">
-                                <div class="clearfix">
-                                    <input type="text" name="product_name_en" value="<?= $form_list['product_name_en']; ?>" class="form-control" />
-                                </div>
-                            </div>
-                        </div>     
-                        <div class="form-group row">
-                            <label class="col-3">開啟修改路徑</label>
-                            <div class="col-3 clearfix d-flex flex-row">
-                                <span class="switch switch-outline switch-icon switch-success ">
-                                    <label>
-                                        <input name="path_edit" class="ace ace-switch ace-switch-3" type="checkbox" value="0">
-                                        <span class="lbl"></span>
-                                    </label>
-                                </span>
-                            </div>
-                            <label class="col-6">原路徑名稱: <?= $form_list['path_name']; ?></label>
-                        </div>
-
-                        <div class="form-group row">
-                            <label class="col-3 ">路徑名稱</label>
-                            <div class="col-9">
-                                <div class="clearfix">
-                                    <input type="text" name="path_name" id="path_name" class="form-control" readOnly />
-                                    <span>範例：/website/product_list/### 則填###, 請勿填入特殊符號(只接受底線符號)</span>
-                                </div>
-                            </div>
-                        </div>   
-                        <?php } else{ ?>
-                            <input name="path_edit" class="ace ace-switch ace-switch-3" type="checkbox" value="0" style="display:none">
-                            <input type="hidden" name="path_name" id="path_name" class="form-control" readOnly />
-                        <?php } ?>
-
-                        <!-- #form -->
-                        <div class="form-group row">
-                            <label class="col-3 required">產品型號</label>
-                            <div class="col-9">
-                                <div class="clearfix">
-                                    <input type="text" name="product_model" value="<?= $form_list['product_model']; ?>" class="form-control" />
-                                </div>
-                            </div>
-                        </div>
-                        <!-- #form -->
-                        <?php if($lang_code==''): ?>                                                
-                        <div class="form-group row">
-                            <label class="col-3 ">價格</label>
-                            <div class="col-9">
-                                <div class="clearfix">
-                                    <input type="number" name="price" value="<?= $form_list['price']; ?>" class="form-control" />
-                                </div>
-                            </div>
-                        </div>
-                        <div class="form-group row">
-                            <label class="col-3 required">庫存</label>
-                            <div class="col-9">
-                                <div class="clearfix">
-                                    <input type="number" name="stock" value="<?= $form_list['stock']; ?>" class="form-control" />
-                                </div>
-                            </div>
-                        </div>
-                        <?php endif ?>                                                
-                        <div class="form-group row">
-                            <label class="col-3 ">產品簡述</label>
-                            <div class="col-9">
-                                <div class="clearfix">
-                                    <textarea name="brief_description" class="form-control" rows="4"><?= $form_list['brief_description']; ?></textarea>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="form-group row">
-                            <label class="col-3 ">產品敘述</label>
-                            <div class="col-9">
-                                <div class="clearfix">
-                                    <textarea class="ce1 form-control" name="des1" rows="8">
-                                            <?= $form_list['des1']; ?>                                  
-                                        </textarea>
-                                </div>
-                            </div>
-                        </div>
-
-
-
-                        <div class="form-group row">
-                            <label class="col-3 ">檔案下載(網址)</label>
-                            <div class="col-9">
-                                <div class="clearfix">
-                                    <input type="text" name="file_url1" value="<?= $form_list['file_url1']; ?>" class="form-control" />
-                                </div>
-                            </div>
-                        </div>
-                        <div class="form-group row">
-                            <label class="col-3 ">使用說明(網址)</label>
-                            <div class="col-9">
-                                <div class="clearfix">
-                                    <input type="text" name="file_url2" value="<?= $form_list['file_url2']; ?>" class="form-control" />
-                                </div>
-                            </div>
-                        </div>
-                        <div class="form-group row">
-                            <label class="col-3 ">產品動畫(網址)</label>
-                            <div class="col-9">
-                                <div class="clearfix">
-                                    <input type="text" name="file_url3" value="<?= $form_list['file_url3']; ?>" class="form-control" />
-                                </div>
-                            </div>
-                        </div>
-
-
-
-                        <div class="form-group row">
-                            <label class="col-3 ">YouTube連結代碼</label>
-                            <label class="col-9 ">說明: 取watch?v=之後的連結代碼(紅字), YouTube網址範例: https://www.youtube.com/watch?v=<label style="color: red;">#######</label> </label>
-                        </div>
-                        <div class="form-group row">
-                            <label class="col-3 ">YouTube代碼-1</label>
-                            <div class="col-3">
-                                <div class="clearfix">
-                                    <input type="text" name="youtube_url1" value="<?= $form_list['youtube_url1']; ?>" class="form-control" />
-                                </div>
-                            </div>
-                            <label class="col-3 ">YouTube代碼-2</label>
-                            <div class="col-3">
-                                <div class="clearfix">
-                                    <input type="text" name="youtube_url2" value="<?= $form_list['youtube_url2']; ?>" class="form-control" />
-                                </div>
-                            </div>                            
-                        </div>
-                        <div class="form-group row">
-                            <label class="col-3 ">YouTube代碼-3</label>
-                            <div class="col-3">
-                                <div class="clearfix">
-                                    <input type="text" name="youtube_url3" value="<?= $form_list['youtube_url3']; ?>" class="form-control" />
-                                </div>
-                            </div>
-                            <label class="col-3 ">YouTube代碼-4</label>
-                            <div class="col-3">
-                                <div class="clearfix">
-                                    <input type="text" name="youtube_url4" value="<?= $form_list['youtube_url4']; ?>" class="form-control" />
-                                </div>
-                            </div>                            
-                        </div>
-                        <div class="form-group row">
-                            <label class="col-3 ">YouTube代碼-5</label>
-                            <div class="col-3">
-                                <div class="clearfix">
-                                    <input type="text" name="youtube_url5" value="<?= $form_list['youtube_url5']; ?>" class="form-control" />
-                                </div>
-                            </div>                          
-                        </div>
-
-<!--                         <div class="form-group row">
-                            <label class="col-3">附件下載</label>
-                            <div class="col-9">
-                                <div class="clearfix pt-1">
-                                    <input type="file" class="d-none" name="product_file" id="product_file" accept=".pdf" value="<?=$form_list['product_file']?>">
-                                    <button class="btn btn-primary btn-sm font-weight-bold" type="button" onclick="$('#product_file').click()"><strong>選擇檔案</strong></button>
-                                    檔名 :
-                                    <span id="product_file_name">
-                                        <?php if(isset($form_list['product_file_name'])){?>
-                                        <?=$form_list['product_file_name']?>
-                                        <?php }?>
-                                    </span>
-                                </div>
-                            </div>
-                        </div> -->
-                        <div class="form-group row">
-                            <label class="col-3 ">規格</label>
-                            <div class="col-9">
-                                <div class="clearfix">
-                                    <textarea class="ce1 form-control" name="des2" rows="8">
-                                            <?= $form_list['des2']; ?>                                  
-                                        </textarea>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="form-group row">
-                            <label class="col-3 ">規格列表-1</label>
-                            <div class="col-3">
-                                <div class="clearfix">
-                                    <input type="text" name="spec1" value="<?= $form_list['spec1']; ?>" class="form-control" />
-                                </div>
-                            </div>
-                            <label class="col-3 ">規格列表-2</label>
-                            <div class="col-3">
-                                <div class="clearfix">
-                                    <input type="text" name="spec2" value="<?= $form_list['spec2']; ?>" class="form-control" />
-                                </div>
-                            </div>                            
-                        </div>
-                        <div class="form-group row">
-                            <label class="col-3 ">規格列表-3</label>
-                            <div class="col-3">
-                                <div class="clearfix">
-                                    <input type="text" name="spec3" value="<?= $form_list['spec3']; ?>" class="form-control" />
-                                </div>
-                            </div>
-                            <label class="col-3 ">規格列表-4</label>
-                            <div class="col-3">
-                                <div class="clearfix">
-                                    <input type="text" name="spec4" value="<?= $form_list['spec4']; ?>" class="form-control" />
-                                </div>
-                            </div>                            
-                        </div>
-                        <div class="form-group row">
-                            <label class="col-3 ">規格列表-5</label>
-                            <div class="col-3">
-                                <div class="clearfix">
-                                    <input type="text" name="spec5" value="<?= $form_list['spec5']; ?>" class="form-control" />
-                                </div>
-                            </div>
-                            <label class="col-3 ">規格列表-6</label>
-                            <div class="col-3">
-                                <div class="clearfix">
-                                    <input type="text" name="spec6" value="<?= $form_list['spec6']; ?>" class="form-control" />
-                                </div>
-                            </div>                         
-                        </div>
-                        <div class="form-group row">
-                            <label class="col-3 ">規格列表-7</label>
-                            <div class="col-3">
-                                <div class="clearfix">
-                                    <input type="text" name="spec7" value="<?= $form_list['spec7']; ?>" class="form-control" />
-                                </div>
-                            </div>
-                            <label class="col-3 ">規格列表-8</label>
-                            <div class="col-3">
-                                <div class="clearfix">
-                                    <input type="text" name="spec8" value="<?= $form_list['spec8']; ?>" class="form-control" />
-                                </div>
-                            </div>                         
-                        </div>
-                        <div class="form-group row">
-                            <label class="col-3 ">規格列表-9</label>
-                            <div class="col-3">
-                                <div class="clearfix">
-                                    <input type="text" name="spec9" value="<?= $form_list['spec9']; ?>" class="form-control" />
-                                </div>
-                            </div>
-                            <label class="col-3 ">規格列表-10</label>
-                            <div class="col-3">
-                                <div class="clearfix">
-                                    <input type="text" name="spec10" value="<?= $form_list['spec10']; ?>" class="form-control" />
-                                </div>
-                            </div>                         
-                        </div>
-                        
-                        <div class="form-group row">
-                            <label class="col-3 ">特色</label>
-                            <div class="col-9">
-                                <div class="clearfix">
-                                    <textarea class="ce1 form-control" name="des3" rows="8">
-                                            <?= $form_list['des3']; ?>                                    
-                                        </textarea>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="form-group row">
-                            <label class="col-3 ">注意事項</label>
-                            <div class="col-9">
-                                <div class="clearfix">
-                                    <textarea class="ce1 form-control" name="des4" rows="8">
-                                            <?= $form_list['des4']; ?>                                 
-                                        </textarea>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="form-group row">
-                            <label class="col-3 ">材質</label>
-                            <div class="col-9">
-                                <div class="clearfix">
-                                    <textarea name="des5" class="form-control" rows="1"><?= $form_list['des5']; ?></textarea>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="form-group row">
-                            <label class="col-3 ">用途</label>
-                            <div class="col-9">
-                                <div class="clearfix">
-                                    <textarea name="des6" class="form-control" rows="4"><?= $form_list['des6']; ?></textarea>
-                                </div>
-                            </div>
-                        </div>
-
-
-                        <div class="form-group row">
-                            <label class="col-3">內文圖片位置 1 -> 3</label>
-                            <div class="col-3">
-                                <select id="inner_pic_pos1" name="digital_spec1" class="chosen-select form-control">
-                                    <option value="">請選擇內文圖片1位置</option>
-                                    <?php foreach ($inner_pic_position as $key => $position) { ?>
-                                    <option value="<?= $key; ?>" <?php if ($key==$form_list['digital_spec1']) { echo 'selected' ; } ?>>
-                                        <?= $position; ?>
-                                    </option>
-                                    <?php } ?>
-                                </select>
-                            </div>
-                            <div class="col-3">
-                                <select id="inner_pic_pos2" name="digital_spec2" class="chosen-select form-control">
-                                    <option value="">請選擇內文圖片2位置</option>
-                                    <?php foreach ($inner_pic_position as $key => $position) { ?>
-                                    <option value="<?= $key; ?>" <?php if ($key==$form_list['digital_spec2']) { echo 'selected' ; } ?>>
-                                        <?= $position; ?>
-                                    </option>
-                                    <?php } ?>
-                                </select>
-                            </div> 
-                            <div class="col-3">
-                                <select id="inner_pic_pos3" name="digital_spec3" class="chosen-select form-control">
-                                    <option value="">請選擇內文圖片3位置</option>
-                                    <?php foreach ($inner_pic_position as $key => $position) { ?>
-                                    <option value="<?= $key; ?>" <?php if ($key==$form_list['digital_spec3']) { echo 'selected' ; } ?>>
-                                        <?= $position; ?>
-                                    </option>
-                                    <?php } ?>
-                                </select>
-                            </div>
-                        </div>
-
-                        <div class="form-group row">
-                            <label class="col-3">內文圖片 1 -> 3</label>
-                            <div class="col-3">
-                                <div class="clearfix" style="max-width: 400px;">
-                                    <input type="file" name="inner_pic1" id="inner_pic1" img="<?= $form_list['inner_pic1_url']; ?>" />
-                                </div>
-                            </div>
-                            <div class="col-3">
-                                <div class="clearfix" style="max-width: 400px;">
-                                    <input type="file" name="inner_pic2" id="inner_pic2" img="<?= $form_list['inner_pic2_url']; ?>" />
-                                </div>
-                            </div> 
-                            <div class="col-3">
-                                <div class="clearfix" style="max-width: 400px;">
-                                    <input type="file" name="inner_pic3" id="inner_pic3" img="<?= $form_list['inner_pic3_url']; ?>" />
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="form-group row">
-                            <label class="col-3">內文圖片位置 4 -> 6</label>
-                            <div class="col-3">
-                                <select id="inner_pic_pos4" name="digital_spec4" class="chosen-select form-control">
-                                    <option value="">請選擇內文圖片4位置</option>
-                                    <?php foreach ($inner_pic_position as $key => $position) { ?>
-                                    <option value="<?= $key; ?>" <?php if ($key==$form_list['digital_spec4']) { echo 'selected' ; } ?>>
-                                        <?= $position; ?>
-                                    </option>
-                                    <?php } ?>
-                                </select>
-                            </div>
-                            <div class="col-3">
-                                <select id="inner_pic_pos5" name="digital_spec5" class="chosen-select form-control">
-                                    <option value="">請選擇內文圖片5位置</option>
-                                    <?php foreach ($inner_pic_position as $key => $position) { ?>
-                                    <option value="<?= $key; ?>" <?php if ($key==$form_list['digital_spec5']) { echo 'selected' ; } ?>>
-                                        <?= $position; ?>
-                                    </option>
-                                    <?php } ?>
-                                </select>
-                            </div> 
-                            <div class="col-3">
-                                <select id="inner_pic_pos6" name="digital_spec6" class="chosen-select form-control">
-                                    <option value="">請選擇內文圖片6位置</option>
-                                    <?php foreach ($inner_pic_position as $key => $position) { ?>
-                                    <option value="<?= $key; ?>" <?php if ($key==$form_list['digital_spec6']) { echo 'selected' ; } ?>>
-                                        <?= $position; ?>
-                                    </option>
-                                    <?php } ?>
-                                </select>
-                            </div>
-                        </div>
-
-                        <div class="form-group row">
-
-                            <label class="col-3">內文圖片 4 -> 6</label>
-                            <div class="col-3">
-                                <div class="clearfix" style="max-width: 400px;">
-                                    <input type="file" name="inner_pic4" id="inner_pic4" img="<?= $form_list['inner_pic4_url']; ?>" />
-                                </div> 
-                            </div>     
-                            <div class="col-3">
-                                <div class="clearfix" style="max-width: 400px;">
-                                    <input type="file" name="inner_pic5" id="inner_pic5" img="<?= $form_list['inner_pic5_url']; ?>" />
-                                </div>
-                            </div>            
-                            <div class="col-3">
-                                <div class="clearfix" style="max-width: 400px;">
-                                    <input type="file" name="inner_pic6" id="inner_pic6" img="<?= $form_list['inner_pic6_url']; ?>" />
-                                </div>
-                            </div> 
-                        </div>                                  
-
-                        <div class="form-group row">
-                            <label class="col-3">內文圖片位置 7 -> 9</label>
-                            <div class="col-3">
-                                <select id="inner_pic_pos7" name="digital_spec7" class="chosen-select form-control">
-                                    <option value="">請選擇內文圖片7位置</option>
-                                    <?php foreach ($inner_pic_position as $key => $position) { ?>
-                                    <option value="<?= $key; ?>" <?php if ($key==$form_list['digital_spec7']) { echo 'selected' ; } ?>>
-                                        <?= $position; ?>
-                                    </option>
-                                    <?php } ?>
-                                </select>
-                            </div>
-                            <div class="col-3">
-                                <select id="inner_pic_pos8" name="digital_spec8" class="chosen-select form-control">
-                                    <option value="">請選擇內文圖片8位置</option>
-                                    <?php foreach ($inner_pic_position as $key => $position) { ?>
-                                    <option value="<?= $key; ?>" <?php if ($key==$form_list['digital_spec8']) { echo 'selected' ; } ?>>
-                                        <?= $position; ?>
-                                    </option>
-                                    <?php } ?>
-                                </select>
-                            </div> 
-                            <div class="col-3">
-                                <select id="inner_pic_pos9" name="digital_spec9" class="chosen-select form-control">
-                                    <option value="">請選擇內文圖片9位置</option>
-                                    <?php foreach ($inner_pic_position as $key => $position) { ?>
-                                    <option value="<?= $key; ?>" <?php if ($key==$form_list['digital_spec9']) { echo 'selected' ; } ?>>
-                                        <?= $position; ?>
-                                    </option>
-                                    <?php } ?>
-                                </select>
-                            </div>
-                        </div>
-
-                        <div class="form-group row">
-                            <label class="col-3">內文圖片 7 -> 9</label>
-                            <div class="col-3">
-                                <div class="clearfix" style="max-width: 400px;">
-                                    <input type="file" name="inner_pic7" id="inner_pic7" img="<?= $form_list['inner_pic7_url']; ?>" />
-                                </div>
-                            </div>
-                            <div class="col-3">
-                                <div class="clearfix" style="max-width: 400px;">
-                                    <input type="file" name="inner_pic8" id="inner_pic8" img="<?= $form_list['inner_pic8_url']; ?>" />
-                                </div>
-                            </div>
-                            <div class="col-3">
-                                <div class="clearfix" style="max-width: 400px;">
-                                    <input type="file" name="inner_pic9" id="inner_pic9" img="<?= $form_list['inner_pic9_url']; ?>" />
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="form-group row">
-                            <label class="col-3">內文圖片位置 10 -> 12</label>
-                            <div class="col-3">
-                                <select id="inner_pic_pos10" name="digital_spec10" class="chosen-select form-control">
-                                    <option value="">請選擇內文圖片10位置</option>
-                                    <?php foreach ($inner_pic_position as $key => $position) { ?>
-                                    <option value="<?= $key; ?>" <?php if ($key==$form_list['digital_spec10']) { echo 'selected' ; } ?>>
-                                        <?= $position; ?>
-                                    </option>
-                                    <?php } ?>
-                                </select>
-                            </div>
-                            <div class="col-3">
-                                <select id="inner_pic_pos11" name="digital_spec11" class="chosen-select form-control">
-                                    <option value="">請選擇內文圖片11位置</option>
-                                    <?php foreach ($inner_pic_position as $key => $position) { ?>
-                                    <option value="<?= $key; ?>" <?php if ($key==$form_list['digital_spec11']) { echo 'selected' ; } ?>>
-                                        <?= $position; ?>
-                                    </option>
-                                    <?php } ?>
-                                </select>
-                            </div> 
-                            <div class="col-3">
-                                <select id="inner_pic_pos12" name="digital_spec12" class="chosen-select form-control">
-                                    <option value="">請選擇內文圖片12位置</option>
-                                    <?php foreach ($inner_pic_position as $key => $position) { ?>
-                                    <option value="<?= $key; ?>" <?php if ($key==$form_list['digital_spec12']) { echo 'selected' ; } ?>>
-                                        <?= $position; ?>
-                                    </option>
-                                    <?php } ?>
-                                </select>
-                            </div>
-                        </div>
-
-                        <div class="form-group row">
-                            <label class="col-3">內文圖片 10 -> 12</label>
-                            <div class="col-3">
-                                <div class="clearfix" style="max-width: 400px;">
-                                    <input type="file" name="inner_pic10" id="inner_pic10" img="<?= $form_list['inner_pic10_url']; ?>" />
-                                </div>
-                            </div>
-                            <div class="col-3">
-                                <div class="clearfix" style="max-width: 400px;">
-                                    <input type="file" name="inner_pic11" id="inner_pic11" img="<?= $form_list['inner_pic11_url']; ?>" />
-                                </div>
-                            </div>
-                            <div class="col-3">
-                                <div class="clearfix" style="max-width: 400px;">
-                                    <input type="file" name="inner_pic12" id="inner_pic12" img="<?= $form_list['inner_pic12_url']; ?>" />
-                                </div>
-                            </div>  
-                        </div>            
-
-                        <div class="form-group row">
-                            <label class="col-3">內文圖片位置 13 -> 15</label>
-                            <div class="col-3">
-                                <select id="inner_pic_pos13" name="digital_spec13" class="chosen-select form-control">
-                                    <option value="">請選擇內文圖片13位置</option>
-                                    <?php foreach ($inner_pic_position as $key => $position) { ?>
-                                    <option value="<?= $key; ?>" <?php if ($key==$form_list['digital_spec13']) { echo 'selected' ; } ?>>
-                                        <?= $position; ?>
-                                    </option>
-                                    <?php } ?>
-                                </select>
-                            </div>
-                            <div class="col-3">
-                                <select id="inner_pic_pos14" name="digital_spec14" class="chosen-select form-control">
-                                    <option value="">請選擇內文圖片14位置</option>
-                                    <?php foreach ($inner_pic_position as $key => $position) { ?>
-                                    <option value="<?= $key; ?>" <?php if ($key==$form_list['digital_spec14']) { echo 'selected' ; } ?>>
-                                        <?= $position; ?>
-                                    </option>
-                                    <?php } ?>
-                                </select>
-                            </div> 
-                            <div class="col-3">
-                                <select id="inner_pic_pos15" name="digital_spec15" class="chosen-select form-control">
-                                    <option value="">請選擇內文圖片15位置</option>
-                                    <?php foreach ($inner_pic_position as $key => $position) { ?>
-                                    <option value="<?= $key; ?>" <?php if ($key==$form_list['digital_spec15']) { echo 'selected' ; } ?>>
-                                        <?= $position; ?>
-                                    </option>
-                                    <?php } ?>
-                                </select>
-                            </div>
-                        </div>   
-
-                        <div class="form-group row">
-                            <label class="col-3">內文圖片 13 -> 15</label>
-                            <div class="col-3">
-                                <div class="clearfix" style="max-width: 400px;">
-                                    <input type="file" name="inner_pic13" id="inner_pic13" img="<?= $form_list['inner_pic13_url']; ?>" />
-                                </div>
-                            </div>
-                            <div class="col-3">
-                                <div class="clearfix" style="max-width: 400px;">
-                                    <input type="file" name="inner_pic14" id="inner_pic14" img="<?= $form_list['inner_pic14_url']; ?>" />
-                                </div>
-                            </div>           
-                            <div class="col-3">
-                                <div class="clearfix" style="max-width: 400px;">
-                                    <input type="file" name="inner_pic15" id="inner_pic15" img="<?= $form_list['inner_pic15_url']; ?>" />
-                                </div>
-                            </div>  
-                        </div>  
-
-
-                        <div class="form-group row">
-                            <label class="col-3 ">YouTube連結代碼</label>
-                            <label class="col-9 ">說明: 取watch?v=之後的連結代碼(紅字), YouTube網址範例: https://www.youtube.com/watch?v=<label style="color: red;">#######</label> </label>
-                        </div>
-
-                        <?php foreach($product_files_type as $key => $filetype){ ?>
-                        <?php if($key!='') { ?>                        
-                        <div class="form-group row">
-                            <label class="col-3"><?= $filetype;?> 檔案上傳</label>
-                            <div class="col-9">
-                                <div class="clearfix pt-1">
-                                    <input type="file" class="d-none" name="product_file<?= $key;?>" id="product_file<?= $key;?>" accept="*" value="">
-                                    <button class="btn btn-primary btn-sm font-weight-bold" type="button" onclick="$('#product_file<?= $key;?>').click()"><strong>選擇檔案</strong></button>
-                                    檔名 :
-                                    <span id="product_file_name<?= $key;?>">
-                                        <?php if(isset($form_list['product_files_type'][$filetype]['name'])){?>
-                                        <?=$form_list['product_files_type'][$filetype]['name']?>
-                                        <?php }?>
-                                    </span>
-                                </div>
-                            </div>
-                        </div>
-                        <?php } ?>
-                        <?php } ?>
-
-
-
-                        <?php if($lang_code==''): ?>                                                
-                        <!-- #form -->
-                        <div class="form-group row">
-                            <label class="col-3">順序</label>
-                            <div class="col-9">
-                                <div class="clearfix radio-inline">
-                                    <label class="radio">
-                                        <input type="radio" name="sort" value="1" class="ace">
-                                        <span></span> 第一筆
-                                    </label>
-                                    <label class="radio">
-                                        <input type="radio" name="sort" value="2" class="ace">
-                                        <span></span> 最後一筆
-                                    </label>
-                                    <label class="radio">
-                                        <input type="radio" name="sort" id="sort_custom" value="3" class="ace" checked>
-                                        <span></span> 自訂
-                                    </label>
-                                    <div class="form-inline">
-                                        <input type="text" size="3" name="sort_value" class="form-inine form-control" id="sort_value" value="<?= $max_sort ?>" onfocus="document.getElementById('sort_custom').checked=true;" onfocus="document.getElementById('sort_custom').checked=true;">
+                                    <div class="clearfix">
+                                        <select id="product_category_2" name="product_category_2" class="chosen-select form-control" onchange="get_next_category(2, this.value);">
+                                            <option value="">請選擇子分類</option>
+                                            <?php if (isset($product_category_2_data) && count($product_category_2_data)>0) { ?>
+                                            <?php foreach ($product_category_2_data as $key => $value) : ?>
+                                            <option value="<?= $value['id']; ?>" <?php if ($value['id']==$form_list['category_id2']) { echo 'selected' ; } ?>>
+                                                <?= $value['category_name']; ?>
+                                            </option>
+                                            <?php endforeach; ?>
+                                            <?php } ?>
+                                        </select>
                                     </div>
                                 </div>
                             </div>
-                        </div>
-                        <!-- #form -->
-                        <div class="form-group row">
-                            <label class="col-3 required">啟用狀態</label>
-                            <div class="col-9 clearfix d-flex flex-row">
-                                <span class="switch switch-outline switch-icon switch-success ">
-                                    <label>
-                                        <input name="status" class="ace ace-switch ace-switch-3" type="checkbox" value="1" <?php if ($form_list['status']==1){ echo 'checked' ;} ?>>
-                                        <span class="lbl"></span>
-                                    </label>
-                                </span>
+                            <div id="div_category_3" class="form-group row">
+                                <label class="col-3  ">產品分類3</label>
+                                <div class="col-9">
+                                    <div class="clearfix">
+                                        <select id="product_category_3" name="product_category_3" class="chosen-select form-control" onchange="get_next_category(3, this.value);">
+                                            <option value="">請選擇子分類</option>
+                                            <?php if (isset($product_category_3_data) && count($product_category_3_data)>0) { ?>
+                                            <?php foreach ($product_category_3_data as $key => $value) : ?>
+                                            <option value="<?= $value['id']; ?>" <?php if ($value['id']==$form_list['category_id3']) { echo 'selected' ; } ?>>
+                                                <?= $value['category_name']; ?>
+                                            </option>
+                                            <?php endforeach; ?>
+                                            <?php } ?>
+                                        </select>
+                                    </div>
+                                </div>
                             </div>
-                        </div>
-                        <?php endif ?>                                                
+                            <div id="div_category_4" class="form-group row">
+                                <label class="col-3  ">產品分類4</label>
+                                <div class="col-9">
+                                    <div class="clearfix">
+                                        <select id="product_category_4" name="product_category_4" class="chosen-select form-control">
+                                            <option value="">請選擇分類</option>
+                                            <?php if (isset($product_category_4_data) && count($product_category_3_data)>0) { ?>
+                                            <?php foreach ($product_category_4_data as $key => $value) : ?>
+                                            <option value="<?= $value['id']; ?>" <?php if ($value['id']==$form_list['category_id4']) { echo 'selected' ; } ?>>
+                                                <?= $value['category_name']; ?>
+                                            </option>
+                                            <?php endforeach; ?>
+                                            <?php } ?>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div> -->
+
+
+
+
+
+
+                            <div class="form-group row">
+                                <?php $num=0; ?>
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th style="width:25%; text-align: right;">
+                                                <input type="hidden" id="num" value="<?= $num;?>">
+                                                <button class="btn btn-info" type="button" id="add_category" onClick="addCategory()">
+                                                    <i class="ace-icon fa fa-pencil bigger-110"></i>
+                                                    新增分類
+                                                </button>  
+                                            </th>
+                                            <th>若產品有多重分類屬性, 可以點擊右方新增分類</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="product_category_list">
+                                        <?php foreach($form_list['product_category_map'] as $map_data){ $num++;?>
+                                        <tr id="category_<?= $num;?>" >
+                                            <td style="text-align: right;">
+                                                <?php if($num>1){ ?> 
+                                                <button class="btn btn-danger" type="button" id="delete_category<?= $num;?>" onClick="deleteCategory(<?= $num;?>)">
+                                                    <i class="ace-icon fa fa-pencil bigger-110"></i>刪除此分類
+                                                </button>
+                                                <?php }else{ ?>    
+                                                <label>產品主分類</label>
+                                                <?php } ?>
+
+                                            </td>
+                                            <td>
+                                                <select id="product_category_<?= $num;?>" name="product_category_map[]" class="chosen-select form-control" >
+                                                    <option value="<?= $map_data['category_id_map']; ?>">
+                                                        目前分類:<?= $map_data['category_name_map']!=''? $map_data['category_name_map']: "尚未選擇"; ?>, 請選擇分類</option>
+                                                    <?php if (isset($exist_category_map) && count($exist_category_map)>0) { ?>
+                                                    <?php foreach ($exist_category_map as $key => $value){ ?>
+                                                    <option value="<?= $value['category_id_map']; ?>" >
+                                                        <?= $value['category_name_map']; ?>
+                                                    </option>
+                                                    <?php } ?>
+                                                    <?php } ?>
+                                                </select>
+                                            </td>
+                                        </tr>
+                                        <?php } ?>
+
+
+
+
+                                    </tbody>
+                                </table>
+                            </div>
+
+
+                            <?php } ?>
+                            <!-- #form -->
+                            <div class="form-group row">
+                                <label class="col-3 required">產品名稱</label>
+                                <div class="col-9">
+                                    <div class="clearfix">
+                                        <input type="text" name="product_name" value="<?= $form_list['product_name']; ?>" class="form-control" />
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- #form -->
+                            <?php if($lang_code==''){ ?>                        
+                            <div class="form-group row">
+                                <label class="col-3 required">產品英文名稱</label>
+                                <div class="col-9">
+                                    <div class="clearfix">
+                                        <input type="text" name="product_name_en" value="<?= $form_list['product_name_en']; ?>" class="form-control" />
+                                    </div>
+                                </div>
+                            </div>     
+                            <div class="form-group row">
+                                <label class="col-3">開啟修改路徑</label>
+                                <div class="col-3 clearfix d-flex flex-row">
+                                    <span class="switch switch-outline switch-icon switch-success ">
+                                        <label>
+                                            <input name="path_edit" class="ace ace-switch ace-switch-3" type="checkbox" value="0">
+                                            <span class="lbl"></span>
+                                        </label>
+                                    </span>
+                                </div>
+                                <label class="col-6">原路徑名稱: <?= $form_list['path_name']; ?></label>
+                            </div>
+
+                            <div class="form-group row">
+                                <label class="col-3 ">路徑名稱</label>
+                                <div class="col-9">
+                                    <div class="clearfix">
+                                        <input type="text" name="path_name" id="path_name" class="form-control" readOnly />
+                                        <span>範例：/website/product_list/### 則填###, 請勿填入特殊符號(只接受底線符號)</span>
+                                    </div>
+                                </div>
+                            </div>   
+                            <?php } else{ ?>
+                                <input name="path_edit" class="ace ace-switch ace-switch-3" type="checkbox" value="0" style="display:none">
+                                <input type="hidden" name="path_name" id="path_name" class="form-control" readOnly />
+                            <?php } ?>
+
+                            <!-- #form -->
+                            <div class="form-group row">
+                                <label class="col-3 required">產品型號</label>
+                                <div class="col-9">
+                                    <div class="clearfix">
+                                        <input type="text" name="product_model" value="<?= $form_list['product_model']; ?>" class="form-control" />
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- #form -->
+                            <?php if($lang_code==''): ?>                                                
+                            <div class="form-group row">
+                                <label class="col-3 ">價格</label>
+                                <div class="col-9">
+                                    <div class="clearfix">
+                                        <input type="number" name="price" value="<?= $form_list['price']; ?>" class="form-control" />
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-3 required">庫存</label>
+                                <div class="col-9">
+                                    <div class="clearfix">
+                                        <input type="number" name="stock" value="<?= $form_list['stock']; ?>" class="form-control" />
+                                    </div>
+                                </div>
+                            </div>
+                            <?php endif ?>                                                
+                            <div class="form-group row">
+                                <label class="col-3 ">產品簡述</label>
+                                <div class="col-9">
+                                    <div class="clearfix">
+                                        <textarea name="brief_description" class="form-control" rows="4"><?= $form_list['brief_description']; ?></textarea>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-3 ">產品敘述</label>
+                                <div class="col-9">
+                                    <div class="clearfix">
+                                        <textarea class="ce1 form-control" name="des1" rows="8">
+                                                <?= $form_list['des1']; ?>                                  
+                                            </textarea>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-3 ">檔案下載(網址)</label>
+                                <div class="col-9">
+                                    <div class="clearfix">
+                                        <input type="text" name="file_url1" value="<?= $form_list['file_url1']; ?>" class="form-control" />
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-3 ">使用說明(網址)</label>
+                                <div class="col-9">
+                                    <div class="clearfix">
+                                        <input type="text" name="file_url2" value="<?= $form_list['file_url2']; ?>" class="form-control" />
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-3 ">產品動畫(網址)</label>
+                                <div class="col-9">
+                                    <div class="clearfix">
+                                        <input type="text" name="file_url3" value="<?= $form_list['file_url3']; ?>" class="form-control" />
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group row">
+                                <label class="col-3 ">YouTube連結代碼</label>
+                                <label class="col-9 ">說明: 取watch?v=之後的連結代碼(紅字), YouTube網址範例: https://www.youtube.com/watch?v=<label style="color: red;">#######</label> </label>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-3 ">YouTube代碼-1</label>
+                                <div class="col-3">
+                                    <div class="clearfix">
+                                        <input type="text" name="youtube_url1" value="<?= $form_list['youtube_url1']; ?>" class="form-control" />
+                                    </div>
+                                </div>
+                                <label class="col-3 ">YouTube代碼-2</label>
+                                <div class="col-3">
+                                    <div class="clearfix">
+                                        <input type="text" name="youtube_url2" value="<?= $form_list['youtube_url2']; ?>" class="form-control" />
+                                    </div>
+                                </div>                            
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-3 ">YouTube代碼-3</label>
+                                <div class="col-3">
+                                    <div class="clearfix">
+                                        <input type="text" name="youtube_url3" value="<?= $form_list['youtube_url3']; ?>" class="form-control" />
+                                    </div>
+                                </div>
+                                <label class="col-3 ">YouTube代碼-4</label>
+                                <div class="col-3">
+                                    <div class="clearfix">
+                                        <input type="text" name="youtube_url4" value="<?= $form_list['youtube_url4']; ?>" class="form-control" />
+                                    </div>
+                                </div>                            
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-3 ">YouTube代碼-5</label>
+                                <div class="col-3">
+                                    <div class="clearfix">
+                                        <input type="text" name="youtube_url5" value="<?= $form_list['youtube_url5']; ?>" class="form-control" />
+                                    </div>
+                                </div>                          
+                            </div>
+
+                            <!-- <div class="form-group row">
+                                <label class="col-3">附件下載</label>
+                                <div class="col-9">
+                                    <div class="clearfix pt-1">
+                                        <input type="file" class="d-none" name="product_file" id="product_file" accept=".pdf" value="<?=$form_list['product_file']?>">
+                                        <button class="btn btn-primary btn-sm font-weight-bold" type="button" onclick="$('#product_file').click()"><strong>選擇檔案</strong></button>
+                                        檔名 :
+                                        <span id="product_file_name">
+                                            <?php if(isset($form_list['product_file_name'])){?>
+                                            <?=$form_list['product_file_name']?>
+                                            <?php }?>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div> -->
+                            <div class="form-group row">
+                                <label class="col-3 ">規格</label>
+                                <div class="col-9">
+                                    <div class="clearfix">
+                                        <textarea class="ce1 form-control" name="des2" rows="8">
+                                                <?= $form_list['des2']; ?>                                  
+                                            </textarea>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-3 ">規格列表-1</label>
+                                <div class="col-3">
+                                    <div class="clearfix">
+                                        <input type="text" name="spec1" value="<?= $form_list['spec1']; ?>" class="form-control" />
+                                    </div>
+                                </div>
+                                <label class="col-3 ">規格列表-2</label>
+                                <div class="col-3">
+                                    <div class="clearfix">
+                                        <input type="text" name="spec2" value="<?= $form_list['spec2']; ?>" class="form-control" />
+                                    </div>
+                                </div>                            
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-3 ">規格列表-3</label>
+                                <div class="col-3">
+                                    <div class="clearfix">
+                                        <input type="text" name="spec3" value="<?= $form_list['spec3']; ?>" class="form-control" />
+                                    </div>
+                                </div>
+                                <label class="col-3 ">規格列表-4</label>
+                                <div class="col-3">
+                                    <div class="clearfix">
+                                        <input type="text" name="spec4" value="<?= $form_list['spec4']; ?>" class="form-control" />
+                                    </div>
+                                </div>                            
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-3 ">規格列表-5</label>
+                                <div class="col-3">
+                                    <div class="clearfix">
+                                        <input type="text" name="spec5" value="<?= $form_list['spec5']; ?>" class="form-control" />
+                                    </div>
+                                </div>
+                                <label class="col-3 ">規格列表-6</label>
+                                <div class="col-3">
+                                    <div class="clearfix">
+                                        <input type="text" name="spec6" value="<?= $form_list['spec6']; ?>" class="form-control" />
+                                    </div>
+                                </div>                         
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-3 ">規格列表-7</label>
+                                <div class="col-3">
+                                    <div class="clearfix">
+                                        <input type="text" name="spec7" value="<?= $form_list['spec7']; ?>" class="form-control" />
+                                    </div>
+                                </div>
+                                <label class="col-3 ">規格列表-8</label>
+                                <div class="col-3">
+                                    <div class="clearfix">
+                                        <input type="text" name="spec8" value="<?= $form_list['spec8']; ?>" class="form-control" />
+                                    </div>
+                                </div>                         
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-3 ">規格列表-9</label>
+                                <div class="col-3">
+                                    <div class="clearfix">
+                                        <input type="text" name="spec9" value="<?= $form_list['spec9']; ?>" class="form-control" />
+                                    </div>
+                                </div>
+                                <label class="col-3 ">規格列表-10</label>
+                                <div class="col-3">
+                                    <div class="clearfix">
+                                        <input type="text" name="spec10" value="<?= $form_list['spec10']; ?>" class="form-control" />
+                                    </div>
+                                </div>                         
+                            </div>
+                            
+                            <div class="form-group row">
+                                <label class="col-3 ">特色</label>
+                                <div class="col-9">
+                                    <div class="clearfix">
+                                        <textarea class="ce1 form-control" name="des3" rows="8">
+                                                <?= $form_list['des3']; ?>                                    
+                                            </textarea>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-3 ">注意事項</label>
+                                <div class="col-9">
+                                    <div class="clearfix">
+                                        <textarea class="ce1 form-control" name="des4" rows="8">
+                                                <?= $form_list['des4']; ?>                                 
+                                            </textarea>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group row">
+                                <label class="col-3 ">材質</label>
+                                <div class="col-9">
+                                    <div class="clearfix">
+                                        <textarea name="des5" class="form-control" rows="1"><?= $form_list['des5']; ?></textarea>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-3 ">用途</label>
+                                <div class="col-9">
+                                    <div class="clearfix">
+                                        <textarea name="des6" class="form-control" rows="4"><?= $form_list['des6']; ?></textarea>
+                                    </div>
+                                </div>
+                            </div>
+
+
+                            <div class="form-group row">
+                                <label class="col-3">內文圖片位置 1 -> 3</label>
+                                <div class="col-3">
+                                    <select id="inner_pic_pos1" name="digital_spec1" class="chosen-select form-control">
+                                        <option value="">請選擇內文圖片1位置</option>
+                                        <?php foreach ($inner_pic_position as $key => $position) { ?>
+                                        <option value="<?= $key; ?>" <?php if ($key==$form_list['digital_spec1']) { echo 'selected' ; } ?>>
+                                            <?= $position; ?>
+                                        </option>
+                                        <?php } ?>
+                                    </select>
+                                </div>
+                                <div class="col-3">
+                                    <select id="inner_pic_pos2" name="digital_spec2" class="chosen-select form-control">
+                                        <option value="">請選擇內文圖片2位置</option>
+                                        <?php foreach ($inner_pic_position as $key => $position) { ?>
+                                        <option value="<?= $key; ?>" <?php if ($key==$form_list['digital_spec2']) { echo 'selected' ; } ?>>
+                                            <?= $position; ?>
+                                        </option>
+                                        <?php } ?>
+                                    </select>
+                                </div> 
+                                <div class="col-3">
+                                    <select id="inner_pic_pos3" name="digital_spec3" class="chosen-select form-control">
+                                        <option value="">請選擇內文圖片3位置</option>
+                                        <?php foreach ($inner_pic_position as $key => $position) { ?>
+                                        <option value="<?= $key; ?>" <?php if ($key==$form_list['digital_spec3']) { echo 'selected' ; } ?>>
+                                            <?= $position; ?>
+                                        </option>
+                                        <?php } ?>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-group row">
+                                <label class="col-3">內文圖片 1 -> 3</label>
+                                <div class="col-3">
+                                    <div class="clearfix" style="max-width: 400px;">
+                                        <input type="file" name="inner_pic1" id="inner_pic1" img="<?= $form_list['inner_pic1_url']; ?>" />
+                                    </div>
+                                </div>
+                                <div class="col-3">
+                                    <div class="clearfix" style="max-width: 400px;">
+                                        <input type="file" name="inner_pic2" id="inner_pic2" img="<?= $form_list['inner_pic2_url']; ?>" />
+                                    </div>
+                                </div> 
+                                <div class="col-3">
+                                    <div class="clearfix" style="max-width: 400px;">
+                                        <input type="file" name="inner_pic3" id="inner_pic3" img="<?= $form_list['inner_pic3_url']; ?>" />
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group row">
+                                <label class="col-3">內文圖片位置 4 -> 6</label>
+                                <div class="col-3">
+                                    <select id="inner_pic_pos4" name="digital_spec4" class="chosen-select form-control">
+                                        <option value="">請選擇內文圖片4位置</option>
+                                        <?php foreach ($inner_pic_position as $key => $position) { ?>
+                                        <option value="<?= $key; ?>" <?php if ($key==$form_list['digital_spec4']) { echo 'selected' ; } ?>>
+                                            <?= $position; ?>
+                                        </option>
+                                        <?php } ?>
+                                    </select>
+                                </div>
+                                <div class="col-3">
+                                    <select id="inner_pic_pos5" name="digital_spec5" class="chosen-select form-control">
+                                        <option value="">請選擇內文圖片5位置</option>
+                                        <?php foreach ($inner_pic_position as $key => $position) { ?>
+                                        <option value="<?= $key; ?>" <?php if ($key==$form_list['digital_spec5']) { echo 'selected' ; } ?>>
+                                            <?= $position; ?>
+                                        </option>
+                                        <?php } ?>
+                                    </select>
+                                </div> 
+                                <div class="col-3">
+                                    <select id="inner_pic_pos6" name="digital_spec6" class="chosen-select form-control">
+                                        <option value="">請選擇內文圖片6位置</option>
+                                        <?php foreach ($inner_pic_position as $key => $position) { ?>
+                                        <option value="<?= $key; ?>" <?php if ($key==$form_list['digital_spec6']) { echo 'selected' ; } ?>>
+                                            <?= $position; ?>
+                                        </option>
+                                        <?php } ?>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-group row">
+
+                                <label class="col-3">內文圖片 4 -> 6</label>
+                                <div class="col-3">
+                                    <div class="clearfix" style="max-width: 400px;">
+                                        <input type="file" name="inner_pic4" id="inner_pic4" img="<?= $form_list['inner_pic4_url']; ?>" />
+                                    </div> 
+                                </div>     
+                                <div class="col-3">
+                                    <div class="clearfix" style="max-width: 400px;">
+                                        <input type="file" name="inner_pic5" id="inner_pic5" img="<?= $form_list['inner_pic5_url']; ?>" />
+                                    </div>
+                                </div>            
+                                <div class="col-3">
+                                    <div class="clearfix" style="max-width: 400px;">
+                                        <input type="file" name="inner_pic6" id="inner_pic6" img="<?= $form_list['inner_pic6_url']; ?>" />
+                                    </div>
+                                </div> 
+                            </div>                                  
+
+                            <div class="form-group row">
+                                <label class="col-3">內文圖片位置 7 -> 9</label>
+                                <div class="col-3">
+                                    <select id="inner_pic_pos7" name="digital_spec7" class="chosen-select form-control">
+                                        <option value="">請選擇內文圖片7位置</option>
+                                        <?php foreach ($inner_pic_position as $key => $position) { ?>
+                                        <option value="<?= $key; ?>" <?php if ($key==$form_list['digital_spec7']) { echo 'selected' ; } ?>>
+                                            <?= $position; ?>
+                                        </option>
+                                        <?php } ?>
+                                    </select>
+                                </div>
+                                <div class="col-3">
+                                    <select id="inner_pic_pos8" name="digital_spec8" class="chosen-select form-control">
+                                        <option value="">請選擇內文圖片8位置</option>
+                                        <?php foreach ($inner_pic_position as $key => $position) { ?>
+                                        <option value="<?= $key; ?>" <?php if ($key==$form_list['digital_spec8']) { echo 'selected' ; } ?>>
+                                            <?= $position; ?>
+                                        </option>
+                                        <?php } ?>
+                                    </select>
+                                </div> 
+                                <div class="col-3">
+                                    <select id="inner_pic_pos9" name="digital_spec9" class="chosen-select form-control">
+                                        <option value="">請選擇內文圖片9位置</option>
+                                        <?php foreach ($inner_pic_position as $key => $position) { ?>
+                                        <option value="<?= $key; ?>" <?php if ($key==$form_list['digital_spec9']) { echo 'selected' ; } ?>>
+                                            <?= $position; ?>
+                                        </option>
+                                        <?php } ?>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-group row">
+                                <label class="col-3">內文圖片 7 -> 9</label>
+                                <div class="col-3">
+                                    <div class="clearfix" style="max-width: 400px;">
+                                        <input type="file" name="inner_pic7" id="inner_pic7" img="<?= $form_list['inner_pic7_url']; ?>" />
+                                    </div>
+                                </div>
+                                <div class="col-3">
+                                    <div class="clearfix" style="max-width: 400px;">
+                                        <input type="file" name="inner_pic8" id="inner_pic8" img="<?= $form_list['inner_pic8_url']; ?>" />
+                                    </div>
+                                </div>
+                                <div class="col-3">
+                                    <div class="clearfix" style="max-width: 400px;">
+                                        <input type="file" name="inner_pic9" id="inner_pic9" img="<?= $form_list['inner_pic9_url']; ?>" />
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group row">
+                                <label class="col-3">內文圖片位置 10 -> 12</label>
+                                <div class="col-3">
+                                    <select id="inner_pic_pos10" name="digital_spec10" class="chosen-select form-control">
+                                        <option value="">請選擇內文圖片10位置</option>
+                                        <?php foreach ($inner_pic_position as $key => $position) { ?>
+                                        <option value="<?= $key; ?>" <?php if ($key==$form_list['digital_spec10']) { echo 'selected' ; } ?>>
+                                            <?= $position; ?>
+                                        </option>
+                                        <?php } ?>
+                                    </select>
+                                </div>
+                                <div class="col-3">
+                                    <select id="inner_pic_pos11" name="digital_spec11" class="chosen-select form-control">
+                                        <option value="">請選擇內文圖片11位置</option>
+                                        <?php foreach ($inner_pic_position as $key => $position) { ?>
+                                        <option value="<?= $key; ?>" <?php if ($key==$form_list['digital_spec11']) { echo 'selected' ; } ?>>
+                                            <?= $position; ?>
+                                        </option>
+                                        <?php } ?>
+                                    </select>
+                                </div> 
+                                <div class="col-3">
+                                    <select id="inner_pic_pos12" name="digital_spec12" class="chosen-select form-control">
+                                        <option value="">請選擇內文圖片12位置</option>
+                                        <?php foreach ($inner_pic_position as $key => $position) { ?>
+                                        <option value="<?= $key; ?>" <?php if ($key==$form_list['digital_spec12']) { echo 'selected' ; } ?>>
+                                            <?= $position; ?>
+                                        </option>
+                                        <?php } ?>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-group row">
+                                <label class="col-3">內文圖片 10 -> 12</label>
+                                <div class="col-3">
+                                    <div class="clearfix" style="max-width: 400px;">
+                                        <input type="file" name="inner_pic10" id="inner_pic10" img="<?= $form_list['inner_pic10_url']; ?>" />
+                                    </div>
+                                </div>
+                                <div class="col-3">
+                                    <div class="clearfix" style="max-width: 400px;">
+                                        <input type="file" name="inner_pic11" id="inner_pic11" img="<?= $form_list['inner_pic11_url']; ?>" />
+                                    </div>
+                                </div>
+                                <div class="col-3">
+                                    <div class="clearfix" style="max-width: 400px;">
+                                        <input type="file" name="inner_pic12" id="inner_pic12" img="<?= $form_list['inner_pic12_url']; ?>" />
+                                    </div>
+                                </div>  
+                            </div>            
+
+                            <div class="form-group row">
+                                <label class="col-3">內文圖片位置 13 -> 15</label>
+                                <div class="col-3">
+                                    <select id="inner_pic_pos13" name="digital_spec13" class="chosen-select form-control">
+                                        <option value="">請選擇內文圖片13位置</option>
+                                        <?php foreach ($inner_pic_position as $key => $position) { ?>
+                                        <option value="<?= $key; ?>" <?php if ($key==$form_list['digital_spec13']) { echo 'selected' ; } ?>>
+                                            <?= $position; ?>
+                                        </option>
+                                        <?php } ?>
+                                    </select>
+                                </div>
+                                <div class="col-3">
+                                    <select id="inner_pic_pos14" name="digital_spec14" class="chosen-select form-control">
+                                        <option value="">請選擇內文圖片14位置</option>
+                                        <?php foreach ($inner_pic_position as $key => $position) { ?>
+                                        <option value="<?= $key; ?>" <?php if ($key==$form_list['digital_spec14']) { echo 'selected' ; } ?>>
+                                            <?= $position; ?>
+                                        </option>
+                                        <?php } ?>
+                                    </select>
+                                </div> 
+                                <div class="col-3">
+                                    <select id="inner_pic_pos15" name="digital_spec15" class="chosen-select form-control">
+                                        <option value="">請選擇內文圖片15位置</option>
+                                        <?php foreach ($inner_pic_position as $key => $position) { ?>
+                                        <option value="<?= $key; ?>" <?php if ($key==$form_list['digital_spec15']) { echo 'selected' ; } ?>>
+                                            <?= $position; ?>
+                                        </option>
+                                        <?php } ?>
+                                    </select>
+                                </div>
+                            </div>   
+
+                            <div class="form-group row">
+                                <label class="col-3">內文圖片 13 -> 15</label>
+                                <div class="col-3">
+                                    <div class="clearfix" style="max-width: 400px;">
+                                        <input type="file" name="inner_pic13" id="inner_pic13" img="<?= $form_list['inner_pic13_url']; ?>" />
+                                    </div>
+                                </div>
+                                <div class="col-3">
+                                    <div class="clearfix" style="max-width: 400px;">
+                                        <input type="file" name="inner_pic14" id="inner_pic14" img="<?= $form_list['inner_pic14_url']; ?>" />
+                                    </div>
+                                </div>           
+                                <div class="col-3">
+                                    <div class="clearfix" style="max-width: 400px;">
+                                        <input type="file" name="inner_pic15" id="inner_pic15" img="<?= $form_list['inner_pic15_url']; ?>" />
+                                    </div>
+                                </div>  
+                            </div>  
+
+
+                            <div class="form-group row">
+                                <label class="col-3 ">YouTube連結代碼</label>
+                                <label class="col-9 ">說明: 取watch?v=之後的連結代碼(紅字), YouTube網址範例: https://www.youtube.com/watch?v=<label style="color: red;">#######</label> </label>
+                            </div>
+
+                            <?php foreach($product_files_type as $key => $filetype){ ?>
+                            <?php if($key!='') { ?>                        
+                            <div class="form-group row">
+                                <label class="col-3"><?= $filetype;?> 檔案上傳</label>
+                                <div class="col-9">
+                                    <div class="clearfix pt-1">
+                                        <input type="file" class="d-none" name="product_file<?= $key;?>" id="product_file<?= $key;?>" accept="*" value="">
+                                        <button class="btn btn-primary btn-sm font-weight-bold" type="button" onclick="$('#product_file<?= $key;?>').click()"><strong>選擇檔案</strong></button>
+                                        檔名 :
+                                        <span id="product_file_name<?= $key;?>">
+                                            <?php if(isset($form_list['product_files_type'][$filetype]['name'])){?>
+                                            <?=$form_list['product_files_type'][$filetype]['name']?>
+                                            <?php }?>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                            <?php } ?>
+                            <?php } ?>
+
+
+
+                            <?php if($lang_code==''){ ?>                                                
+                            <!-- #form -->
+                            <div class="form-group row">
+                                <label class="col-3">順序</label>
+                                <div class="col-9">
+                                    <div class="clearfix radio-inline">
+                                        <label class="radio">
+                                            <input type="radio" name="sort" value="1" class="ace">
+                                            <span></span> 第一筆
+                                        </label>
+                                        <label class="radio">
+                                            <input type="radio" name="sort" value="2" class="ace">
+                                            <span></span> 最後一筆
+                                        </label>
+                                        <label class="radio">
+                                            <input type="radio" name="sort" id="sort_custom" value="3" class="ace" checked>
+                                            <span></span> 自訂
+                                        </label>
+                                        <div class="form-inline">
+                                            <input type="text" size="3" name="sort_value" class="form-inine form-control" id="sort_value" value="<?= $max_sort ?>" onfocus="document.getElementById('sort_custom').checked=true;" onfocus="document.getElementById('sort_custom').checked=true;">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- #form -->
+                            <div class="form-group row">
+                                <label class="col-3 required">啟用狀態</label>
+                                <div class="col-9 clearfix d-flex flex-row">
+                                    <span class="switch switch-outline switch-icon switch-success ">
+                                        <label>
+                                            <input name="status" class="ace ace-switch ace-switch-3" type="checkbox" value="1" <?php if ($form_list['status']==1){ echo 'checked' ;} ?>>
+                                            <span class="lbl"></span>
+                                        </label>
+                                    </span>
+                                </div>
+                            </div>
+                            <?php } ?> 
+                        </div>                                               
 
                     </div>
                     <div class="card-footer">
@@ -764,7 +815,7 @@
                             </div>
                         </div>
                     </div>
-            </div>
+                </div>
             </form>
         </div>
         <!--end::Container-->
@@ -835,6 +886,41 @@ $('#product_file6').change(function(e) {
 
 
 
+
+//新增分類
+function addCategory() {
+    let num= parseInt($('#num').val());
+    let last_category= $("#product_category_" + num).val();
+
+    num++;
+    let content = '<tr id="category_' + num + '" >';
+    // 刪除分類按鈕
+    content += '<td style="text-align: right;">';
+    content += '<button class="btn btn-danger" type="button" id="delete_category' + num + '" onClick="deleteCategory(' + num + ')">';
+    content += '<i class="ace-icon fa fa-pencil bigger-110"></i>刪除此分類</button></td>';
+    // 分類選單
+    content += '<td><select id="product_category_' + num + '" name="product_category_map[]" class="chosen-select form-control">';
+    content += '<option value="">目前分類: 尚未選擇, 請選擇分類</option>';
+    content += '<?php if (isset($exist_category_map) && count($exist_category_map)>0) { ?>';
+    content += '<?php foreach ($exist_category_map as $key => $value){ ?>';
+    content += '<option value="<?= $value['category_id_map']; ?>" >';
+    content += '<?= $value['category_name_map']; ?></option><?php } ?><?php } ?>';
+    content += '</select></td></tr>';
+
+
+    if(last_category!=''){
+        $("#product_category_list").append(content);
+        $('#num').val(num);    
+    } else{
+        alert('請先完成選擇目前分類再進行新增!');        
+    }
+
+
+}
+//刪除指定分類
+function deleteCategory(num) {
+    $('#category_' + num).remove();
+}
 
 
 

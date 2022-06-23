@@ -214,15 +214,15 @@ class website_product_model extends CI_Model {
         // // 建立產品規格資料暫存表
         // $this->temporary_table_model->create_product_spec_data_temporary();
 
-        // 建立產品分類地圖暫存表
-        $product_category_map_search_data = array(
-            'product_status' => 1,
-            'product_spec_status' => 1
-        );
-        $this->temporary_table_model->create_product_category_map_temporary($product_category_map_search_data);
+        // // 建立產品分類地圖暫存表
+        // $product_category_map_search_data = array(
+        //     'product_status' => 1,
+        //     'product_spec_status' => 1
+        // );
+        // $this->temporary_table_model->create_product_category_map_temporary($product_category_map_search_data);
 
-        // 建立產品分類地圖資料暫存表
-        $this->temporary_table_model->create_product_category_map_data_temporary();
+        // // 建立產品分類地圖資料暫存表
+        // $this->temporary_table_model->create_product_category_map_data_temporary();
 
         // 定義現在日期
         $now_date = date('Y-m-d');
@@ -264,22 +264,27 @@ class website_product_model extends CI_Model {
         //         WHERE product_spec.product_spec_group != '' AND product_category_map.product_category_map_group != '' AND
         //               product_list.status = 1 ";
 
-        $sql = "SELECT  product_list.*, IF(locate(',',get_product_category_child(product_category_map_arrange.category_id)) = 0, product_category_map_arrange.category_id, 0) AS category_node_id,
+        // $sql = "SELECT  product_list.*, IF(locate(',',get_product_category_child(product_category_map_arrange.category_id)) = 0, product_category_map_arrange.category_id, 0) AS category_node_id,
+        //                product_picture_by_list.pic AS default_pic,
+        //                product_picture.product_picture_group,  product_category_map.product_category_map_group
+        //         FROM product_list AS product_list
+        //             LEFT JOIN product_picture AS product_picture_by_list ON product_list.id = product_picture_by_list.product_id AND product_picture_by_list.list_show = 1
+        //             LEFT JOIN product_picture_temporary AS product_picture ON product_list.id = product_picture.product_id
+
+        //             LEFT JOIN product_category_map_temporary AS product_category_map ON product_list.id = product_category_map.product_id
+        //             LEFT JOIN product_category_map_data_temporary AS product_category_map_arrange ON product_list.id = product_category_map_arrange.product_id
+        //         WHERE   product_category_map.product_category_map_group != '' AND
+        //               product_list.status = 1 ";
+    
+        $sql = "SELECT  product_list.*,
                        product_picture_by_list.pic AS default_pic,
-                       product_picture.product_picture_group,  product_category_map.product_category_map_group
+                       product_picture.product_picture_group,  product_category_map.category_id as category_node_id
                 FROM product_list AS product_list
                     LEFT JOIN product_picture AS product_picture_by_list ON product_list.id = product_picture_by_list.product_id AND product_picture_by_list.list_show = 1
                     LEFT JOIN product_picture_temporary AS product_picture ON product_list.id = product_picture.product_id
+                    LEFT JOIN product_category_map ON product_list.id = product_category_map.product_id AND product_category_map.node_type='node'
+                WHERE product_list.status = 1 ";
 
-                    LEFT JOIN product_category_map_temporary AS product_category_map ON product_list.id = product_category_map.product_id
-                    LEFT JOIN product_category_map_data_temporary AS product_category_map_arrange ON product_list.id = product_category_map_arrange.product_id
-
-
-
-
-                WHERE   product_category_map.product_category_map_group != '' AND
-                      product_list.status = 1 ";
-        
         $filter_data = array();
 
         // 產品ID搜尋
@@ -312,11 +317,25 @@ class website_product_model extends CI_Model {
         
         // 產品分類ID搜尋
         if(isset($search_data['product_category_id']) AND $search_data['product_category_id'] !== '') {
-            $sql.= "AND product_category_map_arrange.category_id = ? ";
-            $filter_data[] = $search_data['product_category_id'];
+            // $sql.= "AND product_category_map_arrange.category_id = ? ";
+            if(is_array($search_data['product_category_id']) AND count($search_data['product_category_id'])>0){
+                $sql.= "AND (";
+                for($num=1; $num<=count($search_data['product_category_id']); $num++){
+                    $sql.= "product_category_map.category_id = ? ";
+                    $filter_data[] = $search_data['product_category_id'][$num-1];
+                    if($num<count($search_data['product_category_id'])){
+                        $sql.= " OR ";
+                    }
+                }
+
+                $sql.= ")";                
+            }else{
+                $sql.= "AND product_category_map.category_id = ? ";
+                $filter_data[] = $search_data['product_category_id'];
+            }
         }
 
-        $sql.= "GROUP BY product_list.id ORDER BY product_category_map_arrange.sort_id ";
+        $sql.= "GROUP BY product_list.id ORDER BY product_category_map.sort_id ";
 
         // muki_printr($sql);exit;
 
@@ -357,34 +376,34 @@ class website_product_model extends CI_Model {
                     
 
                     // 解析產品所屬分類
-                    $res['result_data']['product_category_map_data'] = array();
-                    $product_category_map_data = array();
-                    if($res['result_data']['product_category_map_group']) {
-                        $product_belong_category_analysis = explode('###interval###', $res['result_data']['product_category_map_group']);
+                    // $res['result_data']['product_category_map_data'] = array();
+                    // $product_category_map_data = array();
+                    // if($res['result_data']['product_category_map_group']) {
+                    //     $product_belong_category_analysis = explode('###interval###', $res['result_data']['product_category_map_group']);
 
-                        foreach ($product_belong_category_analysis as $belong_category_key => $belong_category_value) {
-                            $product_category_map_expload = explode('###gap###', $belong_category_value);
+                    //     foreach ($product_belong_category_analysis as $belong_category_key => $belong_category_value) {
+                    //         $product_category_map_expload = explode('###gap###', $belong_category_value);
 
-                            $product_category_map_data[] = array(
-                                'product_id' => $product_category_map_expload[0],
-                                'node_type' => $product_category_map_expload[1],
-                                'parent_id' => $product_category_map_expload[2],
-                                'category_id' => $product_category_map_expload[3],
-                                'level' => $product_category_map_expload[4],
-                                'category_name' => $product_category_map_expload[5],
-                            );
-                        }
+                    //         $product_category_map_data[] = array(
+                    //             'product_id' => $product_category_map_expload[0],
+                    //             'node_type' => $product_category_map_expload[1],
+                    //             'parent_id' => $product_category_map_expload[2],
+                    //             'category_id' => $product_category_map_expload[3],
+                    //             'level' => $product_category_map_expload[4],
+                    //             'category_name' => $product_category_map_expload[5],
+                    //         );
+                    //     }
 
-                        // 產品分類節點ID為0，紀錄第一筆產品分類節點ID
-                        if($res['result_data']['category_node_id'] == 0) {
-                            foreach ($product_category_map_data as $product_category_map_key => $product_category_map_value) {
-                                if($product_category_map_value['node_type'] == 'node') {
-                                    $res['result_data']['category_node_id'] = $product_category_map_value['category_id'];
-                                    break;
-                                }
-                            }
-                        }
-                    }
+                    //     // 產品分類節點ID為0，紀錄第一筆產品分類節點ID
+                    //     if($res['result_data']['category_node_id'] == 0) {
+                    //         foreach ($product_category_map_data as $product_category_map_key => $product_category_map_value) {
+                    //             if($product_category_map_value['node_type'] == 'node') {
+                    //                 $res['result_data']['category_node_id'] = $product_category_map_value['category_id'];
+                    //                 break;
+                    //             }
+                    //         }
+                    //     }
+                    // }
                 }
             } else {
                 // 整理資料
@@ -471,34 +490,34 @@ class website_product_model extends CI_Model {
                     // }
 
                     // 解析產品所屬分類
-                    $value['product_category_map_data'] = array();
-                    $product_category_map_data = array();
-                    if($value['product_category_map_group']) {
-                        $product_belong_category_analysis = explode('###interval###', $value['product_category_map_group']);
+                    // $value['product_category_map_data'] = array();
+                    // $product_category_map_data = array();
+                    // if($value['product_category_map_group']) {
+                    //     $product_belong_category_analysis = explode('###interval###', $value['product_category_map_group']);
 
-                        foreach ($product_belong_category_analysis as $belong_category_key => $belong_category_value) {
-                            $product_category_map_expload = explode('###gap###', $belong_category_value);
+                    //     foreach ($product_belong_category_analysis as $belong_category_key => $belong_category_value) {
+                    //         $product_category_map_expload = explode('###gap###', $belong_category_value);
 
-                            $product_category_map_data[] = array(
-                                'product_id' => $product_category_map_expload[0],
-                                'node_type' => $product_category_map_expload[1],
-                                'parent_id' => $product_category_map_expload[2],
-                                'category_id' => $product_category_map_expload[3],
-                                'level' => $product_category_map_expload[4],
-                                'category_name' => $product_category_map_expload[5],
-                            );
-                        }
+                    //         $product_category_map_data[] = array(
+                    //             'product_id' => $product_category_map_expload[0],
+                    //             'node_type' => $product_category_map_expload[1],
+                    //             'parent_id' => $product_category_map_expload[2],
+                    //             'category_id' => $product_category_map_expload[3],
+                    //             'level' => $product_category_map_expload[4],
+                    //             'category_name' => $product_category_map_expload[5],
+                    //         );
+                    //     }
 
-                        // 產品分類節點ID為0，紀錄第一筆產品分類節點ID
-                        if($value['category_node_id'] == 0) {
-                            foreach ($product_category_map_data as $product_category_map_key => $product_category_map_value) {
-                                if($product_category_map_value['node_type'] == 'node') {
-                                    $value['category_node_id'] = $product_category_map_value['category_id'];
-                                    break;
-                                }
-                            }
-                        }
-                    }
+                    //     // 產品分類節點ID為0，紀錄第一筆產品分類節點ID
+                    //     if($value['category_node_id'] == 0) {
+                    //         foreach ($product_category_map_data as $product_category_map_key => $product_category_map_value) {
+                    //             if($product_category_map_value['node_type'] == 'node') {
+                    //                 $value['category_node_id'] = $product_category_map_value['category_id'];
+                    //                 break;
+                    //             }
+                    //         }
+                    //     }
+                    // }
 
                     $res['result_data'][$key] = $value;
                 }
@@ -588,34 +607,34 @@ class website_product_model extends CI_Model {
                 }
 
                 // 解析產品所屬分類
-                $value['product_category_map_data'] = array();
-                $product_category_map_data = array();
-                if($value['product_category_map_group']) {
-                    $product_belong_category_analysis = explode('###interval###', $value['product_category_map_group']);
+                // $value['product_category_map_data'] = array();
+                // $product_category_map_data = array();
+                // if($value['product_category_map_group']) {
+                //     $product_belong_category_analysis = explode('###interval###', $value['product_category_map_group']);
 
-                    foreach ($product_belong_category_analysis as $belong_category_key => $belong_category_value) {
-                        $product_category_map_expload = explode('###gap###', $belong_category_value);
+                //     foreach ($product_belong_category_analysis as $belong_category_key => $belong_category_value) {
+                //         $product_category_map_expload = explode('###gap###', $belong_category_value);
 
-                        $product_category_map_data[] = array(
-                            'product_id' => $product_category_map_expload[0],
-                            'node_type' => $product_category_map_expload[1],
-                            'parent_id' => $product_category_map_expload[2],
-                            'category_id' => $product_category_map_expload[3],
-                            'level' => $product_category_map_expload[4],
-                            'category_name' => $product_category_map_expload[5],
-                        );
-                    }
+                //         $product_category_map_data[] = array(
+                //             'product_id' => $product_category_map_expload[0],
+                //             'node_type' => $product_category_map_expload[1],
+                //             'parent_id' => $product_category_map_expload[2],
+                //             'category_id' => $product_category_map_expload[3],
+                //             'level' => $product_category_map_expload[4],
+                //             'category_name' => $product_category_map_expload[5],
+                //         );
+                //     }
 
-                    // 產品分類節點ID為0，紀錄第一筆產品分類節點ID
-                    if($value['category_node_id'] == 0) {
-                        foreach ($product_category_map_data as $product_category_map_key => $product_category_map_value) {
-                            if($product_category_map_value['node_type'] == 'node') {
-                                $value['category_node_id'] = $product_category_map_value['category_id'];
-                                break;
-                            }
-                        }
-                    }
-                }
+                //     // 產品分類節點ID為0，紀錄第一筆產品分類節點ID
+                //     if($value['category_node_id'] == 0) {
+                //         foreach ($product_category_map_data as $product_category_map_key => $product_category_map_value) {
+                //             if($product_category_map_value['node_type'] == 'node') {
+                //                 $value['category_node_id'] = $product_category_map_value['category_id'];
+                //                 break;
+                //             }
+                //         }
+                //     }
+                // }
 
                 $res['table_list'][$key] = $value;
             }

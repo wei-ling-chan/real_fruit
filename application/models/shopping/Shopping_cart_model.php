@@ -35,7 +35,7 @@ class Shopping_cart_model extends CI_Model {
         $this->temporary_table_model->create_product_spec_data_temporary();
 
         // 建立產品分類地圖資料暫存表
-        $this->temporary_table_model->create_product_category_map_data_temporary();
+        // $this->temporary_table_model->create_product_category_map_data_temporary();
 
         /**
          * 資料庫搜尋
@@ -47,7 +47,7 @@ class Shopping_cart_model extends CI_Model {
         **/
         // 尚未處理完
         $sql = "SELECT shopping_cart.product_category_id, shopping_cart.product_id, shopping_cart.product_spec_id,
-                       product_category_map_arrange.category_name AS product_category_name, product_list.product_name, 
+                        product_list.product_name, 
                        product_spec_arrange.spec_main_name_1, product_spec_arrange.spec_main_name_2,
                        product_spec_arrange.spec_detail_name_1, product_spec_arrange.spec_detail_name_2,
                        product_spec_arrange.ori_price, product_spec_arrange.sales_price, shopping_cart.amount,
@@ -56,8 +56,9 @@ class Shopping_cart_model extends CI_Model {
                 FROM shopping_cart AS shopping_cart
                     LEFT JOIN product_list AS product_list ON shopping_cart.product_id = product_list.id
                     LEFT JOIN product_spec_data_temporary AS product_spec_arrange ON product_list.id = product_spec_arrange.product_id AND shopping_cart.product_spec_id = product_spec_arrange.product_spec_id
-                    LEFT JOIN product_category_map_data_temporary AS product_category_map_arrange ON product_list.id = product_category_map_arrange.product_id AND shopping_cart.product_category_id = product_category_map_arrange.category_id
+                    LEFT JOIN product_category_map ON product_list.id = product_category_map.product_id AND shopping_cart.product_category_id = product_category_map.category_id
                 WHERE product_list.status = 1 "; //product_list.temperature_level,
+//                    LEFT JOIN product_category_map_data_temporary AS product_category_map_arrange ON product_list.id = product_category_map_arrange.product_id AND shopping_cart.product_category_id = product_category_map_arrange.category_id
 
         $filter_data = array();
 

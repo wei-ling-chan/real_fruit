@@ -463,49 +463,36 @@ function add_cart_by_own() {
 
 }
 
-function changNum(type, num) {
+function changNum(type, num){
     var now = $('#amount').val() * 1;
     var nowNum = 0;
-    if (type == 'less') {
+    if(type == 'less'){
         nowNum = now - 1;
-        if (nowNum > num) {
+        if( nowNum > num){
             $('#amount').val(nowNum);
         } else {
-            // swal({
-            //     title: "",
-            //     text: "數量不可以低於" + (num + 1),
-            //     type: "warning",
-            //     showCancelButton: false,
-            //     confirmButtonText: "確定",
-            // }).then(function(result) {}).catch(swal.noop)
-
-            Swal.fire({
-              title: '操作錯誤!',
-              text: "數量不可以低於" + (num + 1),
-              icon: 'warning',
-              showCancelButton: false,
-              confirmButtonText: "確定",            
-            }).then(function(result) {}).catch(swal.noop)    
+            swal({
+                title: "",
+                text: "數量不可以低於" + (num +1),
+                type: "warning",
+                showCancelButton: false,
+                confirmButtonText: "確定",
+            }).then(function(result) {
+            }).catch(swal.noop)
         }
-    } else if (type == 'add') {
+    } else if(type == 'add'){
         nowNum = now + 1;
-        if (num > nowNum) {
+        if( num > nowNum){
             $('#amount').val(nowNum);
         } else {
-            // swal({
-            //     title: "",
-            //     text: "已超過可購數量",
-            //     type: "warning",
-            //     showCancelButton: false,
-            //     confirmButtonText: "確定",
-            // }).then(function(result) {}).catch(swal.noop)
-            Swal.fire({
-              title: '操作錯誤!',
-              text: "已超過可購數量",
-              icon: 'warning',
-              showCancelButton: false,
-              confirmButtonText: "確定",       
-            }).then(function(result) {}).catch(swal.noop)               
+            swal({
+                title: "",
+                text: "已超過可購數量",
+                type: "warning",
+                showCancelButton: false,
+                confirmButtonText: "確定",
+            }).then(function(result) {
+            }).catch(swal.noop)
         }
     }
 }

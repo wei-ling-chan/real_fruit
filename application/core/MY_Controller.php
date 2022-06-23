@@ -263,17 +263,17 @@ class WEBSITE_Controller extends MY_Controller {
         $this->data['_shopping_cart_num'] = $res['num_rows'];
 
         //取得比較表產品
-        $res = get_cookie('compare_product_id', TRUE);
-        //紀錄比較表數量
-        if(isset($res)){
-            $search = array(
-                'product_id' => $res
-            );
-            $res = $this->website_product_model->get_product_data($search);
-            $this->data['_compare_num'] = $res['num_rows'];
-        }else{
-            $this->data['_compare_num'] = 0;
-        }
+        // $res = get_cookie('compare_product_id', TRUE);
+        // //紀錄比較表數量
+        // if(isset($res)){
+        //     $search = array(
+        //         'product_id' => $res
+        //     );
+        //     $res = $this->website_product_model->get_product_data($search);
+        //     $this->data['_compare_num'] = $res['num_rows'];
+        // }else{
+        //     $this->data['_compare_num'] = 0;
+        // }
 
         //定義商品分類圖片路徑
         $this->data['product_category_src'] = "{$this->data['_upload_path']}/{$this->data['_pic_size_list']['product_category_pic']}/";
