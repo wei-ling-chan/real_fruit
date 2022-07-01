@@ -144,7 +144,9 @@
                                         <th>報價</th>
 
                                         <th>操作</th>
+                                        <?php if($_language_count>1){ ?> 
                                         <th>多語系</th>
+                                        <?php } ?>
                                     </tr>
 								</thead>
 								<tbody>
@@ -229,17 +231,15 @@
 											</td>
                                             <td>
                                                 <div class="btn-group">
-                                                    <a href="<?= $value['edit_url']; ?>/en" class="btn btn-success no-radius">
-                                                        <i class="ace-icon fa fa-pencil-square-o bigger-100"></i>英語
+                                                    <?php if($_language_count>1){ ?> 
+                                                    <?php foreach($_language_all as $lang => $data){ ?>
+                                                    <?php if($lang!='tw'){ ?> 
+                                                    <a href="<?= $value['edit_url']; ?>/<?= $lang;?>" class="btn btn-success no-radius">
+                                                        <i class="ace-icon fa fa-pencil-square-o bigger-100"></i><?= $data['cms_name'];?>
                                                     </a>
-<!-- 
-                                                    <a href="<?= $value['copy_url']; ?>" class="btn btn-primary no-radius" onClick="confirm_custom('確定要複製資料嗎？',this);">
-                                                        <i class="ace-icon fa fa-copy bigger-100"></i>複製
-                                                    </a>
-
-                                                    <a href="<?= $value['del_url']; ?>" class="btn btn-danger no-radius" onClick="confirm_custom('確定要刪除資料嗎？',this);">
-                                                        <i class="ace-icon fa fa-trash-o bigger-100"></i>刪除
-                                                    </a> -->
+                                                    <?php } ?>                                                                                                        
+                                                    <?php } ?>                                                    
+                                                    <?php } ?>
                                                 </div>
                                             </td>
 

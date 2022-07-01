@@ -185,10 +185,55 @@ class website_product_model extends CI_Model {
         return $product_category_bread;
     }
 
-    // public function get_all_category($category_id){
-    //     $this->common->get_data_f1('level','product_category','')
+/**
+ * 取得產品資料(精簡版)
+ *
+ * @param   array       $search_data    搜尋資料
+ * @param   string      $type           傳回筆數，MULTIPLE(預設):多筆，SINGLE:單一筆，pages:分頁式
+ * @param   array       $page_variable  分頁參數
+ * @return  array
+ */
+    public function get_product_data_simple($search_data, $language='tw')
+    {
+        if($language!= "tw"){
+            $sql = "SELECT pl.path_name,pl.stock,pl.price,pl.start_date,pl.end_date,pl.hot,pl.status ,pl_en.*, pcm.category_id as category_node_id FROM product_list as pl
+                    LEFT JOIN product_list_{$language} as pl_{$language} ON pl.id= pl_{$language}.id
+                    LEFT JOIN product_category_map as pcm ON pl.id= pcm.product_id AND pcm.node_type='node'                     
+                    WHERE pl.id = ? AND pl.status= 1 ";
+        }else{
+            // 商品資訊
+            $sql = "SELECT pl.*, pcm.category_id as category_node_id FROM product_list as pl
+                    LEFT JOIN product_category_map as pcm ON pl.id= pcm.product_id AND pcm.node_type='node'           
+                    WHERE pl.id = ? AND pl.status= 1 ";
+         
+        } 
+        $filter_data = array($search_data['product_id']);
+        $res = $this->common->get_data($sql, $filter_data, 'SINGLE');
+        $return_data = $res['result_data'];
 
-    // }
+
+        // 商品照片
+        $sql_pic = "SELECT * FROM product_picture WHERE product_id = ? AND status = 1 AND list_show=1 ORDER BY sort_id";
+        $res = $this->common->get_data($sql_pic, $filter_data, 'MULTIPLE');
+        $product_picture= $res['result_data'];
+
+        $folder_src= "{$this->upload_path}/{$this->pic_size_list['product_picture_pic']}/";
+
+        if(!isset($product_picture[0]))
+        {
+            $product_picture= array();
+            $product_picture[0]['pic']="no_photo.png";
+        } 
+
+        foreach($product_picture as $key=> $pic_data){
+            $product_picture[$key]['pic_src']=$folder_src.$pic_data['pic'];
+        }
+        $return_data['default_pic_src']=$folder_src.$product_picture[0]['pic'];
+        $return_data['product_picture_data'] = $product_picture;        
+
+        return $return_data;
+    }
+
 
 /**
  * 取得產品資料
@@ -1193,10 +1238,15 @@ class website_product_model extends CI_Model {
      * @return  array
      */
 
-    public function get_product_category_level($search_data, $type ='MULTIPLE', $page_variable = array())
+    public function get_product_category_level($search_data, $type ='MULTIPLE', $page_variable = array(),$language='tw')
     {
-         
-        $sql = "SELECT * FROM product_category WHERE status = 1  ";
+        if($language== "en"){
+            $table_name="product_category_en";
+        }else{
+            $table_name="product_category";
+        } 
+
+        $sql = "SELECT * FROM {$table_name} WHERE status = 1  ";
 
         $filter_data = array();
 
@@ -1368,19 +1418,31 @@ class website_product_model extends CI_Model {
         return $res;
     }
 
-    public function get_product_list($search_data, $page_variable = array())
+    public function get_product_list($search_data, $page_variable = array(), $language='tw')
     {
-
-        $sql = "SELECT DISTINCT pl.id, pl.*, pp.pic  FROM product_category_map AS pm ";
+        if($language== "en"){
+            $sql = "SELECT DISTINCT pl.id, pl.*, pp.pic, pl_en.* FROM product_category_map AS pm ";
+        }else{
+            $sql = "SELECT DISTINCT pl.id, pl.*, pp.pic  FROM product_category_map AS pm ";
+        } 
 
         if (isset($search_data['level']) and $search_data['level'] !== '') {
             $sql.=" LEFT JOIN  product_category_map AS pm2 ON pm.product_id=pm2.product_id AND pm2.level= " .($search_data['level']+1) ;
         }
 
-        $sql.=" LEFT JOIN product_list AS pl ON pl.id = pm.product_id
-            LEFT JOIN product_picture AS pp ON pp.product_id = pm.product_id
-            WHERE  pl.status = 1 
-            AND pp.status = 1 AND pp.list_show = 1 ";
+        if($language== "en"){
+            $sql.=" LEFT JOIN product_list AS pl ON pl.id = pm.product_id
+                LEFT JOIN product_list_en AS pl_en ON pl.id = pl_en.id
+                LEFT JOIN product_picture AS pp ON pp.product_id = pm.product_id
+                WHERE  pl.status = 1 
+                AND pp.status = 1 AND pp.list_show = 1 ";
+        }else{
+            $sql.=" LEFT JOIN product_list AS pl ON pl.id = pm.product_id
+                LEFT JOIN product_picture AS pp ON pp.product_id = pm.product_id
+                WHERE  pl.status = 1 
+                AND pp.status = 1 AND pp.list_show = 1 ";
+        } 
+
         $filter_data= array();
         // 產品分類層級搜尋
         if (isset($search_data['parent_id']) and $search_data['parent_id'] !== '') {
@@ -1401,7 +1463,7 @@ class website_product_model extends CI_Model {
         $res = $this->common->select_pages($sql, $filter_data, $page_variable, 'Website');
 
                 // 產品分類層級搜尋
-         $category_list['category1']=0;
+        $category_list['category1']=0;
         $category_list['category2']=0;
         $category_list['category3']=0;
         $category_list['category_name1']='';
@@ -1429,9 +1491,16 @@ class website_product_model extends CI_Model {
                 $category_list['category1']=$this->common->get_data_f1('parent_id','product_category','id='.$category_list['category2']);
             }
 
-            $category_list['category_name1']=$this->common->get_data_f1('category_name','product_category','id='.$category_list['category1']);
-            $category_list['category_name2']=$this->common->get_data_f1('category_name','product_category','id='.$category_list['category2']);
-            $category_list['category_name3']=$this->common->get_data_f1('category_name','product_category','id='.$category_list['category3']);
+            if($language== "en"){
+                $category_list['category_name1']=$this->common->get_data_f1('category_name','product_category_en','id='.$category_list['category1']);
+                $category_list['category_name2']=$this->common->get_data_f1('category_name','product_category_en','id='.$category_list['category2']);
+                $category_list['category_name3']=$this->common->get_data_f1('category_name','product_category_en','id='.$category_list['category3']);                
+            } else{
+                $category_list['category_name1']=$this->common->get_data_f1('category_name','product_category','id='.$category_list['category1']);
+                $category_list['category_name2']=$this->common->get_data_f1('category_name','product_category','id='.$category_list['category2']);
+                $category_list['category_name3']=$this->common->get_data_f1('category_name','product_category','id='.$category_list['category3']);
+            }
+
         }
         $res['category_list']= $category_list;
         return $res;
@@ -1439,7 +1508,52 @@ class website_product_model extends CI_Model {
 
     }
 
-    public function get_product_hot()
+    public function get_product_related($product_category_id, $language='tw')
+    {
+
+        if(!empty($product_category_id)){
+            $product_related=array();
+
+            if($language== "en"){
+
+                $res =$this->db->select('pl.path_name, pl_en.*')
+                    ->from("product_list as pl")
+                    ->join('product_list_en as pl_en', 'pl.id= pl_en.id')
+                    ->join('product_category_map as pcm', 'pcm.product_id= pl.id')
+                    ->where('pcm.node_type','node')
+                    ->where('pcm.category_id',$product_category_id)
+                    ->get()->result_array();
+            }else{
+
+                $res =$this->db->select('pl.*')
+                    ->from("product_list as pl")
+                    ->join('product_category_map as pcm', 'pcm.product_id= pl.id')
+                    ->where('pcm.node_type','node')
+                    ->where('pcm.category_id',$product_category_id)
+                    ->get()->result_array();
+                
+            } 
+            $product_related= $res;
+
+            // 商品照片
+            $folder_src= "{$this->upload_path}/{$this->pic_size_list['product_picture_pic']}/";
+            foreach($product_related as $key => $related){
+                $res= $this->db->select('pic')->from('product_picture')->where('product_id',$related['id'])->where('list_show',1)->where('status',1)->order_by('sort_id','ASC')->limit(1)->get()->result_array();
+                if(isset($res[0]['pic'])){
+                    $product_related[$key]['default_pic_src']= $folder_src.$res[0]['pic'];
+                } else{
+                    $product_related[$key]['default_pic_src']='';
+                }
+            }
+        } else{
+            $product_related= array();
+        }
+
+        return $product_related;        
+    }
+
+
+    public function get_product_hot($language='tw')
     {
         $product_id =$this->db->select('id')
             ->from('product_list')
@@ -1448,25 +1562,51 @@ class website_product_model extends CI_Model {
 
         if(!empty($product_id)){
             $product_hot=array();
-            foreach($product_id as $id)
-            {
-                $id= $id['id'];
 
-                $res =$this->db->select('pl.id as product_id, pl.product_name, pl.path_name, pp.pic')
-                    ->from('product_list as pl')
-                    ->join('product_picture as pp', 'pp.product_id= pl.id')
-                    ->where('pl.id', $id)    
-                    ->where('pl.hot',1)                
-                    ->where('pp.list_show',1)
-                    ->where('pp.status',1)
-                    ->order_by('pp.sort_id')
-                    ->limit(1)
-                    ->get()->result_array();
+            if($language== "en"){
+                foreach($product_id as $id)
+                {
+                    $id= $id['id'];
 
-                if(isset($res[0])){
-                    $product_hot[$id] = $res[0];
+                    $res =$this->db->select('pl.id as product_id, pl_en.product_name, pl.path_name, pp.pic')
+                        ->from("product_list as pl")
+                        ->join('product_picture as pp', 'pp.product_id= pl.id')
+                        ->join('product_list_en as pl_en', 'pl.id= pl_en.id')                        
+                        ->where('pl.id', $id)    
+                        ->where('pl.hot',1)                
+                        ->where('pp.list_show',1)
+                        ->where('pp.status',1)
+                        ->order_by('pp.sort_id')
+                        ->limit(1)
+                        ->get()->result_array();
+
+                    if(isset($res[0])){
+                        $product_hot[$id] = $res[0];
+                    }
                 }
-            }
+            }else{
+                foreach($product_id as $id)
+                {
+                    $id= $id['id'];
+
+                    $res =$this->db->select('pl.id as product_id, pl.product_name, pl.path_name, pp.pic')
+                        ->from("product_list as pl")
+                        ->join('product_picture as pp', 'pp.product_id= pl.id')
+                        ->where('pl.id', $id)    
+                        ->where('pl.hot',1)                
+                        ->where('pp.list_show',1)
+                        ->where('pp.status',1)
+                        ->order_by('pp.sort_id')
+                        ->limit(1)
+                        ->get()->result_array();
+
+                    if(isset($res[0])){
+                        $product_hot[$id] = $res[0];
+                    }
+                }
+            } 
+
+
         } else{
             $product_hot= array();
         }
@@ -1474,14 +1614,18 @@ class website_product_model extends CI_Model {
         return $product_hot;        
     }
 
-
-    public function get_product_category_map($category_id)
+    public function get_product_category_map($category_id,$language='tw')
     {
+        if($language== "en"){
+            $table_name="product_category_en";
+        }else{
+            $table_name="product_category";
+        } 
 
         $search_data['parent_id']= $category_id;
-        $max_level= $this->common->get_data_f1('max(level)', 'product_category');
+        $max_level= $this->common->get_data_f1('max(level)', "{$table_name}");
 
-        $sql = "SELECT pc.* FROM product_category AS pc
+        $sql = "SELECT pc.* FROM {$table_name} AS pc
                 LEFT JOIN product_category_map AS pcm ON pcm.category_id = pc.id AND pcm.node_type = 'node'
                 LEFT JOIN product_list AS pl ON pcm.product_id = pl.id AND pcm.node_type = 'node' WHERE pc.status = 1 ";
 
@@ -1505,7 +1649,7 @@ class website_product_model extends CI_Model {
             $filter_data[] = $search_data['parent_id'];
             $parent_id=$search_data['parent_id'];
 
-            $level_now=$this->common->get_data_f1('level','product_category','id='.$parent_id);
+            $level_now=$this->common->get_data_f1('level',"{$table_name}",'id='.$parent_id);
 
             
             $res['level_now']=$level_now;
@@ -1520,7 +1664,7 @@ class website_product_model extends CI_Model {
                     $category_list['category_path'.$lv]= $this->common->get_data_f1('path_name','product_category','id='.$category_list['category'.$lv]);                  
                     $parent_id= $category_list['category'.$lv];
                 }
-                $category_list['category_name'.$lv]=$this->common->get_data_f1('category_name','product_category','id='.$category_list['category'.$lv]);
+                $category_list['category_name'.$lv]=$this->common->get_data_f1('category_name',"{$table_name}",'id='.$category_list['category'.$lv]);
 
             }
 

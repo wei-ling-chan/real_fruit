@@ -59,6 +59,8 @@
 #section-hot .hot-item .hot-pro .img-min-h {
     height: auto;
 }
+
+
 </style>
 <main>
     <section id="ms-header-bn">
@@ -92,8 +94,8 @@
     <section id="section-product" style="">
         <div class="container breadcrumbs-wrap p30">
             <ul class="breadcrumbs">
-                <li><a href="/" class="breadcrumbs-btn">首頁</a></li>
-                <li><a href="javascript:;" class="breadcrumb-item">產品列表</a></li>
+                <li><a href="/" class="breadcrumbs-btn"><?= $_language=='en'?'Home':'首頁'; ?></a></li>
+                <li><a href="javascript:;" class="breadcrumb-item"><?= $_language=='en'?'Product List':'產品列表'; ?></a></li>
                 <?php if(isset($category_list['category1']) && $category_list['category1']!='') {?>
                 <li>
                     <a href="/website/product_list/<?=$category_list['category_path1'];?>" class="breadcrumb-item">
@@ -114,7 +116,7 @@
         <br>
         <div class="container">
             <header class="wow js-scroll-fade-left">
-                <h2 class="text-wrap-title title">產品列表<span class="en-title">Product List</span></h2>
+                <h2 class="text-wrap-title title"><?= $_language=='en'?'Product':'產品列表'; ?><span class="en-title">Product List</span></h2>
             </header>
             <div class="row no-gutters">
                 <section class="col-12 col-lg-3 pb-0" id="product_sort">
@@ -163,13 +165,13 @@
                             <div class="hot-list row no-gutters">
                                 <?php foreach($product_list as $key => $val){ ?>
                                 <div class="hot-item col-12 col-lg-4 wow js-scroll-fade">
-                                    <a href="/website/product_detailed/<?= $val['path_name']?>" class="hot-pro shadow-sm">
+                                    <a href="/website/product_detailed/<?= $val['path_name']?>" class="hot-pro shadow-sm h-100">
                                         <div class="pro-img-box">
                                             <img src="<?= $product_picture_src; ?><?= $product_list[$key]['pic']; ?>" alt="" class="img-cover img-min-h">
                                         </div>
-                                        <span class="tag">詳細商品</span>
+                                        <span class="tag"><?= $_language=='en'?'Product Detailed':'詳細商品'; ?></span>
                                         <div class="info">
-                                            <div class="title" style="border-bottom:0px">
+                                            <div class="title" style="border-bottom:0px; white-space: normal; text-align:center;">
                                                 <?=$val['product_name'];?>
                                             </div>
                                             <!-- <div class="info-text info-type">
@@ -188,9 +190,9 @@
                                         <div class="pro-img-box">
                                             <img src="/assets/images/no_product.png" alt="" class="img-cover img-min-h">
                                         </div>
-                                        <span class="tag">即將上架</span>
+                                        <span class="tag"><?= $_language=='en'?'Coming soon':'即將上架'; ?></span>
                                         <div class="info">
-                                            <div class="title" style="border-bottom:0px"> 目前此分類尚無產品</div>
+                                            <div class="title" style="border-bottom:0px; white-space: normal; text-align:center;"><?= $_language=='en'?'There is currently no product in this category.':'目前此分類尚無產品'; ?> </div>
                                             <div class="info-text info-type">
                                             </div>
                                             <div class="info-text info-pro">

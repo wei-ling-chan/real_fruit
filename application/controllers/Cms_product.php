@@ -2001,7 +2001,8 @@ class Cms_product extends CMS_Controller
         $menu_name_list = $this->cms_menu_generate->analysis_data($_SESSION['menu_name_list']);
         $menu_topic = $menu_name_list[$_SESSION['left_list_main_class']][$_SESSION['left_list_sub_class']]['short_topic'];
 
-        $lang= $lang_code!=''? $this->data['_phrase']['language_code'][$lang_code]: '';
+        // 
+        $lang= $lang_code!=''? $this->data['_language_all'][$lang_code]['cms_name']: '';
 
         /**
          * 定義頁面參數
@@ -2401,7 +2402,7 @@ class Cms_product extends CMS_Controller
         $this->data['lang_code'] = isset($send_data['lang_code'])?$send_data['lang_code']:'';
 
         $table_name= "product_list";
-        $language_code= array_keys($this->data['_phrase']['language_code']); 
+        $language_code= array_keys($this->data['_language_all']); 
         if($this->data['lang_code']!=''){
             foreach($language_code as $code){
                 if($code==$this->data['lang_code']){
@@ -2695,7 +2696,7 @@ class Cms_product extends CMS_Controller
         //取現有多語系資料表
         $lang_table= array();
         $all_tables = $this->db->list_tables();
-        $language_code= array_keys($this->data['_phrase']['language_code']);         
+        $language_code= array_keys($this->data['_language_all']);         
         foreach($language_code as $code){
             if(in_array($table_name."_".$code,$all_tables)){
                 $lang_table[]= $table_name."_".$code;
@@ -2951,7 +2952,7 @@ class Cms_product extends CMS_Controller
 
         	$next_step_url = $this->_get_product_next_step('product_info', $product_id, 'edit');
 
-        /* 編輯 */
+        /* 編輯主語系 */
         } elseif($post_data['lang_code']=='') {
             // 顯示順序處理
             $sort_radio = $post_data['sort'];
@@ -3040,9 +3041,8 @@ class Cms_product extends CMS_Controller
                 'modifier' => $_SESSION['admin_info']['account']
             );
 
-            $unset_data = array('product_id', 'is_forever', 'product_category_1', 'product_category_2', 'product_category_3', 'product_category_4','sort', 'old_sort' ,'sort_value','lang_code','path_edit','product_category_map');
+            $unset_data = array('product_id', 'is_forever', 'product_category_1', 'product_category_2', 'product_category_3', 'product_category_4','sort', 'old_sort' ,'sort_value','lang_code','path_edit','path_name','sort_id','product_category_map','status');
 
-            // $unset_data = array('product_id', 'is_forever','lang_code','path_name','path_edit');
             $input_data = muki_data_arrange($post_data,$append_data,$unset_data);
 
             // 修改資料

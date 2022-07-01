@@ -52,15 +52,15 @@
     <section id="section-tech">
         <div class="container breadcrumbs-wrap p30">
             <ul class="breadcrumbs">
-                <li><a href="/" class="breadcrumbs-btn">首頁</a></li>
-                <li><a href="javascript:;" class="breadcrumb-item">電子型錄</a></li>
+                <li><a href="/" class="breadcrumbs-btn"><?= $_language=='en'?'Home':'首頁'; ?></a></li>
+                <li><a href="javascript:;" class="breadcrumb-item"><?= $_language=='en'?'Catalog':'電子型錄'; ?></a></li>
             </ul>
         </div>
         <br>
         <div class="container">
 
             <header class="wow js-scroll-fade-left">
-                <h2 class="text-wrap-title title">電子型錄<span class="en-title">EDM</span></h2>
+                <h2 class="text-wrap-title title"><?= $_language=='en'?'Catalog':'電子型錄'; ?><span class="en-title">EDM</span></h2>
             </header>
 
             <?php if(isset($tech_detailed['content_status']) AND $tech_detailed['content_status']==1){ ?>
@@ -84,9 +84,9 @@
                             </p>
 
                             <?php if($block['file_url']!=''){ ?>
-                            <center> <a href="<?= $block['file_url']; ?>" class="btn btn-primary" download>下載檔案</a> </center>
+                            <center> <a href="<?= $block['file_url']; ?>" class="btn btn-primary" download><?= $_language=='en'?'Download':'下載檔案'; ?></a> </center>
                             <?php } elseif($block['ref_url']!=''){ ?>
-                            <center> <a href="<?= $block['ref_url']; ?>" class="btn btn-primary" target="_blank">了解更多</a> </center>
+                            <center> <a href="<?= $block['ref_url']; ?>" class="btn btn-primary" target="_blank"><?= $_language=='en'?'More':'了解更多'; ?></a> </center>
                             <?php } ?>             
                         </div>
                     </div>

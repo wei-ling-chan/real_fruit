@@ -281,7 +281,15 @@
                         </li>
                         <?php }?>
 
-
+                        <?php if($_language_count>1){ ?>
+                        <?php foreach($_language_all as $lang => $data){ ?>
+                        <li>
+                            <a href="http://www.<?= $lang=='tw'?'': $lang.'.'; ?><?= $_servername;?><?= $_uri;?>" 
+                                class="btn nav-btn no-arrow" style="<?= $_language==$lang? 'font-size:24px; font-weight: 900;': 'font-size:16px; font-weight: 500;' ;?>">
+                                <?= $data['name']; ?></a>
+                        </li>
+                        <?php } ?>
+                        <?php } ?>
                         <li>
                             <a href="javascript:;" class="search-btn " onclick="search_product( );">
                                 <img src="/assets/images/icons/search.png" class="icon">
@@ -296,7 +304,7 @@
                                 <?php }else{ ?>
                                 <span id="num_rows" class="my-auto">0</span>
                                 <?php } ?>         
-                                <span style="padding-left: 5px;">詢價單</span>       
+                                <span style="padding-left: 5px;"><?= $_language=='en'?'Inquiry':'詢價單'; ?></span>       
                             </a>    
                         </li>
                     
@@ -308,14 +316,14 @@
     <script type="text/javascript">
     function search_product(base_url) {
         Swal.fire({
-            title: "搜尋產品",
+            title: "<?= $_language=='en'?'Search Product':'搜尋產品'; ?>",
             input: "text",
             inputAttributes: {
                 autocapitalize: "off",
             },
             showCancelButton: true,
-            confirmButtonText: "確認",
-            cancelButtonText: "取消",
+            confirmButtonText: "<?= $_language=='en'?'Submit':'確認'; ?>",
+            cancelButtonText: "<?= $_language=='en'?'Cancel':'取消'; ?>",
             showLoaderOnConfirm: true,
             preConfirm: (input) => {
                 Swal.close();

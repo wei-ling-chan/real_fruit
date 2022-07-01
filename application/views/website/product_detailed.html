@@ -4,6 +4,10 @@
 padding-top: 20px;
 padding-bottom: 20px;
 }
+.text-block li {
+    list-style-type: disc
+}
+
 .img-min-h {
     left: 0;
     right: 0;
@@ -78,6 +82,11 @@ padding-bottom: 20px;
     justify-content: center;
     align-items: center;
 }
+<?php if($_language=='en'){?> 
+    #product_content h1 {
+        font-size: 2.5vmax;
+    }
+<?php } ?>
 
 </style>
 <main>
@@ -119,8 +128,8 @@ padding-bottom: 20px;
 
         <div class="container breadcrumbs-wrap p30">
             <ul class="breadcrumbs">
-                <li style="border-bottom: 0px;"><a href="/" class="breadcrumbs-btn">首頁</a></li>
-                <li style="border-bottom: 0px;"><a href="javascript:;" class="breadcrumbs-item">產品明細</a></li>
+                <li style="border-bottom: 0px;"><a href="/" class="breadcrumbs-btn"><?= $_language=='en'?'Home':'首頁'; ?></a></li>
+                <li style="border-bottom: 0px;"><a href="javascript:;" class="breadcrumbs-item"><?= $_language=='en'?'Product Detailed':'產品明細'; ?></a></li>
             </ul>
         </div>  
 
@@ -131,7 +140,7 @@ padding-bottom: 20px;
                 <section class="col-12 col-lg-3 pb-0" id="product_sort">
                     <nav class="navbar navbar-expand-lg navbar-light bg-white px-0">
                         <button class="navbar-toggler w-100" type="button" data-toggle="collapse" data-target="#navbarTogglerDemo01" aria-controls="navbarTogglerDemo01" aria-expanded="false" aria-label="Toggle navigation">
-                            產品搜尋及分類<i class="fa-solid fa-caret-down ml-3"></i>
+                            <?= $_language=='en'?'Product Category':'產品分類'; ?><i class="fa-solid fa-caret-down ml-3"></i>
                         </button>
                         <div class="collapse navbar-collapse" id="navbarTogglerDemo01">
                                 <!-- <form class="mb-4" method="POST" action="<?= $search_url;?>">
@@ -204,7 +213,7 @@ padding-bottom: 20px;
                     <div class="decorate border-bottom border-secondary"></div>
                     <ul class="list-inline d-flex align-items-center mt-3 mb-5">
                         <li class="list-inline-item d-flex align-items-center">
-                            <span class="title text-secondary font-weight-bold">型號｜</span><span>
+                            <span class="title text-secondary font-weight-bold"><?= $_language=='en'?'Product Model':'型號'; ?>｜</span><span>
                                 <?= $product_detailed['product_model']; ?></span>
                         </li>
                         <li class="list-inline-item">
@@ -247,7 +256,7 @@ padding-bottom: 20px;
                         <div class="col-12 col-sm-6 mb-5 d-flex flex-column">
                             <header class="wow js-scroll-fade">
                                 <h2 class="title">
-                                    產品介紹<span class="en-title">Product Description</span>
+                                    <?= $_language=='en'?'':'產品介紹'; ?><span class="en-title">Product Introduction</span>
                                 </h2>
                             </header>
                             <?= $product_detailed['brief_description']; ?>
@@ -279,10 +288,10 @@ padding-bottom: 20px;
                                             <!-- 按鈕 -->
                                             <div class="add-to-cart list my-auto" id="button_area" style="width: 40%;">
                                                 <a href="javascript:;" id="add_cart_button" class="btn-outline" onclick="add_cart_by_own(<?=$product_detailed['category_node_id'];?> , <?=$product_detailed['id']?>);">
-                                                    <span class="title">加入詢價</span>
+                                                    <span class="title"><?= $_language=='en'?'Add inquiry form':'加入詢價'; ?></span>
                                                 </a>
                                                 <a href="javascript:;" id="sold_out" class="d-none">
-                                                    <span class="title">銷售一空</span>
+                                                    <span class="title"><?= $_language=='en'?'Sold out':'銷售一空'; ?></span>
                                                 </a>
                                             </div>                                        
                                         </div>
@@ -298,7 +307,7 @@ padding-bottom: 20px;
                     <aside class="mb-5">
                         <header class="wow js-scroll-fade">
                             <h2 class="title">
-                                機械運作展示<span class="en-title">Show Video</span>
+                                <?= $_language=='en'?'':'機械運作展示'; ?><span class="en-title">Show Video</span>
                             </h2>
                         </header>
                         <?php if(isset($product_detailed['file1']) AND $product_detailed['file1']!=""){ ?>
@@ -325,12 +334,22 @@ padding-bottom: 20px;
                         <?php } ?>
                     </aside>
                     <?php } ?>
+                    <?php if($product_detailed['des1']!=""){ ?>
+                    <aside class="text-block">
+                        <header class="wow js-scroll-fade">
+                            <h2 class="title">
+                                <?= $_language=='en'?'':'產品敘述'; ?><span class="en-title">Product Description</span>
+                            </h2>
+                        </header>
+                        <?= $product_detailed['des1']; ?>
+                    </aside>
+                    <?php } ?>                    
                     <!-- ./機械運作展示 -->
                     <?php if($product_detailed['des4']!=""){ ?>
                     <aside class="text-block">
                         <header class="wow js-scroll-fade">
                             <h2 class="title">
-                                產品注意事項<span class="en-title">Product Notice</span>
+                                <?= $_language=='en'?'':'產品注意事項'; ?><span class="en-title">Product Notice</span>
                             </h2>
                         </header>
                         <?= $product_detailed['des4']; ?>
@@ -340,7 +359,7 @@ padding-bottom: 20px;
                     <aside class="text-block">
                         <header class="wow js-scroll-fade">
                             <h2 class="title">
-                                產品規格說明<span class="en-title">Product Specification</span>
+                                <?= $_language=='en'?'':'產品規格說明'; ?><span class="en-title">Product Specification</span>
                             </h2>
                         </header>
                         <?= $product_detailed['des2']; ?>
@@ -350,19 +369,28 @@ padding-bottom: 20px;
                     <aside class="text-block">
                         <header class="wow js-scroll-fade">
                             <h2 class="title">
-                                產品特色說明<span class="en-title">Product Feature</span>
+                                <?= $_language=='en'?'':'產品特色說明'; ?><span class="en-title">Product Feature</span>
                             </h2>
                         </header>
                         <?= $product_detailed['des3']; ?>
                     </aside>
                     <?php } ?>
-
+                    <?php if($product_detailed['des6']!=""){ ?>
+                    <aside class="text-block">
+                        <header class="wow js-scroll-fade">
+                            <h2 class="title">
+                                <?= $_language=='en'?'':'產品用途說明'; ?><span class="en-title">Product Application</span>
+                            </h2>
+                        </header>
+                        <?= $product_detailed['des6']; ?>
+                    </aside>
+                    <?php } ?>
                     <?php if(isset($product_detailed['product_files'])){ ?>
 
                     <aside class="text-block">
                         <header class="wow js-scroll-fade">
                             <h2 class="title">
-                                檔案下載<span class="en-title">Product Feature</span>
+                                <?= $_language=='en'?'':'檔案下載'; ?><span class="en-title">Product Feature</span>
                             </h2>
                         </header>
                         <table data-toggle="table" class="table table-hover table-bordered" style="white-space: nowrap; table-layout:fixed;">
@@ -406,20 +434,20 @@ padding-bottom: 20px;
                     <aside id="section-hot">
                         <header class="wow js-scroll-fade">
                             <h2 class="title">
-                                相關產品<span class="en-title">Related Products</span>
+                                <?= $_language=='en'?'':'相關產品'; ?><span class="en-title">Related Products</span>
                             </h2>
                         </header>
                         <div class="hot-list row no-gutters">
                             <?php foreach($product_related as $key=>$related){ ?>
                             <?php if($related['id']!=$product_detailed['id']){ ?>
                             <div class="hot-item col-6 col-lg-4 wow js-scroll-fade">
-                                <a href="/website/product_detailed/<?= $related['path_name'];?>" class="hot-pro shadow-sm">
+                                <a href="/website/product_detailed/<?= $related['path_name'];?>" class="hot-pro shadow-sm h-100">
                                     <div class="pro-img-box">
                                         <img src="<?= $related['default_pic_src']?>" alt="" class="img-cover img-min-h" />
                                     </div>
-                                    <span class="tag">詳細商品</span>
+                                    <span class="tag"><?= $_language=='en'?'Product detailed':'詳細商品'; ?></span>
                                     <div class="info">
-                                        <div class="title" style="border-bottom:0px">
+                                        <div class="title" style="border-bottom:0px; white-space: normal; text-align:center;">
                                             <?= $related['product_name']; ?>
                                         </div>
                                         <!-- <div class="info-text info-type">

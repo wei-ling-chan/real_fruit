@@ -38,12 +38,51 @@ class MY_Controller extends CI_Controller {
 		$this->data['_pic_size_list'] = $this->data['_phrase']['pic_size_list'];		// 定義圖片尺寸列表
         $this->data['_base_url'] = base_url();                                          // 定義網站Base_url
 
-        //分析網域語系
-        if(base_url()=='http://www.en.huafeng.com/'){
-            $this->data['_language']= "en";
-        } else{
-            $this->data['_language']= "tw";
+
+        $servername= explode(".",$_SERVER['SERVER_NAME']);
+        foreach($servername as $key => $val){
+            if($val=='www'){
+                unset($servername[$key]);
+            }
         }
+        $servername= array_values($servername);
+        $server_lang= $servername[0]; 
+
+        // 取得目前有啟用的語系
+        $res= $this->db->select("code,name,cms_name")->from("web_language")->where("status",1)->get()->result_array();
+        if(isset($res[0])){
+            foreach($res as $lang){
+                $language_all[$lang['code']]['name']= $lang['name'];
+                $language_all[$lang['code']]['cms_name']= $lang['cms_name'];
+
+            }
+        } else{
+            $language_all['tw']['name']="中文";
+            $language_all['tw']['cms_name']="中文";
+        }
+        $this->data['_language_all']= $language_all;   
+        $this->data['_language_count']= count($language_all);   
+
+        //取得目前的網域語系與主網域域名        
+        if(in_array($server_lang, array_keys($language_all))){
+            $this->data['_language']= $server_lang;
+
+            unset($servername[0]);            
+            $servername= implode(".",$servername);
+            $this->data['_servername'] = $servername;   
+        } else{
+            $this->data['_language']= "tw";   
+
+            $servername= implode(".",$servername);
+            $this->data['_servername'] = $servername;   
+        }
+        $uri= str_replace("/","",$_SERVER['REQUEST_URI']);
+        $this->data['_uri']= $uri==$servername? '': $_SERVER['REQUEST_URI'];
+
+
+
+
+
 
         // 開發模式下開啟性能分析，ajax功能例外
 	    if (ENVIRONMENT === 'development' AND !preg_match("/ajax/i",$this->data['uri_first'])) {
@@ -194,7 +233,9 @@ class WEBSITE_Controller extends MY_Controller {
         //讀取website model
         $this->load->model('website_model');
 
-        //取得聯絡資訊
+        $language= $this->data['_language'];
+
+        //取得主題資訊
         $theme_info = $this->common->get_data_f1('content', 'system_conf', "code = 'THEME_INFO'");
         $result_data = json_decode($theme_info,true);
         if($result_data['status']>0){
@@ -202,7 +243,7 @@ class WEBSITE_Controller extends MY_Controller {
         }
         
         //取得上/下方選單導覽列
-        $this->data['navbar_list'] = $this->website_model->get_navbar_list();
+        $this->data['navbar_list'] = $this->website_model->get_navbar_list($language);
 
 
         //取得關鍵字
@@ -211,13 +252,19 @@ class WEBSITE_Controller extends MY_Controller {
 
         //取得所有公司介紹資料
         $search = array();
-        $this->data['company'] = $this->website_model->get_company_list_data($search);
-        $this->data['tech'] = $this->website_model->get_tech_list_data($search);
+        $this->data['company'] = $this->website_model->get_company_list_data($search,'MULTIPLE',$language);
 
-// muki_printr($this->data['navbar_list']);exit;
+        //取得技術支援
+        // if($this->data['_language']== "en"){
+        //     $table_name="tech_list_en";
+        // }else{
+        //     $table_name="tech_list";
+        // }
+        // $this->data['tech'] = $this->website_model->get_tech_list_data($search,'MULTIPLE',$table_name);
+
         //取得所有工業與品質資料
-        $search = array();
-        $this->data['quality'] = $this->website_model->get_quality_list_data($search);
+        // $search = array();
+        // $this->data['quality'] = $this->website_model->get_quality_list_data($search);
 
         // 取得產品分類第一層資料
         $search_data = array(

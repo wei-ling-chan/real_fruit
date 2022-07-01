@@ -162,10 +162,16 @@ class Website_model extends CI_Model {
 
 //上/下方選單導覽列------------------------------------------------------------------------------------------
 
-    public function get_navbar_list($type='')
+    public function get_navbar_list($language='tw', $type='')
     {
+        if($language== "en"){
+            $table_name="navbar_list_en";
+        }else{
+            $table_name="navbar_list";
+        }  
+
         //選單列
-        $sql = "SELECT * FROM navbar_list WHERE `status` > 0 ";
+        $sql = "SELECT * FROM {$table_name} WHERE `status` > 0 ";
         if($type!=''){
             $filter_data = array($type);
         }else{
@@ -238,10 +244,16 @@ class Website_model extends CI_Model {
 
 //新聞列表---------------------------------------------------------------------------------------------------
     //新聞分類
-    public function get_news_category()
+    public function get_news_category($language='tw')
     {
+        if($language== "en"){
+            $table_name="news_category_en";
+        }else{
+            $table_name="news_category";
+        }
+
         // 顯示資料
-        $sql = "SELECT * FROM news_category WHERE `status` > 0 ";
+        $sql = "SELECT * FROM {$table_name} WHERE `status` > 0 ";
         $filter_data = array();
         $sql .= "ORDER BY sort_id ASC ";
         $res = $this->common->get_data($sql, $filter_data, 'MULTIPLE');
@@ -255,44 +267,67 @@ class Website_model extends CI_Model {
     }
 
     //新聞列表
-    public function get_news($category_id, $page_variable = array())
+    public function get_news($category_id, $page_variable = array(),$language='tw')
     {
+        if($language== "en"){
+            $table_name="news_en";
+            $category_table="news_category_en";
+        }else{
+            $table_name="news";
+            $category_table="news_category";            
+        }        
         // 顯示資料
-        $sql = "SELECT news.*,news_category.category_name
-                FROM news
-                LEFT JOIN news_category on news.category_id = news_category.id
-                WHERE news.status > 0 AND news.category_id = ? ";
+        $sql = "SELECT {$table_name}.*,{$category_table}.category_name
+                FROM {$table_name}
+                LEFT JOIN {$category_table} on {$table_name}.category_id = {$category_table}.id
+                WHERE {$table_name}.status > 0 AND {$table_name}.category_id = ? ";
         $filter_data = array($category_id);
-        $sql .= "ORDER BY news.sort_id ASC ";
+        $sql .= "ORDER BY {$table_name}.sort_id ASC ";
         $res = $this->common->select_pages($sql, $filter_data, $page_variable, 'website');
         // muki_printr($res);exit;
 
         return $res;
     }
     //所有新聞列表
-    public function get_all_news($page_variable = array())
+    public function get_all_news($page_variable = array(),$language= 'tw')
     {
+        if($language== "en"){
+            $table_name="news_en";
+            $category_table="news_category_en";
+        }else{
+            $table_name="news";
+            $category_table="news_category";            
+        } 
+
         // 顯示資料
-        $sql = "SELECT news.*,news_category.category_name
-                FROM news
-                LEFT JOIN news_category on news.category_id = news_category.id
-                WHERE news.status > 0 ";
-        $sql .= "ORDER BY news.sort_id ASC ";
+        $sql = "SELECT {$table_name}.*,{$category_table}.category_name
+                FROM {$table_name}
+                LEFT JOIN {$category_table} on {$table_name}.category_id = {$category_table}.id
+                WHERE {$table_name}.status > 0 ";
+        $sql .= "ORDER BY {$table_name}.sort_id ASC ";
         $res = $this->common->select_pages($sql, [], $page_variable, 'website');
         // muki_printr($res);exit;
 
         return $res;
     }
     //新聞列表(首頁)
-    public function get_news_index()
+    public function get_news_index($language= 'tw')
     {
+        if($language== "en"){
+            $table_name="news_en";
+            $category_table="news_category_en";
+        }else{
+            $table_name="news";
+            $category_table="news_category";            
+        } 
+
         // 顯示資料
-        $sql = "SELECT news.*,news_category.category_name
-                FROM news
-                LEFT JOIN news_category on news.category_id = news_category.id
-                WHERE news.status > 0 AND news.hot =1 ";
+        $sql = "SELECT {$table_name}.*, {$category_table}.category_name
+                FROM {$table_name}
+                LEFT JOIN {$category_table} on {$table_name}.category_id = {$category_table}.id
+                WHERE {$table_name}.status > 0 AND {$table_name}.hot =1 ";
         $filter_data = array();
-        $sql .= "ORDER BY news.sort_id ASC LIMIT 4";
+        $sql .= "ORDER BY {$table_name}.sort_id ASC LIMIT 4";
         $res = $this->common->get_data($sql, $filter_data, 'MULTIPLE');
         // muki_printr($res);exit;
 
@@ -300,23 +335,31 @@ class Website_model extends CI_Model {
     }
 
     //新聞列表(詳細資料)
-    public function get_news_detailed($search_data)
+    public function get_news_detailed($search_data,$language= 'tw')
     {
+        if($language== "en"){
+            $table_name="news_en";
+            $category_table="news_category_en";
+        }else{
+            $table_name="news";
+            $category_table="news_category";            
+        } 
+
         // 顯示資料
-        $sql = "SELECT news.*,news_category.category_name
-                FROM news
-                LEFT JOIN news_category on news.category_id = news_category.id
-                WHERE news.status > 0 ";
+        $sql = "SELECT {$table_name}.*,{$category_table}.category_name
+                FROM {$table_name}
+                LEFT JOIN {$category_table} on {$table_name}.category_id = {$category_table}.id
+                WHERE {$table_name}.status > 0 ";
         $filter_data = array();
 
         // ID搜尋
         if (isset($search_data['id']) and $search_data['id'] !== ''
         ) {
-            $sql .= "AND news.id = ? ";
+            $sql .= "AND {$table_name}.id = ? ";
             $filter_data[] = $search_data['id'];
         }
 
-        $sql .= "ORDER BY news.sort_id ASC LIMIT 4";
+        $sql .= "ORDER BY {$table_name}.sort_id ASC LIMIT 4";
         $res = $this->common->get_data($sql, $filter_data, 'SINGLE');
         // muki_printr($res);exit;
 
@@ -357,9 +400,16 @@ class Website_model extends CI_Model {
 
 //公司介紹------------------------------------------------------------------------------------------
     //公司介紹
-    public function get_company_list_data($search_data, $type = 'MULTIPLE')
+    public function get_company_list_data($search_data=array(), $type = 'MULTIPLE', $language= 'tw')
     {
-        $sql = "SELECT * FROM company_list WHERE status = 1 ";
+
+        if($language== "en"){
+            $table_name="company_list_en";
+        }else{
+            $table_name="company_list";
+        } 
+
+        $sql = "SELECT * FROM {$table_name} WHERE `status` > 0 ";
 
         $filter_data = array();
 
@@ -369,15 +419,26 @@ class Website_model extends CI_Model {
             $sql .= "AND id = ? ";
             $filter_data[] = $search_data['id'];
         }
-        $sql .= "ORDER BY company_list.sort_id ASC";
+        $sql .= "ORDER BY sort_id ASC";
 
         $res = $this->common->get_data($sql, $filter_data, $type);
 
         return $res;
     }
-    public function get_company_list_history()
+    public function get_company_list_history($language= 'tw')
     {
-        $sql = "SELECT * FROM company_list_history WHERE status = 1 ";
+        if($language== "en"){
+            $table_name="company_list_history_en";
+        }else{
+            $table_name="company_list_history";
+        } 
+
+        $all_tables= $this->db->list_tables();
+        if(!in_array($table_name, $all_tables)){
+            return array();
+        }
+
+        $sql = "SELECT * FROM {$table_name} WHERE status = 1 ";
 
         $filter_data = array();
 
@@ -388,9 +449,14 @@ class Website_model extends CI_Model {
         return $res['result_data'];
     }
 
-    public function get_company_list_location()
+    public function get_company_list_location($language= 'tw')
     {
-        $sql = "SELECT * FROM company_list_location WHERE status = 1 ";
+        if($language== "en"){
+            $table_name="company_list_location_en";
+        }else{
+            $table_name="company_list_location";
+        }         
+        $sql = "SELECT * FROM {$table_name} WHERE status = 1 ";
 
         $filter_data = array();
 
@@ -407,9 +473,9 @@ class Website_model extends CI_Model {
         return $final;
     }
 
-    public function get_tech_default_page($type = 'SINGLE')
+    public function get_tech_default_page($type = 'SINGLE',$table_name="tech_list")
     {
-        $sql = "SELECT id FROM tech_list WHERE status = 1 ";
+        $sql = "SELECT id FROM {$table_name} WHERE status = 1 ";
 
         $filter_data = array();
 
@@ -427,9 +493,9 @@ class Website_model extends CI_Model {
 
 
 
-    public function get_tech_list_data($search_data, $type = 'MULTIPLE')
+    public function get_tech_list_data($search_data, $type = 'MULTIPLE',$table_name="tech_list")
     {
-        $sql = "SELECT * FROM tech_list WHERE status = 1 ";
+        $sql = "SELECT * FROM {$table_name} WHERE status = 1 ";
 
         $filter_data = array();
 
@@ -439,16 +505,16 @@ class Website_model extends CI_Model {
             $sql .= "AND id = ? ";
             $filter_data[] = $search_data['id'];
         }
-        $sql .= "ORDER BY tech_list.sort_id ASC";
+        $sql .= "ORDER BY {$table_name}.sort_id ASC";
 
         $res = $this->common->get_data($sql, $filter_data, $type);
 
         return $res;
     }
 
-    public function get_tech_block_data($search_data, $type = 'MULTIPLE')
+    public function get_tech_block_data($search_data, $type = 'MULTIPLE',$table_name="tech_block")
     {
-        $sql = "SELECT * FROM tech_block WHERE status = 1 ";
+        $sql = "SELECT * FROM {$table_name} WHERE status = 1 ";
 
         $filter_data = array();
 
@@ -458,7 +524,7 @@ class Website_model extends CI_Model {
             $sql .= "AND tech_id = ? ";
             $filter_data[] = $search_data['id'];
         }
-        $sql .= "ORDER BY tech_block.sort_id ASC";
+        $sql .= "ORDER BY {$table_name}.sort_id ASC";
 
         $res = $this->common->get_data($sql, $filter_data, $type);
 

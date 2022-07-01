@@ -22,9 +22,6 @@ $config['phrase'] = array(
     'captcha_v3_code' => array('front_end' =>'6LeJU64fAAAAAM0dXGYi2osVckAKu2r3UmG9jo2e', 
         'backend' =>'6LeJU64fAAAAAHMb1FLtnf3JbK22tsR8R43FiAuy',
         'domain_name'=> 'ycseo.tw', 'user_account'=> 'ycb2bsem@gmail.com'),
-    //語系Language codes
-    'language_code'=>array('tw'=>'繁體','en'=>'英文',),
-    'language_code_class'=>array('tw'=>'label-success','en'=>'label-primary','cn'=>'label-danger',),
 
     //banner列表
     'banner_type'=>array(''=>'全部','all'=>'所有頁面','default'=>'預設','home'=>'首頁','news'=>'最新消息','product'=>'產品頁',
@@ -47,7 +44,7 @@ $config['phrase'] = array(
     // 訂單資訊相關資料===============================================================================
     'check_checkout_record_type' => array('permanent_record' => '永久記錄', 'exit_restore' => '離開購物車時恢復預設'),
 
-    /*// 定義訊息發送類型===============================================================================
+    // 定義訊息發送類型===============================================================================
     'message_send_type' => array('all_member' => '全站會員', 'custom_member' => '特定會員'),
     'message_send_type_class' => array('all_member' => 'label-info', 'custom_member' => 'label-success'),
 
@@ -67,7 +64,7 @@ $config['phrase'] = array(
 
     // 定義訊息傳送類型===============================================================================
     'message_send_method' => array('1' => '僅E-mail', '2'=>'僅簡訊', '3'=>'兩者皆有'),
-    'message_send_method_class' => array('1' => 'label-info', '2'=>'label-info', '3'=>'label-success'),*/
+    'message_send_method_class' => array('1' => 'label-info', '2'=>'label-info', '3'=>'label-success'),
 
     //訊息通知類型 =========================================
     'notice_type' => array('website'=>'站內信', 'fcm'=>'推播', /*'sms'=>'簡訊'*/),
