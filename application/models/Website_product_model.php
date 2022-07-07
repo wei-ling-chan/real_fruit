@@ -213,7 +213,7 @@ class website_product_model extends CI_Model {
 
 
         // 商品照片
-        $sql_pic = "SELECT * FROM product_picture WHERE product_id = ? AND status = 1 AND list_show=1 ORDER BY sort_id";
+        $sql_pic = "SELECT * FROM product_picture WHERE product_id = ? AND status = 1 ORDER BY sort_id";
         $res = $this->common->get_data($sql_pic, $filter_data, 'MULTIPLE');
         $product_picture= $res['result_data'];
 

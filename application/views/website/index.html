@@ -8,12 +8,12 @@
     color: #6e6e6e!important;
     }
 
-    .en-title2 {
+/*    .en-title2 {
     color: #ffffff !important;
 
-    }
+    }*/
     #section-new li .date {
-    background: #e02416;
+    /*background: #e02416;*/
     padding: 8px;
     }
 
@@ -119,7 +119,7 @@
             <ul class="wow js-scroll-fade-left">
                 <?php foreach($news_index as $news){ ?>
                 <li class="d-flex flex-lg-row align-items-start flex-column">
-                    <span class="date en-title2">
+                    <span class="date en-title">
                         <?=$news['public_date'];?></span><a href="/website/news_detailed/<?=$news['id'];?>" class="news-item"><span class="category title">
                             <?=$news['category_name'];?>｜</span>
                         <?=$news['title'];?>

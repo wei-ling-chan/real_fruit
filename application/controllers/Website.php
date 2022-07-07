@@ -424,9 +424,14 @@ class Website extends WEBSITE_Controller {
         //判斷是否重複提交
 
         if (isset($_COOKIE['formFlag'])) {
-            muki_printr('請勿重複操作');
+            // muki_printr('請勿重複操作');
+            $_SESSION['WEBSITE_MESSAGE'] = $this->data['_language']=='en'?'Do not submit repeat.':'請勿重複操作';
+            //設定一次性SESSION
+            $this->session->mark_as_flash('WEBSITE_MESSAGE');
             // Redirect  page after 3 sec
-            echo "<script type='text/javascript'>setTimeout(function(){ window.location='/website/cart_list'; },3000);</script>";
+            // echo "<script type='text/javascript'>setTimeout(function(){ window.location='/website/cart_list'; },3000);</script>";
+            redirect("/website/cart_list");
+
         }else{
 
 
@@ -461,9 +466,14 @@ class Website extends WEBSITE_Controller {
             if($result_data['success']){
                 $this->cart_check_send_mail();
             }else{
-                muki_printr('驗證異常');
-            // Redirect  page after 3 sec
-            echo "<script type='text/javascript'>setTimeout(function(){ window.location='/website/cart_list'; },3000);</script>";
+                // muki_printr('驗證異常');
+                // Redirect  page after 3 sec
+                // echo "<script type='text/javascript'>setTimeout(function(){ window.location='/website/cart_list'; },3000);</script>";
+    
+                $_SESSION['WEBSITE_MESSAGE'] = $this->data['_language']=='en'?'Validation exception.':'驗證異常';
+                //設定一次性SESSION
+                $this->session->mark_as_flash('WEBSITE_MESSAGE');
+                redirect("/website/cart_list");
             }
 
         }
@@ -591,6 +601,9 @@ class Website extends WEBSITE_Controller {
         );
         $res = $this->website_model->insert_cart_list_data($filed_data);
         $connection_id = $res['value'];
+        if(isset($res['failed'])){
+            $_SESSION['WEBSITE_MESSAGE'] = $this->data['_language']=='en'?'An error occurred. Please contact us directly, sorry for the inconvenience.':'發生錯誤, 請直接與我們聯繫, 抱歉造成您的不便';
+        }
 
         $product_list=array();
         if(isset($_SESSION['buy_array']) && count($_SESSION['buy_array'])>0) {
@@ -606,8 +619,6 @@ class Website extends WEBSITE_Controller {
             'product_list'=>$product_list,
             'product_auto_quote'=>isset($product_auto_quote)? $product_auto_quote: ''
         );
-        // muki_printr(base_url());exit;
-
 
         $local_url[]='http://www.furuide_hdjew.com/';
 
@@ -947,6 +958,9 @@ class Website extends WEBSITE_Controller {
         $res= $this->common->get_data_f1('id', 'product_category',"path_name='{$path_name}'");
         $category_id= $res!=''? $res: 0;
 
+        // 取得分類介紹
+        $res= $this->db->select('*')->from('product_category')->where('id',$category_id)->get()->result_array();
+        $this->data['category_info'] = isset($res[0])?$res[0]:'';
          //定義所選分類id
         $this->data['category_id'] = $category_id;
 
@@ -1095,7 +1109,7 @@ class Website extends WEBSITE_Controller {
         $res = $this->website_product_model->get_product_data_simple($search_data, $this->data['_language']);
 
         // muki_printr('維修中');
-        // muki_printr($banner);exit;
+        // muki_printr($res);exit;
         $product_detailed=$res;
 
 
@@ -1165,7 +1179,8 @@ class Website extends WEBSITE_Controller {
 
         $product_related= $this->website_product_model->get_product_related($product_category_id[0],$this->data['_language']);
         $this->data['product_related'] = $product_related;
-// muki_printr($product_related);exit;
+        // muki_printr($product_related);exit;
+        // muki_printr($product_category_id);exit;
 
 
 
@@ -1182,7 +1197,6 @@ class Website extends WEBSITE_Controller {
         // muki_printr($this->data['category_all']);exit;
 
         $max_level= $this->common->get_data_f1('max(level)', 'product_category');
-
 
         $level= $this->common->get_data_f1('level', 'product_category',"id={$product_category_id[0]}");
         //取側標分類(主分類)
@@ -1429,9 +1443,9 @@ class Website extends WEBSITE_Controller {
         $this->data['pic_pc_src'] = 
             "{$this->data['_upload_path']}/{$this->data['_pic_size_list']['banner_pc']}";
 
-// muki_printr($this->data['captcha_v3_code']);exit;
+        // muki_printr($this->data['captcha_v3_code']);exit;
 
-// muki_printr($this->data['banner']);exit;
+        // muki_printr($this->data['banner']);exit;
         //表單型態
         $this->data['form_type'] = 2;//1:洽詢車;2:聯絡我們;
 
@@ -1445,9 +1459,15 @@ class Website extends WEBSITE_Controller {
     {
         //判斷是否重複提交
         if (isset($_COOKIE['formFlag'])) {
-            muki_printr('請勿重複操作');
+            // muki_printr('請勿重複操作');
             // Redirect  page after 3 sec
-            echo "<script type='text/javascript'>setTimeout(function(){ window.location='/website/contact_us'; },3000);</script>";
+            // echo "<script type='text/javascript'>setTimeout(function(){ window.location='/website/contact_us'; },3000);</script>";
+
+            $_SESSION['WEBSITE_MESSAGE'] = $this->data['_language']=='en'?'Do not submit repeat.':'請勿重複操作';
+            //設定一次性SESSION
+            $this->session->mark_as_flash('WEBSITE_MESSAGE');
+            redirect("/website/cart_list");
+
         }else{
             // muki_printr('設定時間內沒有送交過');
             setcookie('formFlag', time(), time() + 100);
@@ -1486,9 +1506,13 @@ class Website extends WEBSITE_Controller {
 
                 $this->contact_us_check_send_mail();
             }else{
-                muki_printr('驗證異常');
-            // Redirect  page after 3 sec
-            // echo "<script type='text/javascript'>setTimeout(function(){ window.location='/website/contact_us'; },3000);</script>";
+                // muki_printr('驗證異常');
+                // Redirect  page after 3 sec
+                // echo "<script type='text/javascript'>setTimeout(function(){ window.location='/website/contact_us'; },3000);</script>";
+                $_SESSION['WEBSITE_MESSAGE'] = $this->data['_language']=='en'?'Validation exception.':'驗證異常';
+                //設定一次性SESSION
+                $this->session->mark_as_flash('WEBSITE_MESSAGE');
+                redirect("/website/cart_list");
             }
         }
         exit;
@@ -1501,7 +1525,6 @@ class Website extends WEBSITE_Controller {
         // 輸入資料做XSS處理
         $not_xss_clean_data = array();
         $post_data = muki_data_xssclean($this->input->post(), $not_xss_clean_data);
-        // muki_printr($post_data);exit;
 
         // 產品有效即做事後處理，反之導回購物車第1頁並顯示錯誤訊息
         if (true) {

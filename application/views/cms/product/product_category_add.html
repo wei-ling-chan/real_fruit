@@ -77,7 +77,7 @@
 							<?php if($parent_id>0){?>
 							<!-- #form -->
 							<div class="form-group row">
-								<label class="col-3 required">分類簡述</label>
+								<label class="col-3 ">分類簡述</label>
 								<div class="col-9">
 									<div class="clearfix">
 										<input type="text" name="description" class="form-control" />
@@ -86,7 +86,7 @@
 							</div>
 							<!-- #form -->
 							<div class="form-group row">
-								<label class="col-3 required">分類詳述</label>
+								<label class="col-3 ">分類詳述</label>
 								<div class="col-9">
 									<div class="clearfix">
 										<textarea id="content" class="ce1 form-control" name="content" rows="16"></textarea>
@@ -269,14 +269,14 @@
 						}
 					}
 				},
-				content: {
-					required: function () {
-						ce1.instances.content.updateElement();
-					}
-				},
-				description: {
-					required: true,
-				},
+				// content: {
+				// 	required: function () {
+				// 		ce1.instances.content.updateElement();
+				// 	}
+				// },
+				// description: {
+				// 	required: true,
+				// },
 				category_name: {
 					required: true,
 				},

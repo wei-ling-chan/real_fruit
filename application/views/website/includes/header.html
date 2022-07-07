@@ -14,6 +14,8 @@
     <!-- project_css -->
     <link rel="stylesheet" href="/assets/icomoon/style.css" />
     <link rel="stylesheet" href="/assets/css/custom/style.css?" />
+    <!-- fontawesome -->
+    <link rel="stylesheet" href="/assets/css/fontawesome-free-5.13.0-web/css/all.min.css">
     <!-- ---------------------------------------- -->
     <title>
         <?= isset($pages_seo['title'])? $pages_seo['title']: $_seo_data['title'];?>
@@ -141,8 +143,6 @@
         }
 
 
-
-
         <?php if(isset($theme['primary'])){ ?> 
 
             #header-top .nav-btn::after {
@@ -173,6 +173,12 @@
             }    
             .swal2-styled.swal2-confirm {
                 background: <?= $theme['primary']; ?> !important;                
+            }
+            .fas{
+                color: <?= $theme['primary']; ?> !important;                
+            }
+            .table-primary{
+                background-color: <?= $theme['primary']; ?> !important;
             }
         <?php } ?>
 

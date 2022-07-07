@@ -156,6 +156,24 @@
                 </section>
                 <!-- ./產品搜尋及分類 -->
                 <section class="col-12 col-lg-9" id="product_content">
+
+                    <?php if(isset($category_info) AND !empty($category_info)){ ?>
+                    <div class="pro-category">
+                        <?php if($category_info['pic']!=""){?>
+                        <img src="">
+                        <?php } ?>
+
+                        <h2 class="title"><?= $category_info['category_name']; ?></h2>
+                        <h3 class="en-title"><?= $category_info['description']; ?></h3> 
+
+                        <?php if(isset($category_info['content']) AND !empty($category_info['content'])){ ?>
+                        <div class="mt-5"><?php echo html_entity_decode($category_info['content']); ?></div>
+                        <?php } ?>                     
+                    </div>          
+                    <?php } ?>     
+
+
+                    
                     <br>
                     <section id="section-hot">
                         <div class="container" style="margin:0;padding:0;width: 100%;">
@@ -164,7 +182,7 @@
                             </header>
                             <div class="hot-list row no-gutters">
                                 <?php foreach($product_list as $key => $val){ ?>
-                                <div class="hot-item col-12 col-lg-4 wow js-scroll-fade">
+                                <div class="hot-item col-12 col-md-6 col-lg-4 wow js-scroll-fade">
                                     <a href="/website/product_detailed/<?= $val['path_name']?>" class="hot-pro shadow-sm h-100">
                                         <div class="pro-img-box">
                                             <img src="<?= $product_picture_src; ?><?= $product_list[$key]['pic']; ?>" alt="" class="img-cover img-min-h">

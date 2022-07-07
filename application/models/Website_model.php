@@ -668,11 +668,12 @@ class Website_model extends CI_Model {
             'filed_data' => $filed_data,
             'cond' => array()
         );
-        $res = $this->common->command('insert', 'inquire_list', $data);
-        $inquire_id=$res['value'];
+        $res[0] = $this->common->command('insert', 'inquire_list', $data);
+        $inquire_id=$res[0]['value'];
         
-
-
+        if($res[0]['error_code']!=0){
+            $res['failed']= $res[0]['error_message'];
+        }
 
 
         if(isset($_SESSION['buy_array']) && count($_SESSION['buy_array'])>0) {
@@ -689,7 +690,15 @@ class Website_model extends CI_Model {
                     ),
                     'cond' => array()
                 );
-                $res = $this->common->command('insert', 'inquire_product', $data); 
+                $res[1] = $this->common->command('insert', 'inquire_product', $data); 
+            }
+        }
+
+        if($res[0]['error_code']!=0){
+            if(!isset($res['failed'])){
+                $res['failed']= $res[1]['error_message'];
+            }else{
+                $res['failed'].= ", ".$res[1]['error_message'];
             }
         }
 

@@ -107,7 +107,7 @@ padding-bottom: 20px;
 
             </div>
         </div>
-        <?php } else{ ?>
+        <?php } elseif(isset($default_banner['banner'])){ ?>
         <div class="bnSwiper swiper" style="" id="bnSwiper-swiper">
             <div class="swiper-wrapper">
 
@@ -342,6 +342,19 @@ padding-bottom: 20px;
                             </h2>
                         </header>
                         <?= $product_detailed['des1']; ?>
+
+                        <?php $index=1; ?>
+                        <?php if(is_array($product_detailed['inner_pic_array'])){ ?>                                
+                        <?php foreach($product_detailed['inner_pic_array'] as $key => $val){ ?>
+                            <?php if(isset($val) AND $val!="" AND $product_detailed['digital_spec'.$index]==1){?>
+                            <div class="my-3">                            
+                                <img src="/assets/uploads/ori/<?= $product_detailed[$key];?>" width=100% alt="圖片<?= $key; ?>">
+                            </div>                                
+                            <?php } ?>
+                        <?php $index++; ?>
+                        <?php } ?>                                
+                        <?php } ?>
+
                     </aside>
                     <?php } ?>                    
                     <!-- ./機械運作展示 -->
@@ -353,6 +366,19 @@ padding-bottom: 20px;
                             </h2>
                         </header>
                         <?= $product_detailed['des4']; ?>
+
+                        <?php $index=1; ?>
+                        <?php if(is_array($product_detailed['inner_pic_array'])){ ?>                                
+                        <?php foreach($product_detailed['inner_pic_array'] as $key => $val){ ?>
+                            <?php if(isset($val) AND $val!="" AND $product_detailed['digital_spec'.$index]==3){?>
+                            <div class="my-3">                            
+                                <img src="/assets/uploads/ori/<?= $product_detailed[$key];?>" width=100% alt="圖片<?= $key; ?>">
+                            </div>
+                            <?php } ?>
+                        <?php $index++; ?>
+                        <?php } ?>                                
+                        <?php } ?>
+
                     </aside>
                     <?php } ?>
                     <?php if($product_detailed['des2']!=""){ ?>
@@ -363,6 +389,19 @@ padding-bottom: 20px;
                             </h2>
                         </header>
                         <?= $product_detailed['des2']; ?>
+
+                        <?php $index=1; ?>
+                        <?php if(is_array($product_detailed['inner_pic_array'])){ ?>                                
+                        <?php foreach($product_detailed['inner_pic_array'] as $key => $val){ ?>
+                            <?php if(isset($val) AND $val!="" AND $product_detailed['digital_spec'.$index]==2){?>
+                            <div class="my-3">                            
+                                <img src="/assets/uploads/ori/<?= $product_detailed[$key];?>" width=100% alt="圖片<?= $key; ?>">
+                            </div>
+                            <?php } ?>
+                        <?php $index++; ?>
+                        <?php } ?>                                
+                        <?php } ?>
+
                     </aside>
                     <?php } ?>
                     <?php if($product_detailed['des3']!=""){ ?>
@@ -373,6 +412,19 @@ padding-bottom: 20px;
                             </h2>
                         </header>
                         <?= $product_detailed['des3']; ?>
+
+                        <?php $index=1; ?>
+                        <?php if(is_array($product_detailed['inner_pic_array'])){ ?>                                
+                        <?php foreach($product_detailed['inner_pic_array'] as $key => $val){ ?>
+                            <?php if(isset($val) AND $val!="" AND $product_detailed['digital_spec'.$index]==5){?>
+                            <div class="my-3">                            
+                                <img src="/assets/uploads/ori/<?= $product_detailed[$key];?>" width=100% alt="圖片<?= $key; ?>">
+                            </div>
+                            <?php } ?>
+                        <?php $index++; ?>
+                        <?php } ?>                                
+                        <?php } ?>
+
                     </aside>
                     <?php } ?>
                     <?php if($product_detailed['des6']!=""){ ?>
@@ -424,6 +476,18 @@ padding-bottom: 20px;
                                 </tr>
                             </tbody>
                         </table>
+
+                        <?php $index=1; ?>
+                        <?php if(is_array($product_detailed['inner_pic_array'])){ ?>                                
+                        <?php foreach($product_detailed['inner_pic_array'] as $key => $val){ ?>
+                            <?php if(isset($val) AND $val!="" AND $product_detailed['digital_spec'.$index]==4){?>
+                            <div class="my-3">
+                                <img src="/assets/uploads/ori/<?= $product_detailed[$key];?>" width=100% alt="圖片<?= $key; ?>">                                
+                            </div>
+                            <?php } ?>
+                        <?php $index++; ?>
+                        <?php } ?>                                
+                        <?php } ?>
 
                     </aside>
 
@@ -499,33 +563,51 @@ function changNum(type, num){
         if( nowNum > num){
             $('#amount').val(nowNum);
         } else {
-            swal({
-                title: "",
-                text: "數量不可以低於" + (num +1),
-                type: "warning",
-                showCancelButton: false,
-                confirmButtonText: "確定",
+            Swal.fire({
+              icon: 'warning',
+              title: '操作錯誤',
+              text: "數量不可以低於" + (num +1),
+              showCancelButton: false,
+              confirmButtonText: "確定"
             }).then(function(result) {
             }).catch(swal.noop)
+            // swal({
+            //     title: "",
+            //     type: "warning",                
+            //     text: "數量不可以低於" + (num +1)",
+            //     showCancelButton: false,
+            //     confirmButtonText: "確定"
+            // }).then(function(result) {
+            // }).catch(swal.noop)
         }
     } else if(type == 'add'){
         nowNum = now + 1;
         if( num > nowNum){
             $('#amount').val(nowNum);
         } else {
-            swal({
-                title: "",
-                text: "已超過可購數量",
-                type: "warning",
-                showCancelButton: false,
-                confirmButtonText: "確定",
+            Swal.fire({
+              icon: 'warning',
+              title: '操作錯誤',
+              text: "已超過可購數量",
+              showCancelButton: false,
+              confirmButtonText: "確定"
             }).then(function(result) {
             }).catch(swal.noop)
+
+            // swal({
+            //     title: "",
+            //     text: "已超過可購數量",
+            //     type: "warning",
+            //     showCancelButton: false,
+            //     confirmButtonText: "確定",
+            // }).then(function(result) {
+            // }).catch(swal.noop)
         }
     }
 }
-
-
 </script>
+
+    
+
 
 
