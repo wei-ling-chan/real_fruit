@@ -79,10 +79,18 @@ class MY_Controller extends CI_Controller {
         $uri= str_replace("/","",$_SERVER['REQUEST_URI']);
         $this->data['_uri']= $uri==$servername? '': $_SERVER['REQUEST_URI'];
 
-
-
-
-
+        //取得封鎖清單
+        $res= $this->db->select('email,ip,domain')->from('admin_black_list')->where('status >',0)->get()->result_array();
+        if(isset($res[0]) AND $res[0]!=''){
+            foreach($res as $key=> $val){
+                foreach($val as $col => $data){
+                    if($data!=''){
+                        $black_list[$col][]=$data;
+                    }
+                }
+            }
+        }
+        $this->data['black_list']= isset($black_list)? $black_list: '';
 
         // 開發模式下開啟性能分析，ajax功能例外
 	    if (ENVIRONMENT === 'development' AND !preg_match("/ajax/i",$this->data['uri_first'])) {

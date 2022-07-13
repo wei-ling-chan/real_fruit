@@ -809,6 +809,86 @@ class Email_message extends CI_Model
         }
     }
 
+
+
+
+
+
+
+
+/**
+ * 登入驗證
+ * @param  array    $send_data          傳送資料
+ * @param  string   $captcha            驗證碼
+ * @param  int      $is_send_admin      是否發送給管理員(0:不發送，1:發送)
+ * @return
+ */
+
+    public function login_validate_notice($send_data, $captcha, $is_send_admin=1)
+    {
+        // 取得寄信設定
+        $sending_info = $this->common->get_sending_data('login_validate_notice');
+        if(isset($sending_info['subject'])){
+            // 取得信件標籤
+            $mail_label = $this->get_replace_label($sending_info['name']);
+
+            foreach ($sending_info as $key1 => $val1) {
+                foreach ($mail_label as $key2 => $val2) {
+                    if(strstr($val1, $key2)){
+                        //名稱
+                        if($key2 == '[name]' && isset($send_data['name'])){
+                            $sending_info[$key1] = str_replace($key2, $send_data['name'], $sending_info[$key1]);
+                        }
+                        //網站名稱
+                        else if($key2 == '[service_name]'){
+                            $sending_info[$key1] = str_replace($key2, $this->website_info['service_name'], $sending_info[$key1]);
+                        }
+                        //通知時間
+                        else if($key2 == '[create_time]' && isset($send_data['create_time'])){
+                            $sending_info[$key1] = str_replace($key2, $send_data['create_time'], $sending_info[$key1]);
+                        }
+                        //會員帳號
+                        else if($key2 == '[account]' && isset($send_data['account'])){
+                            $sending_info[$key1] = str_replace($key2, $send_data['account'], $sending_info[$key1]);
+                        }
+                    }
+                }
+            }
+
+            // 主旨
+            $subject = $sending_info['subject'];
+
+            // 定義表格資料
+            $table_content = array(
+                array('topic'=>$send_data['subject'],'content' => nl2br($captcha)),
+            );
+
+            $data = array(
+                'logo' => $this->logo,
+                'greetings' => $sending_info['greetings'],
+                'content' => nl2br($sending_info['content']),
+                'table_topic' => '登入驗證',
+                'table_content' => $table_content,
+                'blessings' => $sending_info['blessings'],
+            );
+
+            $content = $this->load->view("{$this->email_files_path}/{$sending_info['view_url']}", $data, TRUE);
+            $content.= $this->mail_footer();
+
+            // 寄送處理
+            $this->send_action($send_data['email'], $sending_info['name'], $subject, $content, $is_send_admin);
+        }
+    }
+
+
+
+
+
+
+
+
+
+
 /**
  * 取得替換標籤
  *

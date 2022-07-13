@@ -808,6 +808,15 @@ class Cms_inquire extends CMS_Controller
             } else {
                 $value['is_check'] = 0;
             }
+            // 判斷封鎖狀態
+            $black_list= isset($this->data['black_list']['email'])? $this->data['black_list']['email']: array();
+            if(in_array($value['contact_person_email'],$black_list)){
+                $value['is_black'] = 1;
+            } else{
+                $value['is_black'] = 0;
+            }
+                  
+            
             //整理洽詢項目
             $inquiry_item = explode("、", $value['inquiry_item']);
             $value['inquiry_item'] = $inquiry_item;
@@ -818,6 +827,9 @@ class Cms_inquire extends CMS_Controller
             // 定義每筆資料的操作連結
             $value['edit_url'] = "/{$this->data['uri_first']}/inquire_list_edit/{$value['id']}";
             $value['del_url']  = "/{$this->data['uri_first']}/inquire_list_del/{$value['id']}";
+            $value['block_url'] = "/cms_system/admin_black_add/?email={$value['contact_person_email']}";
+            $value['block_list_url'] = "/cms_system/admin_black_list/?email={$value['contact_person_email']}";
+
 
             $this->data['table_list'][$key] = $value;
         }

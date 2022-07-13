@@ -1194,6 +1194,480 @@ class Cms_system extends CMS_Controller
 
         redirect($_SESSION['go_back_page']['url']);
     }
+//帳號黑白名單設定-----------------------------------------------------------------------------------------------------------
+
+    public function admin_white_list($page=1)
+    {
+        // 定義選單
+        $_SESSION['left_list_main_class'] = 'cms_system';
+        $_SESSION['left_list_sub_class'] = 'admin_white_list';
+
+        // 選單生成
+        $this->cms_menu_generate->get_menu_data($_SESSION['admin_info']['id']);
+        $this->data['_menu_list'] = $this->cms_menu_generate->analysis_data($_SESSION['menu_list']);
+
+        // 權限判斷
+        auth_check($_SESSION['left_list_sub_class']);
+
+        // 取得選單名稱
+        $menu_name_list = $this->cms_menu_generate->analysis_data($_SESSION['menu_name_list']);
+        $menu_topic = $menu_name_list[$_SESSION['left_list_main_class']][$_SESSION['left_list_sub_class']]['topic'];
+
+        // 取得勾選選項紀錄
+        $options_record = $this->options_record->get_options_data($this->data['uri_second']);
+
+        // 輸入資料做XSS處理
+        $not_xss_clean_data = array();
+        $post_data = muki_data_xssclean($this->input->post(), $not_xss_clean_data);
+
+        // 定義表格資料
+        $this->data['table_list'] = array();
+
+        /**
+         * 定義頁面參數
+         *
+         * own_pages_url : 定義自身頁面連結
+         * add_pages_url : 定義新增連結
+         * multiple_del_pages_url : 定義多選刪除連結
+         * ajax_table_name : 定義ajax要處理的資料表名稱
+        **/
+        $this->data['own_pages_url'] = "/{$this->data['uri_first']}/{$this->data['uri_second']}";
+        $this->data['add_pages_url'] = "/{$this->data['uri_first']}/admin_white_add";
+        $this->data['multiple_del_pages_url'] = "/{$this->data['uri_first']}/admin_white_multiple_del/{$this->data['uri_second']}";
+        $this->data['ajax_table_name'] = "admin_white_list";
+
+        /**
+         * 定義狀態參數
+         *
+         * status_label : 定義處理狀態名稱
+        **/
+        $this->data['status_label'] = $this->data['_phrase']['status'];
+
+        // 定義返回上頁網址
+        $this->history_page->clearHistory();
+        $this->history_page->pushPage('/' . $this->uri->uri_string(), $menu_topic);
+
+        // 取得麵包屑
+        $this->data['bread_html'] = $this->history_page->getHistoryToBreadHTML();
+
+        // 清除搜尋資料
+        $this->search_session->clearSearch($this->data['uri_second']);
+
+        // 定義搜尋陣列
+        $search_data = array('keyword' => '','status_sel' => '');
+        $this->data = $this->search_session->initSearch($search_data,$this->data,$post_data);
+
+        // 定義資料庫搜尋
+        $sql = "SELECT * FROM admin_white_list WHERE 1 ";
+
+        $filter_data = array();
+
+        // 定義關鍵字搜尋
+        if($this->data["keyword"] != "") {
+
+            $sql.= "AND (email like ? OR ip like ? OR domain like ? )";
+            $keyword_data = array(
+                "%{$this->data["keyword"]}%",
+                "%{$this->data["keyword"]}%",
+                "%{$this->data["keyword"]}%"
+            );
+            $filter_data = array_merge($filter_data,$keyword_data);
+        }
+
+        // 定義狀態搜尋
+        if($this->data["status_sel"] != "") {
+            $sql.= "AND status = ? ";
+            $filter_data[] = $this->data["status_sel"];
+        }
+
+        $sql.= "ORDER BY create_time DESC ";
+
+        // 定義分頁需要的變數
+        $page_variable = array(
+            'page' => $page,                                //當前頁數
+            'base_url' => $this->data['own_pages_url'],     //分頁URL
+            'per_page' => 30,                               //每頁顯示筆數
+            'uri_segment' => 3,                             //URI哪一段為頁數
+            'num_links' => 3,                               //頁碼前後連結頁數
+        );
+
+        // 取得資料
+        $return_data = $this->common->select_pages($sql,$filter_data,$page_variable);
+        $this->data['table_list'] = $return_data['table_list'];
+        $this->data['total_rows'] = $return_data['total_rows'];
+        $this->data['total_page'] = $return_data['total_page'];
+
+        // 整理資料
+        foreach ($this->data['table_list'] as $key => $value) {
+            // 如果有勾選紀錄就將is_check設成1，反之為0
+            if (isset($options_record[$value['id']])) {
+                $value['is_check'] = 1;
+            } else {
+                $value['is_check'] = 0;
+            }
+
+            // 定義狀態
+            $value['status_class'] = $this->data['_phrase']['status_class'][$value['status']];
+            $value['status_str'] = $this->data['status_label'][$value['status']];
+
+            // 定義每筆資料的操作連結
+            $value['edit_url'] =  "/{$this->data['uri_first']}/admin_white_edit/{$value['id']}";
+            $value['del_url'] =  "/{$this->data['uri_first']}/admin_white_del/{$value['id']}";
+
+            $this->data['table_list'][$key] = $value;
+        }
+
+        $this->load->view('/cms/system/admin_white_list.html',$this->data);
+    }
+ 
+    function admin_white_add()
+    {
+        // 輸入資料做XSS處理
+        $not_xss_clean_data = array();
+        $post_data = muki_data_xssclean($this->input->post(), $not_xss_clean_data);
+
+
+
+        $res= $this->db->select('count(email) as exist_email')->from('admin_white_list')->where('email',$post_data['email'])->get()->result_array();
+        $exist_email= $res[0]['exist_email'];
+
+        if($exist_email>0){  
+             $_SESSION['CMS_MESSAGE'] = array(
+                'message' => "請以 編輯 或 刪除後再新增 的方式進行修改",
+                'title' => "此EMAIL已存在"
+            );
+            $this->session->mark_as_flash('CMS_MESSAGE');
+            redirect("/cms_system/admin_white_list");    
+        }
+
+        // 強制移除最後1筆記錄
+        $this->history_page->removeHistoryDesc();
+
+        // 整理輸入資料
+        $append_data = array(
+            'specify_account' => isset($post_data['specify_account'])?$post_data['specify_account']:'',//指定帳號(保留功能)
+            'create_time' => date('Y-m-d H:i:s'),
+            'modify_time' => date('Y-m-d H:i:s'),            
+            'modifier' => $_SESSION['admin_info']['account']
+        );
+        $unset_data= array();
+        $input_data = muki_data_arrange($post_data,$append_data,$unset_data);
+
+        // 新增資料
+        $data = array(
+            'filed_data' => $input_data,
+            'cond' => array()
+        );
+
+        $res = $this->common->command('insert','admin_white_list',$data,'cms_insert_after',array("white_add_ADD","新增白名單"));
+
+
+        redirect("/cms_system/admin_white_list");        
+    }
+
+    function admin_white_del($id)
+    {
+        $table_name = 'admin_white_list';
+
+        if($id == ''){
+            redirect($_SESSION['go_back_page']['url']);
+        }
+
+        // 不是陣列就轉為陣列
+        if(!is_array($id)) {
+            $id = array($id);
+        }
+
+        // 取得選單資料
+        $menu_name_list = $this->cms_menu_generate->analysis_data($_SESSION['menu_name_list']);
+        $menu_data = $menu_name_list[$_SESSION['left_list_main_class']][$_SESSION['left_list_sub_class']];
+
+        foreach ($id as $key => $value) {
+            $data = array(
+                'filed_data' => array(),
+                'cond' => array('id' => $value)
+            );
+
+            // 資料刪除
+            $this->common->command('delete',$table_name,$data,'cms_delete_after',array("{$menu_data['short_name']}_DEL","刪除{$menu_data['short_topic']} ID: ({$value})"));
+        }
+
+        redirect($_SESSION['go_back_page']['url']);
+    }
+    // 多選刪除處理
+    public function admin_white_multiple_del($page_name)
+    {
+        // 取得勾選選項紀錄
+        $options_record = $this->options_record->get_options_data($page_name);
+
+        // 存在要刪除的多選資料，就刪除後將資料清空
+        if($options_record) {
+            foreach ($options_record as $key => $value) {
+                $delete_data[] = $key;
+            }
+
+            $this->admin_white_del($delete_data);
+
+            // 清空該頁面勾選選項紀錄
+            $this->options_record->revome_options_data($page_name);
+        }
+
+        redirect($_SESSION['go_back_page']['url']);
+    }
+
+
+    public function admin_black_list($page=1)
+    {
+        // 定義選單
+        $_SESSION['left_list_main_class'] = 'cms_system';
+        $_SESSION['left_list_sub_class'] = 'admin_black_list';
+
+        // 選單生成
+        $this->cms_menu_generate->get_menu_data($_SESSION['admin_info']['id']);
+        $this->data['_menu_list'] = $this->cms_menu_generate->analysis_data($_SESSION['menu_list']);
+
+        // 權限判斷
+        auth_check($_SESSION['left_list_sub_class']);
+
+        // 取得選單名稱
+        $menu_name_list = $this->cms_menu_generate->analysis_data($_SESSION['menu_name_list']);
+        $menu_topic = $menu_name_list[$_SESSION['left_list_main_class']][$_SESSION['left_list_sub_class']]['topic'];
+
+        // 取得勾選選項紀錄
+        $options_record = $this->options_record->get_options_data($this->data['uri_second']);
+
+        // 輸入資料做XSS處理
+        $not_xss_clean_data = array();
+        $post_data = muki_data_xssclean($this->input->post(), $not_xss_clean_data);
+
+        // 定義表格資料
+        $this->data['table_list'] = array();
+
+        /**
+         * 定義頁面參數
+         *
+         * own_pages_url : 定義自身頁面連結
+         * add_pages_url : 定義新增連結
+         * multiple_del_pages_url : 定義多選刪除連結
+         * ajax_table_name : 定義ajax要處理的資料表名稱
+        **/
+        $this->data['own_pages_url'] = "/{$this->data['uri_first']}/{$this->data['uri_second']}";
+        $this->data['add_pages_url'] = "/{$this->data['uri_first']}/admin_black_add";
+        $this->data['multiple_del_pages_url'] = "/{$this->data['uri_first']}/admin_black_multiple_del/{$this->data['uri_second']}";
+        $this->data['ajax_table_name'] = "admin_black_list";
+
+        /**
+         * 定義狀態參數
+         *
+         * status_label : 定義處理狀態名稱
+        **/
+        $this->data['status_label'] = $this->data['_phrase']['status'];
+
+        // 定義返回上頁網址
+        $this->history_page->clearHistory();
+        $this->history_page->pushPage('/' . $this->uri->uri_string(), $menu_topic);
+
+        // 取得麵包屑
+        $this->data['bread_html'] = $this->history_page->getHistoryToBreadHTML();
+
+        // 清除搜尋資料
+        $this->search_session->clearSearch($this->data['uri_second']);
+
+        // 定義搜尋陣列
+        $search_data = array('keyword' => '','status_sel' => '');
+        $this->data = $this->search_session->initSearch($search_data,$this->data,$post_data);
+
+        // 定義資料庫搜尋
+        $sql = "SELECT * FROM admin_black_list WHERE 1 ";
+
+        $filter_data = array();
+
+        if(isset($_GET['email'])){
+            $sql.= "AND (email = ?)";
+            $filter_data[] = $_GET['email'];            
+        }
+
+
+        // 定義關鍵字搜尋
+        if($this->data["keyword"] != "") {
+
+            $sql.= "AND (email like ? OR ip like ? OR domain like ? )";
+            $keyword_data = array(
+                "%{$this->data["keyword"]}%",
+                "%{$this->data["keyword"]}%",
+                "%{$this->data["keyword"]}%"
+            );
+            $filter_data = array_merge($filter_data,$keyword_data);
+        }
+
+        // 定義狀態搜尋
+        if($this->data["status_sel"] != "") {
+            $sql.= "AND status = ? ";
+            $filter_data[] = $this->data["status_sel"];
+        }
+
+        $sql.= "ORDER BY create_time DESC ";
+
+        // 定義分頁需要的變數
+        $page_variable = array(
+            'page' => $page,                                //當前頁數
+            'base_url' => $this->data['own_pages_url'],     //分頁URL
+            'per_page' => 30,                               //每頁顯示筆數
+            'uri_segment' => 3,                             //URI哪一段為頁數
+            'num_links' => 3,                               //頁碼前後連結頁數
+        );
+
+        // 取得資料
+        $return_data = $this->common->select_pages($sql,$filter_data,$page_variable);
+        $this->data['table_list'] = $return_data['table_list'];
+        $this->data['total_rows'] = $return_data['total_rows'];
+        $this->data['total_page'] = $return_data['total_page'];
+
+        // 整理資料
+        foreach ($this->data['table_list'] as $key => $value) {
+            // 如果有勾選紀錄就將is_check設成1，反之為0
+            if (isset($options_record[$value['id']])) {
+                $value['is_check'] = 1;
+            } else {
+                $value['is_check'] = 0;
+            }
+
+            // 定義狀態
+            $value['status_class'] = $this->data['_phrase']['status_class'][$value['status']];
+            $value['status_str'] = $this->data['status_label'][$value['status']];
+
+            // 定義每筆資料的操作連結
+            $value['edit_url'] =  "/{$this->data['uri_first']}/admin_black_edit/{$value['id']}";
+            $value['del_url'] =  "/{$this->data['uri_first']}/admin_black_del/{$value['id']}";
+
+            $this->data['table_list'][$key] = $value;
+        }
+
+        $this->load->view('/cms/system/admin_black_list.html',$this->data);
+    }
+ 
+    function admin_black_add()
+    {
+        // 輸入資料做XSS處理
+        $not_xss_clean_data = array();
+        $post_data = muki_data_xssclean($this->input->post(), $not_xss_clean_data);
+
+        if(isset($post_data['email']) AND $post_data['email']!=''){  
+
+            // 強制移除最後1筆記錄
+            $this->history_page->removeHistoryDesc();
+
+            // 整理輸入資料
+            $append_data = array(
+                'specify_account' => isset($post_data['specify_account'])?$post_data['specify_account']:'',//指定帳號(保留功能)
+                'create_time' => date('Y-m-d H:i:s'),
+                'modify_time' => date('Y-m-d H:i:s'),            
+                'modifier' => $_SESSION['admin_info']['account']
+            );
+            $unset_data= array();
+            $input_data = muki_data_arrange($post_data,$append_data,$unset_data);
+
+            // 新增資料
+            $data = array(
+                'filed_data' => $input_data,
+                'cond' => array()
+            );
+
+            $res = $this->common->command('insert','admin_black_list',$data,'cms_insert_after',array("Blacklist_ADD","新增黑名單"));
+
+            
+            redirect("/cms_system/admin_black_list"); 
+
+        } elseif(isset($_GET['email']) AND $_GET['email']!=''){
+            $get_data = array(
+                'email' => $_GET['email'],
+                'ip' => isset($_GET['ip'])? $_GET['ip']: '',
+                'domain' => isset($_GET['domain'])? $_GET['domain']: '',
+            );
+
+            // 整理輸入資料
+            $append_data = array(
+                'status' => 1,
+                'specify_account' => isset($post_data['specify_account'])?$post_data['specify_account']:'',//指定帳號(保留功能)
+                'create_time' => date('Y-m-d H:i:s'),
+                'modify_time' => date('Y-m-d H:i:s'),            
+                'modifier' => $_SESSION['admin_info']['account']
+            );
+            $unset_data= array();
+            $input_data = muki_data_arrange($get_data,$append_data,$unset_data);
+
+            // 新增資料
+            $data = array(
+                'filed_data' => $input_data,
+                'cond' => array()
+            );
+
+            $res = $this->common->command('insert','admin_black_list',$data,'cms_insert_after',array("Blacklist_ADD","新增黑名單"));
+
+            redirect($_SESSION['go_back_page']['url']);
+
+        } else{
+            redirect("/cms_system/admin_black_list");    
+        }
+
+
+
+    }
+
+    function admin_black_del($id)
+    {
+        $table_name = 'admin_black_list';
+
+        if($id == ''){
+            redirect($_SESSION['go_back_page']['url']);
+        }
+
+
+
+
+
+
+        // 不是陣列就轉為陣列
+        if(!is_array($id)) {
+            $id = array($id);
+        }
+
+        // 取得選單資料
+        $menu_name_list = $this->cms_menu_generate->analysis_data($_SESSION['menu_name_list']);
+        $menu_data = $menu_name_list[$_SESSION['left_list_main_class']][$_SESSION['left_list_sub_class']];
+
+        foreach ($id as $key => $value) {
+            $data = array(
+                'filed_data' => array(),
+                'cond' => array('id' => $value)
+            );
+
+            // 資料刪除
+            $this->common->command('delete',$table_name,$data,'cms_delete_after',array("{$menu_data['short_name']}_DEL","刪除{$menu_data['short_topic']} ID: ({$value})"));
+        }
+
+        redirect($_SESSION['go_back_page']['url']);
+    }
+    // 多選刪除處理
+    public function admin_black_multiple_del($page_name)
+    {
+        // 取得勾選選項紀錄
+        $options_record = $this->options_record->get_options_data($page_name);
+
+        // 存在要刪除的多選資料，就刪除後將資料清空
+        if($options_record) {
+            foreach ($options_record as $key => $value) {
+                $delete_data[] = $key;
+            }
+
+            $this->admin_black_del($delete_data);
+
+            // 清空該頁面勾選選項紀錄
+            $this->options_record->revome_options_data($page_name);
+        }
+
+        redirect($_SESSION['go_back_page']['url']);
+    }
 
 //產品資訊設定-----------------------------------------------------------------------------------------------------------
 

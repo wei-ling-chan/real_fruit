@@ -535,6 +535,14 @@ class Cms_member extends CMS_Controller
             } else {
                 $value['is_check'] = 0;
             }
+            // 判斷封鎖狀態
+            $black_list= isset($this->data['black_list']['email'])? $this->data['black_list']['email']: array();
+            if(in_array($value['email'],$black_list)){
+                $value['is_black'] = 1;
+            } else{
+                $value['is_black'] = 0;
+            }
+
 
             // 定義會員姓名集合
             $value['name_group'] = "{$value['member_name']}({$this->data['_phrase']['gender'][$value['gender']]})";
@@ -551,7 +559,9 @@ class Cms_member extends CMS_Controller
 			// 定義每筆資料的操作連結
 			$value['edit_url'] = "/{$this->data['uri_first']}/member_edit/{$value['id']}";
             $value['delete_url'] = "/{$this->data['uri_first']}/member_delete/{$value['id']}";
-
+            $value['block_url'] = "/cms_system/admin_black_add/?email={$value['email']}";
+            $value['block_list_url'] = "/cms_system/admin_black_list/?email={$value['email']}";
+            
 			$this->data['table_list'][$key] = $value;
 		}
 

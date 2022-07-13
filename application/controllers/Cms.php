@@ -41,6 +41,7 @@ class Cms extends CMS_Controller
 		$this->data['captcha_input_show_res'] = $this->captcha_input_show->check_record_value('cms_login_captcha_input_num',3);
 
 		$this->data['captcha_v3_code'] = $this->data['_phrase']['captcha_v3_code']['front_end'];
+		$this->data['email_validate_process'] = false;
 
 		// 取得LOGO圖
 		$this->data['logo'] = '/assets/uploads/logo/'.$this->common->get_data_f1('content','system_conf',"code = 'LOGO'");
@@ -50,51 +51,151 @@ class Cms extends CMS_Controller
 		$this->load->view('/cms/login.html',$this->data);
 	}
 
-	public function login_recaptcha()
-	{
-    //判斷是否重複提交
-    if (isset($_COOKIE['formFlag'])) {
-        muki_printr('請勿重複操作');
-        // Redirect  page after 3 sec
-        echo "<script type='text/javascript'>setTimeout(function(){ window.location='/cms/login.html'; },3000);</script>";
-    }
-    else{
-        muki_printr('設定時間內沒有送交過');
-        setcookie('formFlag', time(), time() + 100);
+	public function get_email_captcha(){
 
-        muki_printr($this->input->post());
+		if(isset($_COOKIE['emailFlag'])){
+             $_SESSION['CMS_MESSAGE'] = array(
+                'message' => "若要再次獲得驗證碼，請間隔3分鐘再操作，謝謝。",
+                'title' => "系統已發送信件"
+            );
+            $this->session->mark_as_flash('CMS_MESSAGE');	
+			redirect('cms/login');
+		} else{
+			// 輸入資料做XSS處理
+	        $not_xss_clean_data = array();
+	        $post_data = muki_data_xssclean($this->input->post(), $not_xss_clean_data);
+
+	        $res= $this->db->select('count(id) as is_white')->from('admin_white_list')->where('email',$post_data['email'])->where('status',1)->get()->result_array();
+	        $is_white= $res[0]['is_white'];
+
+			//在白名單有找到則發email給驗證碼,否則退回login跳出聯絡管理員ALERT
+	        if($is_white>0){
+				$_SESSION['email_validate_process'] = true;
+				$_SESSION['whitelist_email'] = $post_data['email'];
+
+	            $send_data = array(
+	            	 'name' => '登入者',
+	            	 'create_time' => date('Y-m-d H:i:s'),	            	
+	                'email' => $post_data['email'],
+	                'subject' => "請回到登入頁輸入驗證碼"
+	            );
+
+	            //產生隨機6碼
+		        $this->load->model('common/cms_common');
+	        	$token= $this->cms_common->generate_rand_string(6,FALSE);
+				$_SESSION['email_captcha'] = $token;
+
+
+
+
+
+	            // 寄送信件類別
+	            $this->load->library('auto_message/email_message');
+	            $this->email_message->login_validate_notice($send_data, $_SESSION['email_captcha'], 0);   
+
+	            // 寄信間隔3分鐘才可重新寄信
+		        setcookie('emailFlag', time(), time() + 180);
+
+	        } else{
+	             $_SESSION['CMS_MESSAGE'] = array(
+	                'message' => "您輸入的信箱目前尚無登入權限,請洽系統管理員,謝謝",
+	                'title' => "權限不足"
+	            );
+	            $this->session->mark_as_flash('CMS_MESSAGE');
+
+
+				$_SESSION['email_validate_process'] = false;
+	        }
+	        // muki_printr($res);exit;
+
+			redirect('cms/login');
+		}
+	}
+	public function email_validate()
+	{
+		// 輸入資料做XSS處理
         $not_xss_clean_data = array();
         $post_data = muki_data_xssclean($this->input->post(), $not_xss_clean_data);
-        $url='https://www.google.com/recaptcha/api/siteverify';
-        $secret= $this->data['_phrase']['captcha_v3_code']['backend']; 
-        $response=$post_data['recaptcha_token'];
-        $remoteip=$_SERVER['REMOTE_ADDR'];
-        muki_printr($response);
-        muki_printr($remoteip);
 
-        //取得 google 回傳值
-        $request=file_get_contents($url.'?secret='.$secret.'&response='.$response);
-        $result_data=json_decode($request,true);
-        muki_printr($result_data);
+        if(isset($_SESSION['email_captcha']) AND $_SESSION['email_captcha']==$post_data['email_captcha']){
 
-        //google recaptcha result_data格式如下：
-        // (
-        //     [success] => 1
-        //     [challenge_ts] => 2022-04-06T08:31:34Z
-        //     [hostname] => www.furuide.com
-        //     [score] => 0.9
-        //     [action] => verify
-        // )
+	        $this->load->model('common/cms_common');
+        	$token= $this->cms_common->generate_rand_string(10,TRUE);
+		    $cookie_value= json_encode(array($_SESSION['whitelist_email'] => $token));
 
-        if($result_data['success']){
+	        $data = array(
+	            'filed_data' => array(
+	                'token' => $token,
+	                'modify_time' => date('Y-m-d H:i:s'),
+	                'modifier' => "front_end"
+	            ),
+	            'cond' => array('email'=>$_SESSION['whitelist_email'])
+	        );
+	        $res= $this->common->command('update','admin_white_list',$data);
 
-            $this->login_check();
-        }else{
-            muki_printr('驗證異常');
-        // Redirect  page after 3 sec
-        echo "<script type='text/javascript'>setTimeout(function(){ window.location='/cms/login.html'; },3000);</script>";
+	        setcookie('LoginFlag', $cookie_value, time() +(86400*30),'/cms');
+
+	        //清除登入驗證的SESSION
+	        unset($_SESSION['email_validate_process']);
+	        unset($_SESSION['whitelist_email']);
+	        unset($_SESSION['email_captcha']);
+
+        } else{
+			// 未通過,驗證過期
+             $_SESSION['CMS_MESSAGE'] = array(
+                'message' => "驗證碼輸入錯誤,請重新確認",
+                'title' => "驗證碼錯誤"
+            );
+            $this->session->mark_as_flash('CMS_MESSAGE');
         }
-    }
+
+		redirect('cms/login');
+	}
+
+	public function login_recaptcha()
+	{
+	    //判斷是否重複提交
+	    // if (isset($_COOKIE['formFlag'])) {
+	    //     muki_printr('請勿重複操作');
+	    //     // Redirect  page after 3 sec
+	    //     echo "<script type='text/javascript'>setTimeout(function(){ window.location='/cms/login'; },3000);</script>";
+	    // }
+	    // else{
+	        muki_printr('設定時間內沒有送交過');
+	        setcookie('formFlag', time(), time() + 100);
+
+	        // muki_printr($this->input->post());
+	        $not_xss_clean_data = array();
+	        $post_data = muki_data_xssclean($this->input->post(), $not_xss_clean_data);
+	        $url='https://www.google.com/recaptcha/api/siteverify';
+	        $secret= $this->data['_phrase']['captcha_v3_code']['backend']; 
+	        $response=$post_data['recaptcha_token'];
+	        $remoteip=$_SERVER['REMOTE_ADDR'];
+	        // muki_printr($response);
+	        // muki_printr($remoteip);
+
+	        //取得 google 回傳值
+	        $request=file_get_contents($url.'?secret='.$secret.'&response='.$response);
+	        $result_data=json_decode($request,true);
+	        // muki_printr($result_data);
+
+	        //google recaptcha result_data格式如下：
+	        // (
+	        //     [success] => 1
+	        //     [challenge_ts] => 2022-04-06T08:31:34Z
+	        //     [hostname] => www.furuide.com
+	        //     [score] => 0.9
+	        //     [action] => verify
+	        // )
+
+	        if($result_data['success']){
+	            $this->login_check();
+	        }else{
+	            muki_printr('驗證異常');
+	        // Redirect  page after 3 sec
+	        echo "<script type='text/javascript'>setTimeout(function(){ window.location='/cms/login.html'; },3000);</script>";
+	        }
+	    // }
     exit;
 	}
 
@@ -104,6 +205,64 @@ class Cms extends CMS_Controller
 		// 輸入資料做XSS處理
         $not_xss_clean_data = array();
         $post_data = muki_data_xssclean($this->input->post(), $not_xss_clean_data);
+
+        if(isset($_COOKIE['LoginFlag'])){
+
+			$cookie_value= json_decode($_COOKIE['LoginFlag']);
+			// 檢查cookie內容格式
+			if(is_object($cookie_value)){
+
+				$cookie_value= (array)$cookie_value;
+				if(is_array($cookie_value)){
+					$cookie_key= array_keys($cookie_value);
+					$email= $cookie_key[0];
+					$token= $cookie_value[$email];    
+					$res= $this->db->select('count(id) as is_valid')->from('admin_white_list')->where('email',$email)->where('token',$token)->get()->result_array();
+					$is_valid= $res[0]['is_valid']; 
+
+					if($is_valid<=0){
+						// 未通過,驗證過期
+			             $_SESSION['CMS_MESSAGE'] = array(
+			                'message' => "請協助再次驗證身份,謝謝",
+			                'title' => "驗證過期"
+			            );
+			            $this->session->mark_as_flash('CMS_MESSAGE');
+						redirect('cms/login');
+					}
+				}else{
+		             $_SESSION['CMS_MESSAGE'] = array(
+		                'message' => "請洽系統管理員,謝謝",
+		                'title' => "驗證發生錯誤"
+		            );
+		            $this->session->mark_as_flash('CMS_MESSAGE');
+					redirect('cms/login');						
+				}
+			} else{
+	             $_SESSION['CMS_MESSAGE'] = array(
+	                'message' => "請洽系統管理員,謝謝",
+	                'title' => "驗證發生錯誤"
+	            );
+	            $this->session->mark_as_flash('CMS_MESSAGE');
+				redirect('cms/login');				
+         	}
+
+        } else{
+	         //無Cookie, 導回
+             $_SESSION['CMS_MESSAGE'] = array(
+                'message' => "請協助再次驗證身份,謝謝",
+                'title' => "驗證過期"
+            );
+            $this->session->mark_as_flash('CMS_MESSAGE');        	
+			redirect('cms/login');
+        }
+
+
+
+
+
+
+
+
 
 		// 讀取驗證碼輸入顯示library
 		$this->load->library('captcha_input_show');

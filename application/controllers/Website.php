@@ -435,7 +435,7 @@ class Website extends WEBSITE_Controller {
         }else{
 
 
-            muki_printr('設定時間內沒有送交過');
+            // muki_printr('設定時間內沒有送交過');
             setcookie('formFlag', time(), time() + 100);
 
             // muki_printr($this->input->post());
@@ -489,6 +489,73 @@ class Website extends WEBSITE_Controller {
         // 輸入資料做XSS處理
         $not_xss_clean_data = array();
         $post_data = muki_data_xssclean($this->input->post(), $not_xss_clean_data);
+
+
+        // 阻擋黑名單
+        $black_email= isset($this->data['black_list']['email'])? $this->data['black_list']['email']: array();
+        $black_ip= isset($this->data['black_list']['ip'])? $this->data['black_list']['ip']: array();
+        if(in_array($post_data['email'],$black_email) OR in_array($this->input->ip_address(),$black_ip)){
+
+            $unset_data = array('recaptcha_token','g-recaptcha-response');
+            $input_data = muki_data_arrange($post_data,array(),$unset_data);
+
+            $table_name= 'admin_black_list';
+            $res= $this->db->select('id,email,ip')->from($table_name)->where('email =',$post_data['email'])->or_where('ip =',$this->input->ip_address())
+                    ->order_by('create_time','ASC')->get()->result_array();
+            foreach($res as $key => $black){
+
+                if($key==0){
+                    // 修改最早建立的
+                    $data = array(
+                        'filed_data' => array(
+                            'email' => $post_data['email'],
+                            'ip' => $this->input->ip_address(),
+                            'latest_record' => json_encode($input_data,JSON_UNESCAPED_UNICODE),
+                            'modify_time' => date('Y-m-d H:i:s'),
+                            'modifier' => 'system_auto'
+                        ),
+                        'cond' => array('id' => $black['id'])
+                    );
+                    $this->common->command('update', $table_name, $data);
+                } elseif($black['email']!='' AND $black['email']!=$post_data['email']){
+                    $data = array(
+                        'filed_data' => array(
+                            'ip' => $this->input->ip_address(),
+                            'latest_record' => json_encode($input_data,JSON_UNESCAPED_UNICODE),
+                            'modify_time' => date('Y-m-d H:i:s'),
+                            'modifier' => 'system_auto'
+                        ),
+                        'cond' => array('id' => $black['id'])
+                    );
+                    $this->common->command('update', $table_name, $data);  
+                } elseif($black['ip']!='' AND $black['ip']!=$this->input->ip_address()){
+                    $data = array(
+                        'filed_data' => array(
+                            'email' => $post_data['email'],
+                            'latest_record' => json_encode($input_data,JSON_UNESCAPED_UNICODE),
+                            'modify_time' => date('Y-m-d H:i:s'),
+                            'modifier' => 'system_auto'
+                        ),
+                        'cond' => array('id' => $black['id'])
+                    );
+                    $this->common->command('update', $table_name, $data);   
+                } else { 
+                    //刪除重複資料
+                    $data = array(
+                        'filed_data' => array(),
+                        'cond'       => array('id' => $black['id']),
+                    );
+
+                    // 資料刪除
+                    $this->common->command('delete', $table_name, $data);
+                }
+            }
+            $_SESSION['WEBSITE_MESSAGE'] = $this->data['_language']=='en'?'Inquiry succeeded.':'詢問成功';
+            //設定一次性SESSION
+            $this->session->mark_as_flash('WEBSITE_MESSAGE');
+
+            redirect("/");            
+        }
 
 
         // 產品有效即做事後處理，反之導回購物車第1頁並顯示錯誤訊息
@@ -1466,11 +1533,11 @@ class Website extends WEBSITE_Controller {
             $_SESSION['WEBSITE_MESSAGE'] = $this->data['_language']=='en'?'Do not submit repeat.':'請勿重複操作';
             //設定一次性SESSION
             $this->session->mark_as_flash('WEBSITE_MESSAGE');
-            redirect("/website/cart_list");
+            redirect("/website/contact_us");
 
         }else{
             // muki_printr('設定時間內沒有送交過');
-            setcookie('formFlag', time(), time() + 100);
+            setcookie('formFlag', time(), time() + 10000);
 
             // muki_printr($this->input->post());
             $not_xss_clean_data = array();
@@ -1506,13 +1573,13 @@ class Website extends WEBSITE_Controller {
 
                 $this->contact_us_check_send_mail();
             }else{
-                // muki_printr('驗證異常');
+                muki_printr('驗證異常');
                 // Redirect  page after 3 sec
-                // echo "<script type='text/javascript'>setTimeout(function(){ window.location='/website/contact_us'; },3000);</script>";
-                $_SESSION['WEBSITE_MESSAGE'] = $this->data['_language']=='en'?'Validation exception.':'驗證異常';
+                echo "<script type='text/javascript'>setTimeout(function(){ window.location='/website/contact_us'; },3000);</script>";
+                // $_SESSION['WEBSITE_MESSAGE'] = $this->data['_language']=='en'?'Validation exception.':'驗證異常';
                 //設定一次性SESSION
-                $this->session->mark_as_flash('WEBSITE_MESSAGE');
-                redirect("/website/cart_list");
+                // $this->session->mark_as_flash('WEBSITE_MESSAGE');
+                redirect("/website/contact_us");
             }
         }
         exit;
@@ -1525,6 +1592,71 @@ class Website extends WEBSITE_Controller {
         // 輸入資料做XSS處理
         $not_xss_clean_data = array();
         $post_data = muki_data_xssclean($this->input->post(), $not_xss_clean_data);
+
+        // 阻擋黑名單
+        $black_email= isset($this->data['black_list']['email'])? $this->data['black_list']['email']: array();
+        $black_ip= isset($this->data['black_list']['ip'])? $this->data['black_list']['ip']: array();
+        if(in_array($post_data['email'],$black_email) OR in_array($this->input->ip_address(),$black_ip)){
+
+            $unset_data = array('recaptcha_token','g-recaptcha-response');
+            $input_data = muki_data_arrange($post_data,array(),$unset_data);
+
+            $table_name= 'admin_black_list';
+            $res= $this->db->select('id,email,ip')->from($table_name)->where('email =',$post_data['email'])->or_where('ip =',$this->input->ip_address())
+                    ->order_by('create_time','ASC')->get()->result_array();
+            foreach($res as $key => $black){
+
+                if($key==0){
+                    // 修改最早建立的
+                    $data = array(
+                        'filed_data' => array(
+                            'email' => $post_data['email'],
+                            'ip' => $this->input->ip_address(),
+                            'latest_record' => json_encode($input_data,JSON_UNESCAPED_UNICODE),
+                            'modify_time' => date('Y-m-d H:i:s'),
+                            'modifier' => 'system_auto'
+                        ),
+                        'cond' => array('id' => $black['id'])
+                    );
+                    $this->common->command('update', $table_name, $data);
+                } elseif($black['email']!='' AND $black['email']!=$post_data['email']){
+                    $data = array(
+                        'filed_data' => array(
+                            'ip' => $this->input->ip_address(),
+                            'latest_record' => json_encode($input_data,JSON_UNESCAPED_UNICODE),
+                            'modify_time' => date('Y-m-d H:i:s'),
+                            'modifier' => 'system_auto'
+                        ),
+                        'cond' => array('id' => $black['id'])
+                    );
+                    $this->common->command('update', $table_name, $data);  
+                } elseif($black['ip']!='' AND $black['ip']!=$this->input->ip_address()){
+                    $data = array(
+                        'filed_data' => array(
+                            'email' => $post_data['email'],
+                            'latest_record' => json_encode($input_data,JSON_UNESCAPED_UNICODE),
+                            'modify_time' => date('Y-m-d H:i:s'),
+                            'modifier' => 'system_auto'
+                        ),
+                        'cond' => array('id' => $black['id'])
+                    );
+                    $this->common->command('update', $table_name, $data);   
+                } else { 
+                    //刪除重複資料
+                    $data = array(
+                        'filed_data' => array(),
+                        'cond'       => array('id' => $black['id']),
+                    );
+
+                    // 資料刪除
+                    $this->common->command('delete', $table_name, $data);
+                }
+            }
+            $_SESSION['WEBSITE_MESSAGE'] = $this->data['_language']=='en'?'Contact successfully.':'聯絡成功';
+            //設定一次性SESSION
+            $this->session->mark_as_flash('WEBSITE_MESSAGE');
+            redirect("/");            
+        }
 
         // 產品有效即做事後處理，反之導回購物車第1頁並顯示錯誤訊息
         if (true) {
@@ -1607,12 +1739,12 @@ class Website extends WEBSITE_Controller {
             redirect("/");
         } else {
 
-            $_SESSION['WEBSITE_MESSAGE'] = $res['message'];
+            $_SESSION['WEBSITE_MESSAGE'] = "123";//$res['message']
 
             //設定一次性SESSION
             $this->session->mark_as_flash('WEBSITE_MESSAGE');
 
-            redirect("/{$this->data['uri_first']}/cart_step1");
+            redirect("/{$this->data['uri_first']}/contact_us");
         }        
     }
 

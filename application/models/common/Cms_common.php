@@ -555,15 +555,15 @@ class Cms_common extends CI_Model {
 		$this->excel->create_file('xls');
 	}	
 
-	/**
-	 * 取得資料庫表單data
-	 * @
-	 * @param   string  $table_name      要取出資料的資料表名稱
-	 * @param   string  $table_cond      要取出資料的條件(escape: 排除不要的欄位,selected: 選擇需要的欄位)
-	 * @param   array   $cond_col        $table_cond條件選擇的欄位名稱
-	 * @param   string  $foreign_key     資料表外鍵欄位名稱(選填)	 
-	 * @return
-	 */
+/**
+ * 取得資料庫表單data
+ * @
+ * @param   string  $table_name      要取出資料的資料表名稱
+ * @param   string  $table_cond      要取出資料的條件(escape: 排除不要的欄位,selected: 選擇需要的欄位)
+ * @param   array   $cond_col        $table_cond條件選擇的欄位名稱
+ * @param   string  $foreign_key     資料表外鍵欄位名稱(選填)	 
+ * @return
+*/
   public function get_table_all_data($table_name='', $table_cond='escape', $cond_col=array(), $foreign_key='')
   {
       if($table_cond=='escape')
@@ -841,7 +841,7 @@ class Cms_common extends CI_Model {
  * @
  * @param   string    $table_name                 分類資料表
  * @return  array     $exist_category_map         已存在的各層分類資料(id/name)
- */
+*/
 
 	public function get_category_map($table_name, $cond=array())
 	{
@@ -1238,4 +1238,38 @@ class Cms_common extends CI_Model {
       }
       return $input_data;
 	}
+
+/**
+ * 產生隨機字串
+ * @
+ * @param   int       $length                     隨機字串的長度
+ * @param   bool      $encryption                 是否要加密(false:不加密, true:加密)
+ * @return  string    $outputstr                  回傳隨機字串
+ */
+	public function generate_rand_string($length=6,$encryption=FALSE)
+	{
+    //
+		$chars_array = array( 
+		"0", "1", "2", "3", "4", "5", "6", "7", "8", "9",
+		"a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", 
+		"l", "m", "n", "o", "p", "q", "r", "s", "t", "u", "v", 
+		"w", "x", "y", "z", "A", "B", "C", "D", "E", "F", "G", 
+		"H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", 
+		"S", "T", "U", "V", "W", "X", "Y", "Z", 
+		); 
+		$charsLen = count($chars_array) - 1; 
+		$outputstr = ""; 
+		for ($i=0; $i<$length; $i++) 
+		{ 
+			$outputstr .= $chars_array[mt_rand(0, $charsLen)]; 
+		}
+		if($encryption==TRUE){
+			$outputstr= md5($outputstr);
+		}
+
+		return $outputstr; 
+	}
+
+
+
 }
