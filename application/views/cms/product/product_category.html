@@ -86,6 +86,10 @@
 										<th class="text-center">啟用狀態</th>
 										<th class="">管理</th>
 										<th class="">操作</th>
+                                        <?php if($_language_count>1){ ?> 
+                                        <th>多語系</th>
+                                        <?php } ?>
+
 									</tr>
 								</thead>
 								<tbody>
@@ -150,6 +154,21 @@
 												</a>
 											</div>
 										</td>
+
+                                        <td>
+                                            <div class="btn-group">
+                                                <?php if($_language_count>1){ ?> 
+                                                <?php foreach($_language_all as $lang => $data){ ?>
+                                                <?php if($lang!='tw'){ ?> 
+                                                <a href="<?= $value['edit_url']; ?>/<?= $lang;?>" class="btn btn-success no-radius">
+                                                    <i class="ace-icon fa fa-pencil-square-o bigger-100"></i><?= $data['cms_name'];?>
+                                                </a>
+                                                <?php } ?>                                                                                                        
+                                                <?php } ?>                                                    
+                                                <?php } ?>
+                                            </div>
+                                        </td>
+										
 									</tr>
 									<?php endforeach; ?>
 								</tbody>

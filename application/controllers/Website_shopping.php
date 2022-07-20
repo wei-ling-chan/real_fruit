@@ -145,7 +145,7 @@ class Website_shopping extends WEBSITE_Controller {
             $this->load->view('website/shopping/cart_step1.html',$this->data);
         } else {
             $_SESSION['WEBSITE_TYPE'] = 'error';
-            $_SESSION['WEBSITE_MESSAGE'] = '購物車尚未加入產品';
+            $_SESSION['WEBSITE_MESSAGE'] = $this->data['website_alert']['shopping']['no_product'];
 
             //設定一次性SESSION
             $this->session->mark_as_flash('WEBSITE_TYPE');
@@ -166,7 +166,7 @@ class Website_shopping extends WEBSITE_Controller {
 
 
         if(!isset($_SESSION['member_info'])){
-            $_SESSION['WEBSITE_MESSAGE'] = '尚未登入(加入)會員，請先登入(加入)會員';
+            $_SESSION['WEBSITE_MESSAGE'] = $this->data['website_alert']['shopping']['un_login'];
 
             //設定一次性SESSION
             $this->session->mark_as_flash('WEBSITE_MESSAGE');
@@ -216,7 +216,7 @@ class Website_shopping extends WEBSITE_Controller {
                 $status=$this->common->get_data_f1('status','product_list',"id={$data['product_id']}");  
                 if($stock<1 OR $status==0){
                     $_SESSION['buy_array'][$key]['amount'] = 1;
-                    $_SESSION['WEBSITE_MESSAGE'] = '商品-'.$data['product_name'].'缺貨中';
+                    $_SESSION['WEBSITE_MESSAGE'] = $this->data['website_alert']['shopping']['sold_out'];
 
                     //設定一次性SESSION
                     $this->session->mark_as_flash('WEBSITE_MESSAGE');
@@ -224,7 +224,9 @@ class Website_shopping extends WEBSITE_Controller {
                     redirect("/{$this->data['uri_first']}/cart_step1");  
                 } elseif($data['amount'] > $stock_data[$i]['stock']){
                     $_SESSION['buy_array'][$key]['amount'] = 1;
-                    $_SESSION['WEBSITE_MESSAGE'] = '商品-'.$data['product_name'].'數量大於庫存'; //.$stock_data[$i]['stock']
+                    $_SESSION['WEBSITE_MESSAGE'] = $this->data['website_alert']['shopping']['shortage'];
+
+
                     //設定一次性SESSION
                     $this->session->mark_as_flash('WEBSITE_MESSAGE');
                     redirect("/{$this->data['uri_first']}/cart_step1");   
@@ -236,7 +238,7 @@ class Website_shopping extends WEBSITE_Controller {
                 // 數量大於庫存
                 // if($data['amount'] > $stock_data[$i]['stock']){
                 //     $_SESSION['buy_array'][$key]['amount'] = 1;
-                //     $_SESSION['WEBSITE_MESSAGE'] = '商品-'.$data['product_name'].'數量大於庫存'.$stock_data[$i]['stock'];
+                // $_SESSION['WEBSITE_MESSAGE'] = $this->data['website_alert']['shopping']['shortage'];
                 //     //設定一次性SESSION
                 //     $this->session->mark_as_flash('WEBSITE_MESSAGE');
                 //     redirect("/{$this->data['uri_first']}/cart_step1");   
@@ -245,7 +247,7 @@ class Website_shopping extends WEBSITE_Controller {
 
             redirect("/website_shopping/cart_step2");
         } else {
-            $_SESSION['WEBSITE_MESSAGE'] = '無購物車資料';
+            $_SESSION['WEBSITE_MESSAGE'] = $this->data['website_alert']['shopping']['no_product'];
 
             //設定一次性SESSION
             $this->session->mark_as_flash('WEBSITE_MESSAGE');
@@ -292,7 +294,7 @@ class Website_shopping extends WEBSITE_Controller {
 
         // 尚未登入會員就倒回第一步
         if(!isset($_SESSION['member_info'])){
-            $_SESSION['WEBSITE_MESSAGE'] = '請先登入會員!';
+            $_SESSION['WEBSITE_MESSAGE'] = $this->data['website_alert']['shopping']['un_login'];
             $this->session->mark_as_flash('WEBSITE_MESSAGE');
 
             redirect("/{$this->data['uri_first']}/cart_step1");
@@ -377,7 +379,7 @@ class Website_shopping extends WEBSITE_Controller {
 
                 $this->load->view('website/shopping/cart_step2.html',$this->data);
             } else {
-                $_SESSION['WEBSITE_MESSAGE'] = '購物車尚未加入產品';
+                $_SESSION['WEBSITE_MESSAGE'] = $this->data['website_alert']['shopping']['no_product'];
 
                 //設定一次性SESSION
                 $this->session->mark_as_flash('WEBSITE_MESSAGE');
@@ -387,7 +389,7 @@ class Website_shopping extends WEBSITE_Controller {
 
 
         } else {
-            $_SESSION['WEBSITE_MESSAGE'] = '非正常操作';
+            $_SESSION['WEBSITE_MESSAGE'] = $this->data['website_alert']['shopping']['abnormal_operation'];
 
             //設定一次性SESSION
             $this->session->mark_as_flash('WEBSITE_MESSAGE');
@@ -417,7 +419,7 @@ class Website_shopping extends WEBSITE_Controller {
 
                 if($stock<1 OR $status==0){
                     //  $_SESSION['buy_array'][$key]['amount'] = 1;
-                    $_SESSION['WEBSITE_MESSAGE'] = '商品-'.$data['product_name'].'缺貨中';
+                    $_SESSION['WEBSITE_MESSAGE'] = $this->data['website_alert']['shopping']['sold_out'];
 
                     //設定一次性SESSION
                     $this->session->mark_as_flash('WEBSITE_MESSAGE');
@@ -478,7 +480,7 @@ class Website_shopping extends WEBSITE_Controller {
                 redirect("/{$this->data['uri_first']}/cart_step2");
             }
         } else {
-            $_SESSION['WEBSITE_MESSAGE'] = '訂單異常';
+            $_SESSION['WEBSITE_MESSAGE'] = $this->data['website_alert']['shopping']['order_error'];
 
             //設定一次性SESSION
             $this->session->mark_as_flash('WEBSITE_MESSAGE');
@@ -534,7 +536,8 @@ class Website_shopping extends WEBSITE_Controller {
 
             $this->load->view('website/shopping/cart_step3.html',$this->data);
         } else {
-             $_SESSION['WEBSITE_MESSAGE'] = '您尚未完成訂單流程！';
+            $_SESSION['WEBSITE_MESSAGE'] = $this->data['website_alert']['shopping']['unfinished'];
+
              $this->session->mark_as_flash('WEBSITE_MESSAGE');     //設定一次性SESSION
 
              redirect("/");
@@ -547,7 +550,8 @@ class Website_shopping extends WEBSITE_Controller {
     {
 
         unset($_SESSION['buy_array'][$cart_key]);
-        $_SESSION['WEBSITE_MESSAGE'] = '刪除商品成功';
+        $_SESSION['WEBSITE_MESSAGE'] = $this->data['website_alert']['shopping']['delete_succeeded'];
+
         $this->session->mark_as_flash('WEBSITE_MESSAGE');     //設定一次性SESSION
         redirect('/website_shopping/cart_step1');
     }

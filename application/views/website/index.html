@@ -35,52 +35,13 @@
         </div>
     </section>
     <?php } ?>
-<!--     <section id="section-food">
-        <div class="container">
-            <header class="wow js-scroll-fade">
-                <h2 class="title">
-                    解決方案<span class="en-title2">Solutions</span>
-                </h2>
-            </header>
-            <div class="food-list row no-gutters">
 
-            <?php foreach($block_list as $block){ ?>
-            <?php if($block['group_code']=='SERVICE' ){ ?>    
-                <div class="food-item col-6 col-md-3 wow js-scroll-fade">
-
-                    <?php if($block['internal_link']!='' ){ ?>
-                    <a href="<?= $block['internal_link']; ?>" class="info">
-                    <?php }elseif($block['url_link']!=''){ ?>
-                    <a href="<?= $block['url_link']; ?>" class="info">
-                    <?php }else{ ?>
-                    <a href="javascript:;" class="info">
-                    <?php } ?>
-
-                        <img src="/assets/uploads/ori/<?= $block['pic']?>" alt="" class="img-cover" />
-                        <div class="overlap">
-                            <div class="item-box">
-                                <h3 class="item-title-ch">
-                                    <?= $block['title']; ?>
-                                </h3>
-                                <span class="border"></span>
-                                <h3 class="item-title-en">
-                                    <?= $block['content']; ?>
-                                </h3>
-                            </div>
-                        </div>
-                    </a>
-                </div>
-            <?php } ?>
-            <?php } ?>            
-
-            </div>
-        </div>
-    </section> -->
+    <?php if(!empty($product_hot)){ ?> 
     <section id="section-hot">
         <div class="container">
             <header class="wow js-scroll-fade">
                 <h2 class="title">
-                    <?= $_language=='en'?'Hot product':'熱門產品'; ?><span class="en-title2">Popular Product</span>
+                    <?= $website_page['index']['hot_title']; ?><span class="en-title2">Popular Product</span>
                 </h2>
             </header>
 
@@ -89,7 +50,7 @@
                 <div class="hot-item col-6 col-lg-3 wow js-scroll-fade d-flex">
                     <a href="/website/product_detailed/<?=  $hot['path_name']; ?>" class="hot-pro shadow-sm d-flex flex-column h-100">
                         <div class="my-auto mx-auto">
-                            <img src="/assets/uploads/ori/<?=  $hot['pic']; ?>" alt="" class="img-cover img-min-h" style="left: 0; right: 0; top: 0; bottom: 0; margin: auto;width: auto; height: auto; max-width: 100%; max-height: 100%;" />
+                            <img src="/assets/uploads/ori/<?= $hot['pic']; ?>" alt="" class="img-cover img-min-h" style="left: 0; right: 0; top: 0; bottom: 0; margin: auto;width: auto; height: auto; max-width: 100%; max-height: 100%;" />
                         </div>
                         <span class="tag">
                             <?=  $hot['product_name']; ?></span>
@@ -111,10 +72,14 @@
             </div>
         </div>
     </section>
+    <?php } ?>
+
+
+    <?php if(!empty($news_index)){ ?>     
     <section id="section-new">
         <div class="container">
             <header class="wow js-scroll-fade-left">
-                <h2 class="title"><?= $_language=='en'?'Latest News':'最新消息'; ?><span class="en-title2">Up To Date</span></h2>
+                <h2 class="title"><?= $website_page['index']['news_title']; ?><span class="en-title2">Up To Date</span></h2>
             </header>
             <ul class="wow js-scroll-fade-left">
                 <?php foreach($news_index as $news){ ?>
@@ -129,10 +94,12 @@
             </ul>
         </div>
     </section>
+    <?php } ?>
+    
     <section id="section-about">
         <header class="header-about bg-cover text-center wow js-scroll-fade" style="background-image: url(/assets/images/about.jpg)">
             <div class="inner">
-                <h2 class="title wow js-scroll-fade"><?= $_language=='en'?'About Us':'關於我們'; ?></h2>
+                <h2 class="title wow js-scroll-fade"><?= $website_page['index']['about_title']; ?></h2>
                 <span class="border wow js-scroll-fade"></span>
                 <span class="en-title2 wow js-scroll-fade">About</span>
             </div>

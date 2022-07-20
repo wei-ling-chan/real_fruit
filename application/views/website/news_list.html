@@ -95,14 +95,14 @@ ul li {
     <section id="section-new" style="">
         <div class="container breadcrumbs-wrap p30">
             <ul class="breadcrumbs">
-                <li style="border-bottom: 0px;"><a href="/" class="breadcrumbs-btn"><?= $_language=='en'?'Home':'首頁'; ?></a></li>
-                <li style="border-bottom: 0px;"><a href="javascript:;" class="breadcrumbs-btn"><?= $_language=='en'?'News':'最新消息'; ?></a></li>
+                <li style="border-bottom: 0px;"><a href="/" class="breadcrumbs-btn"><?= $website_page['news_list']['bread_first']; ?></a></li>
+                <li style="border-bottom: 0px;"><a href="javascript:;" class="breadcrumbs-btn"><?= $website_page['news_list']['bread_second']; ?></a></li>
             </ul>
         </div>        
         <div class="container">
             <br>
             <header class="wow js-scroll-fade-left">
-                <h2 class="text-wrap-title title"><?= $_language=='en'?'News':'最新消息'; ?><span class="en-title">Up To Date</span></h2>
+                <h2 class="text-wrap-title title"><?= $website_page['news_list']['title']; ?><span class="en-title">Up To Date</span></h2>
             </header>
             <ul class="wow js-scroll-fade-left">
                 <?php foreach($news as $key => $val ){?>

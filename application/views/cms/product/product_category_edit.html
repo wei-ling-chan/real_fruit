@@ -12,6 +12,8 @@
 				<form action="<?= $check_pages_url; ?>" method="POST" enctype="multipart/form-data" class="form-horizontal" role="form" id="validation-form">
 					<?php $this->load->view($_csrf);?>
 					<input type="hidden" name="id"  id="id" value="<?= $form_list['id']; ?>" />
+					<input type="hidden" name="lang_code"  id="lang_code" value="<?= $form_list['lang_code']; ?>" />
+
 					<input type="hidden" name="parent_id" id="parent_id" value="<?= $form_list['parent_id']; ?>" />
 					<input type="hidden" name="old_sort" id="old_sort" value="<?= $form_list['sort_id']; ?>" />
 					<div class="card card-custom example example-compact">
@@ -62,7 +64,7 @@
 									</div>
 								</div>
 							</div>
-
+							<?php if($form_list['lang_code']=='tw'){?> 
 							<div class="form-group row">
 								<label class="col-3">開啟修改路徑</label>
 								<div class="col-3 clearfix d-flex flex-row">
@@ -85,6 +87,8 @@
 									</div>
 								</div>
 							</div>							
+							<?php } ?>
+
 							<?php if($form_list['parent_id']>0){?>
 							<!-- #form -->
 							<div class="form-group row">

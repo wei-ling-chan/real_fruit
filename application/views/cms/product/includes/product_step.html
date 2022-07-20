@@ -2,7 +2,7 @@
 	<?php foreach($step_data as $key => $value) : ?>
 	<li data-step="<?= $value['step']; ?>" class="<?php if($value['is_active'] == 1) { echo 'active'; } ?> <?php if($value['is_complete'] == 1) { echo 'complete'; } ?>">
 		<?php if($value['is_url']) : ?>
-		<a href="<?= $value['url']; ?>" style="text-decoration:none;">
+		<a href="<?= $value['url']; ?><?= (isset($value['lang_code']) AND $value['lang_code']!='tw')? '/'.$value['lang_code']: ''; ?>" style="text-decoration:none;">
 			<span class="step"><?= $value['step']; ?></span>
 			<span class="title"><?= $value['topic']; ?></span>
 		</a>

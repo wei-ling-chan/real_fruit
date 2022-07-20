@@ -50,7 +50,7 @@ class Error_process extends MY_Controller
             //設定一次性SESSION
             $this->session->mark_as_flash(array('SYSTEM_CODE','SYSTEM_MESSAGE'));
         } else if($is_website OR $default_controller == 'website'){
-            $_SESSION['WEBSITE_MESSAGE'] = '表單有效期間已過，請重新進行操作';
+            $_SESSION['WEBSITE_MESSAGE'] = $this->data['website_alert']['error_process']['csrf_expired'];
 
             //設定一次性SESSION
             $this->session->mark_as_flash('WEBSITE_MESSAGE');

@@ -83,8 +83,8 @@
 
         <div class="container breadcrumbs-wrap p30">
             <ul class="breadcrumbs">
-                <li style="border-bottom: 0px;"><a href="/" class="breadcrumbs-btn"><?= $_language=='en'?'Home':'首頁'; ?></a></li>
-                <li style="border-bottom: 0px;"><a href="javascript:;" class="breadcrumb-item"><?= $_language=='en'?'About Us':'公司簡介'; ?></a></li>
+                <li style="border-bottom: 0px;"><a href="/" class="breadcrumbs-btn"><?= $website_page['about']['bread_first']; ?></a></li>
+                <li style="border-bottom: 0px;"><a href="javascript:;" class="breadcrumb-item"><?= $website_page['about']['bread_second']; ?></a></li>
             </ul>
         </div>  
 
@@ -157,7 +157,7 @@
         </header>
         <div class="main-history container wow js-scroll-fade">
             <header class="wow js-scroll-fade">
-                <h2 class="title"><?= $_language=='en'?'Our History':'歷史沿革'; ?><span class="en-title">History</span></h2>
+                <h2 class="title"><?= $website_page['about']['history_title']; ?><span class="en-title">History</span></h2>
             </header>
             <div class="d-flex flex-xl-row flex-column pt-3 wow js-scroll-fade">
                 <div class="col-12 col-lg-6 wow js-scroll-fade">

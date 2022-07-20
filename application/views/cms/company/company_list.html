@@ -54,9 +54,9 @@
 				<!-- 搜尋列結束 -->
                 <div class="row">
                     <div class="col-12 col-md-8">
-                        <p class="green hr-6">當要 <a href="<?= $multiple_del_pages_url; ?>" class="btn btn-s-md btn-danger btn-sm mb-2" onclick="deleteAll(this);">刪除選取</a> 其他資料時，建議點擊 <button class="btn btn-primary btn-sm font-weight-bold"
+                        <!-- <p class="green hr-6">當要 <a href="<?= $multiple_del_pages_url; ?>" class="btn btn-s-md btn-danger btn-sm mb-2" onclick="deleteAll(this);">刪除選取</a> 其他資料時，建議點擊 <button class="btn btn-primary btn-sm font-weight-bold"
                                 onclick="save_check_list('<?= $uri_second; ?>',-2)">取消已選取</button> 並重新選取，避免刪除資料錯誤。
-                        </p>
+                        </p> -->
                     </div>
                     <div class="col-12 col-md-4 text-right pb-5">
                         <div class="table_perv">
@@ -90,6 +90,9 @@
 											<th class="text-center">順序</th>
 											<th class="text-center" style="width:5%;">啟用狀態</th>
 											<th class="text-center">操作</th>
+	                                        <?php if($_language_count>1){ ?> 
+	                                        <th>多語系</th>
+	                                        <?php } ?>											
 										</tr>
 									</thead>
 									<tbody>
@@ -125,9 +128,9 @@
 														<i class="ace-icon fa fa-pencil-square-o bigger-100"></i>修改
 													</a>
 
-													<a href="<?= $value['del_url']; ?>" class="btn btn-danger no-radius" onClick="confirm_custom('確定要刪除資料嗎？會連同分類下的資料一起刪除!',this);">
+													<!-- <a href="<?= $value['del_url']; ?>" class="btn btn-danger no-radius" onClick="confirm_custom('確定要刪除資料嗎？會連同分類下的資料一起刪除!',this);">
 														<i class="ace-icon fa fa-trash-o bigger-100"></i>刪除
-													</a>
+													</a> -->
 
 													<?php if( $value['group_code']=='LOCATION'){
 														echo"<a href='/cms_company/company_location/' class='btn btn-warning no-radius'>據點列表</a>";
@@ -139,6 +142,30 @@
 
 												</div>
 											</td>
+                                            <td>
+                                                <div class="btn-group">
+                                                    <?php if($_language_count>1){ ?> 
+                                                    <?php foreach($_language_all as $lang => $data){ ?>
+                                                    <?php if($lang!='tw'){ ?> 
+                                                    <a href="<?= $value['edit_url']; ?>/<?= $lang;?>" class="btn btn-success no-radius">
+                                                        <i class="ace-icon fa fa-pencil-square-o bigger-100"></i><?= $data['cms_name'];?>
+                                                    </a>
+													<?php if( $value['group_code']=='LOCATION'){ ?>
+														<a href="/cms_company/company_location/<?= $lang; ?>" class='btn btn-warning no-radius'>據點列表</a>
+													<?php }?>
+
+													<?php if( $value['group_code']=='HISTORY'){ ?>
+														<a href="/cms_company/company_history/<?= $lang; ?>" class='btn btn-warning no-radius'>歷史沿革列表</a>
+													<?php }?>
+
+
+
+                                                    <?php } ?>                                                                                                        
+                                                    <?php } ?>                                                    
+                                                    <?php } ?>
+                                                </div>
+                                            </td>
+
 										</tr>
 										<?php endforeach; ?>
 									</tbody>

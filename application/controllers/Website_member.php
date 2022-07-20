@@ -124,15 +124,14 @@ class Website_member extends WEBSITE_Controller {
                         'mobile' => $member_data['mobile']
                     );
                 }
-
-                $_SESSION['WEBSITE_MESSAGE'] = '會員資料修改成功';
+                $_SESSION['WEBSITE_MESSAGE'] = $this->data['website_alert']['member']['modify_completed'];
 
                 //設定一次性SESSION
                 $this->session->mark_as_flash('WEBSITE_MESSAGE');
 
                 redirect("/{$this->data['uri_first']}/member_profile");
             } else {
-                $_SESSION['WEBSITE_MESSAGE'] = '會員資料修改失敗，請再試一次或聯絡網站管理員';
+                $_SESSION['WEBSITE_MESSAGE'] = $this->data['website_alert']['member']['modify_failed'];
 
                 //設定一次性SESSION
                 $this->session->mark_as_flash('WEBSITE_MESSAGE');
@@ -140,7 +139,7 @@ class Website_member extends WEBSITE_Controller {
                 redirect("/{$this->data['uri_first']}/member_profile");
             }
         } else {
-            $_SESSION['WEBSITE_MESSAGE'] = '錯誤的操作';
+            $_SESSION['WEBSITE_MESSAGE'] = $this->data['website_alert']['member']['abnormal_operation'];
 
             //設定一次性SESSION
             $this->session->mark_as_flash('WEBSITE_MESSAGE');
@@ -166,9 +165,9 @@ class Website_member extends WEBSITE_Controller {
         $member_data = $res['result_data'];
 
         if($member_data['password'] != md5($post_data['old_password'])) {
-            $_SESSION['WEBSITE_MESSAGE'] = '舊密碼輸入錯誤';
+            $_SESSION['WEBSITE_MESSAGE'] = $this->data['website_alert']['member']['input_error'];
         } else if($member_data['password'] == md5($post_data['password'])) {
-            $_SESSION['WEBSITE_MESSAGE'] = '修改的密碼不得與舊密碼相同';
+            $_SESSION['WEBSITE_MESSAGE'] = $this->data['website_alert']['member']['same_as_past'];
         } else {
             // 整理資料
             $append_data = array(
@@ -189,9 +188,9 @@ class Website_member extends WEBSITE_Controller {
             $res = $this->website_member_model->update_member_data($input_data, $cond);
 
             if($res['result']) {
-                $_SESSION['WEBSITE_MESSAGE'] = '密碼修改成功';
+                $_SESSION['WEBSITE_MESSAGE'] = $this->data['website_alert']['member']['password_modify_completed'];
             } else {
-                $_SESSION['WEBSITE_MESSAGE'] = '密碼修改失敗，請再試一次或聯絡網站管理員';
+                $_SESSION['WEBSITE_MESSAGE'] = $this->data['website_alert']['member']['password_modify_failed'];
             }
         }
 

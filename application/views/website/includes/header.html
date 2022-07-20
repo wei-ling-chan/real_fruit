@@ -310,7 +310,7 @@
                                 <?php }else{ ?>
                                 <span id="num_rows" class="my-auto">0</span>
                                 <?php } ?>         
-                                <span style="padding-left: 5px;"><?= $_language=='en'?'Inquiry':'詢價單'; ?></span>       
+                                <span style="padding-left: 5px;"><?= $website_page['header']['nav_inquiry']; ?></span>       
                             </a>    
                         </li>
                     
@@ -322,14 +322,14 @@
     <script type="text/javascript">
     function search_product(base_url) {
         Swal.fire({
-            title: "<?= $_language=='en'?'Search Product':'搜尋產品'; ?>",
+            title: "<?= $website_page['header']['search']['title']; ?>",
             input: "text",
             inputAttributes: {
                 autocapitalize: "off",
             },
             showCancelButton: true,
-            confirmButtonText: "<?= $_language=='en'?'Submit':'確認'; ?>",
-            cancelButtonText: "<?= $_language=='en'?'Cancel':'取消'; ?>",
+            confirmButtonText: "<?= $website_page['header']['search']['confirm']; ?>",
+            cancelButtonText: "<?= $website_page['header']['search']['cancel']; ?>",
             showLoaderOnConfirm: true,
             preConfirm: (input) => {
                 Swal.close();

@@ -14,7 +14,7 @@ class Cms_tech extends CMS_Controller
     }
 
 //最新消息(無分類)-----------------------------------------------------------------------------------------------------------
-    public function tech_list($page=1)
+    public function tech_list($page=1, $lang_code='tw')
     {
         // 定義選單
         $_SESSION['left_list_main_class'] = 'cms_tech';
@@ -73,14 +73,14 @@ class Cms_tech extends CMS_Controller
         $this->data = $this->search_session->initSearch($search_data,$this->data,$post_data);
 
         // 定義資料庫搜尋
-        $sql = "SELECT *
-                FROM tech_list
+        $sql = "SELECT tech_list_trans.*,tech_list.* FROM tech_list
+                LEFT JOIN tech_list_trans ON tech_list.id = tech_list_trans.category_id AND language_code = ? 
                 WHERE `status` > -2 ";
-        $filter_data = array();
+        $filter_data = array($lang_code);
 
         // 定義關鍵字搜尋
         if($this->data["keyword"] != "") {
-            $sql.= " AND (title LIKE ? ) ";
+            $sql.= " AND (tech_list_trans.title LIKE ? ) ";
             $filter_data[] = "%{$this->data["keyword"]}%";
         }
 
@@ -170,6 +170,10 @@ class Cms_tech extends CMS_Controller
     public function tech_list_add_check()
     {
         $table_name = 'tech_list';
+        $trans_table = 'tech_list_trans';
+
+        //取現有多語系
+        $language_code= !empty($this->data['_language_all'])? array_keys($this->data['_language_all']): array();  
 
         // 輸入資料做XSS處理
         $not_xss_clean_data = array();
@@ -245,15 +249,36 @@ class Cms_tech extends CMS_Controller
         );
 
         $unset_data = array('id','sort','sort_value');
-        $input_data = muki_data_arrange($post_data,$append_data,$unset_data);
+        $input_data_all = muki_data_arrange($post_data,$append_data,$unset_data);
+
+        $input_data_main= $this->cms_common->unset_unused_postcolumn($table_name, $input_data_all);
 
         // 新增資料
         $data = array(
-            'filed_data' => $input_data,
+            'filed_data' => $input_data_main,
             'cond' => array()
         );
 
-        $this->common->command('insert',$table_name,$data,'cms_insert_after',array("{$menu_data['short_name']}_CATEGORY_ADD","新增{$menu_data['short_topic']}分類"));
+        $res = $this->common->command('insert',$table_name,$data,'cms_insert_after',array("{$menu_data['short_name']}_CATEGORY_ADD","新增{$menu_data['short_topic']}分類"));
+
+        $category_id = $res['value'];
+        $input_data_all['category_id']= $category_id;
+
+        $input_data_trans= $this->cms_common->unset_unused_postcolumn($trans_table, $input_data_all);
+
+        foreach($language_code as $code){
+
+            $input_data_trans['language_code']= $code;
+            
+            // 新增資料
+            $data = array(
+                'filed_data' => $input_data_trans,
+                'cond' => array()
+            );
+
+            $this->common->command('insert',$trans_table,$data);
+
+        }
 
         //整理順序
         $this->sort->resort_command($table_name, ' `status` > -2 ');
@@ -261,7 +286,7 @@ class Cms_tech extends CMS_Controller
         redirect($_SESSION['go_back_page']['url']);
     }
 
-    public function tech_list_edit($id)
+    public function tech_list_edit($id, $lang_code='tw')
     {
         // 定義選單
         $_SESSION['left_list_main_class'] = 'cms_tech';
@@ -286,8 +311,10 @@ class Cms_tech extends CMS_Controller
 
 
         // 顯示資料
-        $sql = "SELECT * FROM tech_list WHERE id = ? ";
-        $filter_data = array($id);
+        $sql = "SELECT tech_list_trans.*, tech_list.* FROM tech_list 
+                LEFT JOIN tech_list_trans ON tech_list.id= tech_list_trans.category_id AND language_code= ? 
+        WHERE tech_list.id = ? ";
+        $filter_data = array($lang_code, $id);
         $result_data = $this->common->select_edit($sql,$filter_data);
         $this->data['form_list'] = $result_data;
 
@@ -298,12 +325,16 @@ class Cms_tech extends CMS_Controller
             ($this->data['form_list']['pic_pc'] != '') ? 
             "{$this->data['_upload_path']}/ori/{$this->data['form_list']['pic_pc']}" : '';
 
+        $this->data['form_list']['lang_code'] = $lang_code;
+
+
         $this->load->view('/cms/tech/tech_list_edit.html',$this->data);
     }
 
     public function tech_list_edit_check()
     {
         $table_name = 'tech_list';
+        $trans_table = 'tech_list_trans';
 
         // 輸入資料做XSS處理
         $not_xss_clean_data = array('content');
@@ -331,11 +362,11 @@ class Cms_tech extends CMS_Controller
             'modifier' => $_SESSION['admin_info']['account']
         );
         $unset_data = array('id','sort','old_sort','sort_value');
-        $input_data = muki_data_arrange($post_data,$append_data,$unset_data);
+        $input_data_all = muki_data_arrange($post_data,$append_data,$unset_data);
 
         // 定義舊上傳資料
         $filter_data = array($id);
-        $old_file = $this->common->get_data_f1('pic_pc',$table_name,'id = ? ',$filter_data);
+        $old_file = $this->common->get_data_f1('pic_pc',$trans_table,'category_id = ? ',$filter_data);
         $ori_file_path = ".{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['ori']}/{$old_file}";
 
         // 記錄上傳資料
@@ -364,7 +395,7 @@ class Cms_tech extends CMS_Controller
             $size_name = $this->data['_phrase']['pic_size_list']['banner_pc'];
             $pic_data = muki_getPicSize($size_name);
 
-            $input_data['pic_pc'] = $result_data['file_name'];
+            $input_data_all['pic_pc'] = $result_data['file_name'];
 
             // 定議原檔路徑
             $ori_path = ".{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['ori']}";
@@ -383,30 +414,25 @@ class Cms_tech extends CMS_Controller
         }
 
 
+        $input_data_main= $this->cms_common->unset_unused_postcolumn($table_name, $input_data_all);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-        
         // 修改資料
         $data = array(
-            'filed_data' => $input_data,
+            'filed_data' => $input_data_main,
             'cond' => array('id' => $id)
         );
 
         $this->common->command('update',$table_name,$data,'cms_update_after',array("{$menu_data['short_name']}_CATEGORY_EDIT","修改{$menu_data['short_topic']}分類 ID: ({$id})"));
+
+        $input_data_trans= $this->cms_common->unset_unused_postcolumn($trans_table, $input_data_all);
+
+        // 修改資料
+        $data = array(
+            'filed_data' => $input_data_trans,
+            'cond' => array('category_id' => $id, 'language_code' => $post_data['lang_code'])
+        );
+
+        $this->common->command('update',$trans_table,$data);
 
         //整理順序
         $this->sort->resort_command($table_name, ' `status` >-2 ');
@@ -473,7 +499,7 @@ class Cms_tech extends CMS_Controller
 
 
 //最新消息(無分類)-----------------------------------------------------------------------------------------------------------
-    public function tech_block($page=1)
+    public function tech_block($page=1, $lang_code='tw')
     {
         // 定義選單
         $_SESSION['left_list_main_class'] = 'cms_tech';
@@ -537,32 +563,33 @@ class Cms_tech extends CMS_Controller
         // 定義搜尋陣列
         $search_data = array('keyword' => '','status_sel' => '');
         $this->data = $this->search_session->initSearch($search_data,$this->data,$post_data);
-        $this->data["tech_id"]= isset($post_data['tech_id']) ? $post_data['tech_id']: "";
+        $this->data["category_id"]= isset($post_data['category_id']) ? $post_data['category_id']: "";
 
         // 定義資料庫搜尋
-        $sql = "SELECT tech_block.*, tl.title as tach_list_name FROM tech_block as tech_block 
-                LEFT JOIN tech_list as tl ON tech_block.tech_id=tl.id
-                WHERE tech_block.status > -2 ";
-        $filter_data = array();
+        $sql = "SELECT tb_trans.*,tb.*, tl_trans.title as tach_list_name FROM tech_block as tb 
+                LEFT JOIN tech_block_trans as tb_trans ON tb.id = tb_trans.tech_id AND tb_trans.language_code = ? 
+                LEFT JOIN tech_list_trans as tl_trans ON tb.category_id=tl_trans.category_id AND  tl_trans.language_code = ? 
+                WHERE tb.status > -2 ";
+        $filter_data = array($lang_code, $lang_code);
 
         // 定義關鍵字搜尋
         if($this->data["keyword"] != "") {
-            $sql.= " AND (tech_block.title LIKE ? ) ";
+            $sql.= " AND (tb_trans.title LIKE ? ) ";
             $filter_data[] = "%{$this->data["keyword"]}%";
         }
 
         // 定義狀態搜尋
         if($this->data["status_sel"] != "") {
-            $sql.= " AND tech_block.status = ? ";
+            $sql.= " AND tb.status = ? ";
             $filter_data[] = $this->data["status_sel"];
         }
         // 定義狀態搜尋
-        if($this->data["tech_id"] != "") {
-            $sql.= " AND tech_block.tech_id = ? ";
-            $filter_data[] = $this->data["tech_id"];
+        if($this->data["category_id"] != "") {
+            $sql.= " AND tb.category_id = ? ";
+            $filter_data[] = $this->data["category_id"];
         }        
 
-        $sql.= " ORDER BY tech_block.sort_id ";
+        $sql.= " ORDER BY tb.sort_id ";
 
         // 定義分頁需要的變數
         $page_variable = array(
@@ -649,6 +676,7 @@ class Cms_tech extends CMS_Controller
     public function tech_block_add_check()
     {
         $table_name = 'tech_block';
+        $trans_table = 'tech_block_trans';
 
         // 輸入資料做XSS處理
         $not_xss_clean_data = array();
@@ -755,15 +783,36 @@ class Cms_tech extends CMS_Controller
         );
 
         $unset_data = array('id','sort','sort_value');
-        $input_data = muki_data_arrange($post_data,$append_data,$unset_data);
+        $input_data_all = muki_data_arrange($post_data,$append_data,$unset_data);
+
+        $input_data_main= $this->cms_common->unset_unused_postcolumn($table_name, $input_data_all);
 
         // 新增資料
         $data = array(
-            'filed_data' => $input_data,
+            'filed_data' => $input_data_main,
             'cond' => array()
         );
 
-        $this->common->command('insert',$table_name,$data,'cms_insert_after',array("{$menu_data['short_name']}_CATEGORY_ADD","新增{$menu_data['short_topic']}分類"));
+        $res = $this->common->command('insert',$table_name,$data,'cms_insert_after',array("{$menu_data['short_name']}_ADD","新增{$menu_data['short_topic']}"));
+
+        $tech_id = $res['value'];
+        $input_data_all['tech_id']= $tech_id;
+
+        $input_data_trans= $this->cms_common->unset_unused_postcolumn($trans_table, $input_data_all);
+
+        foreach($language_code as $code){
+
+            $input_data_trans['language_code']= $code;
+            
+            // 新增資料
+            $data = array(
+                'filed_data' => $input_data_trans,
+                'cond' => array()
+            );
+
+            $this->common->command('insert', $trans_table,$data);
+
+        }
 
         //整理順序
         $this->sort->resort_command($table_name, ' `status` > -2 ');
@@ -771,7 +820,7 @@ class Cms_tech extends CMS_Controller
         redirect($_SESSION['go_back_page']['url']);
     }
 
-    public function tech_block_edit($id)
+    public function tech_block_edit($id, $lang_code='tw')
     {
         // 定義選單
         $_SESSION['left_list_main_class'] = 'cms_tech';
@@ -798,12 +847,14 @@ class Cms_tech extends CMS_Controller
         $this->load->model('website_model');
 
         $search = array();
-        $tech_list = $this->website_model->get_tech_list_data($search);
+        $tech_list = $this->website_model->get_tech_list_data($search,'MULTIPLE','tech_list',$lang_code);
         $this->data['tech_list'] = $tech_list['result_data'];
 
         // 顯示資料
-        $sql = "SELECT * FROM tech_block WHERE id = ? ";
-        $filter_data = array($id);
+        $sql = "SELECT tech_block_trans.*, tech_block.* FROM tech_block
+                LEFT JOIN tech_block_trans ON tech_block.id= tech_block_trans.tech_id AND language_code= ?
+                WHERE tech_block.id = ? ";
+        $filter_data = array($lang_code,$id);
         $result_data = $this->common->select_edit($sql,$filter_data);
         $this->data['form_list'] = $result_data;
 
@@ -814,12 +865,15 @@ class Cms_tech extends CMS_Controller
             ($this->data['form_list']['pic_pc'] != '') ? 
             "{$this->data['_upload_path']}/ori/{$this->data['form_list']['pic_pc']}" : '';
 
+        $this->data['form_list']['lang_code'] = $lang_code;
+
         $this->load->view('/cms/tech/tech_block_edit.html',$this->data);
     }
 
     public function tech_block_edit_check()
     {
         $table_name = 'tech_block';
+        $trans_table = 'tech_block_trans';
 
         // 輸入資料做XSS處理
         $not_xss_clean_data = array('content');
@@ -847,11 +901,11 @@ class Cms_tech extends CMS_Controller
             'modifier' => $_SESSION['admin_info']['account']
         );
         $unset_data = array('id','sort','old_sort','sort_value');
-        $input_data = muki_data_arrange($post_data,$append_data,$unset_data);
+        $input_data_all = muki_data_arrange($post_data,$append_data,$unset_data);
 
         // 定義舊上傳資料
         $filter_data = array($id);
-        $old_file = $this->common->get_data_f1('pic_pc',$table_name,'id = ? ',$filter_data);
+        $old_file = $this->common->get_data_f1('pic_pc',$trans_table,'tech_id = ? ',$filter_data);
         $ori_file_path = ".{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['ori']}/{$old_file}";
 
         // 記錄上傳資料
@@ -880,7 +934,7 @@ class Cms_tech extends CMS_Controller
             $size_name = $this->data['_phrase']['pic_size_list']['banner_pc'];
             $pic_data = muki_getPicSize($size_name);
 
-            $input_data['pic_pc'] = $result_data['file_name'];
+            $input_data_all['pic_pc'] = $result_data['file_name'];
 
             // 定議原檔路徑
             $ori_path = ".{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['ori']}";
@@ -930,20 +984,32 @@ class Cms_tech extends CMS_Controller
             $product_files= $result_data['file_name'];
 
             if(isset($product_files)){
-                $input_data['file_name']= $files_name;
-                $input_data['file_url']= $save_path.'/'.$product_files;
+                $input_data_all['file_name']= $files_name;
+                $input_data_all['file_url']= $save_path.'/'.$product_files;
             }
         }
 
 
 
+        $input_data_main= $this->cms_common->unset_unused_postcolumn($table_name, $input_data_all);
+
         // 修改資料
         $data = array(
-            'filed_data' => $input_data,
+            'filed_data' => $input_data_main,
             'cond' => array('id' => $id)
         );
 
-        $this->common->command('update',$table_name,$data,'cms_update_after',array("{$menu_data['short_name']}_CATEGORY_EDIT","修改{$menu_data['short_topic']}分類 ID: ({$id})"));
+        $this->common->command('update',$table_name,$data,'cms_update_after',array("{$menu_data['short_name']}_EDIT","修改{$menu_data['short_topic']} ID: ({$id})"));
+
+        $input_data_trans= $this->cms_common->unset_unused_postcolumn($trans_table, $input_data_all);
+
+        // 修改資料
+        $data = array(
+            'filed_data' => $input_data_trans,
+            'cond' => array('tech_id' => $id, 'language_code' => $post_data['lang_code'])
+        );
+
+        $this->common->command('update',$trans_table,$data);
 
         //整理順序
         $this->sort->resort_command($table_name, ' `status` >-2 ');

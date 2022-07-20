@@ -810,22 +810,28 @@ class Cms_common extends CI_Model {
  * @return  array     $exist_category_data        已存在的各層分類資料
  */
 
-	public function get_category_data($table_name)
+	public function get_category_data($table_name, $lang_code='tw')
 	{
     $max_level= $this->common->get_data_f1('max(level)', $table_name);
 
+    $trans_table= $table_name."_trans";
+
     for($level=1; $level<= $max_level; $level++){
       if($level==1){
-          $res[$level]= $this->db->select('id, parent_id, category_name, status')
+          $res[$level]= $this->db->select("{$table_name}.id, {$table_name}.parent_id, {$trans_table}.category_name, {$table_name}.status")
           ->from($table_name)
+          ->join($trans_table, "{$table_name}.id= {$trans_table}.category_id", "LEFT")
           ->where('level', $level)
-          ->order_by('id', 'ASC')
+      		->where("{$trans_table}.language_code", $lang_code)				      		          
+          ->order_by("{$trans_table}.id", 'ASC')
           ->get()->result_array();
       } else{
-          $res[$level]= $this->db->select("{$table_name}.id, {$table_name}.parent_id, p_{$table_name}.category_name as parent_name, {$table_name}.category_name, {$table_name}.status")
+          $res[$level]= $this->db->select("{$table_name}.id, {$table_name}.parent_id, p_{$trans_table}.category_name as parent_name, {$trans_table}.category_name, {$table_name}.status")
           ->from($table_name)
-          ->join("{$table_name} as p_{$table_name}", "{$table_name}.parent_id= p_{$table_name}.id", "LEFT")
+          ->join($trans_table, "{$table_name}.id= {$trans_table}.category_id", "LEFT")          
+          ->join("{$trans_table} as p_{$trans_table}", "{$table_name}.parent_id= p_{$trans_table}.category_id", "LEFT")
           ->where("{$table_name}.level", $level)
+      		->where("{$trans_table}.language_code", $lang_code)				      		                    
           ->order_by("{$table_name}.id", 'ASC')
           ->get()->result_array();                
       }
@@ -843,23 +849,28 @@ class Cms_common extends CI_Model {
  * @return  array     $exist_category_map         已存在的各層分類資料(id/name)
 */
 
-	public function get_category_map($table_name, $cond=array())
+	public function get_category_map($table_name, $cond=array(), $lang_code='tw')
 	{
+		$trans_table= $table_name."_trans";
 			$max_level= $this->common->get_data_f1('max(level)', $table_name);
 			for($level=1; $level<= $max_level; $level++){
 			    if($level==1){
-			        $res[$level]= $this->db->select('id, parent_id, category_name')
+			        $res[$level]= $this->db->select("{$table_name}.id, parent_id, {$trans_table}.category_name")
 			        ->from($table_name)
+		          ->join($trans_table, "{$table_name}.id= {$trans_table}.category_id", "LEFT")
 			        ->where('level', $level)
-			        ->where('status', 1)          
-			        ->order_by('id', 'ASC')
+			        ->where('status', 1)
+		      		->where("{$trans_table}.language_code", $lang_code)				      		          
+			        ->order_by("{$table_name}.id", 'ASC')
 			        ->get()->result_array();			      		
 			    } else{
-			        $res[$level]= $this->db->select("{$table_name}.id, {$table_name}.parent_id, {$table_name}.category_name")
+			        $res[$level]= $this->db->select("{$table_name}.id, {$table_name}.parent_id, {$trans_table}.category_name")
 			        ->from($table_name)
 			        ->join("{$table_name} as p_{$table_name}", "{$table_name}.parent_id= p_{$table_name}.id", "LEFT")
+		          ->join($trans_table, "{$table_name}.id= {$trans_table}.category_id", "LEFT")			        
 			        ->where("{$table_name}.level", $level)
-			        ->where("{$table_name}.status", 1)                    
+			        ->where("{$table_name}.status", 1)  
+		      		->where("{$trans_table}.language_code", $lang_code)				      		          
 			        ->order_by("{$table_name}.id", 'ASC')
 			        ->get()->result_array();  			        					                     
 			    }
@@ -920,19 +931,23 @@ class Cms_common extends CI_Model {
  * @return  array     $exist_category_map         已存在的各層分類資料(id/name)
  */
 
-	public function arrange_category_map($table_name, $cond=array())
+	public function arrange_category_map($table_name, $cond=array(), $lang_code='tw')
 	{
 			$map_table= $table_name."_map";
+			$trans_table= $table_name."_trans";
+
 			if(isset($cond['product_id'])){
 					$max_level= $this->common->get_data_f1('max(level)', $map_table, "product_id= ? ", $cond['product_id']);
 		      // 取得分類MAP
     			for($level=1; $level<= $max_level; $level++){
 
-				      $res[$level]= $this->db->select("cm.category_id, c.category_name, c.parent_id")
+				      $res[$level]= $this->db->select("cm.category_id, {$trans_table}.category_name, c.parent_id")
 				      		->from("{$map_table} as cm")
 				      		->join("{$table_name} as c","cm.category_id = c.id")
+				          ->join($trans_table, "c.id= {$trans_table}.category_id", "LEFT")
 				      		->where("cm.product_id", $cond['product_id'])
 				      		->where("cm.level", $level)
+				      		->where("{$trans_table}.language_code", $lang_code)
 				      		->order_by("cm.level", "ASC")->get()->result_array();
 							foreach($res[$level] as $key => $val){
 							    $exist_category_data[$level][$val['category_id']]= $val;
@@ -942,10 +957,12 @@ class Cms_common extends CI_Model {
 					$max_level= $this->common->get_data_f1('max(level)', $map_table);
       		// 取得分類MAP
     			for($level=1; $level<= $max_level; $level++){
-				      $res[$level]= $this->db->select("cm.category_id, c.category_name, c.parent_id")
+				      $res[$level]= $this->db->select("cm.category_id, {$trans_table}.category_name, c.parent_id")
 				      		->from("{$map_table} as cm")
 				      		->join("{$table_name} as c","cm.category_id = c.id")
+				          ->join($trans_table, "c.id= {$trans_table}.category_id", "LEFT")				      		
 				      		->where("cm.level", $level)
+				      		->where("{$trans_table}.language_code", $lang_code)				      		
 				      		->order_by("cm.level", "ASC")->get()->result_array();  
 
 							foreach($res[$level] as $key => $val){
@@ -1017,6 +1034,7 @@ class Cms_common extends CI_Model {
 		//$row_data['category_name']
 
     $temp_arr= json_decode($category_name, TRUE);
+		$trans_table= $table_name."_trans";
 
 
 
@@ -1065,7 +1083,7 @@ class Cms_common extends CI_Model {
 
           }elseif($category_arr[$level]!="" ){
 
-            $input_data = array(
+            $input_data_all = array(
                 'parent_id' => $parent_id,
                 'level' => $level,
                 'category_name' => $category_arr[$level],
@@ -1077,13 +1095,51 @@ class Cms_common extends CI_Model {
                 'modify_time' => date('Y-m-d H:i:s') 
             );
 
-            $data = array(
-                'filed_data' => $input_data,
-                'cond' => array()
-            );  
 
-            $result = $this->common->command('insert',"{$table_name}",$data);
+
+						$input_data_main= $this->unset_unused_postcolumn($table_name, $input_data_all);
+
+						// 新增主資料
+						$data = array(
+							'filed_data' => $input_data_main,
+							'cond' => array()
+						);
+
+						$result= $this->common->command('insert',$table_name,$data);
             $category_id[$level] = $result['value']; //取出匯入的分類id  
+
+
+						// 新增翻譯資料
+						$input_data_trans= $this->unset_unused_postcolumn($trans_table, $input_data_all);
+						$input_data_trans['category_id']= $result['value']; //取出匯入的分類id  
+
+
+		        $lang_code= $this->db->select("code")->from("web_language")->where("status",1)->get()->result_array();
+		        if(isset($lang_code[0]['code']) AND !empty($lang_code[0]['code'])){
+			        foreach($lang_code as $val){
+			        	$input_data_trans['language_code'] = $val['code'];
+								$data = array(
+								    'filed_data' => $input_data_trans,
+								    'cond' => array()
+								);
+
+								$this->common->command('insert',$trans_table,$data);		
+
+			        }
+		        }
+
+
+
+
+
+
+
+
+
+
+
+
+
 
             $upper_data= array(
                 'parent_id' => $category_id[$level],
@@ -1115,7 +1171,8 @@ class Cms_common extends CI_Model {
           $parent_id = isset($upper_data['parent_id'])?$upper_data['parent_id']:"";
 
           //比對已存在分類名稱的parent是否有建過
-          $res = $this->common->get_data("SELECT id from {$table_name} WHERE parent_id= ? AND category_name= ?", array($parent_id, $category_arr[$level]),"SINGLE");
+          $sql = "SELECT {$table_name}.id from {$table_name} LEFT JOIN {$trans_table} ON {$table_name}.id= {$trans_table}.category_id WHERE parent_id= ? AND {$trans_table}.category_name= ?";
+          $res = $this->common->get_data($sql , array($parent_id, $category_arr[$level]),"SINGLE");
           $check_parent = $res['result_data'];
 
           $sort_id= 1 + ($this->common->get_data_f1('count(*)',"{$table_name}"," parent_id= ? AND level= ?", array($parent_id,$level)));
@@ -1134,7 +1191,7 @@ class Cms_common extends CI_Model {
           //該分類有值但不存在於product_category,新增
           }elseif($category_arr[$level]!="" ){
 
-              $input_data = array(
+              $input_data_all = array(
                   'parent_id' => $parent_id,
                   'level' => $level,
                   'category_name' => $category_arr[$level],
@@ -1146,13 +1203,45 @@ class Cms_common extends CI_Model {
                   'modify_time' => date('Y-m-d H:i:s') 
               );
 
-              $data = array(
-                  'filed_data' => $input_data,
-                  'cond' => array()
-              );  
+							$input_data_main= $this->unset_unused_postcolumn($table_name, $input_data_all);
 
-              $result = $this->common->command('insert',"{$table_name}",$data);
-              $category_id[$level] = $result['value']; //取出匯入的分類id  
+							// 新增主資料
+							$data = array(
+								'filed_data' => $input_data_main,
+								'cond' => array()
+							);
+
+							$result= $this->common->command('insert',$table_name,$data);
+	            $category_id[$level] = $result['value']; //取出匯入的分類id  
+
+
+							// 新增翻譯資料
+							$input_data_trans= $this->unset_unused_postcolumn($trans_table, $input_data_all);
+							$input_data_trans['category_id']= $result['value']; //取出匯入的分類id  
+
+
+			        $lang_code= $this->db->select("code")->from("web_language")->where("status",1)->get()->result_array();
+			        if(isset($lang_code[0]['code']) AND !empty($lang_code[0]['code'])){
+				        foreach($lang_code as $val){
+				        	$input_data_trans['language_code'] = $val['code'];
+									$data = array(
+									    'filed_data' => $input_data_trans,
+									    'cond' => array()
+									);
+
+									$this->common->command('insert',$trans_table,$data);		
+
+				        }
+			        }
+
+
+
+
+
+
+
+
+
 
 
 

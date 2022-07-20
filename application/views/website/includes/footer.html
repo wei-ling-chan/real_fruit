@@ -24,15 +24,15 @@
             </div>
             <div class="right">                
                 <div class="item">
-                    <div class="title"><?= $_language=='en'?'Address':'地址'; ?>｜</div>
+                    <div class="title"><?= $website_page['footer']['address']; ?>｜</div>
                     <div class="info"><a href="<?=$connection_info['google_map_url']?>" target="_blank"><?=$connection_info['address']?></a></div>
                 </div>
                 <div class="item">
-                    <div class="title"><?= $_language=='en'?'Telphone':'電話'; ?>｜</div>
+                    <div class="title"><?= $website_page['footer']['telphone']; ?>｜</div>
                     <div class="info"><a href="tel:<?=$connection_info['connection_tel']?>"><?=$connection_info['connection_tel']?></a></div>
                 </div>
                 <div class="item">
-                    <div class="title"><?= $_language=='en'?'Email':'信箱'; ?>｜</div>
+                    <div class="title"><?= $website_page['footer']['email']; ?>｜</div>
                     <div class="info"><a href="mailto:<?=$connection_info['connection_email']?>"><?=$connection_info['connection_email']?></a></div>
                 </div>
             </div>
@@ -75,7 +75,7 @@
               margin-left: auto;
               margin-right: auto;
               width:50px;">
-             <p  style="font-size:16px;margin-bottom: 0px;"><?= $_language=='en'?'Online Service':'線上客服'; ?></p>
+             <p  style="font-size:16px;margin-bottom: 0px;"><?= $website_page['footer']['service_line']; ?></p>
         </a> -->
 
         <!-- 電話版 -->
@@ -108,7 +108,7 @@
 
             <div class="inf px-1">
                 <p style="font-size:14px;margin-bottom: 0px;"><?=$connection_info['connection_tel']?></p>
-                <!-- <p style="font-size:16px;margin-bottom: 0px;"><?= $_language=='en'?'Online Service':'電話聯繫'; ?></p> -->
+                <!-- <p style="font-size:16px;margin-bottom: 0px;"><?= $website_page['footer']['service_tel']; ?></p> -->
 
             </div>
 

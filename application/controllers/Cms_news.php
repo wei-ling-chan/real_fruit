@@ -13,7 +13,7 @@ class Cms_news extends CMS_Controller
     }
 
     //最新消息(無分類)-----------------------------------------------------------------------------------------------------------
-    public function news_category($page=1)
+    public function news_category($page=1, $lang_code='tw')
     {
         // 定義選單
         $_SESSION['left_list_main_class'] = 'cms_news';
@@ -74,16 +74,17 @@ class Cms_news extends CMS_Controller
         $this->data = $this->search_session->initSearch($search_data,$this->data,$post_data);
 
         // 定義資料庫搜尋
-        $sql = "SELECT news_category.id, news_category.category_name, news_category.status,
-                       news_category.sort_id, ifnull(count(news.id),0) as num
+        $sql = "SELECT news_category.id, news_category.status,
+                       news_category.sort_id, news_category_trans.category_name, ifnull(count(news.id),0) as num
                 FROM news_category AS news_category
+                    LEFT JOIN news_category_trans ON news_category.id= news_category_trans.category_id AND language_code= ?
                     LEFT JOIN news AS news ON news_category.id = news.category_id AND `news`.`status` > -2
                 WHERE `news_category`.`status` > -2 ";
-        $filter_data = array();
+        $filter_data = array($lang_code);
 
         // 定義關鍵字搜尋
         if($this->data["keyword"] != "") {
-            $sql.= " AND (news_category.category_name LIKE ? ) ";
+            $sql.= " AND (news_category_trans.category_name LIKE ? ) ";
             $filter_data[] = "%{$this->data["keyword"]}%";
         }
 
@@ -171,6 +172,10 @@ class Cms_news extends CMS_Controller
     public function news_category_add_check()
     {
         $table_name = 'news_category';
+        $trans_table = 'news_category_trans';
+
+        //取現有多語系
+        $language_code= !empty($this->data['_language_all'])? array_keys($this->data['_language_all']): array();  
 
         // 輸入資料做XSS處理
         $not_xss_clean_data = array();
@@ -197,23 +202,41 @@ class Cms_news extends CMS_Controller
         );
 
         $unset_data = array('id','sort','sort_value');
-        $input_data = muki_data_arrange($post_data,$append_data,$unset_data);
+        $input_data_all = muki_data_arrange($post_data,$append_data,$unset_data);
+
+        $input_data_main= $this->cms_common->unset_unused_postcolumn($table_name, $input_data_all);
 
         // 新增資料
         $data = array(
-            'filed_data' => $input_data,
+            'filed_data' => $input_data_main,
             'cond' => array()
         );
 
-        $this->common->command('insert',$table_name,$data,'cms_insert_after',array("{$menu_data['short_name']}_CATEGORY_ADD","新增{$menu_data['short_topic']}分類"));
+        $res = $this->common->command('insert',$table_name,$data,'cms_insert_after',array("{$menu_data['short_name']}_CATEGORY_ADD","新增{$menu_data['short_topic']}分類"));
 
-        //整理順序
-        $this->sort->resort_command($table_name, ' `status` > -2 ');
+        $category_id = $res['value'];
+        $input_data_all['category_id']= $category_id;
+
+        $input_data_trans= $this->cms_common->unset_unused_postcolumn($trans_table, $input_data_all);
+
+        foreach($language_code as $code){
+
+            $input_data_trans['language_code']= $code;
+            
+            // 新增資料
+            $data = array(
+                'filed_data' => $input_data_trans,
+                'cond' => array()
+            );
+
+            $this->common->command('insert',$trans_table,$data);
+
+        }
 
         redirect($_SESSION['go_back_page']['url']);
     }
 
-    public function news_category_edit($id)
+    public function news_category_edit($id, $lang_code='tw')
     {
         // 定義選單
         $_SESSION['left_list_main_class'] = 'cms_news';
@@ -237,10 +260,13 @@ class Cms_news extends CMS_Controller
         $this->data['bread_html'] = $this->history_page->getHistoryToBreadHTML();
 
         // 顯示資料
-        $sql = "SELECT * FROM news_category WHERE id = ? ";
-        $filter_data = array($id);
+        $sql = "SELECT news_category.*, news_category_trans.category_name FROM news_category 
+                LEFT JOIN news_category_trans ON news_category.id= news_category_trans.category_id AND language_code= ? 
+                WHERE news_category.id = ? ";
+        $filter_data = array($lang_code, $id);
         $result_data = $this->common->select_edit($sql,$filter_data);
         $this->data['form_list'] = $result_data;
+        $this->data['form_list']['lang_code'] = $lang_code;
 
         $this->load->view('/cms/news/news_category_edit.html',$this->data);
     }
@@ -248,6 +274,7 @@ class Cms_news extends CMS_Controller
     public function news_category_edit_check()
     {
         $table_name = 'news_category';
+        $trans_table = 'news_category_trans';
 
         // 輸入資料做XSS處理
         $not_xss_clean_data = array();
@@ -278,15 +305,31 @@ class Cms_news extends CMS_Controller
         if($post_data['path_name']==''){
             array_push($unset_data,'path_name');
         }              
-        $input_data = muki_data_arrange($post_data,$append_data,$unset_data);
+        $input_data_all = muki_data_arrange($post_data,$append_data,$unset_data);
+
+        $input_data_main= $this->cms_common->unset_unused_postcolumn($table_name, $input_data_all);
+
+        if($post_data['lang_code']!='tw'){
+            unset($input_data_main['category_name']);
+        }
 
         // 修改資料
         $data = array(
-            'filed_data' => $input_data,
+            'filed_data' => $input_data_main,
             'cond' => array('id' => $id)
         );
 
         $this->common->command('update',$table_name,$data,'cms_update_after',array("{$menu_data['short_name']}_CATEGORY_EDIT","修改{$menu_data['short_topic']}分類 ID: ({$id})"));
+
+        $input_data_trans= $this->cms_common->unset_unused_postcolumn($trans_table, $input_data_all);
+
+        // 修改資料
+        $data = array(
+            'filed_data' => $input_data_trans,
+            'cond' => array('category_id' => $id, 'language_code' => $post_data['lang_code'])
+        );
+
+        $this->common->command('update',$trans_table,$data);
 
         //整理順序
         $this->sort->resort_command($table_name, ' `status` >-2 ');
@@ -363,7 +406,7 @@ class Cms_news extends CMS_Controller
     }
 
 
-    public function news_single($category_id = 0,$page = 1)
+    public function news_single($category_id = 0,$page = 1, $lang_code='tw')
     {
         // 定義選單
         $_SESSION['left_list_main_class'] = 'cms_news';
@@ -432,16 +475,18 @@ class Cms_news extends CMS_Controller
 
         // 定義資料庫搜尋
         $sql = "SELECT a.*,b.`category_name`,
-                IF(a.`modify_time` != '0000-00-00 00:00:00', a.`modify_time`, a.`create_time`) AS modify_time
+                IF(a.`modify_time` != '0000-00-00 00:00:00', a.`modify_time`, a.`create_time`) AS modify_time,
+                news_trans.pic, news_trans.pic_title, news_trans.title, news_trans.brief_introduction, news_trans.content
                 FROM news as a
-                LEFT JOIN `news_category` as b ON  a.`category_id` = b.`id`
-                WHERE a.`status` > -2 AND b.`status` = 1 ";
+                LEFT JOIN `news_category_trans` as b ON  a.`category_id` = b.`category_id` AND b.language_code= ?
+                LEFT JOIN news_trans ON a.id= news_trans.news_id AND news_trans.language_code= ?
+                WHERE a.`status` > -2 ";
 
-        $filter_data = array();
+        $filter_data = array($lang_code, $lang_code);
 
         // 定義關鍵字搜尋
         if ($this->data["keyword"] != "") {
-            $sql .= "AND (a.title like ?) ";
+            $sql .= "AND (news_trans.title like ?) ";
             $filter_data[] = "%{$this->data["keyword"]}%";
         }
 
@@ -554,6 +599,7 @@ class Cms_news extends CMS_Controller
     public function news_single_add_check()
     {
         $table_name = 'news';
+        $trans_table = 'news_trans';
 
         // 輸入資料做XSS處理
         $not_xss_clean_data = array("content", "head");
@@ -579,7 +625,7 @@ class Cms_news extends CMS_Controller
             'modifier'    => $_SESSION['admin_info']['account'],
         );
         $unset_data = array('id', 'sort', 'sort_value');
-        $input_data = muki_data_arrange($post_data, $append_data, $unset_data);
+        $input_data_all = muki_data_arrange($post_data, $append_data, $unset_data);
 
 
         if(isset($_FILES["pic"]["tmp_name"])){
@@ -609,7 +655,7 @@ class Cms_news extends CMS_Controller
 
             // 有上傳圖片才做圖片處理
             if ($result_data != '') {
-                $input_data['pic'] = $result_data['file_name'];
+                $input_data_all['pic'] = $result_data['file_name'];
 
                 // 判斷縮圖資料夾是否存在，不存在就建立
                 $thumb_dir = "assets/uploads/{$pic_size_pic}/";
@@ -621,20 +667,39 @@ class Cms_news extends CMS_Controller
 
         }
 
-
+        $input_data_main= $this->cms_common->unset_unused_postcolumn($table_name, $input_data_all);
 
         // 新增資料
         $data = array(
-            'filed_data' => $input_data,
-            'cond'       => array(),
+            'filed_data' => $input_data_main,
+            'cond' => array()
         );
 
-        $this->common->command('insert', $table_name, $data, 'cms_insert_after', array("{$menu_data['short_name']}_ADD", "新增{$menu_data['short_topic']}"));
+        $res = $this->common->command('insert',$table_name,$data,'cms_insert_after',array("{$menu_data['short_name']}_ADD","新增{$menu_data['short_topic']}"));
+
+        $news_id = $res['value'];
+        $input_data_all['news_id']= $news_id;
+
+        $input_data_trans= $this->cms_common->unset_unused_postcolumn($trans_table, $input_data_all);
+
+        foreach($language_code as $code){
+
+            $input_data_trans['language_code']= $code;
+            
+            // 新增資料
+            $data = array(
+                'filed_data' => $input_data_trans,
+                'cond' => array()
+            );
+
+            $this->common->command('insert', $trans_table,$data);
+
+        }
 
         redirect($_SESSION['go_back_page']['url']);
     }
 
-    public function news_single_edit($id)
+    public function news_single_edit($id, $lang_code='tw')
     {
         // 定義選單
         $_SESSION['left_list_main_class'] = 'cms_news';
@@ -673,8 +738,10 @@ class Cms_news extends CMS_Controller
         $this->data['bread_html'] = $this->history_page->getHistoryToBreadHTML();
 
         // 顯示資料
-        $sql                     = "SELECT * FROM news WHERE id = ? ";
-        $filter_data             = array($id);
+        $sql                     = "SELECT news_trans.*, news.* FROM news 
+                                        LEFT JOIN news_trans ON news.id= news_trans.news_id AND language_code= ?
+                                        WHERE news.id = ? ";
+        $filter_data             = array($lang_code, $id);
         $result_data             = $this->common->select_edit($sql, $filter_data);
         $this->data['form_list'] = $result_data;
 
@@ -684,6 +751,7 @@ class Cms_news extends CMS_Controller
 
         // 定義圖片路徑
         $this->data['form_list']['pic_src']      = ($this->data['form_list']['pic'] != '') ? "{$this->data['_upload_path']}/{$this->data['_pic_size_list']['news_pic']}/{$this->data['form_list']['pic']}" : '';
+        $this->data['form_list']['lang_code'] = $lang_code;
 
         $this->load->view('/cms/news/news_single_edit.html', $this->data);
     }
@@ -691,6 +759,7 @@ class Cms_news extends CMS_Controller
     public function news_single_edit_check()
     {
         $table_name = 'news';
+        $trans_table = 'news_trans';
 
         // 輸入資料做XSS處理
         $not_xss_clean_data = array();
@@ -722,15 +791,15 @@ class Cms_news extends CMS_Controller
         if($post_data['path_name']==''){
             array_push($unset_data,'path_name');
         }          
-        $input_data = muki_data_arrange($post_data, $append_data, $unset_data);
+        $input_data_all = muki_data_arrange($post_data, $append_data, $unset_data);
 
         // 取得圖片寬高設定與路徑
         $pic_size_pic             = $this->data['_phrase']['pic_size_list']['news_pic'];
         $pic_size_pic_detail      = muki_getPicSize($pic_size_pic);
 
         // 定義舊上傳資料
-        $filter_data   = array($id);
-        $old_file      = $this->common->get_data_f1('pic', $table_name, 'id = ? ', $filter_data);
+        $filter_data   = array($id,$post_data['lang_code']);
+        $old_file      = $this->common->get_data_f1('pic', $trans_table, 'id = ? AND language_code = ? ', $filter_data);
         $ori_file_path = ".{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['ori']}/{$old_file}";
 
 
@@ -758,7 +827,7 @@ class Cms_news extends CMS_Controller
 
             // 有上傳圖片才做圖片處理
             if ($result_data != '') {
-                $input_data['pic'] = $result_data['file_name'];
+                $input_data_all['pic'] = $result_data['file_name'];
 
                 // 刪除舊縮圖
                 muki_file_del('./assets/uploads/' . $pic_size_pic . '/' . $old_file);
@@ -768,13 +837,31 @@ class Cms_news extends CMS_Controller
             }
         }
 
+
+
+
+
+
+
+        $input_data_main= $this->cms_common->unset_unused_postcolumn($table_name, $input_data_all);
+
         // 修改資料
         $data = array(
-            'filed_data' => $input_data,
-            'cond'       => array('id' => $id),
+            'filed_data' => $input_data_main,
+            'cond' => array('id' => $id)
         );
 
-        $this->common->command('update', $table_name, $data, 'cms_update_after', array("{$menu_data['short_name']}_EDIT", "修改{$menu_data['short_topic']} ID: ({$id})"));
+        $this->common->command('update',$table_name,$data,'cms_update_after',array("{$menu_data['short_name']}_EDIT","修改{$menu_data['short_topic']} ID: ({$id})"));
+
+        $input_data_trans= $this->cms_common->unset_unused_postcolumn($trans_table, $input_data_all);
+
+        // 修改資料
+        $data = array(
+            'filed_data' => $input_data_trans,
+            'cond' => array('news_id' => $id, 'language_code' => $post_data['lang_code'])
+        );
+
+        $this->common->command('update',$trans_table,$data);
 
         redirect($_SESSION['go_back_page']['url']);
     }

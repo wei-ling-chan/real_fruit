@@ -81,6 +81,102 @@ class Website_model extends CI_Model {
     }
     
 
+//SEO------------------------------------------------------------------------------------------------------
+
+    public function get_seo_list($url=''){
+        $res= $this->db->select('*')
+          ->from('seo')
+          ->where('url', $url)
+          ->limit(1)
+          ->get()->result_array();
+
+        if(isset($res[0])){
+            $res= $res[0];
+        } else{
+            $res='';
+        }
+        return $res;
+    }
+
+    /**
+     * SEO資料整理
+     *
+     * @param    array     $seo_data        SEO參數(title,meta_title,description,keyword,og_image)
+     * @param    array     $append          字數不足時附加的內容(title,meta_title,description,keyword)
+     * @param    array     $data            資料陣列('filed_data' => 欄位資料, 'cond' => 條件)
+     * @param    string    $function_name   要呼叫的function
+     * @return   boolean
+     */
+    public function arrange_seo_data($seo_data=array(), $append=array())
+    {
+        $website_seo= $this->common->get_data_f1('content','system_conf','code= ?','SEO_DATA');
+        $website_seo= json_decode($website_seo,TRUE);
+
+        foreach($seo_data as $key => $value)
+        {
+            $append[$key]= isset($append[$key])? $append[$key]:'';
+            $str= $value;            
+            if($key== "title"){
+                if(mb_strlen($value,"utf-8")<30)
+                {
+                    $str.= "-".$append[$key]; 
+                } 
+                if(mb_strlen($str,"utf-8")<30)
+                {
+                    $str.= "-".$website_seo[$key];
+                } 
+
+
+                if(mb_strlen($str,"utf-8")>65){
+                    $return_data[$key] = mb_substr($str,0,62,"utf-8")."..."; 
+                } else{
+                    $return_data[$key] = $str;
+                }
+            }
+            elseif($key== "meta_title"){
+                if(mb_strlen($value,"utf-8")<30)
+                {
+                    $str.= "-".$append[$key]; 
+                } 
+                if(mb_strlen($str,"utf-8")<30)
+                {
+                    $str.= "-".$website_seo[$key];
+                } 
+
+                if(mb_strlen($str,"utf-8")>65){
+                    $return_data[$key] = mb_substr($str,0,62,"utf-8")."..."; 
+                } else{
+                    $return_data[$key] = $str;
+                }
+            }
+            elseif($key== "desc"){
+                if(mb_strlen($value,"utf-8")<120)
+                {
+                    $str.= "-".$append[$key]; 
+                } 
+                if(mb_strlen($str,"utf-8")<120)
+                {
+                    $str.= "-".$website_seo[$key];
+                } 
+
+                if(mb_strlen($str,"utf-8")>320){
+                    $return_data[$key] = mb_substr($str,0,317,"utf-8")."..."; 
+                } else{
+                    $return_data[$key] = $str;
+                }
+            }
+            elseif($key== "keyword"){
+                $return_data[$key] = $value;
+            }
+            elseif($key== "og_image"){
+                $return_data[$key] = $value;
+            } else{
+                $return_data[$key] ='';
+            }
+        }
+        return $return_data;
+    }
+
 
 //banner---------------------------------------------------------------------------------------------------
     //新聞分類
@@ -162,20 +258,18 @@ class Website_model extends CI_Model {
 
 //上/下方選單導覽列------------------------------------------------------------------------------------------
 
-    public function get_navbar_list($language='tw', $type='')
+    public function get_navbar_list($language_code='tw', $type='')
     {
-        if($language== "en"){
-            $table_name="navbar_list_en";
-        }else{
-            $table_name="navbar_list";
-        }  
 
+        $table_name="navbar_list";
+          
         //選單列
-        $sql = "SELECT * FROM {$table_name} WHERE `status` > 0 ";
+        $sql = "SELECT * FROM {$table_name} WHERE `status` > 0 AND language_code = ? ";
         if($type!=''){
-            $filter_data = array($type);
+             $sql.=" AND type = ? ";
+            $filter_data = array($language_code, $type);
         }else{
-            $filter_data = array();
+            $filter_data = array($language_code);
         }
         $sql .= "ORDER BY sort_id ASC ";        
 
@@ -244,17 +338,16 @@ class Website_model extends CI_Model {
 
 //新聞列表---------------------------------------------------------------------------------------------------
     //新聞分類
-    public function get_news_category($language='tw')
+    public function get_news_category($language_code='tw')
     {
-        if($language== "en"){
-            $table_name="news_category_en";
-        }else{
-            $table_name="news_category";
-        }
+        $table_name="news_category";
+        $trans_table="news_category_trans";
 
         // 顯示資料
-        $sql = "SELECT * FROM {$table_name} WHERE `status` > 0 ";
-        $filter_data = array();
+        $sql = "SELECT {$table_name}.*, {$trans_table}.category_name FROM {$table_name} 
+                    LEFT JOIN {$trans_table} ON {$table_name}.id = {$trans_table}.category_id AND {$trans_table}.language_code = ?
+                    WHERE `status` > 0 ";
+        $filter_data = array($language_code);
         $sql .= "ORDER BY sort_id ASC ";
         $res = $this->common->get_data($sql, $filter_data, 'MULTIPLE');
 
@@ -267,21 +360,19 @@ class Website_model extends CI_Model {
     }
 
     //新聞列表
-    public function get_news($category_id, $page_variable = array(),$language='tw')
+    public function get_news($category_id, $page_variable = array(),$language_code='tw')
     {
-        if($language== "en"){
-            $table_name="news_en";
-            $category_table="news_category_en";
-        }else{
-            $table_name="news";
-            $category_table="news_category";            
-        }        
+        $table_name="news";
+        $trans_table="news_trans";
+        $category_trans_table="news_category_trans";   
+    
         // 顯示資料
-        $sql = "SELECT {$table_name}.*,{$category_table}.category_name
+        $sql = "SELECT {$trans_table}.*, {$table_name}.*,{$category_trans_table}.category_name
                 FROM {$table_name}
-                LEFT JOIN {$category_table} on {$table_name}.category_id = {$category_table}.id
+                LEFT JOIN {$trans_table} ON {$trans_table}.news_id= {$table_name}.id AND {$trans_table}.language_code= ?
+                LEFT JOIN {$category_trans_table} on {$table_name}.category_id = {$category_trans_table}.category_id AND {$trans_table}.language_code= ? 
                 WHERE {$table_name}.status > 0 AND {$table_name}.category_id = ? ";
-        $filter_data = array($category_id);
+        $filter_data = array($language_code, $language_code, $category_id);
         $sql .= "ORDER BY {$table_name}.sort_id ASC ";
         $res = $this->common->select_pages($sql, $filter_data, $page_variable, 'website');
         // muki_printr($res);exit;
@@ -289,44 +380,41 @@ class Website_model extends CI_Model {
         return $res;
     }
     //所有新聞列表
-    public function get_all_news($page_variable = array(),$language= 'tw')
+    public function get_all_news($page_variable = array(),$language_code= 'tw')
     {
-        if($language== "en"){
-            $table_name="news_en";
-            $category_table="news_category_en";
-        }else{
-            $table_name="news";
-            $category_table="news_category";            
-        } 
+        $table_name="news";
+        $trans_table="news_trans";
+        $category_trans_table="news_category_trans";   
 
         // 顯示資料
-        $sql = "SELECT {$table_name}.*,{$category_table}.category_name
+        $sql = "SELECT {$trans_table}.*,{$table_name}.*,{$category_trans_table}.category_name
                 FROM {$table_name}
-                LEFT JOIN {$category_table} on {$table_name}.category_id = {$category_table}.id
+                LEFT JOIN {$trans_table} ON {$trans_table}.news_id= {$table_name}.id AND {$trans_table}.language_code= ?                
+                LEFT JOIN {$category_trans_table} on {$table_name}.category_id = {$category_trans_table}.category_id AND {$category_trans_table}.language_code= ? 
                 WHERE {$table_name}.status > 0 ";
         $sql .= "ORDER BY {$table_name}.sort_id ASC ";
-        $res = $this->common->select_pages($sql, [], $page_variable, 'website');
+        $filter_data = array($language_code, $language_code);        
+        $res = $this->common->select_pages($sql, $filter_data, $page_variable, 'website');
         // muki_printr($res);exit;
 
         return $res;
     }
     //新聞列表(首頁)
-    public function get_news_index($language= 'tw')
+    public function get_news_index($language_code= 'tw')
     {
-        if($language== "en"){
-            $table_name="news_en";
-            $category_table="news_category_en";
-        }else{
-            $table_name="news";
-            $category_table="news_category";            
-        } 
+        $table_name="news";
+        $trans_table="news_trans";
+        $category_table="news_category";            
+        $category_trans_table="news_category_trans";            
 
+        
         // 顯示資料
-        $sql = "SELECT {$table_name}.*, {$category_table}.category_name
+        $sql = "SELECT {$trans_table}.*, {$table_name}.*, {$category_trans_table}.category_name
                 FROM {$table_name}
-                LEFT JOIN {$category_table} on {$table_name}.category_id = {$category_table}.id
+                LEFT JOIN {$trans_table} ON {$table_name}.id= {$trans_table}.news_id AND {$trans_table}.language_code= ?
+                LEFT JOIN {$category_trans_table} on {$table_name}.category_id = {$category_trans_table}.category_id AND {$category_trans_table}.language_code= ?
                 WHERE {$table_name}.status > 0 AND {$table_name}.hot =1 ";
-        $filter_data = array();
+        $filter_data = array($language_code,$language_code);
         $sql .= "ORDER BY {$table_name}.sort_id ASC LIMIT 4";
         $res = $this->common->get_data($sql, $filter_data, 'MULTIPLE');
         // muki_printr($res);exit;
@@ -335,22 +423,21 @@ class Website_model extends CI_Model {
     }
 
     //新聞列表(詳細資料)
-    public function get_news_detailed($search_data,$language= 'tw')
+    public function get_news_detailed($search_data,$language_code= 'tw')
     {
-        if($language== "en"){
-            $table_name="news_en";
-            $category_table="news_category_en";
-        }else{
-            $table_name="news";
-            $category_table="news_category";            
-        } 
+        $table_name="news";
+        $trans_table="news_trans";
+        $category_table="news_category";            
+        $category_trans_table="news_category_trans";   
 
         // 顯示資料
-        $sql = "SELECT {$table_name}.*,{$category_table}.category_name
+        $sql = "SELECT {$trans_table}.*, {$table_name}.*,{$category_trans_table}.category_name
                 FROM {$table_name}
+                LEFT JOIN {$trans_table} ON {$trans_table}.news_id= {$table_name}.id AND {$trans_table}.language_code= ?
+                LEFT JOIN {$category_trans_table} on {$table_name}.category_id = {$category_trans_table}.category_id AND {$trans_table}.language_code= ?                 
                 LEFT JOIN {$category_table} on {$table_name}.category_id = {$category_table}.id
                 WHERE {$table_name}.status > 0 ";
-        $filter_data = array();
+        $filter_data = array($language_code,$language_code);
 
         // ID搜尋
         if (isset($search_data['id']) and $search_data['id'] !== ''
@@ -400,23 +487,22 @@ class Website_model extends CI_Model {
 
 //公司介紹------------------------------------------------------------------------------------------
     //公司介紹
-    public function get_company_list_data($search_data=array(), $type = 'MULTIPLE', $language= 'tw')
+    public function get_company_list_data($search_data=array(), $type = 'MULTIPLE', $language_code= 'tw')
     {
 
-        if($language== "en"){
-            $table_name="company_list_en";
-        }else{
-            $table_name="company_list";
-        } 
+        $table_name="company_list";
+        $trans_table="company_list_trans";
 
-        $sql = "SELECT * FROM {$table_name} WHERE `status` > 0 ";
+        $sql = "SELECT {$trans_table}.*, {$table_name}.* FROM {$table_name} 
+                LEFT JOIN {$trans_table} ON {$table_name}.id= {$trans_table}.company_id AND {$trans_table}.language_code= ?
+                WHERE `status` > 0 ";
 
-        $filter_data = array();
+        $filter_data[] = $language_code;
 
         // ID搜尋
         if (isset($search_data['id']) and $search_data['id'] !== ''
         ) {
-            $sql .= "AND id = ? ";
+            $sql .= "AND {$table_name}.id = ? ";
             $filter_data[] = $search_data['id'];
         }
         $sql .= "ORDER BY sort_id ASC";
@@ -425,44 +511,40 @@ class Website_model extends CI_Model {
 
         return $res;
     }
-    public function get_company_list_history($language= 'tw')
+    public function get_company_list_history($language_code= 'tw')
     {
-        if($language== "en"){
-            $table_name="company_list_history_en";
-        }else{
-            $table_name="company_list_history";
-        } 
+
+        $table_name="company_list_history";
+        
 
         $all_tables= $this->db->list_tables();
         if(!in_array($table_name, $all_tables)){
             return array();
         }
 
-        $sql = "SELECT * FROM {$table_name} WHERE status = 1 ";
+        $sql = "SELECT * FROM {$table_name} WHERE status = 1 AND language_code = ? ";
 
-        $filter_data = array();
+        $filter_data = array($language_code);
 
         $sql .= "ORDER BY sort_id ASC";
 
-        $res = $this->common->get_data($sql);
+        $res = $this->common->get_data($sql,$filter_data);
 
         return $res['result_data'];
     }
 
     public function get_company_list_location($language= 'tw')
     {
-        if($language== "en"){
-            $table_name="company_list_location_en";
-        }else{
-            $table_name="company_list_location";
-        }         
-        $sql = "SELECT * FROM {$table_name} WHERE status = 1 ";
 
-        $filter_data = array();
+        $table_name="company_list_location";
+                 
+        $sql = "SELECT * FROM {$table_name} WHERE status = 1 AND language_code = ? ";
+
+        $filter_data = array($language_code);
 
         $sql .= "ORDER BY sort_id ASC";
 
-        $res = $this->common->get_data($sql);
+        $res = $this->common->get_data($sql,$filter_data);
 
         $final=array();
 
@@ -493,11 +575,16 @@ class Website_model extends CI_Model {
 
 
 
-    public function get_tech_list_data($search_data, $type = 'MULTIPLE',$table_name="tech_list")
+    public function get_tech_list_data($search_data, $type = 'MULTIPLE',$table_name="tech_list", $language_code='tw')
     {
-        $sql = "SELECT * FROM {$table_name} WHERE status = 1 ";
+        $table_name="tech_list";
+        $trans_table="tech_list_trans";
 
-        $filter_data = array();
+        $sql = "SELECT {$trans_table}.*,{$table_name}.* FROM {$table_name} 
+                LEFT JOIN {$trans_table} ON {$trans_table}.category_id= {$table_name}.id AND {$trans_table}.language_code = ? 
+                WHERE status = 1 ";
+
+        $filter_data = array($language_code);
 
         // ID搜尋
         if (isset($search_data['id']) and $search_data['id'] !== ''
@@ -512,16 +599,21 @@ class Website_model extends CI_Model {
         return $res;
     }
 
-    public function get_tech_block_data($search_data, $type = 'MULTIPLE',$table_name="tech_block")
+    public function get_tech_block_data($search_data, $type = 'MULTIPLE',$table_name="tech_block", $language_code='tw')
     {
-        $sql = "SELECT * FROM {$table_name} WHERE status = 1 ";
+        $table_name="tech_block";
+        $trans_table="tech_block_trans";
 
-        $filter_data = array();
+        $sql = "SELECT {$trans_table}.*,{$table_name}.* FROM {$table_name} 
+                LEFT JOIN {$trans_table} ON {$trans_table}.tech_id = {$table_name}.id AND {$trans_table}.language_code = ? 
+                WHERE status = 1 ";
+
+        $filter_data = array($language_code);
 
         // ID搜尋
         if (isset($search_data['id']) and $search_data['id'] !== ''
         ) {
-            $sql .= "AND tech_id = ? ";
+            $sql .= "AND {$table_name}.category_id = ? ";
             $filter_data[] = $search_data['id'];
         }
         $sql .= "ORDER BY {$table_name}.sort_id ASC";

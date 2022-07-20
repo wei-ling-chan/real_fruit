@@ -193,27 +193,24 @@ class website_product_model extends CI_Model {
  * @param   array       $page_variable  分頁參數
  * @return  array
  */
-    public function get_product_data_simple($search_data, $language='tw')
+    public function get_product_data_simple($search_data, $language_code='tw')
     {
-        if($language!= "tw"){
-            $sql = "SELECT pl.path_name,pl.stock,pl.price,pl.start_date,pl.end_date,pl.hot,pl.status ,pl_en.*, pcm.category_id as category_node_id FROM product_list as pl
-                    LEFT JOIN product_list_{$language} as pl_{$language} ON pl.id= pl_{$language}.id
-                    LEFT JOIN product_category_map as pcm ON pl.id= pcm.product_id AND pcm.node_type='node'                     
-                    WHERE pl.id = ? AND pl.status= 1 ";
-        }else{
-            // 商品資訊
-            $sql = "SELECT pl.*, pcm.category_id as category_node_id FROM product_list as pl
-                    LEFT JOIN product_category_map as pcm ON pl.id= pcm.product_id AND pcm.node_type='node'           
-                    WHERE pl.id = ? AND pl.status= 1 ";
-         
-        } 
-        $filter_data = array($search_data['product_id']);
+
+        $table_name="product_list";
+        $trans_table="product_list_trans";
+
+        $sql = "SELECT pl_trans.*, pl.*, pl_trans.product_name, pcm.category_id as category_node_id 
+                FROM {$table_name} as pl
+                LEFT JOIN {$trans_table} as pl_trans ON pl.id= pl_trans.product_id AND pl_trans.language_code= ? 
+                LEFT JOIN product_category_map as pcm ON pl.id= pcm.product_id AND pcm.node_type='node'                     
+                WHERE pl.id = ? AND pl.status= 1 ";
+        
+        $filter_data = array($language_code, $search_data['product_id']);
         $res = $this->common->get_data($sql, $filter_data, 'SINGLE');
         $return_data = $res['result_data'];
 
-
         // 商品照片
-        $sql_pic = "SELECT * FROM product_picture WHERE product_id = ? AND status = 1 ORDER BY sort_id";
+        $sql_pic = "SELECT * FROM product_picture WHERE language_code=? AND product_id = ? AND status = 1 ORDER BY sort_id";
         $res = $this->common->get_data($sql_pic, $filter_data, 'MULTIPLE');
         $product_picture= $res['result_data'];
 
@@ -1238,22 +1235,22 @@ class website_product_model extends CI_Model {
      * @return  array
      */
 
-    public function get_product_category_level($search_data, $type ='MULTIPLE', $page_variable = array(),$language='tw')
+    public function get_product_category_level($search_data, $type ='MULTIPLE', $page_variable = array(),$language_code='tw')
     {
-        if($language== "en"){
-            $table_name="product_category_en";
-        }else{
-            $table_name="product_category";
-        } 
 
-        $sql = "SELECT * FROM {$table_name} WHERE status = 1  ";
+        $table_name="product_category";
+        $trans_table="product_category_trans";    
 
-        $filter_data = array();
+        $sql = "SELECT {$trans_table}.*, {$table_name}.* FROM {$table_name} 
+                LEFT JOIN {$trans_table} ON {$table_name}.id= {$trans_table}.category_id AND {$trans_table}.language_code= ? 
+                WHERE status = 1  ";
+
+        $filter_data = array($language_code);
 
         // 產品分類ID搜尋
         if (isset($search_data['id']) and $search_data['id'] !== '') {
 
-            $sql .= "AND id = ? ";
+            $sql .= "AND {$table_name}.id = ? ";
             $filter_data[] = $search_data['id'];
         }
 
@@ -1418,32 +1415,22 @@ class website_product_model extends CI_Model {
         return $res;
     }
 
-    public function get_product_list($search_data, $page_variable = array(), $language='tw')
+    public function get_product_list($search_data, $page_variable = array(), $language_code='tw')
     {
-        if($language== "en"){
-            $sql = "SELECT DISTINCT pl.id, pl.*, pp.pic, pl_en.* FROM product_category_map AS pm ";
-        }else{
-            $sql = "SELECT DISTINCT pl.id, pl.*, pp.pic  FROM product_category_map AS pm ";
-        } 
+
+        $sql = "SELECT DISTINCT pl.id, pl_trans.*, pl.*, pl_trans.product_name, pp.pic 
+                FROM product_category_map AS pm 
+                LEFT JOIN product_list AS pl ON pl.id = pm.product_id 
+                LEFT JOIN product_list_trans as pl_trans ON pl.id= pl_trans.product_id AND pl_trans.language_code = ?
+                LEFT JOIN product_picture AS pp ON pp.product_id = pm.product_id ";
 
         if (isset($search_data['level']) and $search_data['level'] !== '') {
             $sql.=" LEFT JOIN  product_category_map AS pm2 ON pm.product_id=pm2.product_id AND pm2.level= " .($search_data['level']+1) ;
         }
+        $sql.=" WHERE pl.status = 1 AND pp.status = 1 AND pp.list_show = 1 ";
 
-        if($language== "en"){
-            $sql.=" LEFT JOIN product_list AS pl ON pl.id = pm.product_id
-                LEFT JOIN product_list_en AS pl_en ON pl.id = pl_en.id
-                LEFT JOIN product_picture AS pp ON pp.product_id = pm.product_id
-                WHERE  pl.status = 1 
-                AND pp.status = 1 AND pp.list_show = 1 ";
-        }else{
-            $sql.=" LEFT JOIN product_list AS pl ON pl.id = pm.product_id
-                LEFT JOIN product_picture AS pp ON pp.product_id = pm.product_id
-                WHERE  pl.status = 1 
-                AND pp.status = 1 AND pp.list_show = 1 ";
-        } 
 
-        $filter_data= array();
+        $filter_data= array($language_code);
         // 產品分類層級搜尋
         if (isset($search_data['parent_id']) and $search_data['parent_id'] !== '') {
             $sql .= "AND pm.category_id = ? ";
@@ -1491,16 +1478,10 @@ class website_product_model extends CI_Model {
                 $category_list['category1']=$this->common->get_data_f1('parent_id','product_category','id='.$category_list['category2']);
             }
 
-            if($language== "en"){
-                $category_list['category_name1']=$this->common->get_data_f1('category_name','product_category_en','id='.$category_list['category1']);
-                $category_list['category_name2']=$this->common->get_data_f1('category_name','product_category_en','id='.$category_list['category2']);
-                $category_list['category_name3']=$this->common->get_data_f1('category_name','product_category_en','id='.$category_list['category3']);                
-            } else{
-                $category_list['category_name1']=$this->common->get_data_f1('category_name','product_category','id='.$category_list['category1']);
-                $category_list['category_name2']=$this->common->get_data_f1('category_name','product_category','id='.$category_list['category2']);
-                $category_list['category_name3']=$this->common->get_data_f1('category_name','product_category','id='.$category_list['category3']);
-            }
-
+            $category_list['category_name1']=$this->common->get_data_f1('category_name','product_category_trans','category_id= ? AND language_code= ? ', array($category_list['category1'], $language_code));
+            $category_list['category_name2']=$this->common->get_data_f1('category_name','product_category_trans','category_id= ? AND language_code= ? ', array($category_list['category2'], $language_code));
+            $category_list['category_name3']=$this->common->get_data_f1('category_name','product_category_trans','category_id= ? AND language_code= ? ', array($category_list['category3'], $language_code));                
+            
         }
         $res['category_list']= $category_list;
         return $res;
@@ -1553,7 +1534,7 @@ class website_product_model extends CI_Model {
     }
 
 
-    public function get_product_hot($language='tw')
+    public function get_product_hot($language_code='tw')
     {
         $product_id =$this->db->select('id')
             ->from('product_list')
@@ -1563,49 +1544,31 @@ class website_product_model extends CI_Model {
         if(!empty($product_id)){
             $product_hot=array();
 
-            if($language== "en"){
-                foreach($product_id as $id)
-                {
-                    $id= $id['id'];
+            foreach($product_id as $id)
+            {
+                $id= $id['id'];
 
-                    $res =$this->db->select('pl.id as product_id, pl_en.product_name, pl.path_name, pp.pic')
-                        ->from("product_list as pl")
-                        ->join('product_picture as pp', 'pp.product_id= pl.id')
-                        ->join('product_list_en as pl_en', 'pl.id= pl_en.id')                        
-                        ->where('pl.id', $id)    
-                        ->where('pl.hot',1)                
-                        ->where('pp.list_show',1)
-                        ->where('pp.status',1)
-                        ->order_by('pp.sort_id')
-                        ->limit(1)
-                        ->get()->result_array();
+                $res =$this->db->select('pl.id as product_id, pl_trans.product_name, pl.path_name, pp.pic')
+                    ->from("product_list as pl")
+                    ->join('product_picture as pp', 'pp.product_id= pl.id')
+                    ->join('product_list_trans as pl_trans', 'pl.id= pl_trans.product_id')                        
+                    ->where('pl.id', $id)    
+                    ->where('pl.hot',1)                
+                    ->where('pp.list_show',1)
+                    ->where('pp.status',1)
+                    ->where('pp.language_code', $language_code)
+                    ->where('pl_trans.language_code', $language_code)
+                    ->order_by('pp.sort_id')
+                    ->limit(1)
+                    ->get()->result_array();
 
-                    if(isset($res[0])){
-                        $product_hot[$id] = $res[0];
-                    }
+
+                if(isset($res[0])){
+                    $product_hot[$id] = $res[0];
+                } else{
+                    $product_hot= array();
                 }
-            }else{
-                foreach($product_id as $id)
-                {
-                    $id= $id['id'];
-
-                    $res =$this->db->select('pl.id as product_id, pl.product_name, pl.path_name, pp.pic')
-                        ->from("product_list as pl")
-                        ->join('product_picture as pp', 'pp.product_id= pl.id')
-                        ->where('pl.id', $id)    
-                        ->where('pl.hot',1)                
-                        ->where('pp.list_show',1)
-                        ->where('pp.status',1)
-                        ->order_by('pp.sort_id')
-                        ->limit(1)
-                        ->get()->result_array();
-
-                    if(isset($res[0])){
-                        $product_hot[$id] = $res[0];
-                    }
-                }
-            } 
-
+            }
 
         } else{
             $product_hot= array();
@@ -1614,13 +1577,11 @@ class website_product_model extends CI_Model {
         return $product_hot;        
     }
 
-    public function get_product_category_map($category_id,$language='tw')
+    public function get_product_category_map($category_id,$language_code='tw')
     {
-        if($language== "en"){
-            $table_name="product_category_en";
-        }else{
-            $table_name="product_category";
-        } 
+
+        $table_name="product_category";
+        $trans_table= "product_category_trans";
 
         $search_data['parent_id']= $category_id;
         $max_level= $this->common->get_data_f1('max(level)', "{$table_name}");
@@ -1661,10 +1622,15 @@ class website_product_model extends CI_Model {
                     $category_list['category_path'.$lv]=$this->common->get_data_f1('path_name','product_category','id='.$parent_id);                   
                 } else{
                     $category_list['category'.$lv]=$this->common->get_data_f1('parent_id','product_category','id='.$parent_id);
-                    $category_list['category_path'.$lv]= $this->common->get_data_f1('path_name','product_category','id='.$category_list['category'.$lv]);                  
+                    $category_list['category_path'.$lv]= $this->common->get_data_f1('path_name','product_category','id= ? ',$category_list['category'.$lv]);                  
                     $parent_id= $category_list['category'.$lv];
                 }
-                $category_list['category_name'.$lv]=$this->common->get_data_f1('category_name',"{$table_name}",'id='.$category_list['category'.$lv]);
+
+
+
+
+
+                $category_list['category_name'.$lv]=$this->common->get_data_f1('category_name',"{$trans_table}",'category_id= ? AND language_code= ? ', array($category_list['category'.$lv],$language_code));
 
             }
 

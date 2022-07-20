@@ -220,6 +220,7 @@
                                 <form action="<?= $check_pages_url; ?>" method="POST" class="form-horizontal" role="form" id="validation-form">
                                     <?php $this->load->view($_csrf);?>
                                     <input type="hidden" name="product_id" value="<?= $product_id; ?>" />
+                                    <input type="hidden" name="lang_code" value="<?= $lang_code; ?>" />                                    
                                     <input type="hidden" name="finish_step" value="<?= $step; ?>" />
                                     <input type="hidden" name="is_finish" value="<?= $is_finish; ?>" />
                                     <?php if ($_SESSION['go_back_page']['url'] != ''): ?>

@@ -10,6 +10,8 @@
         <div class="container">
             <div class="page-content">
                 <form action="<?= $check_pages_url; ?>" method="POST" enctype="multipart/form-data" class="form-horizontal" role="form" id="validation-form">
+                    <input type="hidden" name="language_code"  id="language_code" value="<?= $form_list['lang_code']; ?>" />
+                    
                     <?php $this->load->view($_csrf);?>
                     <div class="card card-custom example example-compact">
                         <div class="card-header">

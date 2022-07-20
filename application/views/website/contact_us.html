@@ -103,8 +103,8 @@
     <section id="section-about" class="pt-0">
         <div class="container breadcrumbs-wrap p30">
             <ul class="breadcrumbs">
-                <li><a href="/" class="breadcrumbs-btn"><?= $_language=='en'?'Home':'首頁'; ?></a></li>
-                <li><a href="javascript:;" class="breadcrumbs-btn"><?= $_language=='en'?'Contact Us':'聯絡我們'; ?></a></li>
+                <li><a href="/" class="breadcrumbs-btn"><?= $website_page['contact_us']['bread_first']; ?></a></li>
+                <li><a href="javascript:;" class="breadcrumbs-btn"><?= $website_page['contact_us']['bread_second']; ?></a></li>
             </ul>
         </div>    
 
@@ -112,43 +112,43 @@
 
         <div class="container">
             <header class="wow js-scroll-fade-left">
-                <h2 class="text-wrap-title title"><?= $_language=='en'?'Contact Form':'聯絡我們'; ?><span class="en-title">Contact Us</span></h2>
+                <h2 class="text-wrap-title title"><?= $website_page['contact_us']['form_title']; ?><span class="en-title">Contact Us</span></h2>
             </header>
    
-                <p><?= $_language=='en'? 'If you have any questions or comments, please fill in the following information to contact us, we will reply to you as soon as possible, thank you.' :'若您有任何問題或意見反應，請填寫以下資料與我們聯絡，我們會盡速為您回覆，謝謝'; ?></p>
+                <p><?= $website_page['contact_us']['form_caption']; ?></p>
                 <form method="POST" action="/website/contact_us_check" id="data_validation">
                     <?php $this->load->view($_csrf);?>
                     <input type="hidden" name="recaptcha_token" id="recaptcha_token" value="">                
                     <div class="sect-content">
                         <div class="form-row">
                             <div class="form-group col-md-12">
-                                <label for="username">*<?= $_language=='en'?'Name':'姓名'; ?></label>
-                                <input type="text" class="form-control" id="username" name="username" placeholder="<?= $_language=='en'?'Please enter your name.':'請輸入會員姓名'; ?>">
+                                <label for="username">*<?= $website_page['contact_us']['form_row']['username']['label']; ?></label>
+                                <input type="text" class="form-control" id="username" name="username" placeholder="<?= $website_page['contact_us']['form_row']['username']['placeholder']; ?>">
                             </div>
                             <div class="form-group col-md-12">
-                                <label for="email">*<?= $_language=='en'?'Email':'電子信箱'; ?></label>
-                                <input type="email" class="form-control " id="email" name="email" placeholder="<?= $_language=='en'?'Please enter your email.':'請輸入電子信箱'; ?>">
+                                <label for="email">*<?= $website_page['contact_us']['form_row']['email']['label']; ?></label>
+                                <input type="email" class="form-control " id="email" name="email" placeholder="<?= $website_page['contact_us']['form_row']['email']['placeholder']; ?>">
                             </div>
                             <div class="form-group col-md-12">
-                                <label for="email">*<?= $_language=='en'?'Company Name':'公司名稱'; ?></label>
-                                <input type="text" class="form-control " id="company" name="company" placeholder="<?= $_language=='en'?'Please enter company name.':'請輸入公司名稱'; ?>">
+                                <label for="company">*<?= $website_page['contact_us']['form_row']['company']['label']; ?></label>
+                                <input type="text" class="form-control " id="company" name="company" placeholder="<?= $website_page['contact_us']['form_row']['company']['placeholder']; ?>">
                             </div>
                             <div class="form-group col-md-12">
-                                <label for="tel">*<?= $_language=='en'?'Phone':'聯絡電話'; ?></label>
-                                <input type="text" class="form-control " id="tel" name="tel" placeholder="<?= $_language=='en'?'Please enter a contact phone.':'請輸入聯絡電話'; ?>">
+                                <label for="tel">*<?= $website_page['contact_us']['form_row']['tel']['label']; ?></label>
+                                <input type="text" class="form-control " id="tel" name="tel" placeholder="<?= $website_page['contact_us']['form_row']['tel']['placeholder']; ?>">
                             </div>
                             <div class="form-group col-md-12">
-                                <label for="subject">*<?= $_language=='en'?'Subject':'主旨'; ?></label>
-                                <input type="text" class="form-control " id="subject" name="subject" placeholder="<?= $_language=='en'?'Please enter the subject.':'請輸入主旨'; ?>">
+                                <label for="subject">*<?= $website_page['contact_us']['form_row']['subject']['label']; ?></label>
+                                <input type="text" class="form-control " id="subject" name="subject" placeholder="<?= $website_page['contact_us']['form_row']['subject']['placeholder']; ?>">
                             </div>
                             <div class="form-group col-md-12">
-                                <label for="content">*<?= $_language=='en'?'Content':'內容'; ?></label>
-                                <textarea class="form-control" name="content" id="content" rows="5" placeholder="<?= $_language=='en'?'Please enter the content.':'請輸入意見內容'; ?>"></textarea>
+                                <label for="content">*<?= $website_page['contact_us']['form_row']['content']['label']; ?></label>
+                                <textarea class="form-control" name="content" id="content" rows="5" placeholder="<?= $website_page['contact_us']['form_row']['content']['placeholder']; ?>"></textarea>
                             </div>
                         </div>
                         <div class="sect-btn text-center">
                             <!-- <button type="submit" class="btn btn-primary">確定送出</button> -->
-                            <button class="g-recaptcha  btn btn-primary page-form-confirm" type="button" data-sitekey="<?= $captcha_v3_code; ?>" data-action="verify" data-callback="onSubmitcallback"><?= $_language=='en'?'Submit':'確定送出'; ?></button>                        
+                            <button class="g-recaptcha  btn btn-primary page-form-confirm" type="button" data-sitekey="<?= $captcha_v3_code; ?>" data-action="verify" data-callback="onSubmitcallback"><?= $website_page['contact_us']['form_submit']; ?></button>                        
                         </div>
                 </form>
             </div>

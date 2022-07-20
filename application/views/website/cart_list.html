@@ -63,8 +63,8 @@
     <section id="section-about">
         <div class="container breadcrumbs-wrap p30">
             <ul class="breadcrumbs" style="padding-left: 0">
-                <li><a href="/" class="breadcrumbs-btn"><?= $_language=='en'?'Home':'首頁'; ?></a></li>
-                <li><a href="javascript:;" class="breadcrumbs-btn"><?= $_language=='en'?'Inquery':'詢價單'; ?></a></li>
+                <li><a href="/" class="breadcrumbs-btn"><?= $website_page['cart_list']['bread_first']; ?></a></li>
+                <li><a href="javascript:;" class="breadcrumbs-btn"><?= $website_page['cart_list']['bread_second']; ?></a></li>
             </ul>
         </div>  
         <br>        
@@ -82,7 +82,7 @@
                 <div class="text-editor-block">
                     <!-- <h2 class="text-wrap-title title">聯絡我們</h2> -->
                     <header class="wow js-scroll-fade-left">
-                        <h2 class="text-wrap-title page_title title"><?= $_language=='en'?'':'詢價單'; ?><span class="page_title_en en-title">Inquery</span></h2>
+                        <h2 class="text-wrap-title page_title title"><?= $website_page['cart_list']['table_title']; ?><span class="page_title_en en-title">Inquery</span></h2>
                     </header>
                     <p>
                 </div>
@@ -91,11 +91,11 @@
                     <table class="table" style="margin-top:40px;border:0.5px solid #9f9f9f;">
                         <thead class="">
                             <tr>
-                                <th scope="col"><?= $_language=='en'?'Item':'項目'; ?></th>
-                                <th scope="col"><?= $_language=='en'?'Picture':'圖片'; ?></th>
-                                <th scope="col"><?= $_language=='en'?'Name':'名稱'; ?></th>
-                                <th scope="col"><?= $_language=='en'?'Amount':'數量'; ?></th>
-                                <th scope="col"><?= $_language=='en'?'Operation':'操作'; ?></th>
+                                <th scope="col"><?= $website_page['cart_list']['table_head']['item']; ?></th>
+                                <th scope="col"><?= $website_page['cart_list']['table_head']['picture']; ?></th>
+                                <th scope="col"><?= $website_page['cart_list']['table_head']['name']; ?></th>
+                                <th scope="col"><?= $website_page['cart_list']['table_head']['amount']; ?></th>
+                                <th scope="col"><?= $website_page['cart_list']['table_head']['operation']; ?></th>
                             </tr>
                         </thead>
                         <tbody>
@@ -118,7 +118,7 @@
                                 <td>
                                     <a href="/website/cart_del/<?=$key;?>">
                                         <!-- <i class="fa fa-trash-o" aria-hidden="true"></i> -->
-                                        <?= $_language=='en'?'Delete':'刪除'; ?>
+                                        <?= $website_page['cart_list']['table_row']['delete']; ?>
                                     </a>
                                 </td>
                             </tr>
@@ -154,7 +154,7 @@
                                     <?php if(isset($product_list['id'])){ ?>
                                     <div class="form-group">
                                         <label class="col-title required" style="color:black">
-                                            <?= $_language=='en'?'Product Name':'商品名稱'; ?>
+                                            <?= $website_page['cart_list']['form_row']['product_name']['label']; ?>
                                         </label>
                                         <div class="col-ipt" style="color:black">
                                             <?= $product_list['product_name']?>
@@ -162,7 +162,7 @@
                                     </div>
                                     <div class="form-group">
                                         <label class="col-title required" style="color:black">
-                                            <?= $_language=='en'?'Product Price':'商品價錢'; ?>
+                                            <?= $website_page['cart_list']['form_row']['price']['label']; ?>
                                         </label>
                                         <div class="col-ipt" style="color:black">
                                             $
@@ -172,49 +172,49 @@
                                     <?php } ?>
                                     <div class="form-group">
                                         <label class="col-title required" style="color:black">
-                                            <?= $_language=='en'?'Name':'姓名'; ?><span style="color:red">*</span>
+                                            <?= $website_page['cart_list']['form_row']['username']['label']; ?><span style="color:red">*</span>
                                         </label>
                                         <div class="col-ipt">
                                             <!-- <i class="icon icon-i_user"></i> -->
-                                            <input type="text" class="form-control" name="username" value="<?= (isset($_SESSION['member_info']['member_name']))?$_SESSION['member_info']['member_name']:''; ?>">
+                                            <input type="text" class="form-control" name="username" placeholder="<?= $website_page['cart_list']['form_row']['username']['placeholder']; ?>" value="<?= (isset($_SESSION['member_info']['member_name']))?$_SESSION['member_info']['member_name']:''; ?>">
                                         </div>
                                     </div>
                                     <div class="form-group">
                                         <label for="email" class="col-title required" style="color:black">
-                                            <?= $_language=='en'?'Email':'信箱'; ?><span style="color:red">*</span>
+                                            <?= $website_page['cart_list']['form_row']['email']['label']; ?><span style="color:red">*</span>
                                         </label>
                                         <div class="col-ipt">
                                             <!-- <i class="icon icon-i_email"></i> -->
-                                            <input type="email" inputmode="email" class="form-control" name="email" value="<?= (isset($_SESSION['member_info']['email']))?$_SESSION['member_info']['email']:''; ?>">
+                                            <input type="email" inputmode="email" class="form-control" name="email" placeholder="<?= $website_page['cart_list']['form_row']['email']['placeholder']; ?>" value="<?= (isset($_SESSION['member_info']['email']))?$_SESSION['member_info']['email']:''; ?>">
                                         </div>
                                     </div>
                                     <div class="form-group">
                                         <label for="tel" class="col-title required" style="color:black">
-                                            <?= $_language=='en'?'Phone':'電話'; ?><span style="color:red">*</span>
+                                            <?= $website_page['cart_list']['form_row']['tel']['label']; ?><span style="color:red">*</span>
                                         </label>
                                         <div class="col-ipt">
                                             <!-- <i class="icon icon-i_phone"></i> -->
-                                            <input type="text" inputmode="tel" class="form-control" name="tel" value="<?= (isset($_SESSION['member_info']['mobile']))?$_SESSION['member_info']['mobile']:''; ?>">
+                                            <input type="text" inputmode="tel" class="form-control" name="tel" placeholder="<?= $website_page['cart_list']['form_row']['tel']['placeholder']; ?>" value="<?= (isset($_SESSION['member_info']['mobile']))?$_SESSION['member_info']['mobile']:''; ?>">
                                         </div>
                                     </div>
                                     <div class="classify pb-0">
                                         <div class="form-group">
                                             <label for="subject" class="col-title required" style="color:black">
-                                                <?= $_language=='en'?'Subject':'提問標題'; ?><span style="color:red">*</span>
+                                                <?= $website_page['cart_list']['form_row']['subject']['label']; ?><span style="color:red">*</span>
                                             </label>
                                             <div class="col-ipt">
-                                                <input type="text" class="form-control" name="subject" value="">
+                                                <input type="text" class="form-control" name="subject" placeholder="<?= $website_page['cart_list']['form_row']['subject']['placeholder']; ?>" >
                                             </div>
                                         </div>
                                     </div>
                                     <div class="classify pb-0">
                                         <div class="form-group">
                                             <label for="content" class="col-title required" style="color:black">
-                                                <?= $_language=='en'?'Content':'提問內容'; ?><span style="color:red">*</span>
+                                                <?= $website_page['cart_list']['form_row']['content']['label']; ?><span style="color:red">*</span>
                                             </label>
                                             <div class="col-ipt">
                                                 <!-- <input type="textarea" class="ce1 form-control" name="content" value=""> -->
-                                                <textarea id="content" class=" form-control" name="content" rows="4"></textarea>
+                                                <textarea id="content" class=" form-control" name="content" rows="4" placeholder="<?= $website_page['cart_list']['form_row']['content']['placeholder']; ?>"></textarea>
                                             </div>
                                         </div>
                                     </div>
@@ -226,7 +226,7 @@
                                 <div class="btn-wrap text-center">
                                     <!-- <button type="button" onclick="$('#member_data_validation').submit()" class="btn btn-outline-primary">Reset</button> -->
                                     <!-- <button style="color: white;" type="button" class="btn btn-primary page-form-confirm" onclick="$('#member_data_validation').submit()">送出</button> -->
-                                    <button style="color: white;" type="button" class="g-recaptcha  btn btn-primary page-form-confirm" data-sitekey="<?= $captcha_v3_code; ?>" data-action="verify" data-callback="onSubmitcallback"><?= $_language=='en'?'Submit':'確定送出'; ?></button>
+                                    <button style="color: white;" type="button" class="g-recaptcha  btn btn-primary page-form-confirm" data-sitekey="<?= $captcha_v3_code; ?>" data-action="verify" data-callback="onSubmitcallback"><?= $website_page['cart_list']['form_submit']; ?></button>
                                 </div>
                             </div>
                         </div>

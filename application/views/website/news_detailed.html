@@ -106,9 +106,9 @@ ul li {
     <section id="section-new" style="">
         <div class="container breadcrumbs-wrap p30">
             <ul class="breadcrumbs">
-                <li style="border-bottom: 0px;"><a href="/" class="breadcrumbs-btn"><?= $_language=='en'?'Home':'首頁'; ?></a></li>
-                <li style="border-bottom: 0px;"><a href="/website/news_list/" class="breadcrumbs-btn"><?= $_language=='en'?'News List':'消息列表'; ?></a></li>
-                <li style="border-bottom: 0px;"><a href="javascript:void(0);" class="breadcrumb-item"><?= $_language=='en'?'News Detailed':'消息內容'; ?></a></li>            
+                <li style="border-bottom: 0px;"><a href="/" class="breadcrumbs-btn"><?= $website_page['news_detailed']['bread_first']; ?></a></li>
+                <li style="border-bottom: 0px;"><a href="/website/news_list/" class="breadcrumbs-btn"><?= $website_page['news_detailed']['bread_second']; ?></a></li>
+                <li style="border-bottom: 0px;"><a href="javascript:void(0);" class="breadcrumb-item"><?= $website_page['news_detailed']['bread_third']; ?></a></li>            
             </ul>
         </div>        
         <div class="container">

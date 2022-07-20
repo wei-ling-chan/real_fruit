@@ -13,7 +13,7 @@ class Cms_company extends CMS_Controller
     }
 
 //公司介紹-----------------------------------------------------------------------------------------------------------
-    public function company_list($page=1)
+    public function company_list($page=1, $lang_code='tw')
     {
         // 定義選單
         $_SESSION['left_list_main_class'] = 'cms_company';
@@ -77,10 +77,11 @@ class Cms_company extends CMS_Controller
         $this->data = $this->search_session->initSearch($search_data,$this->data,$post_data);
 
         // 定義資料庫搜尋
-        $sql = "SELECT *
+        $sql = "SELECT company_list_trans.*, company_list.*
                 FROM company_list
+                LEFT JOIN company_list_trans ON company_list.id= company_list_trans.company_id AND language_code= ? 
                 WHERE `status` > -2 ";
-        $filter_data = array();
+        $filter_data = array($lang_code);
 
         // 定義關鍵字搜尋
         if($this->data["keyword"] != "") {
@@ -171,6 +172,7 @@ class Cms_company extends CMS_Controller
     public function company_list_add_check()
     {
         $table_name = 'company_list';
+        $trans_table = 'company_list_trans';
 
         // 輸入資料做XSS處理
         $not_xss_clean_data = array();
@@ -197,15 +199,39 @@ class Cms_company extends CMS_Controller
         );
 
         $unset_data = array('id','sort','sort_value');
-        $input_data = muki_data_arrange($post_data,$append_data,$unset_data);
+        $input_data_all = muki_data_arrange($post_data,$append_data,$unset_data);
+
+        $input_data_main= $this->cms_common->unset_unused_postcolumn($table_name ,$input_data_all);
 
         // 新增資料
         $data = array(
-            'filed_data' => $input_data,
+            'filed_data' => $input_data_main,
             'cond' => array()
         );
 
-        $this->common->command('insert',$table_name,$data,'cms_insert_after',array("{$menu_data['short_name']}_CATEGORY_ADD","新增{$menu_data['short_topic']}分類"));
+        $res = $this->common->command('insert',$table_name,$data,'cms_insert_after',array("{$menu_data['short_name']}_ADD","新增{$menu_data['short_topic']}"));
+
+        $company_id = $res['value'];
+        $input_data_all['company_id']= $company_id;
+
+        $input_data_trans= $this->cms_common->unset_unused_postcolumn($trans_table, $input_data_all);
+
+        //取現有多語系
+        $language_code= !empty($this->data['_language_all'])? array_keys($this->data['_language_all']): array();   
+
+        foreach($language_code as $code){
+
+            $input_data_trans['language_code']= $code;
+            
+            // 新增資料
+            $data = array(
+                'filed_data' => $input_data_trans,
+                'cond' => array()
+            );
+
+            $this->common->command('insert',$trans_table,$data);
+
+        }
 
         //整理順序
         $this->sort->resort_command($table_name, ' `status` > -2 ');
@@ -213,7 +239,7 @@ class Cms_company extends CMS_Controller
         redirect($_SESSION['go_back_page']['url']);
     }
 
-    public function company_list_edit($id)
+    public function company_list_edit($id, $lang_code='tw')
     {
         // 定義選單
         $_SESSION['left_list_main_class'] = 'cms_company';
@@ -227,7 +253,7 @@ class Cms_company extends CMS_Controller
         $menu_topic = $menu_name_list[$_SESSION['left_list_main_class']][$_SESSION['left_list_sub_class']]['short_topic'];
 
         // 定義頁面參數
-        $this->data['own_pages_title'] = "修改{$menu_topic}分類";                                                                   //定義自身頁面標題
+        $this->data['own_pages_title'] = "修改{$menu_topic}";                                                                   //定義自身頁面標題
         $this->data['check_pages_url'] = '/'.$this->data['uri_first'].'/company_list_edit_check';                  //定義處理頁面連結
 
         // 定義返回上頁網址
@@ -237,13 +263,16 @@ class Cms_company extends CMS_Controller
         $this->data['bread_html'] = $this->history_page->getHistoryToBreadHTML();
 
         // 顯示資料
-        $sql = "SELECT * FROM company_list WHERE id = ? ";
-        $filter_data = array($id);
+        $sql = "SELECT company_list_trans.*, company_list.* FROM company_list 
+                LEFT JOIN company_list_trans ON company_list.id = company_list_trans.company_id AND language_code= ?
+                WHERE company_list.id = ? ";
+        $filter_data = array($lang_code, $id);
         $result_data = $this->common->select_edit($sql,$filter_data);
 
         $result_data['pic_src'] = $result_data['pic']!='' ? "/assets/uploads/ori/".$result_data['pic']: '';
 
         $this->data['form_list'] = $result_data;
+        $this->data['form_list']['lang_code'] = $lang_code;
 
         $this->load->view('/cms/company/company_list_edit.html',$this->data);
     }
@@ -251,6 +280,7 @@ class Cms_company extends CMS_Controller
     public function company_list_edit_check()
     {
         $table_name = 'company_list';
+        $trans_table= "company_list_trans";
 
         // 輸入資料做XSS處理
         $not_xss_clean_data = array('content');
@@ -273,7 +303,7 @@ class Cms_company extends CMS_Controller
 
 
         // 定義舊上傳資料
-        $old_file = $this->common->get_data_f1('pic',$table_name,"id = '{$id}'");
+        $old_file = $this->common->get_data_f1('pic',$trans_table,"company_id = '{$id}'");
         $old_upload = ($old_file != '') ? "./assets/uploads/ori/".$old_file : '';  
 
         if($_FILES["pic"]["tmp_name"]!=''){
@@ -294,19 +324,7 @@ class Cms_company extends CMS_Controller
             if($result_data != '') {
                 $input_data['pic'] = $result_data['file_name'];
             }
-
-            // 修改資料
-            $data = array(
-                'filed_data' => $input_data,
-                'cond' => array('id' => $id)
-            );
-
-            $res =$this->common->command('update',$table_name,$data,'cms_update_after',array("{$menu_data['short_name']}_EDIT","修改{$menu_data['short_topic']} ID: ({$id})"));            
         }
-
-
-
-
 
         // 整理輸入資料
         $id = $post_data['id'];
@@ -318,15 +336,27 @@ class Cms_company extends CMS_Controller
             'content'=>$this->input->post('content',FALSE),
         );
         $unset_data = array('id','sort','old_sort','sort_value');
-        $input_data = muki_data_arrange($post_data,$append_data,$unset_data);
+        $input_data_all = muki_data_arrange($post_data,$append_data,$unset_data);
+
+        $input_data_main= $this->cms_common->unset_unused_postcolumn($table_name, $input_data_all);
 
         // 修改資料
         $data = array(
-            'filed_data' => $input_data,
+            'filed_data' => $input_data_main,
             'cond' => array('id' => $id)
         );
 
-        $this->common->command('update',$table_name,$data,'cms_update_after',array("{$menu_data['short_name']}_CATEGORY_EDIT","修改{$menu_data['short_topic']}分類 ID: ({$id})"));
+        $this->common->command('update',$table_name,$data,'cms_update_after',array("{$menu_data['short_name']}_CATEGORY_EDIT","修改{$menu_data['short_topic']} ID: ({$id})"));
+
+        $input_data_trans= $this->cms_common->unset_unused_postcolumn($trans_table, $input_data_all);
+
+        // 修改資料
+        $data = array(
+            'filed_data' => $input_data_trans,
+            'cond' => array('company_id' => $id, 'language_code' => $post_data['lang_code'])
+        );
+
+        $res= $this->common->command('update',$trans_table,$data);
 
         //整理順序
         $this->sort->resort_command($table_name, ' `status` >-2 ');
@@ -392,7 +422,7 @@ class Cms_company extends CMS_Controller
 
     //================== 歷史沿革 ==============================
 
-    public function company_history(){
+    public function company_history($lang_code='tw'){
         // 定義選單
         $_SESSION['left_list_main_class'] = 'cms_company';
         $_SESSION['left_list_sub_class'] = 'company_list';
@@ -423,7 +453,7 @@ class Cms_company extends CMS_Controller
          * ajax_table_name : 定義ajax要處理的資料表名稱
         **/
         $this->data['own_pages_url'] = "/{$this->data['uri_first']}/{$this->data['uri_second']}/";
-        $this->data['add_pages_url'] = "/{$this->data['uri_first']}/company_history_add/";
+        $this->data['add_pages_url'] = "/{$this->data['uri_first']}/company_history_add/{$lang_code}";
 
         // $this->data['multiple_del_pages_url'] = "/{$this->data['uri_first']}/company_list_multiple_del/{$this->data['uri_second']}";
         $this->data['ajax_table_name'] = "company_list_history";
@@ -451,8 +481,8 @@ class Cms_company extends CMS_Controller
 
         // 定義資料庫搜尋
         $sql = "SELECT *
-                FROM company_list_history";
-        $filter_data = array();
+                FROM company_list_history WHERE language_code= ?";
+        $filter_data = array($lang_code);
 
 
         $sql.= " ORDER BY sort_id ";
@@ -486,8 +516,8 @@ class Cms_company extends CMS_Controller
             }
 
             // 定義每筆資料的操作連結
-            $value['edit_url'] = "/{$this->data['uri_first']}/company_history_edit/{$value['id']}";
-            $value['del_url'] = "/{$this->data['uri_first']}/company_history_del/{$value['id']}";
+            $value['edit_url'] = "/{$this->data['uri_first']}/company_history_edit/{$value['id']}/{$lang_code}";
+            $value['del_url'] = "/{$this->data['uri_first']}/company_history_del/{$value['id']}/{$lang_code}";
 
             $this->data['table_list'][$key] = $value;
             $list[$value['id']] = $value;
@@ -501,7 +531,7 @@ class Cms_company extends CMS_Controller
          $this->load->view('/cms/company/company_history_list.html',$this->data);
     }
 
-    public function company_history_add()
+    public function company_history_add($lang_code='tw')
     {
         // 定義選單
         $_SESSION['left_list_main_class'] = 'cms_company';
@@ -526,6 +556,8 @@ class Cms_company extends CMS_Controller
 
         // 取得最大排序
         $this->data['max_sort'] = $this->common->get_data_f1('ifnull(count(id),0) + 1','company_list_history', ' `status` > -2 ');
+
+        $this->data['form_list']['lang_code']= $lang_code;
 
         $this->load->view('/cms/company/company_history_add.html',$this->data);
     }
@@ -573,7 +605,7 @@ class Cms_company extends CMS_Controller
         redirect($_SESSION['go_back_page']['url']);
     }
 
-    public function company_history_edit($id)
+    public function company_history_edit($id, $lang_code='tw')
     {
         // 定義選單
         $_SESSION['left_list_main_class'] = 'cms_company';
@@ -587,7 +619,7 @@ class Cms_company extends CMS_Controller
         $menu_topic = $menu_name_list[$_SESSION['left_list_main_class']][$_SESSION['left_list_sub_class']]['short_topic'];
 
         // 定義頁面參數
-        $this->data['own_pages_title'] = "修改{$menu_topic}分類";                                                                   //定義自身頁面標題
+        $this->data['own_pages_title'] = "修改{$menu_topic}";                                                                   //定義自身頁面標題
         $this->data['check_pages_url'] = '/'.$this->data['uri_first'].'/company_history_edit_check';                  //定義處理頁面連結
 
         // 定義返回上頁網址
@@ -597,14 +629,13 @@ class Cms_company extends CMS_Controller
         $this->data['bread_html'] = $this->history_page->getHistoryToBreadHTML();
 
         // 顯示資料
-        $sql = "SELECT * FROM company_list_history WHERE id = ? ";
-        $filter_data = array($id);
+        $sql = "SELECT * FROM company_list_history WHERE id = ? AND language_code = ?";
+        $filter_data = array($id, $lang_code);
         $result_data = $this->common->select_edit($sql,$filter_data);
         $this->data['form_list'] = $result_data;
+        $this->data['form_list']['lang_code'] = $lang_code;
 
         $this->data['pic_src']="{$this->data['_upload_path']}/company_list";
-
-
 
         $this->load->view('/cms/company/company_history_edit.html',$this->data);
     }
@@ -646,7 +677,7 @@ class Cms_company extends CMS_Controller
         // 修改資料
         $data = array(
             'filed_data' => $input_data,
-            'cond' => array('id' => $id)
+            'cond' => array('id' => $id, 'language_code' => $post_data['language_code'])
         );
 
         $this->common->command('update',$table_name,$data,'cms_update_after',array("{$menu_data['short_name']}_CATEGORY_EDIT","修改{$menu_data['short_topic']}分類 ID: ({$id})"));
@@ -693,7 +724,7 @@ class Cms_company extends CMS_Controller
     }
     //================== 分佈據點 ==============================
 
-    public function company_location(){
+    public function company_location($lang_code='tw'){
         // 定義選單
         $_SESSION['left_list_main_class'] = 'cms_company';
         $_SESSION['left_list_sub_class'] = 'company_list';
@@ -724,7 +755,7 @@ class Cms_company extends CMS_Controller
          * ajax_table_name : 定義ajax要處理的資料表名稱
         **/
         $this->data['own_pages_url'] = "/{$this->data['uri_first']}/{$this->data['uri_second']}/";
-        $this->data['add_pages_url'] = "/{$this->data['uri_first']}/company_location_add/";
+        $this->data['add_pages_url'] = "/{$this->data['uri_first']}/company_location_add/{$lang_code}";
 
         // $this->data['multiple_del_pages_url'] = "/{$this->data['uri_first']}/company_list_multiple_del/{$this->data['uri_second']}";
         $this->data['ajax_table_name'] = "company_list_location";
@@ -787,8 +818,8 @@ class Cms_company extends CMS_Controller
             }
 
             // 定義每筆資料的操作連結
-            $value['edit_url'] = "/{$this->data['uri_first']}/company_location_edit/{$value['id']}";
-            $value['del_url'] = "/{$this->data['uri_first']}/company_location_del/{$value['id']}";
+            $value['edit_url'] = "/{$this->data['uri_first']}/company_location_edit/{$value['id']}/{$lang_code}";
+            $value['del_url'] = "/{$this->data['uri_first']}/company_location_del/{$value['id']}/{$lang_code}";
 
             $this->data['table_list'][$key] = $value;
             $list[$value['id']] = $value;
@@ -803,7 +834,7 @@ class Cms_company extends CMS_Controller
     }
 
 
-    public function company_location_add()
+    public function company_location_add($lang_code='tw')
     {
         // 定義選單
         $_SESSION['left_list_main_class'] = 'cms_company';
@@ -828,6 +859,8 @@ class Cms_company extends CMS_Controller
 
         // 取得最大排序
         $this->data['max_sort'] = $this->common->get_data_f1('ifnull(count(id),0) + 1','company_list_location', ' `status` > -2 ');
+
+        $this->data['form_list']['lang_code'] = $lang_code;
 
         $this->load->view('/cms/company/company_location_add.html',$this->data);
     }
@@ -877,7 +910,7 @@ class Cms_company extends CMS_Controller
         redirect($_SESSION['go_back_page']['url']);
     }
 
-    public function company_location_edit($id)
+    public function company_location_edit($id, $lang_code='tw')
     {
         // 定義選單
         $_SESSION['left_list_main_class'] = 'cms_company';
@@ -901,14 +934,13 @@ class Cms_company extends CMS_Controller
         $this->data['bread_html'] = $this->history_page->getHistoryToBreadHTML();
 
         // 顯示資料
-        $sql = "SELECT * FROM company_list_location WHERE id = ? ";
-        $filter_data = array($id);
+        $sql = "SELECT * FROM company_list_location WHERE id = ?  AND language_code = ? ";
+        $filter_data = array($id, $lang_code);
         $result_data = $this->common->select_edit($sql,$filter_data);
         $this->data['form_list'] = $result_data;
+        $this->data['form_list']['lang_code'] = $lang_code;
 
         $this->data['pic_src']="{$this->data['_upload_path']}/company_list";
-
-
 
         $this->load->view('/cms/company/company_location_edit.html',$this->data);
     }
@@ -950,7 +982,7 @@ class Cms_company extends CMS_Controller
         // 修改資料
         $data = array(
             'filed_data' => $input_data,
-            'cond' => array('id' => $id)
+            'cond' => array('id' => $id, 'language_code' => $post_data['language_code'])
         );
 
         $this->common->command('update',$table_name,$data,'cms_update_after',array("{$menu_data['short_name']}_CATEGORY_EDIT","修改{$menu_data['short_topic']}分類 ID: ({$id})"));

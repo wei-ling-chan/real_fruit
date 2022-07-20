@@ -74,7 +74,7 @@ class MY_Controller extends CI_Controller {
             $this->data['_language']= "tw";   
 
             $servername= implode(".",$servername);
-            $this->data['_servername'] = $servername;   
+            $this->data['_servername'] = $servername;  
         }
         $uri= str_replace("/","",$_SERVER['REQUEST_URI']);
         $this->data['_uri']= $uri==$servername? '': $_SERVER['REQUEST_URI'];
@@ -243,6 +243,37 @@ class WEBSITE_Controller extends MY_Controller {
 
         $language= $this->data['_language'];
 
+
+
+
+        switch ($language){
+            case "en":
+                $this->config->set_item('language', 'english');
+                $this->load->language(array('front_page','front_alert'),'english',true);            
+                break;
+
+            case "tw":
+                $this->config->set_item('language', 'zh-TW');
+                $this->load->language(array('front_page','front_alert'),'zh-TW',true);            
+                break;
+
+            default:
+                $this->config->set_item('language', 'zh-TW');
+                $this->load->language(array('front_page','front_alert'),'zh-TW',true);
+        }
+
+        $this->data['website_alert']= $this->lang->line('website_alert');            
+        $this->data['website_page']= $this->lang->line('website_page');            
+
+
+
+
+
+
+
+
+
+
         //取得主題資訊
         $theme_info = $this->common->get_data_f1('content', 'system_conf', "code = 'THEME_INFO'");
         $result_data = json_decode($theme_info,true);
@@ -284,7 +315,7 @@ class WEBSITE_Controller extends MY_Controller {
         //取得聯絡資訊
         $connection_info = $this->common->get_data_f1('content', 'system_conf', "code = 'CONNECTION_INFO'");
         $this->data['connection_info'] = json_decode($connection_info,true);
-// muki_printr($this->data['connection_info']);exit;
+
         // 取得首頁區塊資料
         $code = array('logo','favicon','footer','youtube','select_type_jp','tech_jp','footer_logo');
         $get_index_block_res = $this->website_common->get_index_block_data($code);
@@ -309,26 +340,13 @@ class WEBSITE_Controller extends MY_Controller {
         $this->data['_footer_logo'] = (isset($get_index_block_res['result_data']['footer_logo']['pic'])) ? "{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['logo']}/{$get_index_block_res['result_data']['footer_logo']['pic']}" : '';
         
         // $this->data['_footer_logo'] = (isset($get_index_block_res['result_data']['footer_logo']['pic'])) ? "{$get_index_block_res['result_data']['footer_logo']['pic']}" : '';
-// muki_printr($this->data['_footer_logo']);exit;
+
 
         // 取得購物車產品
         $res = $this->shopping_cart->get_items();
 
         // 紀錄購物車數量
         $this->data['_shopping_cart_num'] = $res['num_rows'];
-
-        //取得比較表產品
-        // $res = get_cookie('compare_product_id', TRUE);
-        // //紀錄比較表數量
-        // if(isset($res)){
-        //     $search = array(
-        //         'product_id' => $res
-        //     );
-        //     $res = $this->website_product_model->get_product_data($search);
-        //     $this->data['_compare_num'] = $res['num_rows'];
-        // }else{
-        //     $this->data['_compare_num'] = 0;
-        // }
 
         //定義商品分類圖片路徑
         $this->data['product_category_src'] = "{$this->data['_upload_path']}/{$this->data['_pic_size_list']['product_category_pic']}/";

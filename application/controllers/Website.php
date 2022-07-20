@@ -98,7 +98,7 @@ class Website extends WEBSITE_Controller {
         
         $this->data['uri_second']="home";
 
-        // muki_printr($product_hot);
+        // muki_printr($this->data['product_hot']);
         // exit;
 
 
@@ -194,14 +194,17 @@ class Website extends WEBSITE_Controller {
         $captcha_input_show_res = $this->captcha_input_show->check_record_value('website_login_captcha_input_num', 3);
 
         if($captcha_input_show_res AND !isset($_SESSION[$captcha_name])) {
-            $_SESSION['WEBSITE_MESSAGE'] = $this->data['_language']=='en'?'The verification code you entered does not exist.':'驗證碼不存在，請再次輸入';
+            $_SESSION['WEBSITE_MESSAGE'] = $this->data['website_alert']['login_check']['no_captcha'];
+            // $this->data['_language']=='en'?'The verification code you entered does not exist.':'驗證碼不存在，請再次輸入';
 
             //設定一次性SESSION
             $this->session->mark_as_flash('WEBSITE_MESSAGE');
 
             redirect("/{$this->data['uri_first']}/login");
         }else if($captcha_input_show_res AND $_SESSION[$captcha_name] != $post_data['captcha']) {
-            $_SESSION['WEBSITE_MESSAGE'] = $this->data['_language']=='en'?'Incorrect verification code, please enter again.':'驗證碼錯誤，請再次輸入';
+            $_SESSION['WEBSITE_MESSAGE'] = $this->data['website_alert']['login_check']['incorrect_captcha'];
+            // $this->data['_language']=='en'?'Incorrect verification code, please enter again.':'驗證碼錯誤，請再次輸入';
+            
             //設定一次性SESSION
             $this->session->mark_as_flash('WEBSITE_MESSAGE');
 
@@ -253,7 +256,8 @@ class Website extends WEBSITE_Controller {
                     // 寫入驗證碼顯示紀錄值(寫入錯誤次數)
                     $this->captcha_input_show->write_record_value('website_login_captcha_input_num');
 
-                    $_SESSION['WEBSITE_MESSAGE'] =  $this->data['_language']=='en'? 'Incorrect password': '密碼輸入錯誤';
+                    $_SESSION['WEBSITE_MESSAGE'] = $this->data['website_alert']['login_check']['incorrect_password']; 
+                    // $this->data['_language']=='en'? 'Incorrect password': '密碼輸入錯誤';
                     //設定一次性SESSION
                     $this->session->mark_as_flash('WEBSITE_MESSAGE');
 
@@ -263,7 +267,8 @@ class Website extends WEBSITE_Controller {
                 // 寫入驗證碼顯示紀錄值(寫入錯誤次數)
                 $this->captcha_input_show->write_record_value('website_login_captcha_input_num');
 
-                $_SESSION['WEBSITE_MESSAGE'] = $this->data['_language']=='en'?'The account you entered does not exist.':'輸入的帳號不存在';
+                $_SESSION['WEBSITE_MESSAGE'] = $this->data['website_alert']['login_check']['not_exist'];
+                // $this->data['_language']=='en'?'The account you entered does not exist.':'輸入的帳號不存在';
                 //設定一次性SESSION
                 $this->session->mark_as_flash('WEBSITE_MESSAGE');
 
@@ -280,7 +285,8 @@ class Website extends WEBSITE_Controller {
 
             redirect("{$this->data['uri_first']}/login");
         } else {
-            $_SESSION['WEBSITE_MESSAGE'] = $this->data['_language']=='en'?'Abnormal operation': '非正常操作';
+            $_SESSION['WEBSITE_MESSAGE'] = $this->data['website_alert']['login_by_cart']['abnormal_operation'];
+            // $this->data['_language']=='en'?'Abnormal operation': '非正常操作';
 
             //設定一次性SESSION
             $this->session->mark_as_flash('WEBSITE_MESSAGE');
@@ -298,7 +304,7 @@ class Website extends WEBSITE_Controller {
             $this->data['product_list']=$_SESSION['buy_array'];
         }else{
             $_SESSION['WEBSITE_TYPE'] = 'danger';
-            $_SESSION['WEBSITE_MESSAGE'] = $this->data['_language']=='en'?'Product not yet added': '尚未加入產品';            
+            $_SESSION['WEBSITE_MESSAGE'] = $this->data['website_alert']['cart_list']['no_product'];
 
             //設定一次性SESSION
             $this->session->mark_as_flash('WEBSITE_TYPE');
@@ -321,16 +327,15 @@ class Website extends WEBSITE_Controller {
     }
 
     public function cart_add($product_id, $quantity = 1, $go_cart = 0){
-        $language= $this->data['_language'];
-        if($language== "en"){
-            $table_name="product_list_en";
-        }else{
-            $table_name="product_list";
-        } 
+
+        $table_name="product_list";
+        $trans_table="product_list_trans";
+
         // 商品資訊
-        $sql = "SELECT * FROM {$table_name}
+        $sql = "SELECT pl_trans.*, pl.* FROM {$table_name} AS pl
+                LEFT JOIN product_list_trans AS pl_trans ON pl.id= pl_trans.product_id AND pl_trans.language_code = ?
                 WHERE id = ? ";
-        $filed_data= array($product_id);
+        $filed_data= array($this->data['_language'] ,$product_id);
         $_product_list = $this->common->get_data($sql, $filed_data, 'SINGLE');
 
         $product_list = $_product_list['result_data'];
@@ -376,7 +381,9 @@ class Website extends WEBSITE_Controller {
                 // $add = $_SESSION['buy_array'][$product_id]['amount'] + $quantity;
                 // $_SESSION['buy_array'][$product_id]['amount'] = $add;
 
-                $_SESSION['WEBSITE_MESSAGE'] = $this->data['_language']=='en'?'Product is already in cart.':'已有此商品加入購物車';                //設定一次性SESSION
+                $_SESSION['WEBSITE_MESSAGE'] = $this->data['website_alert']['cart_add']['already_added'];
+                // $this->data['_language']=='en'?'Product is already in cart.':'已有此商品加入購物車';
+                //設定一次性SESSION
                 $this->session->mark_as_flash('WEBSITE_MESSAGE');
                 redirect($_SERVER['HTTP_REFERER']);
 
@@ -404,7 +411,8 @@ class Website extends WEBSITE_Controller {
         // 陣列排序 
         ksort($_SESSION['buy_array']);
     
-        $_SESSION['WEBSITE_MESSAGE'] = $this->data['_language']=='en'?'Product successfully added to cart.':'加入購物車成功';
+        $_SESSION['WEBSITE_MESSAGE'] = $this->data['website_alert']['cart_add']['successfully_added'];
+        // $this->data['_language']=='en'?'Product successfully added to cart.':'加入購物車成功';
 
         //設定一次性SESSION
         $this->session->mark_as_flash('WEBSITE_MESSAGE');
@@ -425,7 +433,7 @@ class Website extends WEBSITE_Controller {
 
         if (isset($_COOKIE['formFlag'])) {
             // muki_printr('請勿重複操作');
-            $_SESSION['WEBSITE_MESSAGE'] = $this->data['_language']=='en'?'Do not submit repeat.':'請勿重複操作';
+            $_SESSION['WEBSITE_MESSAGE'] = $this->data['website_alert']['cart_check']['repeat_submit'];
             //設定一次性SESSION
             $this->session->mark_as_flash('WEBSITE_MESSAGE');
             // Redirect  page after 3 sec
@@ -470,7 +478,7 @@ class Website extends WEBSITE_Controller {
                 // Redirect  page after 3 sec
                 // echo "<script type='text/javascript'>setTimeout(function(){ window.location='/website/cart_list'; },3000);</script>";
     
-                $_SESSION['WEBSITE_MESSAGE'] = $this->data['_language']=='en'?'Validation exception.':'驗證異常';
+                $_SESSION['WEBSITE_MESSAGE'] = $this->data['website_alert']['cart_check']['validation_exception'];
                 //設定一次性SESSION
                 $this->session->mark_as_flash('WEBSITE_MESSAGE');
                 redirect("/website/cart_list");
@@ -483,8 +491,6 @@ class Website extends WEBSITE_Controller {
     }
     public function cart_check_send_mail()
     {
-
-
         $this->load->library('auto_message/email_message', array('display_show' => False));
         // 輸入資料做XSS處理
         $not_xss_clean_data = array();
@@ -550,7 +556,8 @@ class Website extends WEBSITE_Controller {
                     $this->common->command('delete', $table_name, $data);
                 }
             }
-            $_SESSION['WEBSITE_MESSAGE'] = $this->data['_language']=='en'?'Inquiry succeeded.':'詢問成功';
+            // 黑名單後續不處理, 顯示詢問成功
+            $_SESSION['WEBSITE_MESSAGE'] = $this->data['website_alert']['cart_check_send_mail']['inquiry_succeeded'];
             //設定一次性SESSION
             $this->session->mark_as_flash('WEBSITE_MESSAGE');
 
@@ -669,7 +676,7 @@ class Website extends WEBSITE_Controller {
         $res = $this->website_model->insert_cart_list_data($filed_data);
         $connection_id = $res['value'];
         if(isset($res['failed'])){
-            $_SESSION['WEBSITE_MESSAGE'] = $this->data['_language']=='en'?'An error occurred. Please contact us directly, sorry for the inconvenience.':'發生錯誤, 請直接與我們聯繫, 抱歉造成您的不便';
+            $_SESSION['WEBSITE_MESSAGE'] = $this->data['website_alert']['cart_check_send_mail']['error_occurred'];
         }
 
         $product_list=array();
@@ -697,8 +704,8 @@ class Website extends WEBSITE_Controller {
         }
 
          unset($_SESSION['buy_array']);
-        $_SESSION['WEBSITE_MESSAGE'] = '';
-        $_SESSION['WEBSITE_MESSAGE'] = $this->data['_language']=='en'?'Inquiry succeeded.':'詢問成功';
+        // 黑名單後續不處理, 顯示詢問成功
+        $_SESSION['WEBSITE_MESSAGE'] = $this->data['website_alert']['cart_check_send_mail']['inquiry_succeeded'];
 
         //設定一次性SESSION
         $this->session->mark_as_flash('WEBSITE_MESSAGE');
@@ -710,10 +717,8 @@ class Website extends WEBSITE_Controller {
 // 刪除詢價資料
     public function cart_del($cart_key=0)
     {
-
-
         unset($_SESSION['buy_array'][$cart_key]);
-        $_SESSION['WEBSITE_MESSAGE'] = $this->data['_language']=='en'?'Delete product from inquiry list succeeded.':'刪除商品成功';
+        $_SESSION['WEBSITE_MESSAGE'] = $this->data['website_alert']['cart_del']['delete_succeeded'];
 
         $this->session->mark_as_flash('WEBSITE_MESSAGE');     //設定一次性SESSION
         redirect('/website/cart_list');
@@ -802,13 +807,13 @@ class Website extends WEBSITE_Controller {
         $captcha_name = $this->data['_captcha_name'];
 
         if(!isset($_SESSION[$captcha_name])) {
-            $_SESSION['WEBSITE_MESSAGE'] = $this->data['_language']=='en'?'The verification code you entered does not exist.':'驗證碼不存在，請再次輸入';
+            $_SESSION['WEBSITE_MESSAGE'] = $this->data['website_alert']['register_check']['no_captcha'];
             //設定一次性SESSION
             $this->session->mark_as_flash('WEBSITE_MESSAGE');
 
             redirect("/{$this->data['uri_first']}/register");
         }else if($_SESSION[$captcha_name] != $post_data['captcha']) {
-            $_SESSION['WEBSITE_MESSAGE'] = $this->data['_language']=='en'?'Incorrect verification code, please enter again.':'驗證碼錯誤，請再次輸入';
+            $_SESSION['WEBSITE_MESSAGE'] = $this->data['website_alert']['register_check']['incorrect_captcha'];
             //設定一次性SESSION
             $this->session->mark_as_flash('WEBSITE_MESSAGE');
 
@@ -868,7 +873,7 @@ class Website extends WEBSITE_Controller {
 
                     redirect("/");
                 } else {
-                    $_SESSION['WEBSITE_MESSAGE'] = $this->data['_language']=='en'?'Failed to register as a member, please try again or contact the website administrator to deal with it, thank you.':'註冊會員失敗錯誤，請再試一次或聯絡網站管理員處理，謝謝';
+                    $_SESSION['WEBSITE_MESSAGE'] = $this->data['website_alert']['register_check']['register_failed'];
 
                     //設定一次性SESSION
                     $this->session->mark_as_flash('WEBSITE_MESSAGE');
@@ -876,7 +881,7 @@ class Website extends WEBSITE_Controller {
                     //redirect("/{$this->data['uri_first']}/register");
                 }
             } else {
-                $_SESSION['WEBSITE_MESSAGE'] = $this->data['_language']=='en'?'This account has been registered repeatedly, please try another account.':'此帳號已重覆註冊，請換一個帳號再次嘗試';
+                $_SESSION['WEBSITE_MESSAGE'] = $this->data['website_alert']['register_check']['repeat_register'];
 
                 //設定一次性SESSION
                 $this->session->mark_as_flash('WEBSITE_MESSAGE');
@@ -936,23 +941,21 @@ class Website extends WEBSITE_Controller {
             'level'=>1,
         );
 
-        $language= $this->data['_language'];
+
+        //取側標分類
+        $res= $this->website_product_model->get_product_category_map(0,$this->data['_language']);
+        $this->data['category_list']=$res['category_list'];
+
         //定義搜尋條件-------------------------------------------------
-        //分類第一層id
-            if($language== "en"){
-                $sql = "SELECT DISTINCT pl.id, pl.path_name, pl_{$language}.*, pp.pic  FROM product_category_map AS pm
-                LEFT JOIN product_list AS pl ON pl.id = pm.product_id
-                LEFT JOIN product_list_{$language} AS pl_{$language} ON pl.id = pl_{$language}.id                
-                LEFT JOIN product_picture AS pp ON pp.product_id = pm.product_id
-                WHERE   pl.status = 1 
-                AND pp.status = 1 AND pp.list_show = 1 ";  
-            }else{
-                $sql = "SELECT DISTINCT pl.id, pl.*, pp.pic  FROM product_category_map AS pm
-                LEFT JOIN product_list AS pl ON pl.id = pm.product_id
-                LEFT JOIN product_picture AS pp ON pp.product_id = pm.product_id
-                WHERE   pl.status = 1 
-                AND pp.status = 1 AND pp.list_show = 1 ";         
-            } 
+            $sql = "SELECT DISTINCT pl.id, pl_trans.*, pl.path_name, pp.pic  FROM product_category_map AS pm
+            LEFT JOIN product_list AS pl ON pl.id = pm.product_id
+            LEFT JOIN product_list_trans AS pl_trans ON pl.id = pl_trans.product_id AND pl_trans.language_code= ?                 
+            LEFT JOIN product_picture AS pp ON pp.product_id = pm.product_id AND pp.language_code= ? 
+            WHERE   pl.status = 1 
+            AND pp.status = 1 AND pp.list_show = 1 ";  
+
+            $filter_data[]=$this->data['_language'];
+            $filter_data[]=$this->data['_language'];
 
 
 
@@ -962,19 +965,14 @@ class Website extends WEBSITE_Controller {
                 // $sql.="AND product_list.product_name LIKE '%{$search_text}%' OR product_list.type LIKE '%{$search_text}%'";
 
                 // 使用escape_like_str()防止 SQL Injection
-                if($language== "en"){
-                    $sql.=" AND (pl_{$language}.product_name LIKE '%" . $this->db->escape_like_str($search_text)."%' ESCAPE '!'"; 
-                    $sql.="OR pl_{$language}.product_model LIKE '%" . $this->db->escape_like_str($search_text)."%' ESCAPE '!')";
-                } else{
-                    $sql.=" AND (pl.product_name LIKE '%" . $this->db->escape_like_str($search_text)."%' ESCAPE '!'"; 
-                    $sql.="OR pl.product_model LIKE '%" . $this->db->escape_like_str($search_text)."%' ESCAPE '!'";
-                    $sql.="OR pl.product_name_en LIKE '%" . $this->db->escape_like_str($search_text)."%' ESCAPE '!')";                    
-                }
+                $sql.=" AND (pl_trans.product_name LIKE '%" . $this->db->escape_like_str($search_text)."%' ESCAPE '!'"; 
+                $sql.="OR pl.product_model LIKE '%" . $this->db->escape_like_str($search_text)."%' ESCAPE '!')";
+
             }
             if(isset($post_data['keyword']) AND $post_data['keyword']!=''){
 
                 // 使用escape_like_str()防止 SQL Injection
-                $sql.=" AND (pl.product_name LIKE '%" . $this->db->escape_like_str($post_data['keyword'])."%' ESCAPE '!'"; 
+                $sql.=" AND (pl_trans.product_name LIKE '%" . $this->db->escape_like_str($post_data['keyword'])."%' ESCAPE '!'"; 
                 $sql.="OR pl.product_model LIKE '%" . $this->db->escape_like_str($post_data['keyword'])."%' ESCAPE '!')";
             }
 
@@ -984,13 +982,7 @@ class Website extends WEBSITE_Controller {
 
             $sql.="ORDER BY pm.sort_id";
 
-            // muki_printr($sql);exit;
-
-        //取側標分類
-        $res= $this->website_product_model->get_product_category_map(0,$this->data['_language']);
-        $this->data['category_list']=$res['category_list'];
-
-            $product_list = $this->common->select_pages($sql, [], $page_variable, 'Website');
+            $product_list = $this->common->select_pages($sql, $filter_data, $page_variable, 'Website');
             $this->data['product_list'] = $product_list['table_list'];
             // muki_printr($product_list);exit;
 
@@ -1022,11 +1014,13 @@ class Website extends WEBSITE_Controller {
         $banner = $this->website_model->get_banner_list('product');
         $this->data['banner'] = isset($banner['banner'])?$banner:'';
         
-        $res= $this->common->get_data_f1('id', 'product_category',"path_name='{$path_name}'");
+        $res= $this->common->get_data_f1('id', 'product_category',"path_name= ? ", $path_name);
         $category_id= $res!=''? $res: 0;
 
         // 取得分類介紹
-        $res= $this->db->select('*')->from('product_category')->where('id',$category_id)->get()->result_array();
+        $res= $this->db->select('pct.*, pc.*')->from('product_category as pc')->
+                join('product_category_trans as pct', 'pc.id=pct.category_id','LEFT')->
+                where('pc.id',$category_id)->where('pct.language_code',$this->data['_language'])->get()->result_array();
         $this->data['category_info'] = isset($res[0])?$res[0]:'';
          //定義所選分類id
         $this->data['category_id'] = $category_id;
@@ -1090,7 +1084,6 @@ class Website extends WEBSITE_Controller {
             $search_data = array();
         }
 
-
         $res = $this->website_product_model->get_product_list($search_data, $page_variable,$this->data['_language']);
 
         $this->data['pic_src'] = "{$this->data['_upload_path']}/{$this->data['_pic_size_list']['product_picture_pic']}/";
@@ -1099,11 +1092,8 @@ class Website extends WEBSITE_Controller {
         $this->data['product_list'] = $res['table_list'];        
         $this->data['list_num'] = $res['total_rows'];
 
-        // muki_printr($this->data['category_list']);
+        // muki_printr($this->data['product_list']);
         // exit;
-
-
-
 
         $category_have_product= $this->common->get_data_distinct('category_id','product_category_map');
         for($i=0; $i<=$level; $i++){
@@ -1129,6 +1119,7 @@ class Website extends WEBSITE_Controller {
 
             $result = $this->website_product_model->get_product_category_level($search_data,'MULTIPLE',array(),$this->data['_language']);
             $result = $result['result_data'];
+
             // 移除沒有產品的分類
             if($result!='' AND $category_have_product!=''){
                 foreach($result as $key => $value){
@@ -1141,6 +1132,28 @@ class Website extends WEBSITE_Controller {
         }
 
         $this->data['product_category'] = $product_category;
+
+
+        $this->data['product_picture_src']="{$this->data['_upload_path']}/{$this->data['_pic_size_list']['product_picture_pic']}/";
+
+        $seo_pages_url = "{$this->data['uri_first']}/{$this->data['uri_second']}/";
+        $default_seo= $this->website_model->get_seo_list($seo_pages_url);
+        $own_pages_seo= $this->website_model->get_seo_list($this->data['own_pages_url']);
+
+        $append = array(
+            'title' => '產品種類齊全, 若有需求歡迎與我們聯繫',
+            'meta_title' => '產品種類齊全, 若有需求歡迎與我們聯繫',            
+            'desc' => '', 
+        );
+
+        if($own_pages_seo!=''){
+            $pages_seo= $this->website_model->arrange_seo_data($own_pages_seo,$append);
+        } elseif($default_seo!=''){
+            $pages_seo= $this->website_model->arrange_seo_data($default_seo,$append);            
+        } else{
+            $pages_seo= $this->website_model->arrange_seo_data($append,$this->data['_seo_data']); 
+        }
+        $this->data['pages_seo']= $pages_seo;
 
      $this->load->view('/website/product_list.html',$this->data);
     }
@@ -1232,7 +1245,6 @@ class Website extends WEBSITE_Controller {
 
         $this->data['file_src']= "{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['files']}";
 
-
         $product_category_id=$product_detailed['category_node_id'];
         $product_hot = $this->website_product_model->get_product_hot($this->data['_language']);
         $this->data['product_hot'] = $product_hot;
@@ -1252,10 +1264,12 @@ class Website extends WEBSITE_Controller {
 
 
         //取有產品的所有分類
-        $category_all =$this->db->select('pc.category_name, pc.id as category_id')
+        $category_all =$this->db->select('pct.category_name, pct.category_id')
             ->from('product_category_map as pcm')
-            ->join('product_category as pc', 'pcm.category_id= pc.id')
+            ->join('product_category as pc', 'pcm.category_id= pc.id','LEFT')
+            ->join('product_category_trans as pct', 'pct.category_id= pc.id','LEFT')
             ->where('pc.status',1)
+            ->where('pct.language_code', $this->data['_language'])
             ->order_by('pc.id','ASC')
             ->order_by('pc.level','ASC')
             ->distinct()
@@ -1346,6 +1360,37 @@ class Website extends WEBSITE_Controller {
         // }
         // $this->data['category_list']=$category_list;
         // muki_printr($this->data['product_related']);exit;
+
+
+
+        $this->data['_seo_data']['title']=$product_detailed['product_name'].'|'.$this->data['_seo_data']['title'];
+
+        $this->data['_seo_data']['meta_title']=$product_detailed['product_name'].'|'.$this->data['_seo_data']['title'];
+
+        $this->data['_seo_data']['desc']= $this->data['_seo_data']['title'].$product_detailed['brief_description'].'|'.$this->data['_seo_data']['desc'];
+
+        $default_seo= $this->website_model->get_seo_list($seo_pages_url);
+        $own_pages_seo= $this->website_model->get_seo_list($this->data['own_pages_url']);
+
+        if($product_detailed['default_pic_src']!='' AND $default_seo!=''){
+            $default_seo['og_image']= isset($product_detailed['product_picture_data'][0]['pic'])? $product_detailed['product_picture_data'][0]['pic']: '';
+        }
+        $append = array(
+            'title' => $product_detailed['product_model']."-".$product_detailed['product_name'],
+            'meta_title' => $product_detailed['product_model']."-".$product_detailed['product_name'],       
+            'desc' => $product_detailed['product_name']."| ".strip_tags($product_detailed['brief_description']), 
+            'og_image' => isset($product_detailed['product_picture_data'][0]['pic'])? $product_detailed['product_picture_data'][0]['pic']: ''
+        );
+
+        if($own_pages_seo!=''){
+            $pages_seo= $this->website_model->arrange_seo_data($own_pages_seo,$append);
+        } elseif($default_seo!=''){
+            $pages_seo= $this->website_model->arrange_seo_data($default_seo,$append);            
+        } else{
+            $pages_seo= $this->website_model->arrange_seo_data($append,$this->data['_seo_data']); 
+        }
+
+        $this->data['pages_seo']= $pages_seo;
 
         $this->load->view('/website/product_detailed.html',$this->data);
 
@@ -1466,6 +1511,36 @@ class Website extends WEBSITE_Controller {
         // muki_printr($this->data['news']);exit;
         //定義圖片路近
         $this->data['pic_src'] = "{$this->data['_upload_path']}/{$this->data['_pic_size_list']['news_pic']}/";
+
+        //SEO-----------------------------------------------------------
+        $seo_pages_url = "{$this->data['uri_first']}/{$this->data['uri_second']}/";
+
+        $default_seo= $this->website_model->get_seo_list($seo_pages_url);
+        $own_pages_seo= $this->website_model->get_seo_list($this->data['own_pages_url']);
+
+        $news_title=""; $news_desc="";
+        foreach($this->data['news'] as $value){
+            $news_title.= " ".preg_symbol($value['title']);
+            $news_desc.= " ".preg_symbol($value['content']);
+
+        }
+
+        $append = array(
+            'title' => $news_title,
+            'meta_title' => $news_title,
+            'desc' => $news_desc,
+        );
+
+        if($own_pages_seo!=''){
+            $pages_seo= $this->website_model->arrange_seo_data($own_pages_seo,$append);
+        } elseif($default_seo!=''){
+            $pages_seo= $this->website_model->arrange_seo_data($default_seo,$append);            
+        } else{
+            $pages_seo= $this->website_model->arrange_seo_data($append,$this->data['_seo_data']); 
+        }
+
+        $this->data['pages_seo']= $pages_seo;
+
         $this->load->view('website/news_list.html',$this->data);
     }
 
@@ -1491,6 +1566,34 @@ class Website extends WEBSITE_Controller {
 
         $res = $this->website_model->get_news_bedore_after($news_id);
         $this->data['before_after'] = $res;
+
+
+
+        $this->data['own_pages_url'] = "/{$this->data['uri_first']}/{$this->data['uri_second']}/{$news_id}";
+        $seo_pages_url = "{$this->data['uri_first']}/{$this->data['uri_second']}/";
+        $default_seo= $this->website_model->get_seo_list($seo_pages_url);
+        $own_pages_seo= $this->website_model->get_seo_list($this->data['own_pages_url']);
+
+        $append = array(
+            'title' => $this->data['news_detailed']['title'],
+            'meta_title' =>  $this->data['news_detailed']['title'],
+            'desc' =>  $this->data['news_detailed']['title'],
+        );
+        if($this->data['news_detailed']['pic']!=''){
+            $append['og_image']= $this->data['news_detailed']['pic'];
+        }
+
+        if($own_pages_seo!=''){
+            $pages_seo= $this->website_model->arrange_seo_data($own_pages_seo,$append);
+        } elseif($default_seo!=''){
+            $pages_seo= $this->website_model->arrange_seo_data($default_seo,$append);            
+        } else{
+            $pages_seo= $this->website_model->arrange_seo_data($append,$this->data['_seo_data']); 
+        }
+
+        $this->data['pages_seo']= $pages_seo;
+
+        // muki_printr($pages_seo);exit;
 
         $this->load->view('website/news_detailed.html',$this->data);
     }
@@ -1530,7 +1633,8 @@ class Website extends WEBSITE_Controller {
             // Redirect  page after 3 sec
             // echo "<script type='text/javascript'>setTimeout(function(){ window.location='/website/contact_us'; },3000);</script>";
 
-            $_SESSION['WEBSITE_MESSAGE'] = $this->data['_language']=='en'?'Do not submit repeat.':'請勿重複操作';
+            $_SESSION['WEBSITE_MESSAGE'] = $this->data['website_alert']['contact_us_check']['repeat_submit'];
+
             //設定一次性SESSION
             $this->session->mark_as_flash('WEBSITE_MESSAGE');
             redirect("/website/contact_us");
@@ -1573,12 +1677,14 @@ class Website extends WEBSITE_Controller {
 
                 $this->contact_us_check_send_mail();
             }else{
-                muki_printr('驗證異常');
+                // muki_printr('驗證異常');
                 // Redirect  page after 3 sec
-                echo "<script type='text/javascript'>setTimeout(function(){ window.location='/website/contact_us'; },3000);</script>";
-                // $_SESSION['WEBSITE_MESSAGE'] = $this->data['_language']=='en'?'Validation exception.':'驗證異常';
+                // echo "<script type='text/javascript'>setTimeout(function(){ window.location='/website/contact_us'; },3000);</script>";
+
+                $_SESSION['WEBSITE_MESSAGE'] = $this->data['website_alert']['contact_us_check']['validation_exception'];
                 //設定一次性SESSION
-                // $this->session->mark_as_flash('WEBSITE_MESSAGE');
+                $this->session->mark_as_flash('WEBSITE_MESSAGE');
+
                 redirect("/website/contact_us");
             }
         }
@@ -1652,7 +1758,7 @@ class Website extends WEBSITE_Controller {
                     $this->common->command('delete', $table_name, $data);
                 }
             }
-            $_SESSION['WEBSITE_MESSAGE'] = $this->data['_language']=='en'?'Contact successfully.':'聯絡成功';
+            $_SESSION['WEBSITE_MESSAGE'] = $this->data['website_alert']['contact_us_check_send_mail']['contact_successfully'];
             //設定一次性SESSION
             $this->session->mark_as_flash('WEBSITE_MESSAGE');
             redirect("/");            
@@ -1732,14 +1838,14 @@ class Website extends WEBSITE_Controller {
                 'subject'=>$post_data['subject']
             );
             $this->email_message->contact_us_notice($send_data, $post_data['content']);
-            $_SESSION['WEBSITE_MESSAGE'] = $this->data['_language']=='en'?'Contact successfully.':'聯絡成功';
+            $_SESSION['WEBSITE_MESSAGE'] = $this->data['website_alert']['contact_us_check_send_mail']['contact_successfully'];
             //設定一次性SESSION
             $this->session->mark_as_flash('WEBSITE_MESSAGE');
    
             redirect("/");
         } else {
 
-            $_SESSION['WEBSITE_MESSAGE'] = "123";//$res['message']
+            $_SESSION['WEBSITE_MESSAGE'] = $this->data['website_alert']['contact_us_check_send_mail']['contact_failed'];
 
             //設定一次性SESSION
             $this->session->mark_as_flash('WEBSITE_MESSAGE');
@@ -1778,6 +1884,35 @@ class Website extends WEBSITE_Controller {
         $this->data['history'] = $this->website_model-> get_company_list_history($this->data['_language']);
         $this->data['history_count'] = count($this->data['history']);
 
+
+
+
+        // 取得聯絡資訊
+        $connection_info = $this->common->get_data_f1('content','system_conf',"code = 'CONNECTION_INFO'");
+        $connection_info = json_decode($connection_info,TRUE);
+
+        $this->data['own_pages_url'] = "/{$this->data['uri_first']}/{$this->data['uri_second']}/{$company_id}";
+        $seo_pages_url = "{$this->data['uri_first']}/{$this->data['uri_second']}/";
+
+        $default_seo= $this->website_model->get_seo_list($seo_pages_url);
+        $own_pages_seo= $this->website_model->get_seo_list($this->data['own_pages_url']);
+
+        $append = array(
+            'title' => $connection_info['company_name'],
+            'meta_title' => $connection_info['company_name'],
+            'desc' => "我們是".$connection_info['company_name'].",位於".$connection_info['address'].",歡迎與我們聯繫", 
+        );
+
+        if($own_pages_seo!=''){
+            $pages_seo= $this->website_model->arrange_seo_data($own_pages_seo,$append);
+        } elseif($default_seo!=''){
+            $pages_seo= $this->website_model->arrange_seo_data($default_seo,$append);            
+        } else{
+            $pages_seo= $this->website_model->arrange_seo_data($append,$this->data['_seo_data']); 
+        }
+
+        $this->data['pages_seo']= $pages_seo;
+
         $this->load->view('website/about.html',$this->data);
     }
 
@@ -1810,8 +1945,8 @@ class Website extends WEBSITE_Controller {
 
         //取得所有技術區塊資料
         $search = array('id' => $tech_id);
-        $tech_block = $this->website_model->get_tech_block_data($search);
-
+        $tech_block = $this->website_model->get_tech_block_data($search,'MULTIPLE','tech_block',$this->data['_language']);
+        // muki_printr($tech_block);exit;
         //挑出所選資料
         foreach ($this->data['tech_list'] as $key => $val) {
             if ($tech_id == $val['id']) {
@@ -1828,7 +1963,28 @@ class Website extends WEBSITE_Controller {
 
 
 
-        // muki_printr($banner);exit;
+
+        $this->data['own_pages_url'] = "/{$this->data['uri_first']}/{$this->data['uri_second']}/{$tech_id}";
+        $seo_pages_url = "{$this->data['uri_first']}/{$this->data['uri_second']}/";
+
+        $default_seo= $this->website_model->get_seo_list($seo_pages_url);
+        $own_pages_seo= $this->website_model->get_seo_list($this->data['own_pages_url']);
+
+        $append = array(
+            'title' => $this->data['tech_detailed']['title'],
+            'meta_title' => $this->data['tech_detailed']['title'],
+            'desc' => $this->data['tech_detailed']['content'], 
+        );
+
+        if($own_pages_seo!=''){
+            $pages_seo= $this->website_model->arrange_seo_data($own_pages_seo,$append);
+        } elseif($default_seo!=''){
+            $pages_seo= $this->website_model->arrange_seo_data($default_seo,$append);            
+        } else{
+            $pages_seo= $this->website_model->arrange_seo_data($append,$this->data['_seo_data']); 
+        }
+
+        $this->data['pages_seo']= $pages_seo;
 
         // muki_printr($this->data['tech_detailed']);exit;
 
@@ -1864,7 +2020,8 @@ class Website extends WEBSITE_Controller {
         //檢查登入
         $member_id = '';
         if(!isset($_SESSION['member_info'])){
-            $_SESSION['WEBSITE_MESSAGE'] = '請先登入會員';
+            $_SESSION['WEBSITE_MESSAGE'] = $this->data['website_alert']['questionnaire_permission']['no_login'];
+
             $this->session->mark_as_flash('WEBSITE_MESSAGE');
             redirect("/{$this->data['uri_first']}/questionnaire_list");
             exit;
@@ -1877,7 +2034,8 @@ class Website extends WEBSITE_Controller {
 
         //檢查問卷
         if($question_id == 0){
-            $_SESSION['WEBSITE_MESSAGE'] = '查無此問卷';
+            $_SESSION['WEBSITE_MESSAGE'] = $this->data['website_alert']['questionnaire_permission']['no_questionnaire'];
+
             $this->session->mark_as_flash('WEBSITE_MESSAGE');
             redirect("/{$this->data['uri_first']}/questionnaire_list");
             exit;
@@ -1921,7 +2079,7 @@ class Website extends WEBSITE_Controller {
             $search_data = array('question_id' => $question_id, 'complete_id' => $member_id);
             $res = $this->question_model->get_question_data($search_data,'SINGLE');
             if($res['num_rows'] == 0){
-                $_SESSION['WEBSITE_MESSAGE'] = '查無此問卷';
+                $_SESSION['WEBSITE_MESSAGE'] = $this->data['website_alert']['questionnaire_permission']['no_questionnaire'];
                 $this->session->mark_as_flash('WEBSITE_MESSAGE');
                 redirect("/{$this->data['uri_first']}/questionnaire_list");
                 exit;
@@ -1942,7 +2100,7 @@ class Website extends WEBSITE_Controller {
                 //檢查問卷填寫時間是否過期
                 switch ($value['period_status']) {
                     case 0:
-                        $_SESSION['WEBSITE_MESSAGE'] = '問卷尚未開放填寫';
+                        $_SESSION['WEBSITE_MESSAGE'] = $this->data['website_alert']['questionnaire_permission']['unopened'];
                         $this->session->mark_as_flash('WEBSITE_MESSAGE');
                         redirect("/{$this->data['uri_first']}/questionnaire_list");
                         exit;
@@ -1951,14 +2109,14 @@ class Website extends WEBSITE_Controller {
                     case 1:
                         //是否填寫
                         if($value['is_complete'] == 1){
-                            $_SESSION['WEBSITE_MESSAGE'] = '已經填寫過此份問卷';
+                            $_SESSION['WEBSITE_MESSAGE'] = $this->data['website_alert']['questionnaire_permission']['is_complete'];
                             $this->session->mark_as_flash('WEBSITE_MESSAGE');
                             redirect("/{$this->data['uri_first']}/questionnaire_list");
                             exit;
                         }
                         //是否被代填
                         if($value['is_instead'] == 1){
-                            $_SESSION['WEBSITE_MESSAGE'] = '已經有人代替您填寫過此份問卷';
+                            $_SESSION['WEBSITE_MESSAGE'] = $this->data['website_alert']['questionnaire_permission']['is_instead'];
                             $this->session->mark_as_flash('WEBSITE_MESSAGE');
                             redirect("/{$this->data['uri_first']}/questionnaire_list");
                             exit;
@@ -1966,7 +2124,7 @@ class Website extends WEBSITE_Controller {
                         break;
 
                     case 2:
-                        $_SESSION['WEBSITE_MESSAGE'] = '問卷填寫時間已經截止';
+                        $_SESSION['WEBSITE_MESSAGE'] = $this->data['website_alert']['questionnaire_permission']['expired'];                    
                         $this->session->mark_as_flash('WEBSITE_MESSAGE');
                         redirect("/{$this->data['uri_first']}/questionnaire_list");
                         exit;
@@ -2130,8 +2288,7 @@ class Website extends WEBSITE_Controller {
             //新增問卷回應
             $this->question_model->question_reply_add($question_id, $question_form_data['block_list'], $related_id, $value);
         }
-
-        $_SESSION['WEBSITE_MESSAGE'] = '填寫完成';
+        $_SESSION['WEBSITE_MESSAGE'] = $this->data['website_alert']['questionnaire_check']['completed'];                    
         $this->session->mark_as_flash('WEBSITE_MESSAGE');
 
         redirect("/{$this->data['uri_first']}/questionnaire_list");
@@ -2293,7 +2450,9 @@ class Website extends WEBSITE_Controller {
             $this->common->command('update_batch', 'question_reply_related', $update);
         }
 
-        $_SESSION['WEBSITE_MESSAGE'] = '修改完成';
+        $_SESSION['WEBSITE_MESSAGE'] = $this->data['website_alert']['questionnaire_modify_check']['modify_completed'];                    
+
+
         $this->session->mark_as_flash('WEBSITE_MESSAGE');
 
         redirect("/{$this->data['uri_first']}/questionnaire_list");
