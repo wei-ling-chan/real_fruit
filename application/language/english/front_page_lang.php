@@ -91,6 +91,10 @@ $lang['website_page'] = array(
         'label' => 'Email',
         'placeholder' => 'Please enter your email.',
       ),
+      'company' => array(
+        'label' => 'Company Name',
+        'placeholder' => 'Please enter company name.',
+      ), 
       'tel' => array(
         'label' => 'Tel',
         'placeholder' => 'Please enter a contact phone.',

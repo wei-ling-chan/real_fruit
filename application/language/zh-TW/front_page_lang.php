@@ -91,6 +91,10 @@ $lang['website_page'] = array(
         'label' => '電子信箱',
         'placeholder' => '請輸入電子信箱',
       ),
+      'company' => array(
+        'label' => '公司名稱',
+        'placeholder' => '請輸入公司名稱',
+      ),       
       'tel' => array(
         'label' => '聯絡電話',
         'placeholder' => '請輸入聯絡電話',

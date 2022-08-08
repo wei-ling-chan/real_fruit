@@ -1146,6 +1146,8 @@ class Cms_product extends CMS_Controller
             //整理上傳資料
             $escape_col= array();
             $modify= array( 
+                'product_id' => $product_id[$row],
+                'product_name' => (isset($excel_data['product_list'][$row]['product_name']) AND $row_data['product_name']=='')? $excel_data['product_list'][$row]['product_name']: $row_data['product_name'],
                 'finish_step' => (isset($excel_data['product_picture'][$row]) AND $excel_data['product_picture'][$row]['pic']!='')? 3: 1,
                 'is_finish' => (isset($excel_data['product_picture'][$row]) AND $excel_data['product_picture'][$row]['pic']!='')? 1: 0,
                 'modifier'=> $_SESSION['admin_info']['account'],
@@ -1260,6 +1262,7 @@ class Cms_product extends CMS_Controller
 
                     $input_data = array(
                         'product_id' => $product_id[$row],
+                        'language_code' => $excel_data['product_list_trans'][$row]['language_code'],
                         'pic' => $val,
                         'list_show' => $key==0? 1: 0,
                         'sort_id' => $key,

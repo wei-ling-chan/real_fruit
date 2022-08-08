@@ -678,10 +678,12 @@ class Cms_tech extends CMS_Controller
         $table_name = 'tech_block';
         $trans_table = 'tech_block_trans';
 
+        //取現有多語系
+        $language_code= !empty($this->data['_language_all'])? array_keys($this->data['_language_all']): array();  
+
         // 輸入資料做XSS處理
         $not_xss_clean_data = array();
         $post_data = muki_data_xssclean($this->input->post(), $not_xss_clean_data);
-
 
         // 強制移除最後1筆記錄
         $this->history_page->removeHistoryDesc();

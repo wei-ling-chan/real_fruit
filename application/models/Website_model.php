@@ -589,7 +589,7 @@ class Website_model extends CI_Model {
         // ID搜尋
         if (isset($search_data['id']) and $search_data['id'] !== ''
         ) {
-            $sql .= "AND id = ? ";
+            $sql .= "AND {$table_name}.id = ? ";
             $filter_data[] = $search_data['id'];
         }
         $sql .= "ORDER BY {$table_name}.sort_id ASC";
@@ -610,12 +610,16 @@ class Website_model extends CI_Model {
 
         $filter_data = array($language_code);
 
-        // ID搜尋
-        if (isset($search_data['id']) and $search_data['id'] !== ''
-        ) {
+        // category_id 搜尋
+        if (isset($search_data['category_id']) and $search_data['category_id'] !== '') {
             $sql .= "AND {$table_name}.category_id = ? ";
+            $filter_data[] = $search_data['category_id'];
+        } elseif(isset($search_data['id']) and $search_data['id'] !== ''){
+        // ID 搜尋
+            $sql .= "AND {$table_name}.id = ? ";
             $filter_data[] = $search_data['id'];
         }
+        
         $sql .= "ORDER BY {$table_name}.sort_id ASC";
 
         $res = $this->common->get_data($sql, $filter_data, $type);

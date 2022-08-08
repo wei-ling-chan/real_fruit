@@ -98,7 +98,11 @@
             </tr>
 <?php endforeach; ?>
         </table>
+
 <?php endif; ?>
+
+
+        <br>
 
 <?php if(isset($product_auto_quote) AND isset($product_auto_quote)) : ?>
 
@@ -129,6 +133,32 @@
 
 
         <br>
+
+<?php if(isset($connection_table_content) AND isset($connection_table_content)) : ?>
+
+        <table class="table_sty_g">
+            <tr>
+                <th><?= $connection_table_topic; ?></th>
+            </tr>
+<?php foreach($connection_table_content as $value) : ?>
+            <tr>
+                <td>客戶姓名：<?= $value['name'] != ''?$value['name']:''; ?></td>
+            </tr>
+            <tr>
+                <td>公司名稱：<?= $value['company'] != ''?$value['company']:''; ?></td>                
+            </tr> 
+            <tr>
+                <td>聯絡電話：<?= $value['tel'] != ''?$value['tel']:''; ?></td>                
+            </tr> 
+            <tr>
+                <td>電子信箱：<?= $value['email'] != ''?$value['email']:''; ?></td>                
+            </tr>             
+<?php endforeach; ?>
+        </table>
+<?php endif; ?>
+
+        <br>
+
         <p class=""><?= $blessings; ?></p>
         <br>
 

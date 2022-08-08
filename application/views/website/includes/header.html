@@ -15,7 +15,9 @@
     <link rel="stylesheet" href="/assets/icomoon/style.css" />
     <link rel="stylesheet" href="/assets/css/custom/style.css?" />
     <!-- fontawesome -->
-    <link rel="stylesheet" href="/assets/css/fontawesome-free-5.13.0-web/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+
+    <link href="/assets/css/font-awesome.css" rel="stylesheet">    
     <!-- ---------------------------------------- -->
     <title>
         <?= isset($pages_seo['title'])? $pages_seo['title']: $_seo_data['title'];?>
@@ -174,7 +176,7 @@
             .swal2-styled.swal2-confirm {
                 background: <?= $theme['primary']; ?> !important;                
             }
-            .fas{
+            .fa{
                 color: <?= $theme['primary']; ?> !important;                
             }
             .table-primary{
@@ -296,8 +298,8 @@
                         </li>
                         <?php } ?>
                         <?php } ?>
-                        <li>
-                            <a href="javascript:;" class="search-btn " onclick="search_product( );">
+                        <li class="text-center">
+                            <a href="javascript:;" class="search-btn" onclick="search_product( );">
                                 <img src="/assets/images/icons/search.png" class="icon">
                             </a>                            
                         </li>

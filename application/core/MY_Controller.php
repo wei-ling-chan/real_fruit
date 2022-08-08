@@ -169,6 +169,7 @@ class CMS_Controller extends MY_Controller {
         $this->data['_footer_page'] = '/cms/includes/footer_page.html';     // 定義頁尾
         $this->data['_sys_name'] = $this->config->item('sys_name');		    // 定義系統名稱
         $this->data['logo'] = '/assets/uploads/logo/'.$this->common->get_data_f1('content','system_conf',"code = 'LOGO'");
+        $this->data['mobile_logo'] = '/assets/uploads/logo/'.$this->common->get_data_f1('pic','index_block',"code = 'mobile_logo'");
 
         // 讀取共用model
         $this->load->model('common/website_common');
@@ -237,6 +238,7 @@ class WEBSITE_Controller extends MY_Controller {
         $this->data['_chat'] = '/includes/chat.html';           // 定義聊聊
         $this->data['_question'] = '/website/includes/question.html';           // 定義問卷
         $this->data['footer_logo'] = '/assets/uploads/logo/'.$this->common->get_data_f1('pic','index_block',"code = 'footer_logo'");
+        $this->data['mobile_logo'] = '/assets/uploads/logo/'.$this->common->get_data_f1('content','system_conf',"code = 'MOBILE_LOGO'");
 
         //讀取website model
         $this->load->model('website_model');

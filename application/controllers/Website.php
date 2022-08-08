@@ -57,7 +57,7 @@ class Website extends WEBSITE_Controller {
 
 	public function index()
 	{
-        // muki_printr($this->data['tech']);
+        // muki_printr($this->data['navbar_list']);
         // exit;
         //橫幅
         $banner = $this->website_model->get_banner_list('home');
@@ -98,7 +98,7 @@ class Website extends WEBSITE_Controller {
         
         $this->data['uri_second']="home";
 
-        // muki_printr($this->data['product_hot']);
+        // muki_printr($product_hot);
         // exit;
 
 
@@ -334,7 +334,7 @@ class Website extends WEBSITE_Controller {
         // 商品資訊
         $sql = "SELECT pl_trans.*, pl.* FROM {$table_name} AS pl
                 LEFT JOIN product_list_trans AS pl_trans ON pl.id= pl_trans.product_id AND pl_trans.language_code = ?
-                WHERE id = ? ";
+                WHERE pl.id = ? ";
         $filed_data= array($this->data['_language'] ,$product_id);
         $_product_list = $this->common->get_data($sql, $filed_data, 'SINGLE');
 
@@ -589,7 +589,7 @@ class Website extends WEBSITE_Controller {
                 'member_name' => $post_data['username'],
                 'email' => $post_data['email'],
                 'phone' => $post_data['tel'],
-                // 'company' => $post_data['company'],
+                'company' => $post_data['company'],
                 'status' => 1,
                 'modifier' => '前台註冊',
                 'create_time' => date('Y-m-d H:i:s')
@@ -655,7 +655,7 @@ class Website extends WEBSITE_Controller {
             'contact_person_email' => $post_data['email'],
             'contact_person_phone' => $post_data['tel'],
             'contact_person_fax' => '',
-            'company' => '',
+            'company' => $post_data['company'],
             'company_url' => '',
             'content'=> $post_data['content'],
             'subject'=> $post_data['subject'],
@@ -674,7 +674,7 @@ class Website extends WEBSITE_Controller {
             'modify_time'=>date('Y-m-d H:i:s')
         );
         $res = $this->website_model->insert_cart_list_data($filed_data);
-        $connection_id = $res['value'];
+        $connection_id = $res[0]['value'];
         if(isset($res['failed'])){
             $_SESSION['WEBSITE_MESSAGE'] = $this->data['website_alert']['cart_check_send_mail']['error_occurred'];
         }
@@ -687,12 +687,18 @@ class Website extends WEBSITE_Controller {
         $send_data=array(
             'name'=>$post_data['username'],
             'email'=>$post_data['email'],
-            'phone'=>$post_data['tel'],
+            'company'=>$post_data['company'],            
+            'tel'=>$post_data['tel'],
             'create_time'=>date("Y-m-d H:i:s"),
             'subject'=>$post_data['subject'],
             'product_list'=>$product_list,
             'product_auto_quote'=>isset($product_auto_quote)? $product_auto_quote: ''
         );
+
+
+
+
+
 
         $local_url[]='http://www.furuide_hdjew.com/';
 
@@ -1834,6 +1840,8 @@ class Website extends WEBSITE_Controller {
             $send_data=array(
                 'name'=>$post_data['username'],
                 'email'=>$post_data['email'],
+                'company'=>$post_data['company'],
+                'tel'=>$post_data['tel'],
                 'create_time'=>date("Y-m-d H:i:s"),
                 'subject'=>$post_data['subject']
             );
@@ -1944,7 +1952,7 @@ class Website extends WEBSITE_Controller {
         $this->data['tech_list'] = $tech_list['result_data'];
 
         //取得所有技術區塊資料
-        $search = array('id' => $tech_id);
+        $search = array('category_id' => $tech_id);
         $tech_block = $this->website_model->get_tech_block_data($search,'MULTIPLE','tech_block',$this->data['_language']);
         // muki_printr($tech_block);exit;
         //挑出所選資料

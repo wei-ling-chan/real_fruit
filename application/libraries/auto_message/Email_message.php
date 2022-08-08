@@ -642,6 +642,9 @@ class Email_message extends CI_Model
             $table_content = array(
                 array('topic'=>$send_data['subject'],'content' => nl2br($ask_content)),
             );
+            $connection_table_content = array(
+            	array('name'=>$send_data['name'],'email'=>$send_data['email'],'company' => $send_data['company'],'tel' => $send_data['tel']),
+            );
 
             $data = array(
                 'logo' => $this->logo,
@@ -649,6 +652,8 @@ class Email_message extends CI_Model
                 'content' => nl2br($sending_info['content']),
                 'table_topic' => '留言內容',
                 'table_content' => $table_content,
+                'connection_table_topic' => '聯絡資訊',
+                'connection_table_content' => $connection_table_content,
                 'blessings' => $sending_info['blessings'],
             );
 
@@ -697,8 +702,10 @@ class Email_message extends CI_Model
             // 定義表格資料
             $table_content = array(
                 array('topic' => $send_data['subject'],'content' => nl2br($ask_content)),
-
             );
+            $connection_table_content = array(
+            	array('name'=>$send_data['name'],'email'=>$send_data['email'],'company' => $send_data['company'],'tel' => $send_data['tel']),
+            );            
 
             $base_url= substr(base_url(),0,-1);
 
@@ -709,6 +716,8 @@ class Email_message extends CI_Model
                 'product_list'=>$send_data['product_list'],
                 'table_topic' => '留言內容',
                 'table_content' => $table_content,
+                'connection_table_topic' => '聯絡資訊',
+                'connection_table_content' => $connection_table_content,                  
                 'blessings' => $sending_info['blessings'],
                 'base_url' =>$base_url,
                 'product_auto_quote' => isset($send_data['product_auto_quote'])? $send_data['product_auto_quote']: ''
@@ -725,10 +734,12 @@ class Email_message extends CI_Model
                 'content' => nl2br($sending_info['content']),
                 'table_topic' => '客戶留言內容',
                 'table_content' => $table_content,
+                'connection_table_topic' => '聯絡資訊',
+                'connection_table_content' => $connection_table_content,                
                 'blessings' => $sending_info['blessings'],
                 'name'=>$send_data['name'],
 		        'email'=>$send_data['email'],
-		        'phone' => $send_data['phone'],		        
+		        'tel' => $send_data['tel'],		        
 		        'create_time'=>$send_data['create_time'],
 		        'subject'=>$send_data['subject'],
             );

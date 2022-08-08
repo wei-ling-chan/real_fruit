@@ -188,6 +188,12 @@
                                             <input type="email" inputmode="email" class="form-control" name="email" placeholder="<?= $website_page['cart_list']['form_row']['email']['placeholder']; ?>" value="<?= (isset($_SESSION['member_info']['email']))?$_SESSION['member_info']['email']:''; ?>">
                                         </div>
                                     </div>
+
+                                    <div class="form-group">
+                                        <label for="company"><?= $website_page['cart_list']['form_row']['company']['label']; ?></label>
+                                        <input type="text" class="form-control " id="company" name="company" placeholder="<?= $website_page['cart_list']['form_row']['company']['placeholder']; ?>">
+                                    </div>
+
                                     <div class="form-group">
                                         <label for="tel" class="col-title required" style="color:black">
                                             <?= $website_page['cart_list']['form_row']['tel']['label']; ?><span style="color:red">*</span>
