@@ -322,7 +322,7 @@ class Cms_company extends CMS_Controller
 
             // 上傳成功則更新SQL pic欄位
             if($result_data != '') {
-                $input_data['pic'] = $result_data['file_name'];
+                $post_data['pic'] = $result_data['file_name'];
             }
         }
 

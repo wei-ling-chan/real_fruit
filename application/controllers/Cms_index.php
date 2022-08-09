@@ -2829,25 +2829,31 @@ class Cms_index extends CMS_Controller
         $sort_value = $post_data['sort_value'];         // 排序值
         $sort_id = $this->sort->sort_add('navbar_list',$sort_radio,$sort_value);
 
-        // 整理輸入資料
-        $append_data = array(
-            'type' => 'user_defined',
-            'sort_id' => $sort_id,
-            'is_open_another' => isset($post_data['is_open_another']) ? $post_data['is_open_another'] : 0,
-            'status' => isset($post_data['status']) ? $post_data['status'] : 0,
-            'create_time' => date('Y-m-d H:i:s'),
-            'modifier' => $_SESSION['admin_info']['account']
-        );
-        $unset_data = array('id','old_sort','sort','sort_value');
-        $input_data = muki_data_arrange($post_data,$append_data,$unset_data);
+        //取現有多語系
+        $language_code= !empty($this->data['_language_all'])? array_keys($this->data['_language_all']): array();  
 
-        // 新增資料
-        $data = array(
-            'filed_data' => $input_data,
-            'cond' => array()
-        );
+        foreach($language_code as $code){
+            // 整理輸入資料
+            $append_data = array(
+                'language_code' => $code,          
+                'type' => 'user_defined',
+                'sort_id' => $sort_id,
+                'is_open_another' => isset($post_data['is_open_another']) ? $post_data['is_open_another'] : 0,
+                'status' => isset($post_data['status']) ? $post_data['status'] : 0,
+                'create_time' => date('Y-m-d H:i:s'),
+                'modifier' => $_SESSION['admin_info']['account']
+            );
+            $unset_data = array('id','old_sort','sort','sort_value');
+            $input_data = muki_data_arrange($post_data,$append_data,$unset_data);
 
-        $this->common->command('insert',$table_name,$data,'cms_insert_after',array("{$menu_data['short_name']}_NAVBAR_ADD","新增{$menu_data['short_topic']}"));
+            // 新增資料
+            $data = array(
+                'filed_data' => $input_data,
+                'cond' => array()
+            );
+
+            $this->common->command('insert',$table_name,$data,'cms_insert_after',array("{$menu_data['short_name']}_NAVBAR_ADD","新增{$menu_data['short_topic']}"));
+        }
 
         //整理順序
         $this->sort->resort_command($table_name, ' `status` >-2');

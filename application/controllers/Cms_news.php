@@ -679,6 +679,8 @@ class Cms_news extends CMS_Controller
 
         $news_id = $res['value'];
         $input_data_all['news_id']= $news_id;
+        //取現有多語系
+        $language_code= !empty($this->data['_language_all'])? array_keys($this->data['_language_all']): array();          
 
         $input_data_trans= $this->cms_common->unset_unused_postcolumn($trans_table, $input_data_all);
 
@@ -869,6 +871,7 @@ class Cms_news extends CMS_Controller
     public function news_single_del($id)
     {
         $table_name = 'news';
+        $trans_table = 'news_trans';
 
         if ($id == '') {
             redirect($_SESSION['go_back_page']['url']);
@@ -884,8 +887,9 @@ class Cms_news extends CMS_Controller
         $menu_data      = $menu_name_list[$_SESSION['left_list_main_class']][$_SESSION['left_list_sub_class']];
 
         // 取得要刪除的檔案
-        $sql         = "SELECT id, pic FROM {$table_name} WHERE id IN ? ";
-        $filter_data = array($id);
+        $sql         = "SELECT {$table_name}.id, {$trans_table}.pic FROM {$table_name} 
+                        LEFT JOIN {$trans_table} ON {$table_name}.id = {$trans_table}.news_id 
+                        WHERE {$table_name}.id IN ? ";        $filter_data = array($id);
         $res         = $this->common->get_data($sql, $filter_data);
 
         foreach ($res['result_data'] as $key => $value) {

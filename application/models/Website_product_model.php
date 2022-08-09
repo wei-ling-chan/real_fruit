@@ -1547,33 +1547,28 @@ class website_product_model extends CI_Model {
             foreach($product_id as $id)
             {
                 $id= $id['id'];
-
                 $res =$this->db->select('pl.id as product_id, pl_trans.product_name, pl.path_name, pp.pic')
                     ->from("product_list as pl")
                     ->join('product_picture as pp', 'pp.product_id= pl.id')
-                    ->join('product_list_trans as pl_trans', 'pl.id= pl_trans.product_id')                        
-                    ->where('pl.id', $id)    
-                    ->where('pl.hot',1)                
+                    ->join('product_list_trans as pl_trans', 'pl.id= pl_trans.product_id')
+                    ->where('pl.id', $id)                        
+                    ->where('pl.hot',1)
+                    ->where('pp.language_code', $language_code)
                     ->where('pp.list_show',1)
                     ->where('pp.status',1)
-                    ->where('pp.language_code', $language_code)
                     ->where('pl_trans.language_code', $language_code)
                     ->order_by('pp.sort_id')
                     ->limit(1)
                     ->get()->result_array();
 
-
                 if(isset($res[0])){
                     $product_hot[$id] = $res[0];
-                } else{
-                    $product_hot= array();
-                }
+                } 
             }
 
         } else{
             $product_hot= array();
         }
-
         return $product_hot;        
     }
 
