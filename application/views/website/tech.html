@@ -71,7 +71,7 @@
                 <?php $row=0; foreach($tech_detailed['block_data'] as $key => $block){ ?>
                 <?php if($block['pic_pc']!=""){ ?>
                 <div class=" col-xl-4 col-md-6 d-flex" style="border-left: 1em; border-right: 1em;">
-                    <div class="card">
+                    <div class="card w-100">
                         <div class="card-body d-flex flex-column">
                             <img src="<?= $tech_detailed['pic_pc_src'] ?>/<?= $block['pic_pc']?>" class="my-auto">
                         </div>
@@ -87,6 +87,8 @@
                             <center> <a href="<?= $block['file_url']; ?>" class="btn btn-primary" download><?= $website_page['tech']['button_download']; ?></a> </center>
                             <?php } elseif($block['ref_url']!=''){ ?>
                             <center> <a href="<?= $block['ref_url']; ?>" class="btn btn-primary" target="_blank"><?= $website_page['tech']['button_more']; ?></a> </center>
+                            <?php } else{ ?>
+                            <center> <a href="/support/detailed/<?= $block['id']; ?>" class="btn btn-primary" target="_blank"><?= $website_page['tech']['button_more']; ?></a> </center>                            
                             <?php } ?>             
                         </div>
                     </div>

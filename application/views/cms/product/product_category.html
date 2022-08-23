@@ -108,7 +108,9 @@
 											</div>
 										</td>
 										<td><img src="<?= $value['pic_src'] ?>" width="70px"></td>
-										<td><?= $value['category_name']; ?></td>
+										<td>
+											<a href="/product/list/<?= $value['path_name']; ?>" target="_blank"><?= $value['category_name']; ?></a>
+										</td>
 										<td class="nowrap text-center sort-wrap">
 											<?php if($value['id']>1){ ?>
 											<a href="javascript:;" class="sort-btn" onclick="ajax_sort('up', '<?= $ajax_table_name; ?>', <?= $value['id']; ?>, '<?= $ajax_sort_cond; ?>')">↑</a> <?= $value['sort_id']; ?> <a href="javascript:;" class="sort-btn"  onclick="ajax_sort('down', '<?= $ajax_table_name; ?>', <?= $value['id']; ?>, '<?= $ajax_sort_cond; ?>')">↓</a>

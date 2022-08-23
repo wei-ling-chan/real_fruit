@@ -19,7 +19,7 @@ class Website extends WEBSITE_Controller {
                 unset($_SESSION['MAP_SEARCH']);
             }
         }
-        //取得model２２２２１
+        //取得model
         $this->load->model('website_model');
         $this->load->model('website_product_model');
         $this->load->library('auto_message/email_message', array('display_show' => False));
@@ -49,9 +49,9 @@ class Website extends WEBSITE_Controller {
         $this->load->view('website/sitemap.xml',$this->data);
     }
 
-    public function yello_pages(){
-        $this->load->view('website/yello_pages.html',$this->data);
-    }
+    // public function yello_pages(){
+    //     $this->load->view('website/yello_pages.html',$this->data);
+    // }
 
 // 首頁-----------------------------------------------------------------------------------------------------------
 
@@ -106,194 +106,6 @@ class Website extends WEBSITE_Controller {
 	}
 
 
-// 登錄頁-----------------------------------------------------------------------------------------------------------
-
-    public function login()
-    {
-        // 讀取會員model
-        $this->load->model('website_member_model');
-
-        // 讀取cookie helper
-        $this->load->helper('cookie');
-
-        // 讀取驗證碼輸入顯示library
-        $this->load->library('captcha_input_show');
-
-        // 初始化驗證碼紀錄值
-        $this->captcha_input_show->init_record_value('website_login_captcha_input_num');
-
-        // 檢查驗證碼顯示紀錄值是否有大於等於錯誤最大值
-        $this->data['captcha_input_show_res'] = $this->captcha_input_show->check_record_value('website_login_captcha_input_num', 3);
-
-        /**
-         * 定義頁面參數
-         *
-         * check_url : 定義處理頁面連結
-         * captcha_url : 定義驗證碼連結
-         * forget_password_url : 定義忘記密碼連結
-         * register_url : 定義註冊連結
-         * facebook_login_url : 定義facebook登入頁面連結
-         * line_login_url : 定義line登入頁面連結
-        **/
-        $this->data['check_url'] = "/{$this->data['uri_first']}/login_check";
-        $this->data['captcha_url'] = base_url("{$this->data['uri_first']}/get_captcha");
-        // $this->data['forget_password_url'] = "/{$this->data['uri_first']}/forget_password";
-        $this->data['forget_password_url'] = "javascript:;";
-        $this->data['register_url'] = "/{$this->data['uri_first']}/register";
-        // $this->data['facebook_login_url'] = "/website_community/facebook_send";
-        // $this->data['line_login_url'] = "/website_community/line_send";
-        $this->data['facebook_login_url'] = "javascript:;";
-        $this->data['line_login_url'] = "javascript:;";
-
-        // 已登入的話導向會員專區，反之處理登入頁面要顯示的資訊
-        if(isset($_SESSION['member_info'])) {
-            redirect('/website_member');
-        } else {
-            // 取得記住帳號資料
-            $website_remember = get_cookie('website_remember');
-
-            // 有找到紀錄帳號資料才處理，反之帳號設定空值
-            if($website_remember != '') {
-                // 取得會員資料
-                $search_data = array(
-                    'remember_encryption_key' => $website_remember
-                );
-                $res = $this->website_member_model->get_member_data($search_data, 'SINGLE');
-
-                // 有找到資料就記錄帳號，反之就不記錄
-                if($res['num_rows'] == 1) {
-                    $member_data = $res['result_data'];
-
-                    $this->data['account'] = $member_data['account'];
-                } else {
-                    $this->data['account'] = '';
-                }
-            } else {
-                $this->data['account'] = '';
-            }
-
-            $this->load->view('website/login.html',$this->data);
-        }
-    }
-
-    public function login_check()
-    {
-        // 讀取會員model
-        $this->load->model('website_member_model');
-
-        // 讀取驗證碼輸入顯示library
-        $this->load->library('captcha_input_show');
-
-        // 輸入資料做XSS處理
-        $post_data = $this->input->post(NULL, TRUE);
-
-        // 定義驗證碼session名稱
-        $captcha_name = $this->data['_captcha_name'];
-
-        // 檢查驗證碼顯示紀錄值是否有大於等於錯誤最大值
-        $captcha_input_show_res = $this->captcha_input_show->check_record_value('website_login_captcha_input_num', 3);
-
-        if($captcha_input_show_res AND !isset($_SESSION[$captcha_name])) {
-            $_SESSION['WEBSITE_MESSAGE'] = $this->data['website_alert']['login_check']['no_captcha'];
-            // $this->data['_language']=='en'?'The verification code you entered does not exist.':'驗證碼不存在，請再次輸入';
-
-            //設定一次性SESSION
-            $this->session->mark_as_flash('WEBSITE_MESSAGE');
-
-            redirect("/{$this->data['uri_first']}/login");
-        }else if($captcha_input_show_res AND $_SESSION[$captcha_name] != $post_data['captcha']) {
-            $_SESSION['WEBSITE_MESSAGE'] = $this->data['website_alert']['login_check']['incorrect_captcha'];
-            // $this->data['_language']=='en'?'Incorrect verification code, please enter again.':'驗證碼錯誤，請再次輸入';
-            
-            //設定一次性SESSION
-            $this->session->mark_as_flash('WEBSITE_MESSAGE');
-
-            redirect("/{$this->data['uri_first']}/login");
-        }else {
-            // 取得會員資料
-            $search_data = array(
-                'account' => $post_data['account']
-            );
-            $res = $this->website_member_model->get_member_data($search_data, 'SINGLE');
-
-            if($res['num_rows'] == 1) {
-                $member_data = $res['result_data'];
-
-                if($member_data['password'] == md5($post_data['password'])) {
-                    // 紀錄會員資料
-                    $_SESSION['member_info'] = array(
-                        'id' => $member_data['id'],
-                        'account' => $member_data['account'],
-                        'member_name' => $member_data['member_name'],
-                        'email' => $member_data['email'],
-                        'mobile' => $member_data['mobile']
-                    );
-
-                    // 判斷是否有勾選記住帳號
-                    if(isset($post_data['remember']) AND $post_data['remember'] == 1) {
-                        // 紀錄記住帳號資訊
-                        $this->load->helper('cookie');
-
-                        // 加密key公式: md5(會員ID###gap###會員帳號)，###gap###為間隔字串
-                        $cookie_value = md5("{$member_data['id']}###gap###{$member_data['account']}");
-                        set_cookie('website_remember',$cookie_value, 1209600);
-                    }
-
-                    // 寫入驗證碼顯示紀錄值(初始化)
-                    $this->captcha_input_show->write_record_value('website_login_captcha_input_num', 'initial');
-
-                    // 存在返回連結，就跳回返回連結，反之回首頁
-                    if(isset($_SESSION['back_link'])) {
-                        $back_link = $_SESSION['back_link'];
-                        unset($_SESSION['back_link']);
-
-                        redirect($back_link);
-                    } else {
-                        redirect('/');
-                    }
-
-                } else {
-                    // 寫入驗證碼顯示紀錄值(寫入錯誤次數)
-                    $this->captcha_input_show->write_record_value('website_login_captcha_input_num');
-
-                    $_SESSION['WEBSITE_MESSAGE'] = $this->data['website_alert']['login_check']['incorrect_password']; 
-                    // $this->data['_language']=='en'? 'Incorrect password': '密碼輸入錯誤';
-                    //設定一次性SESSION
-                    $this->session->mark_as_flash('WEBSITE_MESSAGE');
-
-                    redirect("/{$this->data['uri_first']}/login");
-                }
-            } else {
-                // 寫入驗證碼顯示紀錄值(寫入錯誤次數)
-                $this->captcha_input_show->write_record_value('website_login_captcha_input_num');
-
-                $_SESSION['WEBSITE_MESSAGE'] = $this->data['website_alert']['login_check']['not_exist'];
-                // $this->data['_language']=='en'?'The account you entered does not exist.':'輸入的帳號不存在';
-                //設定一次性SESSION
-                $this->session->mark_as_flash('WEBSITE_MESSAGE');
-
-                redirect("/{$this->data['uri_first']}/login");
-            }
-        }
-    }
-
-    // 登入頁，購物車使用
-    public function login_by_cart()
-    {
-        if($_SERVER['HTTP_REFERER'] == base_url('website_shopping/cart_step2')) {
-            $_SESSION['back_link'] = $_SERVER['HTTP_REFERER'];
-
-            redirect("{$this->data['uri_first']}/login");
-        } else {
-            $_SESSION['WEBSITE_MESSAGE'] = $this->data['website_alert']['login_by_cart']['abnormal_operation'];
-            // $this->data['_language']=='en'?'Abnormal operation': '非正常操作';
-
-            //設定一次性SESSION
-            $this->session->mark_as_flash('WEBSITE_MESSAGE');
-
-            redirect('/');
-        }
-    }
 // 購物車/詢價 SESSION紀錄------------------------------------------------------------------------------------------------
 
 // 詢問信列表
@@ -320,8 +132,8 @@ class Website extends WEBSITE_Controller {
         //reCAPTCHA驗證
         $this->data['captcha_v3_code'] = $this->data['_phrase']['captcha_v3_code']['front_end'];
 
-// muki_printr($this->data['product_list']);
-// muki_printr($_SESSION['buy_array']);exit;
+        // muki_printr($this->data['product_list']);
+        // muki_printr($_SESSION['buy_array']);exit;
 
         $this->load->view('website/cart_list.html',$this->data);
     }
@@ -730,6 +542,203 @@ class Website extends WEBSITE_Controller {
         redirect('/website/cart_list');
     }
 
+
+
+
+
+
+
+
+
+
+// 登錄頁-----------------------------------------------------------------------------------------------------------
+
+    public function login()
+    {
+        // 讀取會員model
+        $this->load->model('website_member_model');
+
+        // 讀取cookie helper
+        $this->load->helper('cookie');
+
+        // 讀取驗證碼輸入顯示library
+        $this->load->library('captcha_input_show');
+
+        // 初始化驗證碼紀錄值
+        $this->captcha_input_show->init_record_value('website_login_captcha_input_num');
+
+        // 檢查驗證碼顯示紀錄值是否有大於等於錯誤最大值
+        $this->data['captcha_input_show_res'] = $this->captcha_input_show->check_record_value('website_login_captcha_input_num', 3);
+
+        /**
+         * 定義頁面參數
+         *
+         * check_url : 定義處理頁面連結
+         * captcha_url : 定義驗證碼連結
+         * forget_password_url : 定義忘記密碼連結
+         * register_url : 定義註冊連結
+         * facebook_login_url : 定義facebook登入頁面連結
+         * line_login_url : 定義line登入頁面連結
+        **/
+        $this->data['check_url'] = "/{$this->data['uri_first']}/login_check";
+        $this->data['captcha_url'] = base_url("{$this->data['uri_first']}/get_captcha");
+        // $this->data['forget_password_url'] = "/{$this->data['uri_first']}/forget_password";
+        $this->data['forget_password_url'] = "javascript:;";
+        $this->data['register_url'] = "/{$this->data['uri_first']}/register";
+        // $this->data['facebook_login_url'] = "/website_community/facebook_send";
+        // $this->data['line_login_url'] = "/website_community/line_send";
+        $this->data['facebook_login_url'] = "javascript:;";
+        $this->data['line_login_url'] = "javascript:;";
+
+        // 已登入的話導向會員專區，反之處理登入頁面要顯示的資訊
+        if(isset($_SESSION['member_info'])) {
+            redirect('/website_member');
+        } else {
+            // 取得記住帳號資料
+            $website_remember = get_cookie('website_remember');
+
+            // 有找到紀錄帳號資料才處理，反之帳號設定空值
+            if($website_remember != '') {
+                // 取得會員資料
+                $search_data = array(
+                    'remember_encryption_key' => $website_remember
+                );
+                $res = $this->website_member_model->get_member_data($search_data, 'SINGLE');
+
+                // 有找到資料就記錄帳號，反之就不記錄
+                if($res['num_rows'] == 1) {
+                    $member_data = $res['result_data'];
+
+                    $this->data['account'] = $member_data['account'];
+                } else {
+                    $this->data['account'] = '';
+                }
+            } else {
+                $this->data['account'] = '';
+            }
+
+            $this->load->view('website/login.html',$this->data);
+        }
+    }
+
+    public function login_check()
+    {
+        // 讀取會員model
+        $this->load->model('website_member_model');
+
+        // 讀取驗證碼輸入顯示library
+        $this->load->library('captcha_input_show');
+
+        // 輸入資料做XSS處理
+        $post_data = $this->input->post(NULL, TRUE);
+
+        // 定義驗證碼session名稱
+        $captcha_name = $this->data['_captcha_name'];
+
+        // 檢查驗證碼顯示紀錄值是否有大於等於錯誤最大值
+        $captcha_input_show_res = $this->captcha_input_show->check_record_value('website_login_captcha_input_num', 3);
+
+        if($captcha_input_show_res AND !isset($_SESSION[$captcha_name])) {
+            $_SESSION['WEBSITE_MESSAGE'] = $this->data['website_alert']['login_check']['no_captcha'];
+            // $this->data['_language']=='en'?'The verification code you entered does not exist.':'驗證碼不存在，請再次輸入';
+
+            //設定一次性SESSION
+            $this->session->mark_as_flash('WEBSITE_MESSAGE');
+
+            redirect("/{$this->data['uri_first']}/login");
+        }else if($captcha_input_show_res AND $_SESSION[$captcha_name] != $post_data['captcha']) {
+            $_SESSION['WEBSITE_MESSAGE'] = $this->data['website_alert']['login_check']['incorrect_captcha'];
+            // $this->data['_language']=='en'?'Incorrect verification code, please enter again.':'驗證碼錯誤，請再次輸入';
+            
+            //設定一次性SESSION
+            $this->session->mark_as_flash('WEBSITE_MESSAGE');
+
+            redirect("/{$this->data['uri_first']}/login");
+        }else {
+            // 取得會員資料
+            $search_data = array(
+                'account' => $post_data['account']
+            );
+            $res = $this->website_member_model->get_member_data($search_data, 'SINGLE');
+
+            if($res['num_rows'] == 1) {
+                $member_data = $res['result_data'];
+
+                if($member_data['password'] == md5($post_data['password'])) {
+                    // 紀錄會員資料
+                    $_SESSION['member_info'] = array(
+                        'id' => $member_data['id'],
+                        'account' => $member_data['account'],
+                        'member_name' => $member_data['member_name'],
+                        'email' => $member_data['email'],
+                        'mobile' => $member_data['mobile']
+                    );
+
+                    // 判斷是否有勾選記住帳號
+                    if(isset($post_data['remember']) AND $post_data['remember'] == 1) {
+                        // 紀錄記住帳號資訊
+                        $this->load->helper('cookie');
+
+                        // 加密key公式: md5(會員ID###gap###會員帳號)，###gap###為間隔字串
+                        $cookie_value = md5("{$member_data['id']}###gap###{$member_data['account']}");
+                        set_cookie('website_remember',$cookie_value, 1209600);
+                    }
+
+                    // 寫入驗證碼顯示紀錄值(初始化)
+                    $this->captcha_input_show->write_record_value('website_login_captcha_input_num', 'initial');
+
+                    // 存在返回連結，就跳回返回連結，反之回首頁
+                    if(isset($_SESSION['back_link'])) {
+                        $back_link = $_SESSION['back_link'];
+                        unset($_SESSION['back_link']);
+
+                        redirect($back_link);
+                    } else {
+                        redirect('/');
+                    }
+
+                } else {
+                    // 寫入驗證碼顯示紀錄值(寫入錯誤次數)
+                    $this->captcha_input_show->write_record_value('website_login_captcha_input_num');
+
+                    $_SESSION['WEBSITE_MESSAGE'] = $this->data['website_alert']['login_check']['incorrect_password']; 
+                    // $this->data['_language']=='en'? 'Incorrect password': '密碼輸入錯誤';
+                    //設定一次性SESSION
+                    $this->session->mark_as_flash('WEBSITE_MESSAGE');
+
+                    redirect("/{$this->data['uri_first']}/login");
+                }
+            } else {
+                // 寫入驗證碼顯示紀錄值(寫入錯誤次數)
+                $this->captcha_input_show->write_record_value('website_login_captcha_input_num');
+
+                $_SESSION['WEBSITE_MESSAGE'] = $this->data['website_alert']['login_check']['not_exist'];
+                // $this->data['_language']=='en'?'The account you entered does not exist.':'輸入的帳號不存在';
+                //設定一次性SESSION
+                $this->session->mark_as_flash('WEBSITE_MESSAGE');
+
+                redirect("/{$this->data['uri_first']}/login");
+            }
+        }
+    }
+
+    // 登入頁，購物車使用
+    public function login_by_cart()
+    {
+        if($_SERVER['HTTP_REFERER'] == base_url('website_shopping/cart_step2')) {
+            $_SESSION['back_link'] = $_SERVER['HTTP_REFERER'];
+
+            redirect("{$this->data['uri_first']}/login");
+        } else {
+            $_SESSION['WEBSITE_MESSAGE'] = $this->data['website_alert']['login_by_cart']['abnormal_operation'];
+            // $this->data['_language']=='en'?'Abnormal operation': '非正常操作';
+
+            //設定一次性SESSION
+            $this->session->mark_as_flash('WEBSITE_MESSAGE');
+
+            redirect('/');
+        }
+    }
     public function logout()
     {
         if(isset($_SESSION['member_info'])) {
@@ -897,1116 +906,11 @@ class Website extends WEBSITE_Controller {
         }
     }
 
-
-//搜尋產品
-    public function product_list_search($search_text='', $page=1){
-
-        // 輸入資料做XSS處理
-        $not_xss_clean_data = array();
-        $post_data = muki_data_xssclean($this->input->post(), $not_xss_clean_data);
-
-        $banner = $this->website_model->get_banner_list('product');
-        $this->data['banner'] = isset($banner['banner'])?$banner:'';
-         //定義所選分類id
-        $this->data['category_id'] = '';
-         /**
-         * 定義頁面參數
-         *
-         * own_pages_url : 定義自身頁面連結
-        **/
-        $this->data['own_pages_url'] = "/{$this->data['uri_first']}/{$this->data['uri_second']}/";
-        // // 取得選單資料
-        // $search_data = array(
-        //     'level' => 1
-        // );
-        // $product_category1 = $this->website_product_model->get_product_category_level($search_data);
-        //  $this->data['product_category1'] = $product_category1['result_data'];
-
-
-        //當前分類資訊
-        // $res = $this->website_product_model->get_product_category_level(array('id'=>$category_id),'SINGLE');
-        // $product_category=$res['result_data'];
-        // $this->data['product_category'] = $product_category;
-
-        // 取得產品分類麵包屑
-        // $this->data['bread_data'] = $this->website_product_model->get_product_category_bread($category_id, $this->data['own_pages_url']);
-
-        // muki_printr( $this->data['bread_data']);exit;
-
-        // 定義分頁需要的變數
-        $page_variable = array(
-            'page' => $page,                                //當前頁數
-            'base_url' => $this->data['own_pages_url'],     //分頁URL
-            'per_page' => 999,                                //每頁顯示筆數
-            'uri_segment' => 4,                             //URI哪一段為頁數
-            'num_links' => 3,                               //頁碼前後連結頁數
-        );
-
-        // 取得列表資料
-        $search_data = array(
-            'level'=>1,
-        );
-
-
-        //取側標分類
-        $res= $this->website_product_model->get_product_category_map(0,$this->data['_language']);
-        $this->data['category_list']=$res['category_list'];
-
-        //定義搜尋條件-------------------------------------------------
-            $sql = "SELECT DISTINCT pl.id, pl_trans.*, pl.path_name, pp.pic  FROM product_category_map AS pm
-            LEFT JOIN product_list AS pl ON pl.id = pm.product_id
-            LEFT JOIN product_list_trans AS pl_trans ON pl.id = pl_trans.product_id AND pl_trans.language_code= ?                 
-            LEFT JOIN product_picture AS pp ON pp.product_id = pm.product_id AND pp.language_code= ? 
-            WHERE   pl.status = 1 
-            AND pp.status = 1 AND pp.list_show = 1 ";  
-
-            $filter_data[]=$this->data['_language'];
-            $filter_data[]=$this->data['_language'];
-
-
-
-            // 對已編碼的 URL 字符串進行解碼
-            $search_text= rawurldecode($search_text);
-            if($search_text!=''){
-                // $sql.="AND product_list.product_name LIKE '%{$search_text}%' OR product_list.type LIKE '%{$search_text}%'";
-
-                // 使用escape_like_str()防止 SQL Injection
-                $sql.=" AND (pl_trans.product_name LIKE '%" . $this->db->escape_like_str($search_text)."%' ESCAPE '!'"; 
-                $sql.="OR pl.product_model LIKE '%" . $this->db->escape_like_str($search_text)."%' ESCAPE '!')";
-
-            }
-            if(isset($post_data['keyword']) AND $post_data['keyword']!=''){
-
-                // 使用escape_like_str()防止 SQL Injection
-                $sql.=" AND (pl_trans.product_name LIKE '%" . $this->db->escape_like_str($post_data['keyword'])."%' ESCAPE '!'"; 
-                $sql.="OR pl.product_model LIKE '%" . $this->db->escape_like_str($post_data['keyword'])."%' ESCAPE '!')";
-            }
-
-            if(isset($post_data['category_id']) AND $post_data['category_id']!=0){
-                $sql.=" AND (pm.category_id = {$post_data['category_id']} )";                 
-            }
-
-            $sql.="ORDER BY pm.sort_id";
-
-            $product_list = $this->common->select_pages($sql, $filter_data, $page_variable, 'Website');
-            $this->data['product_list'] = $product_list['table_list'];
-            // muki_printr($product_list);exit;
-
-            $search_data = array(
-                'level' => 1,
-            );    
-            $result = $this->website_product_model->get_product_category_level($search_data,'MULTIPLE',array(),$this->data['_language']);
-            $result = $result['result_data'];
-            $product_category[1] = $result;
-
-
-            $category_have_product= $this->common->get_data_distinct('category_id','product_category_map');
-            // 移除沒有產品的分類
-            if($product_category!='' AND $category_have_product!=''){
-                foreach($product_category[1] as $key => $value){
-                    if(!in_array($value['id'], $category_have_product)){
-                        unset($product_category[1][$key]);
-                    }
-                }
-            }
-            $this->data['product_category'] = $product_category;
-
-     $this->load->view('/website/product_list.html',$this->data);
-    }
-
-//產品列表-----------------------------------------------------------------------------------------------------------
-
-    public function product_list($path_name='', $page=1){
-        $banner = $this->website_model->get_banner_list('product');
-        $this->data['banner'] = isset($banner['banner'])?$banner:'';
-        
-        $res= $this->common->get_data_f1('id', 'product_category',"path_name= ? ", $path_name);
-        $category_id= $res!=''? $res: 0;
-
-        // 取得分類介紹
-        $res= $this->db->select('pct.*, pc.*')->from('product_category as pc')->
-                join('product_category_trans as pct', 'pc.id=pct.category_id','LEFT')->
-                where('pc.id',$category_id)->where('pct.language_code',$this->data['_language'])->get()->result_array();
-        $this->data['category_info'] = isset($res[0])?$res[0]:'';
-         //定義所選分類id
-        $this->data['category_id'] = $category_id;
-
-         /**
-         * 定義頁面參數
-         *
-         * own_pages_url : 定義自身頁面連結
-        **/
-        $this->data['own_pages_url'] = "/{$this->data['uri_first']}/{$this->data['uri_second']}/$category_id";
-
-
-        // 取得產品分類麵包屑
-        // $this->data['bread_data'] = $this->website_product_model->get_product_category_bread($category_id, $this->data['own_pages_url']);
-        // muki_printr( $this->data['bread_data']);exit;
-
-
-
-        $res= $this->common->get_data_f1('level', 'product_category',"id={$category_id}");
-        $level= !empty($res)? $res: 0;
-        $this->data['product_category_level']= $level;
-
-        $max_level= $this->common->get_data_f1('max(level)', 'product_category');
-    
-
-        // 判斷下一層還有沒有分類
-        $count = $this->common->get_data_f1('count(id)', 'product_category',"parent_id={$category_id}");
-        $this->data['count']=$count;
-
-        $search_data = array(
-            'parent_id'=>$category_id,
-        );
-        // 判斷下一層還有沒有分類
-
-        // 定義分頁需要的變數
-        $page_variable = array(
-            'page' => $page,                                //當前頁數
-            'base_url' => $this->data['own_pages_url'],     //分頁URL
-            'per_page' => 999,                                //每頁顯示筆數
-            'uri_segment' => 4,                             //URI哪一段為頁數
-            'num_links' => 3,                               //頁碼前後連結頁數
-        );
-
-        // 取得列表資料(分類側標)
-        // $res = $this->website_product_model->get_product_category_list($search_data, $page_variable);
-
-
-        //取側標分類
-        $res= $this->website_product_model->get_product_category_map($category_id,$this->data['_language']);
-
-        // 紀錄列表資料
-        // $this->data['list_num'] = $res['total_rows'];
-         // $this->data['product_category_list'] = $res['table_list'];
-        $this->data['category_list']=$res['category_list'];
-
-        if($category_id!=0){
-            $search_data = array(
-                'parent_id'=>$category_id,
-            );            
-        } else{
-            $search_data = array();
-        }
-
-        $res = $this->website_product_model->get_product_list($search_data, $page_variable,$this->data['_language']);
-
-        $this->data['pic_src'] = "{$this->data['_upload_path']}/{$this->data['_pic_size_list']['product_picture_pic']}/";
-
-        // 紀錄列表資料
-        $this->data['product_list'] = $res['table_list'];        
-        $this->data['list_num'] = $res['total_rows'];
-
-        // muki_printr($this->data['product_list']);
-        // exit;
-
-        $category_have_product= $this->common->get_data_distinct('category_id','product_category_map');
-        for($i=0; $i<=$level; $i++){
-            $next_level= $i+1;
-
-            // 未選取產品分類
-            if($i==0){
-                $search_data = array(
-                    'level' => $next_level,
-                );    
-            } else{
-                $parent_id = $this->data['category_list']['category'.$i];
-                $search_data = array(
-                    'level' => $next_level,
-                    'parent_id' => $parent_id,    
-                );                
-            }
-
-            // 當SQL product_category沒有下一層
-            if($next_level>$max_level AND $i!=0){
-                break;
-            }
-
-            $result = $this->website_product_model->get_product_category_level($search_data,'MULTIPLE',array(),$this->data['_language']);
-            $result = $result['result_data'];
-
-            // 移除沒有產品的分類
-            if($result!='' AND $category_have_product!=''){
-                foreach($result as $key => $value){
-                    if(!in_array($value['id'], $category_have_product)){
-                        unset($result[$key]);
-                    }
-                }
-            }
-            $product_category[$i+1] = $result;
-        }
-
-        $this->data['product_category'] = $product_category;
-
-
-        $this->data['product_picture_src']="{$this->data['_upload_path']}/{$this->data['_pic_size_list']['product_picture_pic']}/";
-
-        $seo_pages_url = "{$this->data['uri_first']}/{$this->data['uri_second']}/";
-        $default_seo= $this->website_model->get_seo_list($seo_pages_url);
-        $own_pages_seo= $this->website_model->get_seo_list($this->data['own_pages_url']);
-
-        $append = array(
-            'title' => '產品種類齊全, 若有需求歡迎與我們聯繫',
-            'meta_title' => '產品種類齊全, 若有需求歡迎與我們聯繫',            
-            'desc' => '', 
-        );
-
-        if($own_pages_seo!=''){
-            $pages_seo= $this->website_model->arrange_seo_data($own_pages_seo,$append);
-        } elseif($default_seo!=''){
-            $pages_seo= $this->website_model->arrange_seo_data($default_seo,$append);            
-        } else{
-            $pages_seo= $this->website_model->arrange_seo_data($append,$this->data['_seo_data']); 
-        }
-        $this->data['pages_seo']= $pages_seo;
-
-     $this->load->view('/website/product_list.html',$this->data);
-    }
-
-
-//產品明細頁-----------------------------------------------------------------------------------------------------------
-
-    public function product_detailed($path_name)
-    {        
-        $product_id= $this->common->get_data_f1('id','product_list','path_name= ?',rawurldecode($path_name));
-
-        /**
-         * 定義頁面參數
-         *
-         * own_pages_url : 定義自身頁面
-         * search_url : 定義搜尋頁面連結
-         * seo_pages_url : 定義SEO頁面群組連結                  
-         **/
-        $this->data['own_pages_url'] = "/{$this->data['uri_first']}/{$this->data['uri_second']}/$product_id";
-        $this->data['search_url'] = "/{$this->data['uri_first']}/product_list_search";
-        $seo_pages_url = "{$this->data['uri_first']}/{$this->data['uri_second']}/";
-
-
-
-        // 取產品Banner資訊
-        $banner = $this->website_model->get_banner_list('product');
-
-        $this->data['banner'] = isset($banner['banner'])? $banner: '';
-        $search_data = array(
-            'product_id' => $product_id,
-        );
-        // $res = $this->website_product_model->get_product_data($search_data, 'SINGLE');
-        $res = $this->website_product_model->get_product_data_simple($search_data, $this->data['_language']);
-
-        // muki_printr('維修中');
-        // muki_printr($res);exit;
-        $product_detailed=$res;
-
-
-        //整理JSON格式欄位資料
-        $json_col= array('inner_pic','spec','digital_spec','binary_switch','youtube_url','file_url');
-        foreach($product_detailed as $col => $data){
-            if(in_array($col,$json_col) AND $data!=''){
-                $decode_data= json_decode($data,true);
-                $product_detailed[$col.'_array']= $decode_data;
-                if(is_array($decode_data) AND count($decode_data)>0){
-                    foreach($decode_data as $d_col => $d_data){
-                        $product_detailed[$d_col]= $d_data;
-                    }
-                    
-                }
-                unset($product_detailed[$col]);
-            }
-        }
-
-        $product_detailed['product_spec_name'] = isset($this->data['_phrase']['product_spec_name'])? $this->data['_phrase']['product_spec_name']:'';
-
-        $this->data['product_detailed'] = $product_detailed;
-        // 取出附件
-        // $this->data['product_detailed']['product_file'] = $this->common->get_data_f1('files', 'product_files',"product_id = ? ", $product_id);
-        // muki_printr($this->data['product_detailed']);exit;
-
-        //將產品內容json轉成陣列
-        $this->data['product_detailed']['product_content'] = isset($this->data['product_detailed']['product_content'])? json_decode($this->data['product_detailed']['product_content'],true): "";
-        $this->data['product_picture_src']="{$this->data['_upload_path']}/{$this->data['_pic_size_list']['product_picture_pic']}/";
-
-
-        // 取得統一的建議售價
-        // $sql = "SELECT content FROM system_conf
-        //         WHERE code = 'CONNECTION_INFO'";
-
-        // $bank = $this->common->get_data($sql, [], 'SINGLE');
-        // $this->data['sell'] = json_decode($bank['result_data']['content'], TRUE);
-
-
-
-        //加入比較表產品
-        $compare_product_id = get_cookie('compare_product_id', TRUE);
-        // muki_printr($product_detailed);exit;
-        // $this->data['compare_product_id'] = isset($compare_product_id) ? $compare_product_id : array();
-
-
-        // $img_array=isset($product_detailed['product_picture_data'])?$product_detailed['product_picture_data']:'';
-        // if(is_array($img_array)&& count($img_array)>0){
-        //     $this->data['product_img1_src']=$img_array[0]['pic_src'];
-        // }else{
-        //     $this->data['product_img1_src']=isset($product_detailed['default_pic_src'])?$product_detailed['default_pic_src']:'';
-        // }
-
-        $this->data['file_src']= "{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['files']}";
-
-        $product_category_id=$product_detailed['category_node_id'];
-        $product_hot = $this->website_product_model->get_product_hot($this->data['_language']);
-        $this->data['product_hot'] = $product_hot;
-
-        $res= $this->db->select('category_id')->from('product_category_map')->where('product_id',$product_id)->where('node_type','node')->get()->result_array();
-        $product_category_id= array();
-        foreach($res as $data){
-            $product_category_id[]= $data['category_id'];
-        }
-        // $product_related =$this->website_product_model->get_product_data(array('product_category_id'=>$product_category_id));
-
-        $product_related= $this->website_product_model->get_product_related($product_category_id[0],$this->data['_language']);
-        $this->data['product_related'] = $product_related;
-        // muki_printr($product_related);exit;
-        // muki_printr($product_category_id);exit;
-
-
-
-        //取有產品的所有分類
-        $category_all =$this->db->select('pct.category_name, pct.category_id')
-            ->from('product_category_map as pcm')
-            ->join('product_category as pc', 'pcm.category_id= pc.id','LEFT')
-            ->join('product_category_trans as pct', 'pct.category_id= pc.id','LEFT')
-            ->where('pc.status',1)
-            ->where('pct.language_code', $this->data['_language'])
-            ->order_by('pc.id','ASC')
-            ->order_by('pc.level','ASC')
-            ->distinct()
-            ->get()->result_array();
-        $this->data['category_all'] = $category_all;
-        // muki_printr($this->data['category_all']);exit;
-
-        $max_level= $this->common->get_data_f1('max(level)', 'product_category');
-
-        $level= $this->common->get_data_f1('level', 'product_category',"id={$product_category_id[0]}");
-        //取側標分類(主分類)
-        $res= $this->website_product_model->get_product_category_map($product_category_id[0],$this->data['_language']);
-        $this->data['category_list']=$res['category_list'];
-
-        $category_have_product= $this->common->get_data_distinct('category_id','product_category_map');
-        for($i=0; $i<=$level; $i++){
-            $next_level= $i+1;
-
-            // 未選取產品分類
-            if($i==0){
-                $search_data = array(
-                    'level' => $next_level,
-                );    
-            } else{
-                $parent_id = $this->data['category_list']['category'.$i];
-                $search_data = array(
-                    'level' => $next_level,
-                    'parent_id' => $parent_id,    
-                );                
-            }
-
-            // 當SQL product_category沒有下一層
-            if($next_level>$max_level AND $i!=0){
-                break;
-            }
-
-            $result = $this->website_product_model->get_product_category_level($search_data,'MULTIPLE',array(),$this->data['_language']);
-            $result = $result['result_data'];
-
-            // 移除沒有產品的分類
-            if($result!='' AND $category_have_product!=''){
-                foreach($result as $key => $value){
-                    if(!in_array($value['id'], $category_have_product)){
-                        unset($result[$key]);
-                    }
-                }
-            }
-            $product_category[$i+1] = $result;
-        }
-
-        // 產品分類側標
-        $this->data['product_category'] = $product_category;
-
-        // 取得檔案資訊
-        if($this->data['_language']!='tw'){
-            $res= $this->db->select('file_type,name,file_url')->from('product_files')
-                ->where('product_id', $product_id)
-                ->where('language_code',$this->data['_language'])                    
-                ->get()->result_array();                
-        } else{
-            $res= $this->db->select('file_type,name,file_url')->from('product_files')
-                ->where('product_id', $product_id)
-                ->get()->result_array();                        
-        }
-        foreach($res as $file_type => $value){
-            $this->data['product_detailed']['product_files'][$value['file_type']]= $value;
-        }
-
-
-        //取產品檔案類型
-        $product_files_type = $this->data['_phrase']['product_files_type'];
-        $this->data['product_files_type'] = $product_files_type;
-
-        // muki_printr($product_detailed['product_files']);exit;
-
-
-        // $product_belong_category_analysis = explode('###interval###', $product_detailed['product_category_map_group']);
-
-        // $category_list=array();
-        // foreach ( $product_belong_category_analysis as $key =>$val){
-        //     $category_detailed= explode('###gap###', $val);
-        //     $category_id=$category_detailed[3];
-        //     $category_name=$category_detailed[5];
-        //     $level=$category_detailed[4];
-        //     $category_list['category'.$level]=$category_id; 
-        //     $category_list['category_name'.$level]=$category_name; 
-          
-        // }
-        // $this->data['category_list']=$category_list;
-        // muki_printr($this->data['product_related']);exit;
-
-
-
-        $this->data['_seo_data']['title']=$product_detailed['product_name'].'|'.$this->data['_seo_data']['title'];
-
-        $this->data['_seo_data']['meta_title']=$product_detailed['product_name'].'|'.$this->data['_seo_data']['title'];
-
-        $this->data['_seo_data']['desc']= $this->data['_seo_data']['title'].$product_detailed['brief_description'].'|'.$this->data['_seo_data']['desc'];
-
-        $default_seo= $this->website_model->get_seo_list($seo_pages_url);
-        $own_pages_seo= $this->website_model->get_seo_list($this->data['own_pages_url']);
-
-        if($product_detailed['default_pic_src']!='' AND $default_seo!=''){
-            $default_seo['og_image']= isset($product_detailed['product_picture_data'][0]['pic'])? $product_detailed['product_picture_data'][0]['pic']: '';
-        }
-        $append = array(
-            'title' => $product_detailed['product_model']."-".$product_detailed['product_name'],
-            'meta_title' => $product_detailed['product_model']."-".$product_detailed['product_name'],       
-            'desc' => $product_detailed['product_name']."| ".strip_tags($product_detailed['brief_description']), 
-            'og_image' => isset($product_detailed['product_picture_data'][0]['pic'])? $product_detailed['product_picture_data'][0]['pic']: ''
-        );
-
-        if($own_pages_seo!=''){
-            $pages_seo= $this->website_model->arrange_seo_data($own_pages_seo,$append);
-        } elseif($default_seo!=''){
-            $pages_seo= $this->website_model->arrange_seo_data($default_seo,$append);            
-        } else{
-            $pages_seo= $this->website_model->arrange_seo_data($append,$this->data['_seo_data']); 
-        }
-
-        $this->data['pages_seo']= $pages_seo;
-
-        $this->load->view('/website/product_detailed.html',$this->data);
-
-    }
-    public function product_specs_list($category_id)
-    {
-        //取得分類詳細資料
-        $search_data = array(
-            'id' => $category_id,
-            'level' => 2
-        );
-        $category_detailed = $this->website_product_model->get_product_category_level($search_data, 'SINGLE');
-        $this->data['category_detailed'] = $category_detailed['result_data'];
-        $search_data = array(
-            'product_category_id' => $category_id,
-        );
-        if(isset($_GET['keyword'])){
-            $search_data['keyword'] = $_GET['keyword'];
-        }
-        //搜尋單位
-        if (isset($_GET['ring_type'])) {
-            $search_data['ring_type'] = $_GET['ring_type'];
-        }
-
-        //OD
-        if (isset($_GET['od_min'])) {
-            $search_data['od_min'] = $_GET['od_min'];
-        }
-        if (isset($_GET['od_max'])) {
-            $search_data['od_max'] = $_GET['od_max'];
-        }
-
-        //ID
-        if (isset($_GET['id_min'])) {
-            $search_data['id_min'] = $_GET['id_min'];
-        }
-        if (isset($_GET['id_max'])) {
-            $search_data['id_max'] = $_GET['id_max'];
-        }
-
-        //BT
-        if (isset($_GET['bt_min'])) {
-            $search_data['bt_min'] = $_GET['bt_min'];
-        }
-        if (isset($_GET['bt_max'])) {
-            $search_data['bt_max'] = $_GET['bt_max'];
-        }
-        $product_list = $this->website_product_model->get_product_data($search_data);
-        $this->data['product_list'] = $product_list['result_data'];
-        // muki_printr($product_list);exit;
-
-        //加入比較表產品
-        $compare_product_id = get_cookie('compare_product_id', TRUE);
-        // muki_printr($compare_product_id);exit;
-        $this->data['compare_product_id'] = isset($compare_product_id)?$compare_product_id:array();
-        $this->load->view('website/product_specs_list.html', $this->data);
-    }
-
-
-
-
-//產品搜尋-----------------------------------------------------------------------------------------------------------
-
-    public function product_search()
-    {
-        $this->load->view('website/product_search.html',$this->data);
-    }
-
-// News ------------------------------------------------------------------------------------------------
-    public function news_list($path_name='', $page = 1)
-    {
-        $category_id= $this->common->get_data_f1('id','news_category','path_name= ?',rawurldecode($path_name));
-
-        $banner = $this->website_model->get_banner_list('news');
-
-        $this->data['banner'] = isset($banner['banner'])?$banner:'';
-        //定義所選分類id
-        $this->data['category_id'] = $category_id;
-        //取得分類
-        $news_category = $this->website_model->get_news_category($this->data['_language']);
-        $this->data['news_category']= $news_category;
-        // muki_printr($news_category);exit;
-
-        /**
-         * 定義頁面參數
-         *
-         * own_pages_url : 定義自身頁面連結
-         **/
-        $this->data['own_pages_url'] = "/{$this->data['uri_first']}/{$this->data['uri_second']}/{$category_id}";
-
-
-        // 定義分頁需要的變數
-        $page_variable = array(
-                'page' => $page,                                //當前頁數
-                'base_url' => $this->data['own_pages_url'],     //分頁URL
-                'per_page' => 9,                               //每頁顯示筆數
-                'uri_segment' => 4,                             //URI哪一段為頁數
-                'num_links' => 3,                               //頁碼前後連結頁數
-            );
-        if($category_id!=''){
-            $res = $this->website_model->get_news($category_id, $page_variable, $this->data['_language']);
-        } else{
-            $res = $this->website_model->get_all_news($page_variable, $this->data['_language']);            
-        }
-
-
-
-        foreach($res['table_list'] as $key=> $val){
-            if(mb_strlen($val['content'],"utf-8")>20){
-                $res['table_list'][$key]['content']= mb_substr($val['content'],0,0,"utf-8")."...";
-            } 
-        }
-        
-
-        $this->data['total_rows'] = $res['total_rows'];
-        $this->data['total_page'] = $res['total_page'];
-        $this->data['news'] = $res['table_list'];
-        // muki_printr($this->data['news']);exit;
-        //定義圖片路近
-        $this->data['pic_src'] = "{$this->data['_upload_path']}/{$this->data['_pic_size_list']['news_pic']}/";
-
-        //SEO-----------------------------------------------------------
-        $seo_pages_url = "{$this->data['uri_first']}/{$this->data['uri_second']}/";
-
-        $default_seo= $this->website_model->get_seo_list($seo_pages_url);
-        $own_pages_seo= $this->website_model->get_seo_list($this->data['own_pages_url']);
-
-        $news_title=""; $news_desc="";
-        foreach($this->data['news'] as $value){
-            $news_title.= " ".preg_symbol($value['title']);
-            $news_desc.= " ".preg_symbol($value['content']);
-
-        }
-
-        $append = array(
-            'title' => $news_title,
-            'meta_title' => $news_title,
-            'desc' => $news_desc,
-        );
-
-        if($own_pages_seo!=''){
-            $pages_seo= $this->website_model->arrange_seo_data($own_pages_seo,$append);
-        } elseif($default_seo!=''){
-            $pages_seo= $this->website_model->arrange_seo_data($default_seo,$append);            
-        } else{
-            $pages_seo= $this->website_model->arrange_seo_data($append,$this->data['_seo_data']); 
-        }
-
-        $this->data['pages_seo']= $pages_seo;
-
-        $this->load->view('website/news_list.html',$this->data);
-    }
-
-    public function news_detailed($path_name)
-    {
-        $news_id= $this->common->get_data_f1('id','news','path_name= ?',rawurldecode($path_name));
-
-        $banner = $this->website_model->get_banner_list('news');
-        $this->data['banner'] = isset($banner['banner'])?$banner:'';
-        $search_data = array(
-            'id' => $news_id
-        );
-        $res = $this->website_model->get_news_detailed($search_data, $this->data['_language']);
-        $this->data['news_detailed']=$res['result_data'];
-        // 定義圖片路徑
-        $this->data['news_detailed']['pic_src']=
-         ($this->data['news_detailed']['pic'] != '') ? "{$this->data['_upload_path']}/{$this->data['_pic_size_list']['news_pic']}/{$this->data['news_detailed']['pic']}" : '';
-
-
-        //取得分類
-        $news_category = $this->website_model->get_news_category();
-        $this->data['news_category']= $news_category;
-
-        $res = $this->website_model->get_news_bedore_after($news_id);
-        $this->data['before_after'] = $res;
-
-
-
-        $this->data['own_pages_url'] = "/{$this->data['uri_first']}/{$this->data['uri_second']}/{$news_id}";
-        $seo_pages_url = "{$this->data['uri_first']}/{$this->data['uri_second']}/";
-        $default_seo= $this->website_model->get_seo_list($seo_pages_url);
-        $own_pages_seo= $this->website_model->get_seo_list($this->data['own_pages_url']);
-
-        $append = array(
-            'title' => $this->data['news_detailed']['title'],
-            'meta_title' =>  $this->data['news_detailed']['title'],
-            'desc' =>  $this->data['news_detailed']['title'],
-        );
-        if($this->data['news_detailed']['pic']!=''){
-            $append['og_image']= $this->data['news_detailed']['pic'];
-        }
-
-        if($own_pages_seo!=''){
-            $pages_seo= $this->website_model->arrange_seo_data($own_pages_seo,$append);
-        } elseif($default_seo!=''){
-            $pages_seo= $this->website_model->arrange_seo_data($default_seo,$append);            
-        } else{
-            $pages_seo= $this->website_model->arrange_seo_data($append,$this->data['_seo_data']); 
-        }
-
-        $this->data['pages_seo']= $pages_seo;
-
-        // muki_printr($pages_seo);exit;
-
-        $this->load->view('website/news_detailed.html',$this->data);
-    }
-
 // Media Report ------------------------------------------------------------------------------------------------
     public function media_report()
     {
         $this->load->view('website/media_report.html',$this->data);
     }
-
-// Contact Us ------------------------------------------------------------------------------------------------
-    public function contact_us()
-    {
-        $banner = $this->website_model->get_banner_list('contact');
-        $this->data['banner'] = isset($banner['banner'])?$banner['banner']:'';
-        // 定義圖片目錄
-        $this->data['pic_pc_src'] = 
-            "{$this->data['_upload_path']}/{$this->data['_pic_size_list']['banner_pc']}";
-
-        // muki_printr($this->data['captcha_v3_code']);exit;
-
-        // muki_printr($this->data['banner']);exit;
-        //表單型態
-        $this->data['form_type'] = 2;//1:洽詢車;2:聯絡我們;
-
-        //reCAPTCHA驗證
-        $this->data['captcha_v3_code'] = $this->data['_phrase']['captcha_v3_code']['front_end'];
-        
-        $this->load->view('website/contact_us.html',$this->data);
-    }
-
-    public function contact_us_check()
-    {
-        //判斷是否重複提交
-        if (isset($_COOKIE['formFlag'])) {
-            // muki_printr('請勿重複操作');
-            // Redirect  page after 3 sec
-            // echo "<script type='text/javascript'>setTimeout(function(){ window.location='/website/contact_us'; },3000);</script>";
-
-            $_SESSION['WEBSITE_MESSAGE'] = $this->data['website_alert']['contact_us_check']['repeat_submit'];
-
-            //設定一次性SESSION
-            $this->session->mark_as_flash('WEBSITE_MESSAGE');
-            redirect("/website/contact_us");
-
-        }else{
-            // muki_printr('設定時間內沒有送交過');
-            setcookie('formFlag', time(), time() + 10000);
-
-            // muki_printr($this->input->post());
-            $not_xss_clean_data = array();
-            $post_data = muki_data_xssclean($this->input->post(), $not_xss_clean_data);
-            $url='https://www.google.com/recaptcha/api/siteverify';
-            $secret= $this->data['_phrase']['captcha_v3_code']['backend']; 
-            $response=$post_data['recaptcha_token'];
-            $remoteip=$_SERVER['REMOTE_ADDR'];
-            // muki_printr($response);
-            // muki_printr($remoteip);
-
-            //取得 google 回傳值
-            $request=file_get_contents($url.'?secret='.$secret.'&response='.$response);
-            $result_data=json_decode($request,true);
-            // muki_printr("REQ".$request);
-
-            // muki_printr("URL".$url);
-            // muki_printr("SEQ".$secret);
-
-
-            // muki_printr($result_data);
-
-            //google recaptcha result_data格式如下：
-            // (
-            //     [success] => 1
-            //     [challenge_ts] => 2022-04-06T08:31:34Z
-            //     [hostname] => www.furuide.com
-            //     [score] => 0.9
-            //     [action] => verify
-            // )
-
-            if($result_data['success']){
-
-                $this->contact_us_check_send_mail();
-            }else{
-                // muki_printr('驗證異常');
-                // Redirect  page after 3 sec
-                // echo "<script type='text/javascript'>setTimeout(function(){ window.location='/website/contact_us'; },3000);</script>";
-
-                $_SESSION['WEBSITE_MESSAGE'] = $this->data['website_alert']['contact_us_check']['validation_exception'];
-                //設定一次性SESSION
-                $this->session->mark_as_flash('WEBSITE_MESSAGE');
-
-                redirect("/website/contact_us");
-            }
-        }
-        exit;
-
-
-    }
-
-    public function contact_us_check_send_mail()
-    {
-        // 輸入資料做XSS處理
-        $not_xss_clean_data = array();
-        $post_data = muki_data_xssclean($this->input->post(), $not_xss_clean_data);
-
-        // 阻擋黑名單
-        $black_email= isset($this->data['black_list']['email'])? $this->data['black_list']['email']: array();
-        $black_ip= isset($this->data['black_list']['ip'])? $this->data['black_list']['ip']: array();
-        if(in_array($post_data['email'],$black_email) OR in_array($this->input->ip_address(),$black_ip)){
-
-            $unset_data = array('recaptcha_token','g-recaptcha-response');
-            $input_data = muki_data_arrange($post_data,array(),$unset_data);
-
-            $table_name= 'admin_black_list';
-            $res= $this->db->select('id,email,ip')->from($table_name)->where('email =',$post_data['email'])->or_where('ip =',$this->input->ip_address())
-                    ->order_by('create_time','ASC')->get()->result_array();
-            foreach($res as $key => $black){
-
-                if($key==0){
-                    // 修改最早建立的
-                    $data = array(
-                        'filed_data' => array(
-                            'email' => $post_data['email'],
-                            'ip' => $this->input->ip_address(),
-                            'latest_record' => json_encode($input_data,JSON_UNESCAPED_UNICODE),
-                            'modify_time' => date('Y-m-d H:i:s'),
-                            'modifier' => 'system_auto'
-                        ),
-                        'cond' => array('id' => $black['id'])
-                    );
-                    $this->common->command('update', $table_name, $data);
-                } elseif($black['email']!='' AND $black['email']!=$post_data['email']){
-                    $data = array(
-                        'filed_data' => array(
-                            'ip' => $this->input->ip_address(),
-                            'latest_record' => json_encode($input_data,JSON_UNESCAPED_UNICODE),
-                            'modify_time' => date('Y-m-d H:i:s'),
-                            'modifier' => 'system_auto'
-                        ),
-                        'cond' => array('id' => $black['id'])
-                    );
-                    $this->common->command('update', $table_name, $data);  
-                } elseif($black['ip']!='' AND $black['ip']!=$this->input->ip_address()){
-                    $data = array(
-                        'filed_data' => array(
-                            'email' => $post_data['email'],
-                            'latest_record' => json_encode($input_data,JSON_UNESCAPED_UNICODE),
-                            'modify_time' => date('Y-m-d H:i:s'),
-                            'modifier' => 'system_auto'
-                        ),
-                        'cond' => array('id' => $black['id'])
-                    );
-                    $this->common->command('update', $table_name, $data);   
-                } else { 
-                    //刪除重複資料
-                    $data = array(
-                        'filed_data' => array(),
-                        'cond'       => array('id' => $black['id']),
-                    );
-
-                    // 資料刪除
-                    $this->common->command('delete', $table_name, $data);
-                }
-            }
-            $_SESSION['WEBSITE_MESSAGE'] = $this->data['website_alert']['contact_us_check_send_mail']['contact_successfully'];
-            //設定一次性SESSION
-            $this->session->mark_as_flash('WEBSITE_MESSAGE');
-            redirect("/");            
-        }
-
-        // 產品有效即做事後處理，反之導回購物車第1頁並顯示錯誤訊息
-        if (true) {
-            //會員model
-            $this->load->model('website_member_model');
-            //找出會員編號，否則建立會員
-            $search_data = array(
-                'phone' => $post_data['tel'],
-                'email' => $post_data['email']
-            );
-            $res = $this->website_member_model->get_member_data($search_data);
-            $member_number = "";
-            if ($res['num_rows'] > 0) {
-                $member_number = $res['result_data']['member_number'];
-            } else {
-                //取得目前會員編號最大值
-                $max_member_number = $this->common->get_data_f1('max(member_number)', 'member_list');
-                $member_number = ($max_member_number == '' ? 1 : $max_member_number + 1);
-                //建立會員
-                $filed_data = array(
-                    'member_number' => $member_number,
-                    'member_name' => $post_data['username'],
-                    'email' => $post_data['email'],
-                    'phone' => $post_data['tel'],
-                    'company' => $post_data['company'],
-                    'status' => 1,
-                    'modifier' => '前台註冊',
-                    'create_time' => date('Y-m-d H:i:s')
-                );
-                $res = $this->website_member_model->insert_member_data($filed_data);
-            }
-
-            //組合詢問項目
-            // $connection_item = '';
-            // foreach ($post_data['inquiry_item'] as $key => $val) {
-            //     if ($val == 'others') {
-            //         $connection_item .= ($connection_item == '' ? '' : '、') . $post_data['others_text'];
-            //     } else {
-            //         $connection_item .= ($connection_item == '' ? '' : '、') . $val;
-            //     }
-            // }
-            //寫入洽詢主表
-            $filed_data = array(
-                'connection_number' => date("YmdHis" . rand(1, 999)),
-                'contact_person_number' => $member_number,
-                'connection_item' => '',
-                'contact_person_name' => $post_data['username'],
-                'contact_person_email' => $post_data['email'],
-                'contact_person_phone' => $post_data['tel'],
-                'contact_person_fax' => '',
-                'company' => $post_data['company'],
-                'content'=> $post_data['content'],
-                'subject'=> $post_data['subject'],
-                'company_url' => '',
-                'zip_code' => '',
-                'city_name' => '',
-                'area_name' => '',
-                'addres' => '',
-                'industry_id' => '',
-                'material' => '',
-                'surface_treatment' => '',
-                'special_comment' =>'',
-                'connection_date' => date('Y-m-d H:i:s'),
-                'inquire_status' => 0
-            );
-            $res = $this->website_model->insert_connection_list_data($filed_data);
-            $connection_id = $res['value'];
-
-            $send_data=array(
-                'name'=>$post_data['username'],
-                'email'=>$post_data['email'],
-                'company'=>$post_data['company'],
-                'tel'=>$post_data['tel'],
-                'create_time'=>date("Y-m-d H:i:s"),
-                'subject'=>$post_data['subject']
-            );
-            $this->email_message->contact_us_notice($send_data, $post_data['content']);
-            $_SESSION['WEBSITE_MESSAGE'] = $this->data['website_alert']['contact_us_check_send_mail']['contact_successfully'];
-            //設定一次性SESSION
-            $this->session->mark_as_flash('WEBSITE_MESSAGE');
-   
-            redirect("/");
-        } else {
-
-            $_SESSION['WEBSITE_MESSAGE'] = $this->data['website_alert']['contact_us_check_send_mail']['contact_failed'];
-
-            //設定一次性SESSION
-            $this->session->mark_as_flash('WEBSITE_MESSAGE');
-
-            redirect("/{$this->data['uri_first']}/contact_us");
-        }        
-    }
-
-
-
-// About ------------------------------------------------------------------------------------------------
-    public function about($company_id = 1)
-    {
-        $banner = $this->website_model->get_banner_list('about');
-        $this->data['banner'] = isset($banner['banner'])?$banner:'';
-
-        // 定義圖片目錄
-        $this->data['pic_pc_src'] = 
-            "{$this->data['_upload_path']}/{$this->data['_pic_size_list']['banner_pc']}";
-
-         //定義所選資料id
-        $this->data['company_id'] = $company_id;
-
-        //取得所有公司介紹資料
-        $search = array();
-        $company_list = $this->website_model->get_company_list_data($search,'MULTIPLE',$this->data['_language']);
-
-        $this->data['company_list'] = $company_list['result_data'];
-        //挑出所選資料
-        foreach ($this->data['company_list'] as $key => $val) {
-            if ($company_id == $val['id']) {
-                $this->data['company_detailed'] = $val;
-            }
-        }
-        // muki_printr($this->data['company_list']);exit;
-        $this->data['history'] = $this->website_model-> get_company_list_history($this->data['_language']);
-        $this->data['history_count'] = count($this->data['history']);
-
-
-
-
-        // 取得聯絡資訊
-        $connection_info = $this->common->get_data_f1('content','system_conf',"code = 'CONNECTION_INFO'");
-        $connection_info = json_decode($connection_info,TRUE);
-
-        $this->data['own_pages_url'] = "/{$this->data['uri_first']}/{$this->data['uri_second']}/{$company_id}";
-        $seo_pages_url = "{$this->data['uri_first']}/{$this->data['uri_second']}/";
-
-        $default_seo= $this->website_model->get_seo_list($seo_pages_url);
-        $own_pages_seo= $this->website_model->get_seo_list($this->data['own_pages_url']);
-
-        $append = array(
-            'title' => $connection_info['company_name'],
-            'meta_title' => $connection_info['company_name'],
-            'desc' => "我們是".$connection_info['company_name'].",位於".$connection_info['address'].",歡迎與我們聯繫", 
-        );
-
-        if($own_pages_seo!=''){
-            $pages_seo= $this->website_model->arrange_seo_data($own_pages_seo,$append);
-        } elseif($default_seo!=''){
-            $pages_seo= $this->website_model->arrange_seo_data($default_seo,$append);            
-        } else{
-            $pages_seo= $this->website_model->arrange_seo_data($append,$this->data['_seo_data']); 
-        }
-
-        $this->data['pages_seo']= $pages_seo;
-
-        $this->load->view('website/about.html',$this->data);
-    }
-
-    public function tech($tech_id = 0)
-    {
-        $banner = $this->website_model->get_banner_list('tech');
-        $this->data['banner'] = isset($banner['banner'])?$banner:'';
-
-        //未選定則導流至最小排序,若無tech則導回首頁
-        if($tech_id==0){
-            $tech_id = $this->website_model->get_tech_default_page();
-        }
-        if($tech_id==""){
-            redirect("/"); exit;
-        }
-
-
-
-         //定義所選資料id
-        $this->data['tech_id'] = $tech_id;
-
-
-
-
-
-        //取得所有技術支援列表資料
-        $search = array();
-        $tech_list = $this->website_model->get_tech_list_data($search);
-        $this->data['tech_list'] = $tech_list['result_data'];
-
-        //取得所有技術區塊資料
-        $search = array('category_id' => $tech_id);
-        $tech_block = $this->website_model->get_tech_block_data($search,'MULTIPLE','tech_block',$this->data['_language']);
-        // muki_printr($tech_block);exit;
-        //挑出所選資料
-        foreach ($this->data['tech_list'] as $key => $val) {
-            if ($tech_id == $val['id']) {
-                $this->data['tech_detailed'] = $val;
-                $this->data['tech_detailed']['block_data'] = $tech_block['result_data'];
-            }
-        }
-
-        // 圖片尺寸
-        $this->data['pic_size'] = $this->data['_pic_size_list']['tech_pic'];
-        // 定義圖片目錄
-        $this->data['tech_detailed']['pic_pc_src'] = 
-            "{$this->data['_upload_path']}/ori";
-
-
-
-
-        $this->data['own_pages_url'] = "/{$this->data['uri_first']}/{$this->data['uri_second']}/{$tech_id}";
-        $seo_pages_url = "{$this->data['uri_first']}/{$this->data['uri_second']}/";
-
-        $default_seo= $this->website_model->get_seo_list($seo_pages_url);
-        $own_pages_seo= $this->website_model->get_seo_list($this->data['own_pages_url']);
-
-        $append = array(
-            'title' => $this->data['tech_detailed']['title'],
-            'meta_title' => $this->data['tech_detailed']['title'],
-            'desc' => $this->data['tech_detailed']['content'], 
-        );
-
-        if($own_pages_seo!=''){
-            $pages_seo= $this->website_model->arrange_seo_data($own_pages_seo,$append);
-        } elseif($default_seo!=''){
-            $pages_seo= $this->website_model->arrange_seo_data($default_seo,$append);            
-        } else{
-            $pages_seo= $this->website_model->arrange_seo_data($append,$this->data['_seo_data']); 
-        }
-
-        $this->data['pages_seo']= $pages_seo;
-
-        // muki_printr($this->data['tech_detailed']);exit;
-
-        $this->load->view('website/tech.html',$this->data);
-    }
-
-
-// Search ------------------------------------------------------------------------------------------------
-    // public function search_result()
-    // {
-    //     $banner = $this->website_model->get_banner_list('product');
-    //     $this->data['banner'] = isset($banner['banner'])?$banner:'';
-    //     $this->load->view('website/search_result.html',$this->data);
-    // }
 
 // Album ------------------------------------------------------------------------------------------------
     public function album()
@@ -2631,10 +1535,8 @@ class Website extends WEBSITE_Controller {
                 $this->data['quality_detailed'] = $val;
             }
         }
-// muki_printr($this->data['quality_detailed']);exit;
         $this->load->view('website/industrials_and_quality.html', $this->data);
     }
-
 
 // UI------------------------------------------------------------------------------------------------
     public function ui()

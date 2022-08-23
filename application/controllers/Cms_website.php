@@ -191,6 +191,7 @@ class Cms_website extends CMS_Controller
         // 整理輸入資料
         $append_data = array(
         	'og_image' => $og_image_name,
+        	'meta_title' => $post_data['title'],
         	'modify_time' => date('Y-m-d H:i:s'),
 			'modifier' => $_SESSION['admin_info']['account']
         );

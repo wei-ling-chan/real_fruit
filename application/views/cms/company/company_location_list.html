@@ -36,6 +36,8 @@
 								<thead>
                                     <tr>
                                         <th>標題</th>
+                                        <th>內容</th>
+
                                      	<th>分類</th>
                                         <th class="text-center">順序</th>
                                         <th class="text-center">啟用狀態</th>
@@ -52,11 +54,14 @@
                                                <p><?= $value['title']; ?></p>
                                                 
                                             </td>
-
-                                            <td class="nowrap">
-                                               <p><?= $value['type']; ?></p>
+                                            <td>
+                                               <p><?= $value['content']; ?></p>
                                                 
                                             </td>
+                                            <!-- <td class="nowrap">
+                                               <p><?= $value['type']; ?></p>
+                                                
+                                            </td> -->
                                   
                                             <td class="nowrap text-center sort-wrap">
                                                 <a href="javascript:;" class="sort-btn"

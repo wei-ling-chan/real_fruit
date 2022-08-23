@@ -115,8 +115,8 @@ $lang['website_page'] = array(
     'bread_second' => '產品列表',
     'title' => '產品列表',
     'list_tag' => '詳細商品',
-    'list_tag_noproduct' => '即將上架',
-    'list_info_noproduct' => '產品列表',
+    'list_tag_noproduct' => '敬請期待',
+    'list_info_noproduct' => '尚無產品',
   ),
   'product_detailed' => array(
     'bread_first' => '首頁',
@@ -155,4 +155,9 @@ $lang['website_page'] = array(
     'button_download' => '下載檔案', 
     'button_more' => '了解更多',  
   ),
+  'tech_detailed' => array(
+    'bread_first' => '首頁',
+    'bread_second' => '技術支援',
+    'bread_third' => '內容',
+  ),    
 );

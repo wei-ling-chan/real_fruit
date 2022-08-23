@@ -60,7 +60,7 @@
                     "@type": "ListItem",
                     "position": 2,
                     "item": {
-                        "@id": "<?=base_url();?>website/product_list",
+                        "@id": "<?=base_url();?>product/list",
                         "name": "產品一覽"
                     }
                 },
@@ -335,7 +335,7 @@
             showLoaderOnConfirm: true,
             preConfirm: (input) => {
                 Swal.close();
-                var loc = "<?=base_url();?>website/product_list_search/" + input;
+                var loc = "<?=base_url();?>product/search/" + input;
 
                 location.href = loc;
             },

@@ -49,6 +49,9 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 | Examples:	my-controller/index	-> my_controller/index
 |		my-controller/my-method	-> my_controller/my_method
 */
+// $route['about'] = 'website/about';
+// $route['about/(:num)'] = 'website/about/$1';
+
 $route['default_controller'] = 'website';
 $route['404_override'] = 'cms/error_404';
 $route['translate_uri_dashes'] = FALSE;

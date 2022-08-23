@@ -124,15 +124,17 @@
 												<a href="<?= $value['edit_url']; ?>" class="btn btn-primary no-radius">
 													<i class="ace-icon fa fa-pencil-square-o bigger-100"></i>修改
 												</a>
-												<?php if($value['is_black']==0){ ?> 
-												<a href="<?= $value['block_url']; ?>" class="btn btn-dark no-radius" 
-													onClick="confirm_custom('確定封鎖聯絡人嗎？後續將會收不到該聯絡人的訊息。',this);">
-													<i class="ace-icon fa fa-window-close bigger-100"></i>封鎖
-												</a>						
-												<?php } else{ ?>
-												<a href="<?= $value['block_list_url']; ?>" class="btn btn-warning no-radius">
-													<i class="ace-icon fa fa-window-close bigger-100"></i>查看封鎖
-												</a>
+												<?php if(isset($value['is_black'])){ ?>
+													<?php if($value['is_black']==0){ ?> 
+													<a href="<?= $value['block_url']; ?>" class="btn btn-dark no-radius" 
+														onClick="confirm_custom('確定封鎖聯絡人嗎？後續將會收不到該聯絡人的訊息。',this);">
+														<i class="ace-icon fa fa-window-close bigger-100"></i>封鎖
+													</a>						
+													<?php } else{ ?>
+													<a href="<?= $value['block_list_url']; ?>" class="btn btn-warning no-radius">
+														<i class="ace-icon fa fa-window-close bigger-100"></i>查看封鎖
+													</a>
+													<?php } ?>
 												<?php } ?>
 												
 											</div>

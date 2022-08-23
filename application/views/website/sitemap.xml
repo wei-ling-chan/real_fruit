@@ -29,23 +29,28 @@
     <!-- 產品分類 -->
     <url>
         <loc>
-            <?= base_url();?>website/product_list/</loc>
+            <?= base_url();?>product/list/</loc>
         <priority>0.80</priority>
     </url>
 
     <?php foreach($product_list_all as $key => $val){ ?> 
       <url>
           <loc>
-              <?= base_url();?>website/product_list/<?=$val['path_name'];?></loc>
+              <?= base_url();?>product/list/<?=$val['path_name'];?></loc>
           <priority>0.80</priority>
       </url>
+      <url>
+          <loc>
+              <?= base_url();?>product/search/<?=$val['path_name'];?></loc>
+          <priority>0.80</priority>
+      </url>      
     <?php } ?>
 
     <!-- 產品詳細 -->
     <?php foreach($product_detailed_all as $key => $val){ ?> 
       <url>
           <loc>
-              <?= base_url();?>website/product_detailed/<?=$val['path_name'];?></loc>
+              <?= base_url();?>product/detailed/<?=$val['path_name'];?></loc>
           <priority>0.80</priority>
       </url>
     <?php } ?>
@@ -53,14 +58,14 @@
     <!-- 技術支援列表 -->
     <url>
         <loc>
-            <?= base_url();?>website/tech/</loc>
+            <?= base_url();?>support/</loc>
         <priority>0.80</priority>
     </url>
 
     <?php foreach($tech_list_all as $key => $val){ ?> 
       <url>
           <loc>
-              <?= base_url();?>website/tech/<?=$val['id'];?></loc>
+              <?= base_url();?>support/resources/<?=$val['pathname'];?></loc>
           <priority>0.80</priority>
       </url>
     <?php } ?>    
@@ -68,14 +73,14 @@
     <!-- 最新消息分類 -->
     <url>
         <loc>
-            <?= base_url();?>website/news_list/</loc>
+            <?= base_url();?>news/list/</loc>
         <priority>0.80</priority>
     </url>
 
     <?php foreach($news_list_all as $key => $val){ ?> 
       <url>
           <loc>
-              <?= base_url();?>website/news_list/<?=$val['path_name'];?></loc>
+              <?= base_url();?>news/list/<?=$val['path_name'];?></loc>
           <priority>0.64</priority>
       </url>
     <?php } ?>
@@ -84,7 +89,7 @@
     <?php foreach($news_detailed_all as $key => $val){ ?> 
       <url>
           <loc>
-              <?= base_url();?>website/news_detailed/<?=$val['path_name'];?></loc>
+              <?= base_url();?>news/detailed/<?=$val['path_name'];?></loc>
           <priority>0.64</priority>
       </url>
     <?php } ?>

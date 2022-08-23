@@ -174,20 +174,20 @@ padding-bottom: 20px;
 
                             <?php foreach($product_category[1] as $categoryData){ ?>
                             <h3 class="left-nav-item <?= ($categoryData['id']==$category_list['category1'])? 'has-sub active':'' ;?> text-secondary border-bottom border-secondary font-weight-bold">
-                                <a href="/website/product_list/<?= $categoryData['path_name'] ?>" class="item-link" onclick="closeSubMenu()">
+                                <a href="/product/list/<?= $categoryData['path_name'] ?>" class="item-link" onclick="closeSubMenu()">
                                     <?= $categoryData['category_name']; ?></a>
                             </h3>
                                 <?php if(isset($product_category[2]) AND $categoryData['id']==$category_list['category1']){ ?>
                                 <ul class="sub-nav">
                                     <?php foreach($product_category[2] as $categoryData2){ ?>
                                     <li class="left-nav-item <?= ($categoryData2['id']==$category_list['category2'])? 'has-sub active':'' ;?>">
-                                        <a href="/website/product_list/<?= $categoryData2['path_name'] ?>" class="item-link" onclick="closeSubMenu()">
+                                        <a href="/product/list/<?= $categoryData2['path_name'] ?>" class="item-link" onclick="closeSubMenu()">
                                             <?= $categoryData2['category_name']; ?></a>
                                         <?php if(isset($product_category[3]) AND $categoryData2['id']==$category_list['category2']){ ?>
                                         <ul class="sub-nav">
                                             <?php foreach($product_category[3] as $categoryData3){ ?>
                                             <li class="left-nav-item <?= ($categoryData3['id']==$category_list['category3'])? 'active':'' ;?>">
-                                                <a href="/website/product_list/<?= $categoryData3['path_name'] ?>" class="item-link" onclick="closeSubMenu()">
+                                                <a href="/product/list/<?= $categoryData3['path_name'] ?>" class="item-link" onclick="closeSubMenu()">
                                                     <?= $categoryData3['category_name'] ?></a>
                                             </li>
                                             <?php } ?>
@@ -505,7 +505,7 @@ padding-bottom: 20px;
                             <?php foreach($product_related as $key=>$related){ ?>
                             <?php if($related['id']!=$product_detailed['id']){ ?>
                             <div class="hot-item col-6 col-lg-4 wow js-scroll-fade">
-                                <a href="/website/product_detailed/<?= $related['path_name'];?>" class="hot-pro shadow-sm h-100">
+                                <a href="/product/detailed/<?= $related['path_name'];?>" class="hot-pro shadow-sm h-100">
                                     <div class="pro-img-box">
                                         <img src="<?= $related['default_pic_src']?>" alt="" class="img-cover img-min-h" />
                                     </div>

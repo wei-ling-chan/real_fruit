@@ -38,7 +38,7 @@ $lang['website_alert'] = array(
   ),
   'contact_us_check' => array(
     'repeat_submit' => '請勿重複操作!',
-    'validation_exception' => '驗證異常!',
+    'validation_exception' => '驗證異常!請聯絡網站管理員，謝謝!',
   ),
   'contact_us_check_send_mail' => array(
     'contact_successfully' => '聯絡成功!',

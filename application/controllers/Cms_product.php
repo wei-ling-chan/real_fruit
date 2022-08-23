@@ -2005,7 +2005,6 @@ class Cms_product extends CMS_Controller
 
 
 
-
 			// 定義每筆資料的操作連結
 			$value['edit_url'] = ($value['is_finish'] == 0) ? "/{$this->data['uri_first']}/product_add/{$step_data[$current_step]['name']}/{$value['id']}" : 
                                     "/{$this->data['uri_first']}/product_edit/{$step_data[1]['name']}/{$value['id']}";     

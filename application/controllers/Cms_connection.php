@@ -800,6 +800,10 @@ class Cms_connection extends CMS_Controller
         $this->data['total_rows'] = $return_data['total_rows'];
         $this->data['total_page'] = $return_data['total_page'];
 
+        // 取得是否啟用黑名單驗證
+        $system_status = $this->common->get_data_f1('content','system_conf',"code = 'SYSTEM_STATUS'");   
+        $system_status = json_decode($system_status,TRUE);
+
         // 整理資料
         foreach ($this->data['table_list'] as $key => $value) {
             // 如果有勾選紀錄就將is_check設成1，反之為0
@@ -808,12 +812,15 @@ class Cms_connection extends CMS_Controller
             } else {
                 $value['is_check'] = 0;
             }
-            // 判斷封鎖狀態
-            $black_list= isset($this->data['black_list']['email'])? $this->data['black_list']['email']: array();
-            if(in_array($value['contact_person_email'],$black_list)){
-                $value['is_black'] = 1;
-            } else{
-                $value['is_black'] = 0;
+
+            if($system_status['black_list']==1){
+                // 判斷封鎖狀態
+                $black_list= isset($this->data['black_list']['email'])? $this->data['black_list']['email']: array();
+                if(in_array($value['contact_person_email'],$black_list)){
+                    $value['is_black'] = 1;
+                } else{
+                    $value['is_black'] = 0;
+                }
             }
                        
 

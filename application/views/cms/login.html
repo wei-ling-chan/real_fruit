@@ -33,7 +33,7 @@
             <div class="d-flex flex-column-fluid flex-center">
                 <!--begin::Signin-->
                 <div class="login-form login-signin">
-                    <?php if(isset($_COOKIE['LoginFlag'])){ ?>
+                    <?php if(isset($_COOKIE['LoginFlag']) OR $whitelist_status!=1){ ?>
                     <!--begin::Form-->
                     <form method="POST" action="/cms/login_recaptcha" id="validation-form">
                         <?php $this->load->view($_csrf);?>
@@ -41,9 +41,6 @@
                         <div class="pb-13 pt-lg-0 pt-5">
                             <h3 class="font-weight-bolder text-dark font-size-h4 font-size-h1-lg">歡迎進入後台管理系統
                             </h3>
-                            <?php if(!isset($_COOKIE['LoginFlag'])){ ?>
-                            <p class="text-danger pt-3 font-size-h5 font-size-h3-lg">系統未找到您近期登入的紀錄, <br>請協助我們驗證身份。</p>
-                            <?php } ?>
                         </div>
                         <!--begin::Title-->
                         <input type="hidden" name="recaptcha_token" id="recaptcha_token" value="">
@@ -81,45 +78,46 @@
                     <?php }else{ ?>
                     <form method="POST" action="/cms/get_email_captcha">
                         <?php $this->load->view($_csrf);?>
-			                  <!--begin::Form group-->
-			                  <div class="form-group">
-			                      <label class="font-size-h6 font-weight-bolder text-dark">Email信箱</label>
-			                      <div class="row">
-			                      		<div class="col-12 col-lg-8">
-							                      <input type="email" name="email" id="email_input" class="form-control form-control-solid h-auto py-7 px-6 rounded-lg" placeholder="請輸入Email信箱" 
-							                      	value="<?= isset($_SESSION['whitelist_email'])? $_SESSION['whitelist_email']:''; ?>" required />	                      			
-			                      		</div>
-			                      		<div class="col-12 col-lg-4 mt-7 mt-lg-0">
-							                      <button class="btn btn-success font-weight-bolder font-size-h6 py-7" type="submit">
-							                          </i><span class="bigger-100">取得驗證碼</span>
-							                      </button>				                      			
-			                      		</div>		                      	
-			                      </div>
-			                  </div>                  			
-                  	</form>
+                        <!--begin::Form group-->
+                        <div class="pb-13 pt-lg-0 pt-5">
+                            <h3 class="font-weight-bolder text-dark font-size-h4 font-size-h1-lg">歡迎進入後台管理系統
+                            </h3>
+                            <p class="text-danger pt-3 font-size-h5">系統未找到您近期登入的紀錄, <br>請協助我們驗證身份。</p>
+                        </div>
 
-
-
+                        <div class="form-group">
+                            <label class="font-size-h6 font-weight-bolder text-dark">Email信箱</label>
+                            <div class="row">
+                                <div class="col-12 col-lg-8">
+                                    <input type="email" name="email" id="email_input" class="form-control form-control-solid h-auto py-7 px-6 rounded-lg" placeholder="請輸入Email信箱" value="<?= isset($_SESSION['whitelist_email'])? $_SESSION['whitelist_email']:''; ?>" required />
+                                </div>
+                                <div class="col-12 col-lg-4 mt-7 mt-lg-0">
+                                    <button class="btn btn-success font-weight-bolder font-size-h6 py-7" type="submit">
+                                        </i><span class="bigger-100">取得驗證碼</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
                     <form method="POST" action="/cms/email_validate">
                         <?php $this->load->view($_csrf);?>
-
-			                  <!--end::Form group-->
-			                  <div class="clearfix">
-	                      <input type="hidden" name="whitelist_email" id="whitelist_email" value="<?= isset($_SESSION['whitelist_email'])? $_SESSION['whitelist_email']:''; ?>" />	                      			
-			                  </div>
-			                  <?php if(isset($_SESSION['email_validate_process']) AND $_SESSION['email_validate_process']){ ?>
-			                  <!--begin::Form group-->
-			                  <div class="form-group">
-			                      <label class="font-size-h6 font-weight-bolder text-dark pt-5">驗證碼</label>
-			                      <input type="text" name="email_captcha" id="email_captcha" class="form-control form-control-solid h-auto py-7 px-6 rounded-lg" placeholder="請輸入驗證碼" required />
-			                  </div>
-			                  <div class="space"></div>
+                        <!--end::Form group-->
+                        <div class="clearfix">
+                            <input type="hidden" name="whitelist_email" id="whitelist_email" value="<?= isset($_SESSION['whitelist_email'])? $_SESSION['whitelist_email']:''; ?>" />
+                        </div>
+                        <?php if(isset($_SESSION['email_validate_process']) AND $_SESSION['email_validate_process']){ ?>
+                        <!--begin::Form group-->
+                        <div class="form-group">
+                            <label class="font-size-h6 font-weight-bolder text-dark pt-5">驗證碼</label>
+                            <input type="text" name="email_captcha" id="email_captcha" class="form-control form-control-solid h-auto py-7 px-6 rounded-lg" placeholder="請輸入驗證碼" required />
+                        </div>
+                        <div class="space"></div>
                         <div class="clearfix">
                             <button class="btn btn-primary font-weight-bolder font-size-h6 px-8 py-4 my-3 mr-3" type="submit">
                                 <i class="ace-icon fa fa-key"></i><span class="bigger-100">進行驗證</span>
                             </button>
                         </div>
-			                  <?php } ?>                        
+                        <?php } ?>
                     </form>
                     <?php } ?>
                     <!--end::Form-->
@@ -129,9 +127,9 @@
             <!--end::Content body-->
             <!--begin::Content footer-->
             <div class="d-flex justify-content-lg-start justify-content-center align-items-end py-7 py-lg-0">
-                <span class="text-muted font-weight-bold mr-2">&copy; 2020 Muki. </span>
-                <a href="https://www.mukicorp.com/" target="_blank" class="text-dark-75 text-hover-primary">All Rights
-                    Reserved. Designed by muki.</a>
+                <span class="text-muted font-weight-bold mr-2">&copy; 2022 YCSEO. </span>
+                <a href="https://ycseo.com.tw/" target="_blank" class="text-dark-75 text-hover-primary">All Rights
+                    Reserved. Designed by ycseo.</a>
             </div>
             <!--end::Content footer-->
         </div>
@@ -158,7 +156,7 @@ var system_message = "<?php if(isset($_SESSION['SYSTEM_MESSAGE'])) { echo $_SESS
 
 if (system_message != "") {
     $.gritter.add({
-        //title: 'This is a warning notification',			//標題
+        //title: 'This is a warning notification',          //標題
         text: system_message, //內容
         time: '3000', //顯示時間(毫秒)
         position: 'bottom-right', //顯示位置的CSS
@@ -243,5 +241,22 @@ $("#validation-form").validate({
 });
 </script>
 </body>
+<style>
+body.swal2-height-auto {
+    height: 100% !important;
+}
+
+.gritter-item p {
+    color: #f44336;
+}
+
+#gritter-notice-wrapper.bottom-right {
+    right: 25px;
+}
+
+#gritter-notice-wrapper {
+    width: 350px;
+}
+</style>
 
 </html>

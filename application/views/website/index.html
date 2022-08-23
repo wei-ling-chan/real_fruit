@@ -48,7 +48,7 @@
             <div class="hot-list row no-gutters">
                 <?php foreach($product_hot as $product_id => $hot){ ?>
                 <div class="hot-item col-6 col-lg-3 wow js-scroll-fade d-flex">
-                    <a href="/website/product_detailed/<?=  $hot['path_name']; ?>" class="hot-pro shadow-sm d-flex flex-column h-100">
+                    <a href="/product/detailed/<?=  $hot['path_name']; ?>" class="hot-pro shadow-sm d-flex flex-column h-100">
                         <div class="my-auto mx-auto">
                             <img src="/assets/uploads/ori/<?= $hot['pic']; ?>" alt="" class="img-cover img-min-h" style="left: 0; right: 0; top: 0; bottom: 0; margin: auto;width: auto; height: auto; max-width: 100%; max-height: 100%;" />
                         </div>
@@ -85,7 +85,7 @@
                 <?php foreach($news_index as $news){ ?>
                 <li class="d-flex flex-lg-row align-items-start flex-column">
                     <span class="date en-title">
-                        <?=$news['public_date'];?></span><a href="/website/news_detailed/<?=$news['id'];?>" class="news-item"><span class="category title">
+                        <?=$news['public_date'];?></span><a href="/news/detailed/<?=$news['id'];?>" class="news-item"><span class="category title">
                             <?=$news['category_name'];?>｜</span>
                         <?=$news['title'];?>
                     </a>

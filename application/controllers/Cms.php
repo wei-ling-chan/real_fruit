@@ -43,6 +43,11 @@ class Cms extends CMS_Controller
 		$this->data['captcha_v3_code'] = $this->data['_phrase']['captcha_v3_code']['front_end'];
 		$this->data['email_validate_process'] = false;
 
+		// 取得是否啟用白名單驗證
+		$system_status = $this->common->get_data_f1('content','system_conf',"code = 'SYSTEM_STATUS'");   
+		$system_status = json_decode($system_status,TRUE);
+		$this->data['whitelist_status'] = isset($system_status['white_list'])? $system_status['white_list']: 0;
+
 		// 取得LOGO圖
 		$this->data['logo'] = '/assets/uploads/logo/'.$this->common->get_data_f1('content','system_conf',"code = 'LOGO'");
 
@@ -155,14 +160,18 @@ class Cms extends CMS_Controller
 	public function login_recaptcha()
 	{
 	    //判斷是否重複提交
-	    // if (isset($_COOKIE['formFlag'])) {
-	    //     muki_printr('請勿重複操作');
-	    //     // Redirect  page after 3 sec
-	    //     echo "<script type='text/javascript'>setTimeout(function(){ window.location='/cms/login'; },3000);</script>";
-	    // }
-	    // else{
-	        muki_printr('設定時間內沒有送交過');
-	        setcookie('formFlag', time(), time() + 100);
+	    if (isset($_COOKIE['formFlag'])) {
+	        // muki_printr('請勿重複操作');
+	        // Redirect  page after 3 sec
+	        // echo "<script type='text/javascript'>setTimeout(function(){ window.location='/cms/login'; },3000);</script>";
+				$_SESSION['CMS_MESSAGE'] = '請稍後再試,勿重複操作!';
+				//設定一次性SESSION
+				$this->session->mark_as_flash('CMS_MESSAGE');
+				redirect('cms/login');  	        
+	    }
+	    else{
+	        // muki_printr('設定時間內沒有送交過');
+	        setcookie('formFlag', time(), time() + 10);
 
 	        // muki_printr($this->input->post());
 	        $not_xss_clean_data = array();
@@ -191,11 +200,15 @@ class Cms extends CMS_Controller
 	        if($result_data['success']){
 	            $this->login_check();
 	        }else{
-	            muki_printr('驗證異常');
-	        // Redirect  page after 3 sec
-	        echo "<script type='text/javascript'>setTimeout(function(){ window.location='/cms/login.html'; },3000);</script>";
+	            // muki_printr('驗證異常');
+		        // Redirect  page after 3 sec
+		        // echo "<script type='text/javascript'>setTimeout(function(){ window.location='/cms/login.html'; },3000);</script>";
+					$_SESSION['CMS_MESSAGE'] = '驗證異常,請稍後再試!';
+					//設定一次性SESSION
+					$this->session->mark_as_flash('CMS_MESSAGE');
+					redirect('cms/login');	 	        	
 	        }
-	    // }
+	    }
     exit;
 	}
 
@@ -203,58 +216,86 @@ class Cms extends CMS_Controller
 	public function login_check()
 	{
 		// 輸入資料做XSS處理
-        $not_xss_clean_data = array();
-        $post_data = muki_data_xssclean($this->input->post(), $not_xss_clean_data);
+		$not_xss_clean_data = array();
+		$post_data = muki_data_xssclean($this->input->post(), $not_xss_clean_data);
 
-        if(isset($_COOKIE['LoginFlag'])){
 
-			$cookie_value= json_decode($_COOKIE['LoginFlag']);
-			// 檢查cookie內容格式
-			if(is_object($cookie_value)){
+		// 若啟用白名單才執行以下驗證
+		$system_status = $this->common->get_data_f1('content','system_conf',"code = 'SYSTEM_STATUS'");   
+		$system_status = json_decode($system_status,TRUE);
 
-				$cookie_value= (array)$cookie_value;
-				if(is_array($cookie_value)){
-					$cookie_key= array_keys($cookie_value);
-					$email= $cookie_key[0];
-					$token= $cookie_value[$email];    
-					$res= $this->db->select('count(id) as is_valid')->from('admin_white_list')->where('email',$email)->where('token',$token)->get()->result_array();
-					$is_valid= $res[0]['is_valid']; 
+		if(isset($system_status['white_list']) AND $system_status['white_list']==1){
+			// 白名單驗證
+			if(isset($_COOKIE['LoginFlag'])){
 
-					if($is_valid<=0){
-						// 未通過,驗證過期
-			             $_SESSION['CMS_MESSAGE'] = array(
-			                'message' => "請協助再次驗證身份,謝謝",
-			                'title' => "驗證過期"
-			            );
-			            $this->session->mark_as_flash('CMS_MESSAGE');
-						redirect('cms/login');
+				$cookie_value= json_decode($_COOKIE['LoginFlag']);
+				// 檢查cookie內容格式
+				if(is_object($cookie_value)){
+
+					$cookie_value= (array)$cookie_value;
+					if(is_array($cookie_value)){
+						$cookie_key= array_keys($cookie_value);
+						$email= $cookie_key[0];
+						$token= $cookie_value[$email];    
+						$res= $this->db->select('count(id) as is_valid')->from('admin_white_list')->where('email',$email)->where('token',$token)->get()->result_array();
+						$is_valid= $res[0]['is_valid']; 
+
+						if($is_valid<=0){
+							// 未通過,驗證過期
+				             $_SESSION['CMS_MESSAGE'] = array(
+				                'message' => "請協助再次驗證身份,謝謝",
+				                'title' => "驗證過期"
+				            );
+				            $this->session->mark_as_flash('CMS_MESSAGE');
+
+								setcookie('LoginFlag', NULL);
+								setcookie('emailFlag', NULL);
+
+							redirect('cms/login');
+						}
+					}else{
+				          $_SESSION['CMS_MESSAGE'] = array(
+				             'message' => "請洽系統管理員,謝謝",
+				             'title' => "驗證發生錯誤"
+				         );
+				         $this->session->mark_as_flash('CMS_MESSAGE');
+
+							setcookie('LoginFlag', NULL);
+							setcookie('emailFlag', NULL);
+
+						redirect('cms/login');						
 					}
-				}else{
-		             $_SESSION['CMS_MESSAGE'] = array(
-		                'message' => "請洽系統管理員,謝謝",
-		                'title' => "驗證發生錯誤"
-		            );
-		            $this->session->mark_as_flash('CMS_MESSAGE');
-					redirect('cms/login');						
-				}
-			} else{
-	             $_SESSION['CMS_MESSAGE'] = array(
-	                'message' => "請洽系統管理員,謝謝",
-	                'title' => "驗證發生錯誤"
-	            );
-	            $this->session->mark_as_flash('CMS_MESSAGE');
-				redirect('cms/login');				
-         	}
+				} else{
+			       $_SESSION['CMS_MESSAGE'] = array(
+			          'message' => "請洽系統管理員,謝謝",
+			          'title' => "驗證發生錯誤"
+			      );
+			      $this->session->mark_as_flash('CMS_MESSAGE');
 
-        } else{
-	         //無Cookie, 導回
-             $_SESSION['CMS_MESSAGE'] = array(
-                'message' => "請協助再次驗證身份,謝謝",
-                'title' => "驗證過期"
-            );
-            $this->session->mark_as_flash('CMS_MESSAGE');        	
-			redirect('cms/login');
-        }
+					setcookie('LoginFlag', NULL);
+					setcookie('emailFlag', NULL);
+							            
+				redirect('cms/login');				
+				}
+
+			} else{
+			   //無Cookie, 導回
+			    $_SESSION['CMS_MESSAGE'] = array(
+			       'message' => "請協助再次驗證身份,謝謝",
+			       'title' => "驗證過期"
+			   );
+			   $this->session->mark_as_flash('CMS_MESSAGE');   
+
+				setcookie('LoginFlag', NULL);
+				setcookie('emailFlag', NULL);
+
+				redirect('cms/login');
+			}
+		}
+
+
+
+
 
 
 
@@ -343,10 +384,10 @@ class Cms extends CMS_Controller
 					// 寫入驗證碼顯示紀錄值(寫入錯誤次數)
 					$this->captcha_input_show->write_record_value('cms_login_captcha_input_num');
 
-					$_SESSION['SYSTEM_MESSAGE'] = '帳號或密碼錯誤!';
+					$_SESSION['CMS_MESSAGE'] = '帳號或密碼錯誤!';
 
 					//設定一次性SESSION
-					$this->session->mark_as_flash('SYSTEM_MESSAGE');
+					$this->session->mark_as_flash('CMS_MESSAGE');
 
 
 					redirect('cms/login');

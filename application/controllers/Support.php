@@ -1,0 +1,270 @@
+<?php if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+
+
+// use yidas\linePay\Client;
+
+class Support extends WEBSITE_Controller {
+
+	public function __construct()
+	{
+		parent::__construct();
+
+		if(!isset($_SESSION['past_page'])) {
+			$_SESSION['past_page'] = '';
+		}
+
+        if(isset($this->data['uri_second']) && $this->data['uri_second'] != ''){
+            //清除地圖搜尋關鍵字
+            if(!strstr($this->data['uri_second'], 'map')){
+                unset($_SESSION['MAP_SEARCH']);
+            }
+        }
+        //取得model
+        $this->load->model('website_model');
+        $this->data['banner_src'] = "{$this->data['_upload_path']}/{$this->data['_pic_size_list']['index_banner_pc']}/";
+        $default_banner = $this->website_model->get_banner_list('default');
+        $this->data['default_banner'] = isset($default_banner['banner'])?$default_banner:'';
+
+        // 取得SEO
+        $sql = "SELECT content FROM system_conf
+                WHERE code = 'SEO_DATA'";
+
+        $seo = $this->common->get_data($sql, [], 'SINGLE');
+        $_SESSION['seo_array'] = json_decode($seo['result_data']['content'], TRUE);
+
+	}
+
+    // 預設頁面
+    public function index()
+    {
+        $banner = $this->website_model->get_banner_list('tech');
+        $this->data['banner'] = isset($banner['banner'])?$banner:'';
+
+         //定義所選資料id
+        $tech_id = $this->common->get_data_f1("id", "tech_list", "status = 1");
+
+        $this->data['tech_id'] = $tech_id;
+
+        //未選定則導流至最小排序,若無tech則導回首頁
+        if($tech_id==0){
+            $tech_id = $this->website_model->get_tech_default_page();
+        }
+        if($tech_id==""){
+            redirect("/"); exit;
+        }
+
+         //定義所選資料id
+        $this->data['tech_id'] = $tech_id;
+
+
+        //取得所有技術支援列表資料
+        $search = array();
+        $tech_list = $this->website_model->get_tech_list_data($search);
+        $this->data['tech_list'] = $tech_list['result_data'];
+
+        //取得所有技術區塊資料
+        $search = array('category_id' => $tech_id);
+        $tech_block = $this->website_model->get_tech_block_data($search,'MULTIPLE','tech_block',$this->data['_language']);
+        // muki_printr($tech_block);exit;
+        //挑出所選資料
+        foreach ($this->data['tech_list'] as $key => $val) {
+            if ($tech_id == $val['id']) {
+                $this->data['tech_detailed'] = $val;
+                $this->data['tech_detailed']['block_data'] = $tech_block['result_data'];
+            }
+        }
+
+        // 圖片尺寸
+        $this->data['pic_size'] = $this->data['_pic_size_list']['tech_pic'];
+        // 定義圖片目錄
+        $this->data['tech_detailed']['pic_pc_src'] = 
+            "{$this->data['_upload_path']}/ori";
+
+        // SEO
+        $this->data['own_pages_url'] = "/{$this->data['uri_first']}/{$this->data['uri_second']}/{$tech_id}";
+        $seo_pages_url = "{$this->data['uri_first']}/{$this->data['uri_second']}/";
+
+        $default_seo= $this->website_model->get_seo_list($seo_pages_url);
+        $own_pages_seo= $this->website_model->get_seo_list($this->data['own_pages_url']);
+
+        $append = array(
+            'title' => $this->data['tech_detailed']['title'],
+            'meta_title' => $this->data['tech_detailed']['title'],
+            'desc' => $this->data['tech_detailed']['content'], 
+        );
+
+        if($own_pages_seo!=''){
+            $pages_seo= $this->website_model->arrange_seo_data($own_pages_seo,$append);
+        } elseif($default_seo!=''){
+            $pages_seo= $this->website_model->arrange_seo_data($default_seo,$append);            
+        } else{
+            $pages_seo= $this->website_model->arrange_seo_data($append,$this->data['_seo_data']); 
+        }
+
+        $this->data['pages_seo']= $pages_seo;
+
+        // muki_printr($this->data['tech_detailed']);exit;
+
+        $this->load->view('website/tech.html',$this->data);
+    }
+
+    public function resources($path_name = '')
+    {
+        $banner = $this->website_model->get_banner_list('tech');
+        $this->data['banner'] = isset($banner['banner'])?$banner:'';
+
+         //定義所選資料id
+        $tech_id = $this->common->get_data_f1("id", "tech_list", "path_name = ? AND status = 1", $path_name);
+
+        $this->data['tech_id'] = $tech_id;
+
+        //未選定則導流至最小排序,若無tech則導回首頁
+        if($tech_id==0){
+            $tech_id = $this->website_model->get_tech_default_page();
+        }
+        if($tech_id==""){
+            redirect("/"); exit;
+        }
+
+         //定義所選資料id
+        $this->data['tech_id'] = $tech_id;
+
+
+        //取得所有技術支援列表資料
+        $search = array();
+        $tech_list = $this->website_model->get_tech_list_data($search);
+        $this->data['tech_list'] = $tech_list['result_data'];
+
+        //取得所有技術區塊資料
+        $search = array('category_id' => $tech_id);
+        $tech_block = $this->website_model->get_tech_block_data($search,'MULTIPLE','tech_block',$this->data['_language']);
+        // muki_printr($tech_block);exit;
+        //挑出所選資料
+        foreach ($this->data['tech_list'] as $key => $val) {
+            if ($tech_id == $val['id']) {
+                $this->data['tech_detailed'] = $val;
+                $this->data['tech_detailed']['block_data'] = $tech_block['result_data'];
+            }
+        }
+
+        // 圖片尺寸
+        $this->data['pic_size'] = $this->data['_pic_size_list']['tech_pic'];
+        // 定義圖片目錄
+        $this->data['tech_detailed']['pic_pc_src'] = 
+            "{$this->data['_upload_path']}/ori";
+
+
+
+        // SEO
+        $this->data['own_pages_url'] = "/{$this->data['uri_first']}/{$this->data['uri_second']}/{$tech_id}";
+        $seo_pages_url = "{$this->data['uri_first']}/{$this->data['uri_second']}/";
+
+        $default_seo= $this->website_model->get_seo_list($seo_pages_url);
+        $own_pages_seo= $this->website_model->get_seo_list($this->data['own_pages_url']);
+
+        $append = array(
+            'title' => $this->data['tech_detailed']['title'],
+            'meta_title' => $this->data['tech_detailed']['title'],
+            'desc' => $this->data['tech_detailed']['content'], 
+        );
+
+        if($own_pages_seo!=''){
+            $pages_seo= $this->website_model->arrange_seo_data($own_pages_seo,$append);
+        } elseif($default_seo!=''){
+            $pages_seo= $this->website_model->arrange_seo_data($default_seo,$append);            
+        } else{
+            $pages_seo= $this->website_model->arrange_seo_data($append,$this->data['_seo_data']); 
+        }
+
+        $this->data['pages_seo']= $pages_seo;
+
+        // muki_printr($this->data['tech_detailed']);exit;
+
+        $this->load->view('website/tech.html',$this->data);
+    }
+
+    public function detailed($tech_id = 0)
+    {
+         //定義所選資料分類id
+        $category_id= $this->common->get_data_f1("category_id", "tech_block", "id = ? ", $tech_id);
+
+        //取得目前技術支援列表資料
+        $search = array('id' => $category_id);
+        $tech_list = $this->website_model->get_tech_list_data($search);
+        $tech_list = $tech_list['result_data'][0];
+        $path_name = $tech_list['path_name'];
+
+        $banner = $this->website_model->get_banner_list($path_name);
+        $this->data['banner'] = isset($banner['banner'])?$banner:'';
+
+        //未選定則導流至最小排序,若無tech則導回首頁
+        if($tech_id==0){
+            $tech_id = $this->website_model->get_tech_default_page();
+        }
+        if($tech_id==""){
+            redirect("/"); exit;
+        }
+
+
+        // 定義圖片目錄
+        $this->data['pic_pc_src'] = 
+            "{$this->data['_upload_path']}/{$this->data['_pic_size_list']['banner_pc']}";
+
+
+
+        //取得所有技術支援列表資料
+        $search = array();
+        $tech_list = $this->website_model->get_tech_list_data($search);
+        $this->data['tech_list'] = $tech_list['result_data'];
+
+        //取得目前技術區塊資料
+        $search = array('id' => $tech_id);
+        $tech_block = $this->website_model->get_tech_block_data($search,'SINGLE','tech_block',$this->data['_language']);
+        //挑出所選資料
+
+        $this->data['tech_detailed'] = $tech_block['result_data'];
+            
+        
+        // muki_printr($this->data['tech_detailed']);exit;
+
+        // 圖片尺寸
+        $this->data['pic_size'] = $this->data['_pic_size_list']['tech_pic'];
+        // 定義圖片目錄
+        $this->data['tech_detailed']['pic_pc_src'] = 
+            "{$this->data['_upload_path']}/ori";
+
+        // SEO
+        $this->data['own_pages_url'] = "/{$this->data['uri_first']}/{$this->data['uri_second']}/{$tech_id}";
+        $seo_pages_url = "{$this->data['uri_first']}/{$this->data['uri_second']}/";
+
+        $default_seo= $this->website_model->get_seo_list($seo_pages_url);
+        $own_pages_seo= $this->website_model->get_seo_list($this->data['own_pages_url']);
+
+        $append = array(
+            'title' => $this->data['tech_detailed']['title'],
+            'meta_title' => $this->data['tech_detailed']['title'],
+            'desc' => $this->data['tech_detailed']['brief_introduction'], 
+        );
+
+        if($own_pages_seo!=''){
+            $pages_seo= $this->website_model->arrange_seo_data($own_pages_seo,$append);
+        } elseif($default_seo!=''){
+            $pages_seo= $this->website_model->arrange_seo_data($default_seo,$append);            
+        } else{
+            $pages_seo= $this->website_model->arrange_seo_data($append,$this->data['_seo_data']); 
+        }
+
+        $this->data['pages_seo']= $pages_seo;
+
+        // muki_printr($this->data['tech_detailed']);exit;
+
+        // 以tech_list的path_name判斷載入的頁面
+        if(strtolower($path_name)=='inboxble'){
+            $this->load->view('website/inboxble_detailed.html',$this->data);
+        } else{
+            $this->load->view('website/tech_detailed.html',$this->data);
+        }
+
+    }
+
+}

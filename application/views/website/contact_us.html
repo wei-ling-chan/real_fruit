@@ -116,7 +116,7 @@
             </header>
    
                 <p><?= $website_page['contact_us']['form_caption']; ?></p>
-                <form method="POST" action="/website/contact_us_check" id="data_validation">
+                <form method="POST" action="/contact/contact_us_check" id="data_validation">
                     <?php $this->load->view($_csrf);?>
                     <input type="hidden" name="recaptcha_token" id="recaptcha_token" value="">                
                     <div class="sect-content">
