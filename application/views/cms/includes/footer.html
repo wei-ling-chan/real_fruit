@@ -1,67 +1,72 @@
 
 
 <!-- basic scripts -->
-<script src='/assets/js/ace_backstage/jquery.js'></script>
+<script src='<?= isset($_resource_base_url)? $_resource_base_url: '';?>/assets/js/ace_backstage/jquery.js'></script>
 <script type="text/javascript">
-	if('ontouchstart' in document.documentElement) document.write("<script src='/assets/js/ace_backstage/jquery.mobile.custom.js'>"+"<"+"/script>");
+	if('ontouchstart' in document.documentElement) document.write("<script src='<?= isset($_resource_base_url)? $_resource_base_url: '';?>/assets/js/ace_backstage/jquery.mobile.custom.js'>"+"<"+"/script>");
 </script>
 
 <!-- page specific plugin scripts -->
-<script src="/assets/js/ace_backstage/bootstrap.js"></script>
-<script src="/assets/js/ace_backstage/fuelux/fuelux.wizard.js"></script>
-<script src="/assets/js/ace_backstage/jquery.validate.js"></script>
-<script src="/assets/js/ace_backstage/additional-methods.js"></script>
-<script src="/assets/js/ace_backstage/bootbox.js"></script>
-<script src="/assets/js/ace_backstage/jquery.maskedinput.js"></script>
+<script src="<?= isset($_resource_base_url)? $_resource_base_url: '';?>/assets/js/ace_backstage/bootstrap.js"></script>
+<script src="<?= isset($_resource_base_url)? $_resource_base_url: '';?>/assets/js/ace_backstage/fuelux/fuelux.wizard.js"></script>
+<script src="<?= isset($_resource_base_url)? $_resource_base_url: '';?>/assets/js/ace_backstage/jquery.validate.js"></script>
+<script src="<?= isset($_resource_base_url)? $_resource_base_url: '';?>/assets/js/ace_backstage/additional-methods.js"></script>
+<script src="<?= isset($_resource_base_url)? $_resource_base_url: '';?>/assets/js/ace_backstage/bootbox.js"></script>
+<script src="<?= isset($_resource_base_url)? $_resource_base_url: '';?>/assets/js/ace_backstage/jquery.maskedinput.js"></script>
 
 <!--[if lte IE 8]>
-  <script src="/assets/js/ace_backstage/excanvas.js"></script>
+  <script src="<?= isset($_resource_base_url)? $_resource_base_url: '';?>/assets/js/ace_backstage/excanvas.js"></script>
 <![endif]-->
-<script src="/assets/js/ace_backstage/jquery-ui.custom.js"></script>
-<script src="/assets/js/ace_backstage/jquery.ui.touch-punch.js"></script>
-<script src="/assets/js/ace_backstage/jquery.easypiechart.js"></script>
-<script src="/assets/js/ace_backstage/jquery.sparkline.js"></script>
-<script src="/assets/js/ace_backstage/flot/jquery.flot.js"></script>
-<script src="/assets/js/ace_backstage/flot/jquery.flot.pie.js"></script>
-<script src="/assets/js/ace_backstage/flot/jquery.flot.resize.js"></script>
-<script src="/assets/js/ace_backstage/jquery.gritter.js"></script>
+<script src="<?= isset($_resource_base_url)? $_resource_base_url: '';?>/assets/js/ace_backstage/jquery-ui.custom.js"></script>
+<script src="<?= isset($_resource_base_url)? $_resource_base_url: '';?>/assets/js/ace_backstage/jquery.ui.touch-punch.js"></script>
+<script src="<?= isset($_resource_base_url)? $_resource_base_url: '';?>/assets/js/ace_backstage/jquery.easypiechart.js"></script>
+<script src="<?= isset($_resource_base_url)? $_resource_base_url: '';?>/assets/js/ace_backstage/jquery.sparkline.js"></script>
+<script src="<?= isset($_resource_base_url)? $_resource_base_url: '';?>/assets/js/ace_backstage/flot/jquery.flot.js"></script>
+<script src="<?= isset($_resource_base_url)? $_resource_base_url: '';?>/assets/js/ace_backstage/flot/jquery.flot.pie.js"></script>
+<script src="<?= isset($_resource_base_url)? $_resource_base_url: '';?>/assets/js/ace_backstage/flot/jquery.flot.resize.js"></script>
+<script src="<?= isset($_resource_base_url)? $_resource_base_url: '';?>/assets/js/ace_backstage/jquery.gritter.js"></script>
 
 <!-- 日期處理類別庫JS -->
-<script src="/assets/js/ace_backstage/date-time/moment.js"></script>
-<script src="/assets/js/ace_backstage/date-time/moment-zh_tw.js"></script>
+<script src="<?= isset($_resource_base_url)? $_resource_base_url: '';?>/assets/js/ace_backstage/date-time/moment.js"></script>
+<script src="<?= isset($_resource_base_url)? $_resource_base_url: '';?>/assets/js/ace_backstage/date-time/moment-zh_tw.js"></script>
 
 <!-- ace scripts -->
-<script src="/assets/js/ace_backstage/ace/elements.scroller.js"></script>
-<script src="/assets/js/ace_backstage/ace/elements.typeahead.js"></script>
-<script src="/assets/js/ace_backstage/ace/elements.treeview.js"></script>
-<script src="/assets/js/ace_backstage/ace/elements.wizard.js"></script>
-<script src="/assets/js/ace_backstage/ace/elements.aside.js"></script>
-<script src="/assets/js/ace_backstage/ace/ace.js"></script>
-<script src="/assets/js/ace_backstage/ace/ace.ajax-content.js"></script>
-<script src="/assets/js/ace_backstage/ace/ace.touch-drag.js"></script>
-<script src="/assets/js/ace_backstage/ace/ace.sidebar.js"></script>
-<script src="/assets/js/ace_backstage/ace/ace.sidebar-scroll-1.js"></script>
-<script src="/assets/js/ace_backstage/ace/ace.submenu-hover.js"></script>
-<script src="/assets/js/ace_backstage/ace/ace.widget-box.js"></script>
-<script src="/assets/js/ace_backstage/ace/ace.widget-on-reload.js"></script>
+<script src="<?= isset($_resource_base_url)? $_resource_base_url: '';?>/assets/js/ace_backstage/ace/elements.scroller.js"></script>
+<script src="<?= isset($_resource_base_url)? $_resource_base_url: '';?>/assets/js/ace_backstage/ace/elements.typeahead.js"></script>
+<script src="<?= isset($_resource_base_url)? $_resource_base_url: '';?>/assets/js/ace_backstage/ace/elements.treeview.js"></script>
+<script src="<?= isset($_resource_base_url)? $_resource_base_url: '';?>/assets/js/ace_backstage/ace/elements.wizard.js"></script>
+<script src="<?= isset($_resource_base_url)? $_resource_base_url: '';?>/assets/js/ace_backstage/ace/elements.aside.js"></script>
+<script src="<?= isset($_resource_base_url)? $_resource_base_url: '';?>/assets/js/ace_backstage/ace/ace.js"></script>
+<script src="<?= isset($_resource_base_url)? $_resource_base_url: '';?>/assets/js/ace_backstage/ace/ace.ajax-content.js"></script>
+<script src="<?= isset($_resource_base_url)? $_resource_base_url: '';?>/assets/js/ace_backstage/ace/ace.touch-drag.js"></script>
+<script src="<?= isset($_resource_base_url)? $_resource_base_url: '';?>/assets/js/ace_backstage/ace/ace.sidebar.js"></script>
+<script src="<?= isset($_resource_base_url)? $_resource_base_url: '';?>/assets/js/ace_backstage/ace/ace.sidebar-scroll-1.js"></script>
+<script src="<?= isset($_resource_base_url)? $_resource_base_url: '';?>/assets/js/ace_backstage/ace/ace.submenu-hover.js"></script>
+<script src="<?= isset($_resource_base_url)? $_resource_base_url: '';?>/assets/js/ace_backstage/ace/ace.widget-box.js"></script>
+<script src="<?= isset($_resource_base_url)? $_resource_base_url: '';?>/assets/js/ace_backstage/ace/ace.widget-on-reload.js"></script>
 
 <!-- cms common scripts -->
-<script type="text/javascript" src="/assets/js/common/common.js"></script>
-<script type="text/javascript" src="/assets/js/common/cms_common.js"></script>
-<script src="/assets/js/common/jquery-validation-localization/messages_zh-tw.js"></script>
-<script src="/assets/js/common/jquery.validate.custom.js"></script>
-<script src="/assets/js/common/ckeditor.custom.js"></script>
+<script type="text/javascript" src="<?= isset($_resource_base_url)? $_resource_base_url: '';?>/assets/js/common/common.js"></script>
+<script type="text/javascript" src="<?= isset($_resource_base_url)? $_resource_base_url: '';?>/assets/js/common/cms_common.js"></script>
+<script src="<?= isset($_resource_base_url)? $_resource_base_url: '';?>/assets/js/common/jquery-validation-localization/messages_zh-tw.js"></script>
+<script src="<?= isset($_resource_base_url)? $_resource_base_url: '';?>/assets/js/common/jquery.validate.custom.js"></script>
+<script src="<?= isset($_resource_base_url)? $_resource_base_url: '';?>/assets/js/common/ckeditor.custom.js"></script>
 
 <!-- sweetAlert2 -->
 <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-<script type="text/javascript" src="/plugin/sweetAlert2/core.js" defer="defer"></script>
-<script type="text/javascript" src="/plugin/sweetAlert2/sweetalert2.min.js"></script>
-<script type="text/javascript" src="/plugin/sweetAlert2/es6-promise.min.js" defer="defer"></script>
+<script type="text/javascript" src="<?= isset($_resource_base_url)? $_resource_base_url: '';?>/plugin/sweetAlert2/core.js" defer="defer"></script>
+<script type="text/javascript" src="<?= isset($_resource_base_url)? $_resource_base_url: '';?>/plugin/sweetAlert2/sweetalert2.min.js"></script>
+<script type="text/javascript" src="<?= isset($_resource_base_url)? $_resource_base_url: '';?>/plugin/sweetAlert2/es6-promise.min.js" defer="defer"></script>
 
 
 <!-- 卷軸 -->
-<link rel="stylesheet" href="/plugin/malihu-scroll/jquery.mCustomScrollbar.css" />
-<script src="/plugin/malihu-scroll/jquery.mCustomScrollbar.min.js"></script>
+<link rel="stylesheet" href="<?= isset($_resource_base_url)? $_resource_base_url: '';?>/plugin/malihu-scroll/jquery.mCustomScrollbar.css" />
+<script src="<?= isset($_resource_base_url)? $_resource_base_url: '';?>/plugin/malihu-scroll/jquery.mCustomScrollbar.min.js"></script>
+
+
+<script src="/plugin/ce1/ce1.js"></script>
+
+
 <script>
 
     // 日期選擇器共用
@@ -80,9 +85,9 @@
 
 
     $(function() {
-        $(window).on("load", function () {
-            $(".").mCustomScrollbar();
-        });
+        // $(window).on("load", function () {
+        //     $(".").mCustomScrollbar();
+        // });
         // 發送請求前觸發
         $.ajaxSetup({
             beforeSend: function (xhr) {

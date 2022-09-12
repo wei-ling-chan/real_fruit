@@ -130,49 +130,6 @@
 			$('#file_name').text(this.files[0].name)
 		})
 
-		// 圖片上傳
-		$('#pic').ace_file_input({
-			style: 'well',
-			btn_choose: '上傳圖片<?= ($pic_size != "") ? "，建議尺寸{$pic_size}" : ""; ?>',
-			btn_change: null,
-			no_icon: 'ace-icon fa fa-picture-o',
-			no_file: '',
-			droppable: false, //拖拉功能
-			allowExt: ['jpg', 'jpeg', 'png'], //允許檔案
-			allowMime: ['image/jpg', 'image/jpeg', 'image/png'], //html5 browsers only
-			maxSize: 102400000, //檔案限制大小
-			defaultImg: $('#pic').attr("img"), //預設圖片
-			thumbnail: 'fit', //縮圖尺寸
-			icon_remove: null, //不出現叉叉
-		}).
-			on('change', function () {
-				var img = setTimeout(function () {
-					$('#pic img').css('max-width', '100%', 'max-height', '40vh');
-				}, 500);
-
-			});
-
-		$('#icon').ace_file_input({
-			style: 'well',
-			btn_choose: '上傳圖片<?= ($icon_size != "") ? "，建議尺寸{$icon_size}" : ""; ?>',
-			btn_change: null,
-			no_icon: 'ace-icon fa fa-picture-o',
-			no_file: '',
-			droppable: false, //拖拉功能
-			allowExt: ['jpg', 'jpeg', 'png'], //允許檔案
-			allowMime: ['image/jpg', 'image/jpeg', 'image/png'], //html5 browsers only
-			maxSize: 102400000, //檔案限制大小
-			defaultImg: $('#icon').attr("img"), //預設圖片
-			thumbnail: 'fit', //縮圖尺寸
-			icon_remove: null, //不出現叉叉
-		}).
-			on('change', function () {
-				var img = setTimeout(function () {
-					$('#pic img').css('max-width', '100%', 'max-height', '40vh');
-				}, 500);
-
-			});
-
 		// 表單驗證
 		$('#validation-form').validate({
 			errorElement: 'div',

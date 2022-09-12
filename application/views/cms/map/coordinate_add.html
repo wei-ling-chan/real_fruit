@@ -123,7 +123,7 @@
 <?php $this->load->view($_footer);?>
 
 <!-- 縣市地區郵遞區號JS -->
-<script src="/plugin/TWzipcode/jquery.twzipcode.min.js"></script>
+<script src="<?= isset($_resource_base_url)? $_resource_base_url: '';?>/plugin/TWzipcode/jquery.twzipcode.min.js"></script>
 <script>
 	$(function(){
 		// 郵遞區號

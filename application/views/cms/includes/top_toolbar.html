@@ -27,7 +27,7 @@
                 <!-- #section:basics/navbar.user_menu -->
                 <li class="light-blue">
                     <a data-toggle="dropdown" href="#" class="dropdown-toggle">
-                        <img class="nav-user-photo" src="/assets/images/ace_backstage/avatar.png" alt="Jason's Photo" />
+                        <img class="nav-user-photo" src="<?= isset($_resource_base_url)? $_resource_base_url: '';?>/assets/images/ace_backstage/avatar.png" alt="Jason's Photo" />
                         <span class="user-info">
                             <small>Welcome,</small>
                             <?= $_SESSION['admin_info']['name']; ?>

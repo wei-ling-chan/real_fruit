@@ -37,6 +37,7 @@ class MY_Controller extends CI_Controller {
 		$this->data['_upload_dir_list'] = $this->data['_phrase']['upload_dir_list'];	// 定義上傳資料夾列表
 		$this->data['_pic_size_list'] = $this->data['_phrase']['pic_size_list'];		// 定義圖片尺寸列表
         $this->data['_base_url'] = base_url();                                          // 定義網站Base_url
+        $this->data['_resource_base_url'] = "https://resource.ycseo.com.tw";            // 定義網站Resource_base_url
 
 
         $servername= explode(".",$_SERVER['SERVER_NAME']);
@@ -319,7 +320,7 @@ class WEBSITE_Controller extends MY_Controller {
         $this->data['connection_info'] = json_decode($connection_info,true);
 
         // 取得首頁區塊資料
-        $code = array('logo','favicon','footer','youtube','select_type_jp','tech_jp','footer_logo');
+        $code = array('web_logo','favicon','footer','youtube','select_type_jp','tech_jp','footer_logo');
         $get_index_block_res = $this->website_common->get_index_block_data($code);
 
         // muki_printr($get_index_block_res);exit;
@@ -332,7 +333,7 @@ class WEBSITE_Controller extends MY_Controller {
 
         $this->data['_header_select_type_jp'] = (isset($get_index_block_res['result_data']['select_type_jp']['content'])) ? "{$get_index_block_res['result_data']['select_type_jp']['content']}" : '';
         // 定義logo資料
-        $this->data['_logo'] = (isset($get_index_block_res['result_data']['logo']['pic'])) ? "{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['logo']}/{$get_index_block_res['result_data']['logo']['pic']}" : '';
+        $this->data['_logo'] = (isset($get_index_block_res['result_data']['web_logo']['pic'])) ? "{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['logo']}/{$get_index_block_res['result_data']['web_logo']['pic']}" : '';
 
         // 定義網址列小icon資料
         $this->data['_favicon'] = (isset($get_index_block_res['result_data']['favicon']['pic'])) ?  "{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['logo']}/{$get_index_block_res['result_data']['favicon']['pic']}" : '';

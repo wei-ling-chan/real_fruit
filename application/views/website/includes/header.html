@@ -17,7 +17,7 @@
     <!-- fontawesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
 
-    <link href="/assets/css/font-awesome.css" rel="stylesheet">    
+    <link href="<?= isset($_resource_base_url)? $_resource_base_url: '';?>/assets/css/font-awesome.css" rel="stylesheet">    
     <!-- ---------------------------------------- -->
     <title>
         <?= isset($pages_seo['title'])? $pages_seo['title']: $_seo_data['title'];?>

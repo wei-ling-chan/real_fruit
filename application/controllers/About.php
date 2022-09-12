@@ -39,21 +39,15 @@ class About extends WEBSITE_Controller {
         $this->data['pic_pc_src'] = 
             "{$this->data['_upload_path']}/{$this->data['_pic_size_list']['banner_pc']}";
 
-         //定義所選資料id
-        $this->data['company_id'] = $company_id;
-
         //取得所有公司介紹資料
         $search = array();
         $company_list = $this->website_model->get_company_list_data($search,'MULTIPLE',$this->data['_language']);
 
-        $this->data['company_list'] = $company_list['result_data'];
-        //挑出所選資料
-        foreach ($this->data['company_list'] as $key => $val) {
-            if ($company_id == $val['id']) {
-                $this->data['company_detailed'] = $val;
-            }
+        $company_list = $company_list['result_data'];
+        foreach ($company_list as $key => $val) {
+            $this->data['company_list'][$val['group_code']][] = $val;
         }
-        // muki_printr($this->data['company_list']);exit;
+
         $this->data['history'] = $this->website_model-> get_company_list_history($this->data['_language']);
         $this->data['history_count'] = count($this->data['history']);
 

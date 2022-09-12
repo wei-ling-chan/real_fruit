@@ -99,19 +99,9 @@
 <?php $this->load->view($_footer_page);?>
 <?php $this->load->view($_footer);?>
 <!-- 縣市地區郵遞區號JS -->
-<script src="/plugin/TWzipcode/jquery.twzipcode.min.js"></script>
 <script>
 	$(function(){
-		// 郵遞區號
-		$('#twzipcode').twzipcode({
-			'readonly': true
-		});
 
-		$('#twzipcode').twzipcode('set', {
-			'zipcode': '<?= $form_list['zip_code']; ?>',
-			'county': '<?= $form_list['city_name']; ?>',
-			'district': '<?= $form_list['area_name']; ?>'
-		});
 		// 表單驗證
 		$("#validation-form").validate({
 			errorElement: 'div',

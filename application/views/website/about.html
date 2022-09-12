@@ -79,19 +79,17 @@
         <?php } ?>
     </section>
 
-    <section id="section-about">
 
+    <?php if(isset($company_list['INTRO']) && !empty($company_list['INTRO'])) { ?>
+    <section id="section-about">
         <div class="container breadcrumbs-wrap p30">
             <ul class="breadcrumbs">
                 <li style="border-bottom: 0px;"><a href="/" class="breadcrumbs-btn"><?= $website_page['about']['bread_first']; ?></a></li>
                 <li style="border-bottom: 0px;"><a href="javascript:;" class="breadcrumb-item"><?= $website_page['about']['bread_second']; ?></a></li>
             </ul>
         </div>  
-
         <br>
-
-        <?php foreach($company_list as $company){ ?>
-        <?php if($company['group_code']=='INTRO' AND !empty($company['content'])){ ?>
+        <?php foreach($company_list['INTRO'] as $company){ ?>
         <div class="container">
             <div class="d-flex flex-xl-row-reverse flex-column-reverse">
                 <div class="col-xl-6 wow js-scroll-fade mt-5 mt-xl-0">
@@ -112,21 +110,18 @@
             </div>
         </div>
         <?php } ?>
-        <?php } ?>
     </section>        
-
-
-
-    <?php foreach($company_list as $company){ ?>
-    <?php if($company['group_code']=='PICTURE' AND $company['pic']!=''){ ?>
-    <section><img src="/assets/uploads/ori/<?= $company['pic']?>" alt="" /></section>
     <?php } ?>
-    <?php } ?>
-    <section id="">
+
+
+
+
+
+    <?php if(isset($company_list['DESC']) && !empty($company_list['DESC'])) { ?>
+    <section id="section-desc">
         <div class="container">
             <div class="row">
-                <?php foreach($company_list as $company){ ?>
-                <?php if($company['group_code']=='DESC' AND !empty($company['content'])){ ?>
+                <?php foreach($company_list['DESC'] as $company){ ?>
                 <div class="col-xl-6 pb-4">
                     <header class="wow js-scroll-fade">
                         <h2 class="title">
@@ -140,12 +135,13 @@
                     </div>
                 </div>
                 <?php } ?>
-                <?php } ?>
             </div>
         </div>
     </section>
-    <?php foreach($company_list as $company){ ?>
-    <?php if($company['group_code']=='HISTORY' AND $company['status']>0 AND !empty($history)){ ?>
+    <?php } ?>
+
+    <?php if(isset($company_list['HISTORY']) && !empty($company_list['HISTORY'])) { ?>
+    <?php foreach($company_list['HISTORY'] as $company){ ?>
     <section id="section-history">
         <header class="header-history bg-cover d-flex justify-content-center flex-column text-center wow js-scroll-fade" style="background-image: url(/assets/uploads/ori/<?= $company['pic']?>)">
             <h2 class="title wow js-scroll-fade">
@@ -197,6 +193,7 @@
     </section>
     <?php } ?>
     <?php } ?>
+
 </main>
 <?php $this->load->view($_footer);?>
 <?php $this->load->view($_footer_js);?>
