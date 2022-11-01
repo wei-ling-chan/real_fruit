@@ -1,163 +1,235 @@
+<style type="text/css">
+section {
+    padding: 0 0 6vmax 0;
+}
+
+#login{
+  padding-top: 15vmax;
+}
+
+#login .p-login{
+  width: 82.3%;
+}
+
+#login .login_block{
+    max-width: 1480px;
+  width: 90%;
+}
+
+#login .portal-panel{
+  justify-content: center;
+  max-width: 952px;
+  margin: auto;
+  border-radius: 54px;
+  overflow: hidden;
+}
+
+.m-portal-side{
+  flex: 40%;
+  max-width: 40%;
+}
+
+
+
+.m-portal-side .text{
+  top: 45%;
+  left: 50%;
+  transform: translateX(-50%);  
+}
+.shape-up{
+  top: 0%;
+  left: 0%;
+}
+.shape-down{
+  bottom: 0%;
+  left: 0%;
+}
+
+
+.m-portal-main{
+  flex: 60%;
+  max-width: 60%;
+  padding: 55px;
+}
+
+.m-portal-main .btn {
+    width: 100%;
+}
+
+.m-portal-main .btn:hover{
+  opacity: 0.9;
+}
+
+</style>
+
 <?php $this->load->view($_header);?>
 <link rel="icon" href="/assets/images/ico.png" type="image/x-icon" />
 <!-- project_css -->
 <link rel="stylesheet" href="/assets/css/custom/obj_style.css?v=1.5" />
 <!-- ------------------------------------------------------------------------ -->
 <!-- Main Content -->
-<section id="section-bn">
-  <div class="wrap-scroll">
-    <a href="javascript:;" class="scroll-link">SCROLL</a>
+
+<section id="login">
+
+  <div id="" class="page p-login js-menu-target mx-auto">
+    <div class="container">
+      <div class="login_block mx-auto">
+        <div class="portal-panel row gx-0" style="border: 1px solid #d0d0d0; z-index: 1">
+          <!-- 左側資訊區塊 -->
+          <div class="m-portal-side position-relative">
+            <img
+              src="/assets/images/dec/portal_panel_stars.png"
+              alt=""
+              class="stars"
+            />
+            <img
+              src="/assets/images/dec/portal_panel_side_up.png"
+              alt=""
+              class="shape-up position-absolute w-100"
+            />
+            <img
+              src="/assets/images/dec/portal_panel_side_down.png"
+              alt=""
+              class="shape-down position-absolute w-100"
+            />
+            <img src="/assets/n_images/logo.png" alt="" class="logo" />
+            <div class="text position-absolute " style="font-size: 28px">會員登入</div>
+          </div>
+          <!-- 右側填寫區 -->
+          <div class="m-portal-main d-flex flex-column justify-content-center">
+            <form action="<?= $check_url; ?>" method="post" id="validation-form">
+              <?php $this->load->view($_csrf); ?>
+              <div class="form-row row-name px-2 mb-4">
+                <div class="input-group input-group-icon">
+                  <div class="input-group-prepend">
+                    <div class="input-group-title"><i class="fa fa-user"></i></div>
+                  </div>
+                  <input
+                    type="text"
+                    class="form-control border-left-0"
+                    style="color: black"
+                    id="account"
+                    name="account"
+                    value="<?= $account; ?>"
+                    placeholder="請輸入帳號"
+                  />
+                </div>
+              </div>
+              <div class="form-row row-password px-2 mb-4">
+                <div class="input-group input-group-icon">
+                  <div class="input-group-prepend">
+                    <div class="input-group-title">
+                      <i class="fa fa-key" aria-hidden="true"></i>
+                    </div>
+                  </div>
+                  <input
+                    type="password"
+                    required
+                    class="form-control border-left-0"
+                    id="password"
+                    name="password"
+                    placeholder="請輸入密碼"
+                  />
+                </div>
+              </div>
+
+              <?php if($captcha_input_show_res) : // 輸入到一定次數的錯誤才顯示驗證碼?>
+              <div class="form-row row-name px-2 mb-4">
+                <div class="input-group input-group-icon">
+                  <div class="input-group-prepend">
+                    <div class="input-group-title">
+                      <i class="fa fa-lock col-icon"></i>
+                    </div>
+                    <!-- <p>此處需顯示驗證碼</p> -->
+                    <input
+                      type="text"
+                      name="captcha"
+                      id="captcha"
+                      style="color: black"
+                      class="form-control border-left-0"
+                      placeholder="請輸入驗證碼"
+                      aria-describedby="helpId"
+                      required=""
+                    />
+                    <img class="verify-img" src="<?=$captcha_url ?>" alt="" />
+                  </div>
+                </div>
+              </div>
+              <?php endif; ?> 
+
+
+
+              <!-- <?php if($captcha_input_show_res) : // 輸入到一定次數的錯誤才顯示驗證碼?>
+                            <div class="form-row row-name px-2 mb-4">
+                                <div class="input-group input-group-icon">
+                                    <p>此處需顯示驗證碼</p>
+                                </div>
+                            </div>
+
+                        <?php endif; ?> -->
+              <div class="form-row row-options mb-5">
+                <div class="col-md-12 d-flex justify-content-between">
+                  <div
+                    class="options-remember context custom-control custom-control-lg custom-checkbox"
+                  >
+                    <input type="checkbox" class="custom-control-input"
+                    id="remember" name="remember" value="1"
+                    <?php if($account !='' ) { echo 'checked' ; } ?>>
+                    <label class="custom-control-label" for="remember"
+                      >記住帳號</label
+                    >
+                  </div>
+                  <div class="options-extra">
+                    <!-- <a href="<?= $forget_password_url; ?>" class="link-forgot-pwd">忘記密碼？</a> -->
+                    <a href="<?= $register_url; ?>" class="link-register"
+                      >立即註冊</a
+                    >
+                  </div>
+                </div>
+              </div>
+              <!-- 按鈕 -->
+              <div class="button-group d-flex flex-column">
+                <button type="submit" id="send" class="btn btn-warning mb-3" style="background-color: #075ead; 
+                color: white; border-color: #075ead;">
+                    登　　入
+                </button>
+                <!-- <div class="sect-divider">
+                  <div class="divider-line"></div>
+                </div> -->
+
+                <button onclick="LineAuth()" id="" class="btn btn-line" style="background-color: #00b900; 
+                color: white; border-color: #00b900;">
+                  <img src="/assets/images/line_32.png">
+                  <span>L I N E  登入</span>                    
+                </button>                
+              </div>
+
+
+              <!-- 社群 -->
+              <!-- <div class="sect-social">
+                            <a href="<?= $facebook_login_url; ?>" class="icon-fb">
+                                <img src="/assets/images/icon/icon-fb.png" alt="" >
+                            </a>
+                            <a href="<?= $line_login_url; ?>" class="icon-line">
+                                <img src="/assets/images/icon/icon-line.png" alt="" >
+                            </a>
+                        </div> -->
+            </form>
+          </div>
+        </div>
+        <div class="portal-shadow">
+          <img
+            src="/assets/images/dec/portal_panel_shadow.png"
+            alt=""
+            class="shadow-img"
+          />
+        </div>
+
+      </div>
+
+    </div>
   </div>
 </section>
-<br />
-<br />
-<div id="" class="page p-login js-menu-target">
-  <div class="container">
-    <div class="portal-panel row" style="border: 1px solid #d0d0d0; z-index: 1">
-      <!-- 左側資訊區塊 -->
-      <div class="m-portal-side">
-        <img
-          src="/assets/images/dec/portal_panel_stars.png"
-          alt=""
-          class="stars"
-        />
-        <img
-          src="/assets/images/dec/portal_panel_side_up.png"
-          alt=""
-          class="shape-up"
-        />
-        <img
-          src="/assets/images/dec/portal_panel_side_down.png"
-          alt=""
-          class="shape-down"
-        />
-        <img src="/assets/n_images/logo.png" alt="" class="logo" />
-        <div class="text" style="font-size: 28px">會員登入</div>
-      </div>
-      <!-- 右側填寫區 -->
-      <div class="m-portal-main">
-        <form action="<?= $check_url; ?>" method="post" id="validation-form">
-          <?php $this->load->view($_csrf); ?>
-          <div class="form-row row-name px-2 mb-4">
-            <div class="input-group input-group-icon">
-              <div class="input-group-prepend">
-                <div class="input-group-title"><i class="fa fa-user"></i></div>
-              </div>
-              <input
-                type="text"
-                class="form-control border-left-0"
-                style="color: black"
-                id="account"
-                name="account"
-                value="<?= $account; ?>"
-                placeholder="請輸入帳號"
-              />
-            </div>
-          </div>
-          <div class="form-row row-password px-2 mb-4">
-            <div class="input-group input-group-icon">
-              <div class="input-group-prepend">
-                <div class="input-group-title">
-                  <i class="fa fa-key" aria-hidden="true"></i>
-                </div>
-              </div>
-              <input
-                type="password"
-                required
-                class="form-control border-left-0"
-                id="password"
-                name="password"
-                placeholder="請輸入密碼"
-              />
-            </div>
-          </div>
-          <div class="form-row row-name px-2 mb-4">
-            <div class="input-group input-group-icon">
-              <div class="input-group-prepend">
-                <div class="input-group-title">
-                  <i class="fa fa-lock col-icon"></i>
-                </div>
-                <!-- <p>此處需顯示驗證碼</p> -->
-                <input
-                  type="text"
-                  name="captcha"
-                  id="captcha"
-                  style="color: black"
-                  class="form-control border-left-0"
-                  placeholder="請輸入驗證碼"
-                  aria-describedby="helpId"
-                  required=""
-                />
-                <img class="verify-img" src="<?=$captcha_url ?>" alt="" />
-              </div>
-            </div>
-          </div>
-          <!-- <?php if($captcha_input_show_res) : // 輸入到一定次數的錯誤才顯示驗證碼?>
-                        <div class="form-row row-name px-2 mb-4">
-                            <div class="input-group input-group-icon">
-                                <p>此處需顯示驗證碼</p>
-                            </div>
-                        </div>
-
-                    <?php endif; ?> -->
-          <div class="form-row row-options">
-            <div class="col-md-12 d-flex justify-content-between">
-              <div
-                class="options-remember context custom-control custom-control-lg custom-checkbox"
-              >
-                <input type="checkbox" class="custom-control-input"
-                id="remember" name="remember" value="1"
-                <?php if($account !='' ) { echo 'checked' ; } ?>>
-                <label class="custom-control-label" for="remember"
-                  >記住帳號</label
-                >
-              </div>
-              <div class="options-extra">
-                <!-- <a href="<?= $forget_password_url; ?>" class="link-forgot-pwd">忘記密碼？</a> -->
-                <a href="<?= $register_url; ?>" class="link-register"
-                  >立即註冊</a
-                >
-              </div>
-            </div>
-          </div>
-          <!-- 按鈕 -->
-          <button
-            type="submit"
-            id="send"
-            class="btn btn-warning"
-            style="
-              background-color: #075ead;
-              color: white;
-              border-color: #075ead;
-            "
-          >
-            登　　入
-          </button>
-          <div class="sect-divider">
-            <div class="divider-line"></div>
-            <!-- <span class="divider-text"> or </span> -->
-          </div>
-          <!-- 社群 -->
-          <!-- <div class="sect-social">
-                        <a href="<?= $facebook_login_url; ?>" class="icon-fb">
-                            <img src="/assets/images/icon/icon-fb.png" alt="" >
-                        </a>
-                        <a href="<?= $line_login_url; ?>" class="icon-line">
-                            <img src="/assets/images/icon/icon-line.png" alt="" >
-                        </a>
-                    </div> -->
-        </form>
-      </div>
-    </div>
-    <div class="portal-shadow">
-      <img
-        src="/assets/images/dec/portal_panel_shadow.png"
-        alt=""
-        class="shadow-img"
-      />
-    </div>
-  </div>
-</div>
 <!-- ------------------------------------------------------------------------ -->
 <?php $this->load->view($_footer);?>
 <!-- <?php $this->load->view($_footer_js);?> -->
@@ -249,6 +321,18 @@
 <!-- TWzipcode -->
 <script src="/plugin/zipcode/twzipcode.js"></script>
 <script>
+
+  function LineAuth(){
+    let URL = 'https://access.line.me/oauth2/v2.1/authorize?';
+    URL += 'response_type=code';
+    URL += '&client_id=' + '<?php echo $line_login_params["client_id"] ?>';
+    URL += '&redirect_uri=' + '<?php echo $line_login_params["line_login_url"] ?>';
+    URL += '&state=' + '<?php echo $line_login_params["state"] ?>';
+    URL += '&scope=profile%20openid%20email';
+    // console.log(URL);
+    window.location.href = URL;    
+  }
+
   $(function () {
     // 表單驗證
     $("#validation-form").validate({

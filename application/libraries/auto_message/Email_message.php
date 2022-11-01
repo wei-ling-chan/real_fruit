@@ -660,8 +660,23 @@ class Email_message extends CI_Model
             $content = $this->load->view("{$this->email_files_path}/{$sending_info['view_url']}", $data, TRUE);
             $content.= $this->mail_footer();
 
+            $admin_data = array(
+                'logo' => $this->logo,
+                'greetings' => "管理員您好：",
+                'content' => nl2br($sending_info['content']),
+                'table_topic' => '客戶留言內容',
+                'table_content' => $table_content,
+                'connection_table_topic' => '聯絡資訊',
+                'connection_table_content' => $connection_table_content,                  
+                'blessings' => "請確認訊息並盡快回覆客戶，謝謝您。",
+            );
+
+            $admin_content=$this->load->view("{$this->email_files_path}/{$sending_info['view_url']}", $admin_data, TRUE);
+ 			$admin_content.= $this->mail_footer();
+ 			$admin_subject= '[與我們聯絡]-'.$send_data['subject']."-".$send_data['name'];
+
             // 寄送處理
-            $this->send_action($send_data['email'], $sending_info['name'], $subject, $content, $is_send_admin);
+            $this->send_action($send_data['email'], $sending_info['name'], $subject, $content, $is_send_admin,$admin_subject,$admin_content);
         }
     }
 
@@ -730,26 +745,25 @@ class Email_message extends CI_Model
 
             $admin_data = array(
                 'logo' => $this->logo,
-                'greetings' => $sending_info['greetings'],
+                'greetings' => "管理員您好：",
                 'content' => nl2br($sending_info['content']),
+                'product_list'=>$send_data['product_list'],
                 'table_topic' => '客戶留言內容',
                 'table_content' => $table_content,
                 'connection_table_topic' => '聯絡資訊',
-                'connection_table_content' => $connection_table_content,                
-                'blessings' => $sending_info['blessings'],
-                'name'=>$send_data['name'],
-		        'email'=>$send_data['email'],
-		        'tel' => $send_data['tel'],		        
-		        'create_time'=>$send_data['create_time'],
-		        'subject'=>$send_data['subject'],
+                'connection_table_content' => $connection_table_content,                  
+                'blessings' => "請確認訊息並盡快回覆客戶，謝謝您。",
+                'base_url' =>$base_url,
+                'product_auto_quote' => isset($send_data['product_auto_quote'])? $send_data['product_auto_quote']: ''		        
             );
 
 
-            $admin_content=$this->load->view("{$this->email_files_path}/admin_contact_common_mail.html", $admin_data, TRUE);
+            $admin_content=$this->load->view("{$this->email_files_path}/{$sending_info['view_url']}", $admin_data, TRUE);
  			$admin_content.= $this->mail_footer();
+ 			$admin_subject= '[與我們詢價]-'.$send_data['subject']."-".$send_data['name'];
 
             // 寄送處理
-            $this->send_action($send_data['email'], $sending_info['name'], $subject, $content, $is_send_admin,'[與我們詢價]-'.$send_data['subject']."-".$send_data['name'],$admin_content);
+            $this->send_action($send_data['email'], $sending_info['name'], $subject, $content, $is_send_admin,$admin_subject,$admin_content);
         }
     }
 /**
@@ -926,7 +940,7 @@ class Email_message extends CI_Model
  * @param  int          $is_send_admin          是否發送給管理員(0:不發送，1:發送)
  * @return
  */
-    public function send_action($mail, $mail_name, $subject, $content, $is_send_admin)
+    public function send_action($mail, $mail_name, $subject, $content, $is_send_admin, $admin_subject='', $admin_content='')
     {
         // 固定顯示為TRUE或是否開啟測試模式為TRUE，就直接顯示信件內容，反之做寄信處理
         if ($this->display_show OR $this->debug_mode) {
@@ -938,8 +952,12 @@ class Email_message extends CI_Model
 
             if ($is_send_admin == 1) {
             
-                // 寄送管理員信件
-                $this->_send_admin_mail($mail_name, $subject, $content);
+                // 寄送管理員信件            
+            	if(!empty($admin_subject) && !empty($admin_content)){
+	                $this->_send_admin_mail($mail_name, $admin_subject, $admin_content);
+            	} else{
+	                $this->_send_admin_mail($mail_name, $subject, $content);
+            	}
             }
         }
     }

@@ -124,6 +124,9 @@ class Product extends WEBSITE_Controller {
                 }
             }
             $this->data['product_category'] = $product_category;
+            // muki_printr($product_list);exit;
+
+
 
      $this->load->view('/website/product_list.html',$this->data);
     }
@@ -181,8 +184,15 @@ class Product extends WEBSITE_Controller {
         // $res = $this->website_product_model->get_product_category_list($search_data, $page_variable);
 
 
-        //取側標分類
+
+
+
+        //取側標分類(只展開所選分類)
         $res= $this->website_product_model->get_product_category_map($category_id,$this->data['_language']);
+
+        //取所有分類側標(全部展開)
+        $category_all= $this->website_product_model->get_product_category_map_all($this->data['_language']);
+        $this->data['category_all'] = $category_all;
 
         // 紀錄列表資料
         // $this->data['list_num'] = $res['total_rows'];
@@ -449,6 +459,36 @@ class Product extends WEBSITE_Controller {
         } else{
             $pages_seo= $this->website_model->arrange_seo_data($append,$this->data['_seo_data']); 
         }
+
+
+
+
+        // foreach($product_detailed['product_picture_data'] as $key => $val){
+        //     $pic_src_arr[] = rtrim(base_url(),'/').$val['pic_src'];
+        // }
+
+        // $struture_data= array(
+        //     "@context"=> "https://schema.org/",
+        //     "@type"=> "Product",
+        //     "image"=> $pic_src_arr,
+        //     "name"=> $product_detailed['product_name'],
+        //     "description"=> $product_detailed['brief_description'],
+        //     "offers"=> array(
+        //         "@type"=> "Offer",
+        //         "url"=> "http://www.example.com/trinket_offer",   
+        //         "price"=> "39.99",
+        //         "priceCurrency"=> "USD",    
+        //     )     
+        // );
+        // $pages_seo['struture_data']= json_encode($struture_data,JSON_UNESCAPED_UNICODE);
+
+
+
+
+
+
+
+
 
         $this->data['pages_seo']= $pages_seo;
         $this->load->view('/website/product_detailed.html',$this->data);

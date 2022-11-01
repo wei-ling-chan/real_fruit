@@ -8,6 +8,11 @@ padding-bottom: 20px;
     list-style-type: disc
 }
 
+.img-contain{
+    object-fit: contain;
+    object-position: center;
+}
+
 .img-min-h {
     left: 0;
     right: 0;
@@ -507,7 +512,7 @@ padding-bottom: 20px;
                             <div class="hot-item col-6 col-lg-4 wow js-scroll-fade">
                                 <a href="/product/detailed/<?= $related['path_name'];?>" class="hot-pro shadow-sm h-100">
                                     <div class="pro-img-box">
-                                        <img src="<?= $related['default_pic_src']?>" alt="" class="img-cover img-min-h" />
+                                        <img src="<?= $related['default_pic_src']?>" alt="" class="img-contain img-min-h" />
                                     </div>
                                     <span class="tag"><?= $website_page['product_detailed']['product_related']['tag']; ?></span>
                                     <div class="info">

@@ -754,6 +754,24 @@ class Cms_product extends CMS_Controller
                 }
             }
 
+        } elseif($type=="category_all" OR $type=="category_schema"){
+            $table= array('product_list_trans','product_category_trans');  //
+
+            $table_cond= array(
+                'product_list_trans' => 'selected',
+                'product_category_trans' => 'selected'
+            ); 
+
+            $cond_col= array(
+                'product_list_trans' => array('product_id', 'product_name'),
+                'product_category_trans' => array('category_name')
+            ); 
+            $multi_col= array(
+                'product_category_trans' => array('category_name' => 4)
+            );
+
+            // 取得各資料表欄位
+            $fields= $this->cms_common->get_DB_field($table, $table_cond, $cond_col,$multi_col);
         }
  
 
@@ -952,6 +970,79 @@ class Cms_product extends CMS_Controller
                 $export_data= array();                            
             }
 
+        } elseif($type=="category_all"){
+            $sql= "Select DISTINCT plt.product_id, plt.product_name ";
+
+            for($level=1; $level<=4; $level++){
+                $sql.= ", pc{$level}.category_name as category_name{$level} ";
+            }
+
+            $sql.= " FROM product_list_trans as plt";
+
+
+            for($level=1; $level<=4; $level++){
+
+
+                if($level>1){
+                    $parent_level= $level-1;
+                    $sql.= " LEFT JOIN product_category_map AS pcm{$level} ON plt.product_id= pcm{$level}.product_id AND pcm{$level}.level= {$level} AND pcm{$level}.parent_id = pcm{$parent_level}.category_id";
+                    $sql.= " LEFT JOIN product_category_trans AS pc{$level} ON (pcm{$level}.category_id= pc{$level}.category_id AND pc{$level}.language_code= ? ) ";        
+                } else{
+                    $sql.= " LEFT JOIN product_category_map AS pcm{$level} ON plt.product_id= pcm{$level}.product_id AND pcm{$level}.level= {$level} ";
+                    $sql.= " LEFT JOIN product_category_trans AS pc{$level} ON (pcm{$level}.category_id= pc{$level}.category_id AND pc{$level}.language_code= ? ) ";                    
+                }
+
+                $filter_data[] = $lang_code;
+
+            }
+
+            $sql.= "where plt.language_code = ? ";
+            $filter_data[] = $lang_code;
+
+
+            $res= $this->common->get_data($sql,$filter_data,"MULTIPLE");
+            $res= $res['result_data'];
+            if(isset($res[0])){
+
+                foreach($res as $key => $data){
+                    foreach($data as $col_name => $col_data){
+                        if($col_name=='product_id' OR $col_name=='product_name'){
+                            $table="product_list_trans";
+                            $export_data[$key][$table."||".$col_name]= $col_data; 
+                        } else{
+                            $table="product_category_trans";
+
+                            $multi_col_num = str_replace("category_name","",$col_name);                            
+                            $col_name = "category_name"."|".$multi_col_num;
+
+                            $export_data[$key][$table."||".$col_name]= $col_data; 
+                        }              
+                    }
+                }
+            } else{
+                $export_data= array();                            
+            }            
+            // muki_printr($export_data);exit;
+
+        }elseif($type=="category_schema"){
+            $sql= "Select plt.product_name, plt.product_id from product_list_trans as plt 
+                    where plt.language_code = ? ";
+            $res= $this->common->get_data($sql,array($lang_code),"MULTIPLE");
+            $res= $res['result_data'];
+            if(isset($res[0])){
+                // 為KEY值加上資料表名稱
+                foreach($res as $key => $data){
+                    foreach($data as $col_name => $col_data){
+                        $table="product_list_trans";
+                        $export_data[$key][$table."||".$col_name]= $col_data; 
+                    }
+                }
+            } else{
+                $export_data= array();                            
+            }  
+            // muki_printr($export_data);exit;
+
+
         } else{ //只印出schema,不含資料
             $export_data= array();            
         }
@@ -1033,6 +1124,8 @@ class Cms_product extends CMS_Controller
         $this->data['own_pages_title'] = "{$menu_topic}";
         $this->data['check_pages_url'] = "/{$this->data['uri_first']}/import_excel_check";
         $this->data['quote_check_pages_url'] = "/{$this->data['uri_first']}/import_quote_check";
+        $this->data['category_check_pages_url'] = "/{$this->data['uri_first']}/import_category_check";
+
 
         // $this->data['category_check_pages_url'] = "/{$this->data['uri_first']}/import_category_check";
         // 定義返回上頁網址
@@ -1253,19 +1346,18 @@ class Cms_product extends CMS_Controller
         }
 
 
-
         foreach($excel_data['product_picture'] as $row => $row_data){
-
             $temp_arr= json_decode($row_data['pic'],TRUE);
             if(is_array($temp_arr) AND $temp_arr['pic1']!=""){
+                $pic_index=0;
                 foreach($temp_arr as $key => $val){
 
                     $input_data = array(
                         'product_id' => $product_id[$row],
                         'language_code' => $excel_data['product_list_trans'][$row]['language_code'],
                         'pic' => $val,
-                        'list_show' => $key==0? 1: 0,
-                        'sort_id' => $key,
+                        'list_show' => $pic_index==0? 1: 0,
+                        'sort_id' => $pic_index,
                         'status' => 1,
                         'modifier' => $_SESSION['admin_info']['account'],
                         'create_time' => date('Y-m-d H:i:s'),
@@ -1278,7 +1370,7 @@ class Cms_product extends CMS_Controller
                     );  
 
                     $result = $this->common->command('insert','product_picture',$data);
-
+                    $pic_index++;
                 }
             }
 
@@ -1299,13 +1391,14 @@ class Cms_product extends CMS_Controller
         //     $row_data['video']= str_replace('video',"",$row_data['video']);
         //     $temp_arr= json_decode($row_data['video'],TRUE);
         //     if(is_array($temp_arr) AND $temp_arr[1]!="" ){
+        //         $video_index=0;        
         //         foreach($temp_arr as $key => $val){
 
         //             $input_data = array(
         //                 'product_id' => $product_id[$row],
         //                 'video' => $val,
-        //                 'list_show' => $key==1? 1: 0,
-        //                 'sort_id' => $key,
+        //                 'list_show' => $video_index==0? 1: 0,
+        //                 'sort_id' => $video_index,
         //                 'status' => 1,
         //                 'modifier' => $_SESSION['admin_info']['account'],
         //                 'create_time' => date('Y-m-d H:i:s'),
@@ -1317,7 +1410,9 @@ class Cms_product extends CMS_Controller
         //                 'cond' => array()
         //             );  
         //             $result = $this->common->command('insert','product_video',$data);
+                        // $video_index++;
         //         }
+
         //     }
         // }
         
@@ -1447,7 +1542,119 @@ class Cms_product extends CMS_Controller
         $_SESSION['IMPORT_SUCCESS']= "成功匯入 {$import_cnt} 筆產品!";
         redirect('cms_product/product_management');
     }
+    public function import_category_check()
+    {
+        //產品Excel匯入
+        $not_xss_clean_data = array();
+        $post_data = muki_data_xssclean($this->input->post(), $not_xss_clean_data);
 
+        // 取得選單名稱
+        $menu_name_list = $this->cms_menu_generate->analysis_data($_SESSION['menu_name_list']);
+        $menu_topic = $menu_name_list[$_SESSION['left_list_main_class']][$_SESSION['left_list_sub_class']]['short_topic'];
+
+        $this->load->library('excel');
+        $this->load->model('common/cms_common');
+
+        $excel_data= $this->cms_common->import_from_excel();
+
+        // muki_printr($excel_data);
+        // muki_printr("---------------------");    
+
+        $import_cnt=0;
+
+        $table_name= 'product_category';
+        $exist_category_data= $this->cms_common->get_category_data($table_name);
+        $exist_map= $this->cms_common->get_exist_item('product_category_map','product_id');
+
+
+        $table_name= 'product_list';
+        foreach($excel_data[$table_name] as $row => $row_data){
+            if($row_data['id']!=''){
+                $product_id[$row]= $row_data['id'];
+            } else{
+                $product_id[$row]= $this->common->get_data_f1('id', 'product_list_trans', 'product_name= ? ', $row_data['product_name']);
+            }
+
+            // PC Map 若已存在則刪掉重建
+            if(is_array($exist_map) && in_array($product_id[$row], $exist_map)){
+
+                $data = array(
+                    'filed_data' => array(),
+                    'cond' => array('product_id'=> $product_id[$row])
+                );
+                $res = $this->common->command('delete', 'product_category_map', $data);
+
+            }
+        }
+
+        $table_name= 'product_category';
+        foreach($excel_data['product_category_trans'] as $row => $row_data){
+
+            $row_data['category_name']= str_replace("category_name","",$row_data['category_name']);
+            $processed_data= $this->cms_common->set_category($table_name, $row_data['category_name'], $exist_category_data, $row);
+
+            
+
+            $exist_category_data= $processed_data['exist_category_data'];
+            $category_id= $processed_data['category_id'];
+
+            if($processed_data['error_message']!=""){
+                if(!isset($_SESSION['IMPORT_ERROR'])){
+                    $_SESSION['IMPORT_ERROR']= $processed_data['error_message'];
+                } else{
+                    $_SESSION['IMPORT_ERROR'].= $processed_data['error_message'];
+                }
+            } 
+
+
+
+            $sql = "SELECT category_id, level FROM product_category_map where product_id = ? ";
+            $filter_data = array($product_id[$row]);
+            $res = $this->common->get_data($sql,$filter_data,'MULTIPLE');
+
+
+            foreach($res['result_data'] as $value){
+                $map_data[$value['level']][]= $value['category_id'];
+            }
+
+            // 分類map
+            for($level=1; $level<= count($category_id); $level++){
+
+                if(!isset($map_data[$level]) OR !in_array($category_id[$level], $map_data[$level])){
+                    if($level==1){
+                        $data = array(
+                            'filed_data' => array(
+                                'product_id'=> $product_id[$row],
+                                'node_type' => count($category_id)==$level?'node': 'folder',
+                                'parent_id' => 0,
+                                'category_id' => $category_id[$level],
+                                'level' => $level,
+                                'sort_id' => 1
+                            ),
+                            'cond' => array()
+                        );
+                        $res = $this->common->command('insert', 'product_category_map', $data);
+                    } else{
+                        $data = array(
+                            'filed_data' => array(
+                                'product_id'=> $product_id[$row],
+                                'node_type' => count($category_id)==$level?'node': 'folder',
+                                'parent_id' => $category_id[$level-1],
+                                'category_id' => $category_id[$level],
+                                'level' => $level,
+                                'sort_id' => 1
+                            ),
+                            'cond' => array()
+                        );
+                        $res = $this->common->command('insert', 'product_category_map', $data);
+                    }
+                }
+            }
+        }
+        
+        $_SESSION['IMPORT_SUCCESS']= "成功匯入產品分類!";
+        redirect('cms_product/product_management');
+    }
 
 	// 多選刪除處理
     public function product_category_multiple_del($page_name)

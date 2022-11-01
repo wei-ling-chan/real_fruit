@@ -1427,7 +1427,7 @@ class website_product_model extends CI_Model {
         if (isset($search_data['level']) and $search_data['level'] !== '') {
             $sql.=" LEFT JOIN  product_category_map AS pm2 ON pm.product_id=pm2.product_id AND pm2.level= " .($search_data['level']+1) ;
         }
-        $sql.=" WHERE pl.status = 1 AND pp.status = 1 AND pp.list_show = 1 ";
+        $sql.=" WHERE pl.status = 1 AND (pp.pic IS NULL OR (pp.status = 1 AND pp.list_show = 1)) ";
 
 
         $filter_data= array($language_code);
@@ -1633,7 +1633,33 @@ class website_product_model extends CI_Model {
         $res['category_list']= $category_list;
         return $res;        
     }
+    public function get_product_category_map_all($language_code='tw')
+    {
+
+        $table_name="product_category";
+        $trans_table= "product_category_trans";
+
+        $max_level= $this->common->get_data_f1('max(level)', "{$table_name}");
+
+        $sql = "SELECT DISTINCT pc.*, {$trans_table}.category_name FROM `product_category` AS pc 
+                LEFT JOIN {$trans_table} ON {$trans_table}.category_id = pc.id AND {$trans_table}.language_code = ?
+                LEFT JOIN product_category_map AS pcm ON pc.id = pcm.category_id 
+                WHERE pcm.product_id IS NOT NULL AND pc.status=1
+                order by pc.sort_id";
+            
+        $filter_data = array($language_code);
 
 
-
+        $res = $this->common->get_data($sql, $filter_data);
+        $res = $res['result_data'];
+        
+        $category_list= array();
+        
+        foreach($res as $val){
+            $category_list[$val['level']][]= $val;
+        }
+        ksort($category_list);
+        
+        return $category_list;        
+    }
 }

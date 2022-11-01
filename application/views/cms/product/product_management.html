@@ -96,6 +96,7 @@ caption-side:top;
                                         <tr>
                                             <th scope="col" colspan="2" style="text-align: center;">產品列表匯入</th>  
                                             <th scope="col" colspan="2" style="text-align: center;">產品報價匯入</th>
+                                            <th scope="col" colspan="2" style="text-align: center;">產品分類匯入</th>
                                         </tr>   
                                     </thead>
                                     <tbody>
@@ -132,11 +133,27 @@ caption-side:top;
                                                 </td>
                                             </form>
 
+                                            <form action="<?= $category_check_pages_url; ?>" method="POST" class="form-horizontal" role="form" id="validation-form2"  enctype="multipart/form-data">
+                                            <?php $this->load->view($_csrf);?>                                            
+                                                <td scope="row" style="text-align: center;">
+                                                    <input type="file" class="d-none" name="import_file" id="import_file3" accept=".csv,.xls,.xlsx" value="">
+                                                    <button class="btn btn-primary btn-sm font-weight-bold" type="button" onclick="$('#import_file3').click()"><strong>選擇檔案</strong></button>
+                                                </td>
+                                                <td style="text-align: center;">
+                                                    <div class="btn-group">
+                                                        <button type="submit" id="send3" class="btn btn-success font-weight-bolder btn-kt-form-submit">
+                                                            <i class="ki ki-check icon-sm"></i>
+                                                            上傳資料
+                                                        </button>
+                                                    </div>                                                
+                                                </td>
+                                            </form>
                                                                               
                                         </tr>
                                         <tr>
                                             <td colspan="2">上傳檔案名稱: <span id="import_file_name"></span></td>
                                             <td colspan="2">上傳檔案名稱: <span id="import_file_name2"></span></td>
+                                            <td colspan="2">上傳檔案名稱: <span id="import_file_name3"></span></td>                                            
                                         </tr>
                                     </tbody>
                                 </table>
@@ -177,8 +194,9 @@ caption-side:top;
                                     <thead>            
                                         <tr>
                                             <th scope="col" colspan="2" style="text-align: center;">產品列表匯出</th>  
-                                            <th scope="col" colspan="2" style="text-align: center;">產品報價匯出</th>                                              
-                                            <th scope="col" colspan="2" style="text-align: center;">商城匯出(尚未啟用)</th>
+                                            <th scope="col" colspan="2" style="text-align: center;">產品報價匯出</th>
+                                            <th scope="col" colspan="2" style="text-align: center;">產品分類匯出</th>                                            
+                                            <!-- <th scope="col" colspan="2" style="text-align: center;">商城匯出(尚未啟用)</th> -->
                                         </tr>   
                                     </thead>
                                     <tbody>
@@ -212,21 +230,35 @@ caption-side:top;
                                                     </button>
                                                 </a>
                                             </td>
-
                                             <td scope="row" style="text-align: center;">
+                                                <a href="/cms_product/product_export/category_schema" >
+                                                    <button class="btn btn-warning btn-sm font-weight-bold" type="button">
+                                                        <strong>匯出空表單</strong>
+                                                    </button>
+                                                </a>
+                                            </td>
+                                            <td scope="row" style="text-align: center;">                                            
+                                                <a href="/cms_product/product_export/category_all" >
+                                                    <button class="btn btn-warning btn-sm font-weight-bold" type="button">
+                                                        <strong>匯出所有資料</strong>
+                                                    </button>
+                                                </a>
+                                            </td>
+
+                                            <!-- <td scope="row" style="text-align: center;">
                                                 <a href="#" >
                                                     <button class="btn btn-outline-secondary btn-sm font-weight-bold" type="button">
-                                                        <strong><!-- 匯出FB --></strong>
+                                                        <strong></strong>
                                                     </button>
                                                 </a>                                                
                                             </td>
                                             <td scope="row" style="text-align: center;">
                                                 <a href="#" >
                                                     <button class="btn btn-outline-secondary btn-sm font-weight-bold" type="button">
-                                                        <strong><!-- 匯出蝦皮 --></strong>
+                                                        <strong></strong>
                                                     </button>
                                                 </a>                                                
-                                            </td>  
+                                            </td> -->  
                                              
                                         </tr>
                                     </tbody>
@@ -322,6 +354,13 @@ $('#import_file2').change(function(e) {
     var url = URL.createObjectURL(this.files[0]);
     // $('#product_file_preview').attr('src', url)
     $('#import_file_name2').text(this.files[0].name)
+});
+
+// 選檔預覽
+$('#import_file3').change(function(e) {
+    var url = URL.createObjectURL(this.files[0]);
+    // $('#product_file_preview').attr('src', url)
+    $('#import_file_name3').text(this.files[0].name)
 });
 
 $(function() {

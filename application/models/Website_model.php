@@ -119,11 +119,11 @@ class Website_model extends CI_Model {
             if($key== "title"){
                 if(mb_strlen($value,"utf-8")<30)
                 {
-                    $str.= "-".$append[$key]; 
+                    $str.= $str==''? $append[$key]: ("-".$append[$key]); 
                 } 
                 if(mb_strlen($str,"utf-8")<30)
                 {
-                    $str.= "-".$website_seo[$key];
+                    $str.= $str==''? $website_seo[$key]: ("-".$website_seo[$key]);
                 } 
 
 
@@ -136,11 +136,12 @@ class Website_model extends CI_Model {
             elseif($key== "meta_title"){
                 if(mb_strlen($value,"utf-8")<30)
                 {
-                    $str.= "-".$append[$key]; 
+                    $str.= $str==''? $append[$key]: ("-".$append[$key]); 
                 } 
                 if(mb_strlen($str,"utf-8")<30)
                 {
-                    $str.= "-".$website_seo[$key];
+                    $meta_title= isset($website_seo[$key])? $website_seo[$key]: $website_seo["title"];
+                    $str.= $str==''? $meta_title:("-".$meta_title);
                 } 
 
                 if(mb_strlen($str,"utf-8")>65){
@@ -152,11 +153,11 @@ class Website_model extends CI_Model {
             elseif($key== "desc"){
                 if(mb_strlen($value,"utf-8")<120)
                 {
-                    $str.= "-".$append[$key]; 
+                    $str.= $str==''? $append[$key]: ("-".$append[$key]); 
                 } 
                 if(mb_strlen($str,"utf-8")<120)
                 {
-                    $str.= "-".$website_seo[$key];
+                    $str.= $str==''? $website_seo[$key]:("-".$website_seo[$key]);
                 } 
 
                 if(mb_strlen($str,"utf-8")>320){
@@ -176,6 +177,7 @@ class Website_model extends CI_Model {
         }
         return $return_data;
     }
+
 
 
 //banner---------------------------------------------------------------------------------------------------
