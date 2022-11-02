@@ -145,7 +145,7 @@ padding-bottom: 20px;
                 <section class="col-12 col-lg-3 pb-0" id="product_sort">
                     <nav class="navbar navbar-expand-lg navbar-light bg-white px-0">
                         <button class="navbar-toggler w-100" type="button" data-toggle="collapse" data-target="#navbarTogglerDemo01" aria-controls="navbarTogglerDemo01" aria-expanded="false" aria-label="Toggle navigation">
-                            <?= $website_page['product_detailed']['category_button']; ?><i class="fa-solid fa-caret-down ml-3"></i>
+                            <?= $website_page['product_detailed']['category_button']; ?><i class="fa fa-caret-down ml-3"></i>
                         </button>
                         <div class="collapse navbar-collapse" id="navbarTogglerDemo01">
                                 <!-- <form class="mb-4" method="POST" action="<?= $search_url;?>">
@@ -185,13 +185,13 @@ padding-bottom: 20px;
                                 <?php if(isset($product_category[2]) AND $categoryData['id']==$category_list['category1']){ ?>
                                 <ul class="sub-nav">
                                     <?php foreach($product_category[2] as $categoryData2){ ?>
-                                    <li class="left-nav-item <?= ($categoryData2['id']==$category_list['category2'])? 'has-sub active':'' ;?>">
+                                    <li class="pl-4 left-nav-item <?= ($categoryData2['id']==$category_list['category2'])? 'has-sub active':'' ;?>">
                                         <a href="/product/list/<?= $categoryData2['path_name'] ?>" class="item-link" onclick="closeSubMenu()">
                                             <?= $categoryData2['category_name']; ?></a>
                                         <?php if(isset($product_category[3]) AND $categoryData2['id']==$category_list['category2']){ ?>
                                         <ul class="sub-nav">
                                             <?php foreach($product_category[3] as $categoryData3){ ?>
-                                            <li class="left-nav-item <?= ($categoryData3['id']==$category_list['category3'])? 'active':'' ;?>">
+                                            <li class="pl-4 left-nav-item <?= ($categoryData3['id']==$category_list['category3'])? 'active':'' ;?>">
                                                 <a href="/product/list/<?= $categoryData3['path_name'] ?>" class="item-link" onclick="closeSubMenu()">
                                                     <?= $categoryData3['category_name'] ?></a>
                                             </li>
@@ -220,9 +220,6 @@ padding-bottom: 20px;
                         <li class="list-inline-item d-flex align-items-center">
                             <span class="title text-secondary font-weight-bold"><?= $website_page['product_detailed']['product_model']; ?>｜</span><span>
                                 <?= $product_detailed['product_model']; ?></span>
-                        </li>
-                        <li class="list-inline-item">
-                            <img src="/assets/images/MIT.png" alt="" class="img-fluid" style="max-height: 2.691vmax" />
                         </li>
                     </ul>
                     <aside class="row">
@@ -307,39 +304,27 @@ padding-bottom: 20px;
 
                         </div>
                     </aside>
-                    <!-- ./產品介紹 -->
-                    <?php if((isset($product_detailed['file1']) AND $product_detailed['file1']!="") OR !empty($product_detailed['youtube_url1'])){ ?>
+                    <?php if((isset($product_detailed['file1']) AND $product_detailed['file1']!="") OR (isset($product_detailed['youtube_pos_array']) AND in_array(6,$product_detailed['youtube_pos_array']))){ ?>
                     <aside class="mb-5">
                         <header class="wow js-scroll-fade">
                             <h2 class="title">
                                 <?= $website_page['product_detailed']['video']; ?><span class="en-title">Show Video</span>
                             </h2>
                         </header>
-                        <?php if(isset($product_detailed['file1']) AND $product_detailed['file1']!=""){ ?>
-                        <div class="text-editor-block">
-                            <div class="youtube">
-                                <iframe width="560" height="315" src="/assets/uploads/files/<?= $product_detailed['file1'];?>" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
-                            </div>
-                        </div>
+                        <?php for($index=1; $index<=5; $index++){?> 
+                        <?php if(isset($product_detailed['youtube_url'.$index]) AND isset($product_detailed['youtube_pos'.$index]) AND !empty($product_detailed['youtube_url'.$index]) AND $product_detailed['youtube_pos'.$index]==6){ ?>
+
+                        <div class="youtube-iframe embed-responsive embed-responsive-16by9">
+                            <iframe src="https://www.youtube.com/embed/<?= $product_detailed['youtube_url'.$index];?>"  class="embed-responsive-item" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                        </div>      
+
                         <?php } ?>
-                        <?php if(!empty($product_detailed['youtube_url1'])){ ?>
-                        <div class="youtube-iframe">
-                            <iframe width="560" height="315" src="https://www.youtube.com/embed/<?= $product_detailed['youtube_url1'];?>" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
-                        </div>
-                        <?php } ?>
-                        <?php if(!empty($product_detailed['youtube_url2'])){ ?>
-                        <div class="youtube-iframe">
-                            <iframe width="560" height="315" src="https://www.youtube.com/embed/<?= $product_detailed['youtube_url2'];?>" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
-                        </div>
-                        <?php } ?>
-                        <?php if(!empty($product_detailed['youtube_url3'])){ ?>
-                        <div class="youtube-iframe">
-                            <iframe width="560" height="315" src="https://www.youtube.com/embed/<?= $product_detailed['youtube_url3'];?>" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
-                        </div>
                         <?php } ?>
                     </aside>
                     <?php } ?>
-                    <?php if($product_detailed['des1']!=""){ ?>
+
+                    <!-- ./ 產品介紹  -->
+                    <?php if($product_detailed['des1']!="" OR (isset($product_detailed['youtube_pos_array']) AND in_array(1,$product_detailed['youtube_pos_array']))){ ?>
                     <aside class="text-block">
                         <header class="wow js-scroll-fade">
                             <h2 class="title">
@@ -347,45 +332,31 @@ padding-bottom: 20px;
                             </h2>
                         </header>
                         <?= $product_detailed['des1']; ?>
-
                         <?php $index=1; ?>
-                        <?php if(is_array($product_detailed['inner_pic_array'])){ ?>                                
+                        <?php if(is_array($product_detailed['inner_pic_array'])){ ?>
                         <?php foreach($product_detailed['inner_pic_array'] as $key => $val){ ?>
-                            <?php if(isset($val) AND $val!="" AND $product_detailed['digital_spec'.$index]==1){?>
-                            <div class="my-3">                            
-                                <img src="/assets/uploads/ori/<?= $product_detailed[$key];?>" width=100% alt="圖片<?= $key; ?>">
-                            </div>                                
-                            <?php } ?>
+                        <?php if(isset($val) AND $val!="" AND $product_detailed['digital_spec'.$index]==1){?>
+                        <div class="my-3">
+                            <img src="/assets/uploads/ori/<?= $product_detailed[$key];?>" width=100% alt="圖片<?= $key; ?>">
+                        </div>
+                        <?php } ?>
                         <?php $index++; ?>
-                        <?php } ?>                                
+                        <?php } ?>
                         <?php } ?>
 
-                    </aside>
-                    <?php } ?>                    
-                    <!-- ./機械運作展示 -->
-                    <?php if($product_detailed['des4']!=""){ ?>
-                    <aside class="text-block">
-                        <header class="wow js-scroll-fade">
-                            <h2 class="title">
-                                <?=  $website_page['product_detailed']['product_notice']; ?><span class="en-title">Product Notice</span>
-                            </h2>
-                        </header>
-                        <?= $product_detailed['des4']; ?>
+                        <?php for($index=1; $index<=5; $index++){?> 
+                        <?php if(isset($product_detailed['youtube_url'.$index]) AND isset($product_detailed['youtube_pos'.$index]) AND !empty($product_detailed['youtube_url'.$index]) AND $product_detailed['youtube_pos'.$index]==1){ ?>
 
-                        <?php $index=1; ?>
-                        <?php if(is_array($product_detailed['inner_pic_array'])){ ?>                                
-                        <?php foreach($product_detailed['inner_pic_array'] as $key => $val){ ?>
-                            <?php if(isset($val) AND $val!="" AND $product_detailed['digital_spec'.$index]==3){?>
-                            <div class="my-3">                            
-                                <img src="/assets/uploads/ori/<?= $product_detailed[$key];?>" width=100% alt="圖片<?= $key; ?>">
-                            </div>
-                            <?php } ?>
-                        <?php $index++; ?>
-                        <?php } ?>                                
+                        <div class="youtube-iframe embed-responsive embed-responsive-16by9">
+                            <iframe src="https://www.youtube.com/embed/<?= $product_detailed['youtube_url'.$index];?>"  class="embed-responsive-item" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                        </div>      
+
                         <?php } ?>
-
+                        <?php } ?>                           
                     </aside>
                     <?php } ?>
+
+                    <!-- 規格 -->                    
                     <?php if($product_detailed['des2']!=""){ ?>
                     <aside class="text-block">
                         <header class="wow js-scroll-fade">
@@ -407,8 +378,19 @@ padding-bottom: 20px;
                         <?php } ?>                                
                         <?php } ?>
 
+                        <?php for($index=1; $index<=5; $index++){?> 
+                        <?php if(isset($product_detailed['youtube_url'.$index]) AND isset($product_detailed['youtube_pos'.$index]) AND !empty($product_detailed['youtube_url'.$index]) AND $product_detailed['youtube_pos'.$index]==2){ ?>
+
+                        <div class="youtube-iframe embed-responsive embed-responsive-16by9">
+                            <iframe src="https://www.youtube.com/embed/<?= $product_detailed['youtube_url'.$index];?>"  class="embed-responsive-item" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                        </div>      
+
+                        <?php } ?>
+                        <?php } ?>  
                     </aside>
                     <?php } ?>
+
+                    <!-- 特色 -->
                     <?php if($product_detailed['des3']!=""){ ?>
                     <aside class="text-block">
                         <header class="wow js-scroll-fade">
@@ -430,8 +412,53 @@ padding-bottom: 20px;
                         <?php } ?>                                
                         <?php } ?>
 
+                        <?php for($index=1; $index<=5; $index++){?> 
+                        <?php if(isset($product_detailed['youtube_url'.$index]) AND isset($product_detailed['youtube_pos'.$index]) AND !empty($product_detailed['youtube_url'.$index]) AND $product_detailed['youtube_pos'.$index]==5){ ?>
+
+                        <div class="youtube-iframe embed-responsive embed-responsive-16by9">
+                            <iframe src="https://www.youtube.com/embed/<?= $product_detailed['youtube_url'.$index];?>"  class="embed-responsive-item" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                        </div>      
+
+                        <?php } ?>
+                        <?php } ?>  
                     </aside>
                     <?php } ?>
+
+                    <!-- 注意事項 -->
+                    <?php if($product_detailed['des4']!=""){ ?>
+                    <aside class="text-block">
+                        <header class="wow js-scroll-fade">
+                            <h2 class="title">
+                                <?=  $website_page['product_detailed']['product_notice']; ?><span class="en-title">Product Notice</span>
+                            </h2>
+                        </header>
+                        <?= $product_detailed['des4']; ?>
+
+                        <?php $index=1; ?>
+                        <?php if(is_array($product_detailed['inner_pic_array'])){ ?>                                
+                        <?php foreach($product_detailed['inner_pic_array'] as $key => $val){ ?>
+                            <?php if(isset($val) AND $val!="" AND $product_detailed['digital_spec'.$index]==3){?>
+                            <div class="my-3">                            
+                                <img src="/assets/uploads/ori/<?= $product_detailed[$key];?>" width=100% alt="圖片<?= $key; ?>">
+                            </div>
+                            <?php } ?>
+                        <?php $index++; ?>
+                        <?php } ?>                                
+                        <?php } ?>
+
+                        <?php for($index=1; $index<=5; $index++){?> 
+                        <?php if(isset($product_detailed['youtube_url'.$index]) AND isset($product_detailed['youtube_pos'.$index]) AND !empty($product_detailed['youtube_url'.$index]) AND $product_detailed['youtube_pos'.$index]==3){ ?>
+
+                        <div class="youtube-iframe embed-responsive embed-responsive-16by9">
+                            <iframe src="https://www.youtube.com/embed/<?= $product_detailed['youtube_url'.$index];?>"  class="embed-responsive-item" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                        </div>      
+
+                        <?php } ?>
+                        <?php } ?>   
+                    </aside>
+                    <?php } ?>
+
+                    <!-- 應用 -->
                     <?php if($product_detailed['des6']!=""){ ?>
                     <aside class="text-block">
                         <header class="wow js-scroll-fade">
@@ -442,8 +469,9 @@ padding-bottom: 20px;
                         <?= $product_detailed['des6']; ?>
                     </aside>
                     <?php } ?>
-                    <?php if(isset($product_detailed['product_files'])){ ?>
 
+                    <!-- 附件 -->
+                    <?php if(isset($product_detailed['product_files'])){ ?>
                     <aside class="text-block">
                         <header class="wow js-scroll-fade">
                             <h2 class="title">

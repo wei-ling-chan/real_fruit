@@ -320,7 +320,7 @@ class Cms_index extends CMS_Controller
         $table_name = 'index_block';
 
         // 輸入資料做XSS處理
-        $not_xss_clean_data = array();
+        $not_xss_clean_data = array('content');
         $post_data = muki_data_xssclean($this->input->post(), $not_xss_clean_data);
 
         // 強制移除最後1筆記錄
@@ -1570,7 +1570,7 @@ class Cms_index extends CMS_Controller
         $table_name = 'banner_list';
 
         // 輸入資料做XSS處理
-        $not_xss_clean_data = array();
+        $not_xss_clean_data = array('content');
         $post_data = muki_data_xssclean($this->input->post(), $not_xss_clean_data);
 
         // 強制移除最後1筆記錄
@@ -1791,7 +1791,7 @@ class Cms_index extends CMS_Controller
         $table_name = 'banner_list';
 
         // 輸入資料做XSS處理
-        $not_xss_clean_data = array();
+        $not_xss_clean_data = array('content');
         $post_data = muki_data_xssclean($this->input->post(), $not_xss_clean_data);
 
         // 強制移除最後1筆記錄

@@ -218,7 +218,7 @@ class Cms_product extends CMS_Controller
         $trans_table = 'product_category_trans';
 
 		// 輸入資料做XSS處理
-        $not_xss_clean_data = array();
+        $not_xss_clean_data = array('content');
         $post_data = muki_data_xssclean($this->input->post(), $not_xss_clean_data);
 
 		// 強制移除最後1筆記錄
@@ -469,8 +469,8 @@ class Cms_product extends CMS_Controller
         $trans_table = 'product_category_trans';
 
 		// 輸入資料做XSS處理
-        // $not_xss_clean_data = array('content');
-        $post_data = muki_data_xssclean($this->input->post());
+        $not_xss_clean_data = array('content');
+        $post_data = muki_data_xssclean($this->input->post(),$not_xss_clean_data);
 
 		// 強制移除最後1筆記錄
 		$this->history_page->removeHistoryDesc();
@@ -2770,8 +2770,8 @@ class Cms_product extends CMS_Controller
         // $this->data['temperature_level_label'] = $this->data['_phrase']['temperature_level'];
         $product_files_type = $this->data['_phrase']['product_files_type'];
         $this->data['product_files_type'] = $product_files_type;
-        $inner_pic_position = $this->data['_phrase']['inner_pic_position'];
-        $this->data['inner_pic_position'] = $inner_pic_position;
+        $product_block_position = $this->data['_phrase']['product_block_position'];
+        $this->data['product_block_position'] = $product_block_position;
 
         // 產品分類
         $exist_category_map= $this->cms_common->get_category_map("product_category");
@@ -2780,12 +2780,13 @@ class Cms_product extends CMS_Controller
 
 
         //設定JSON格式欄位decode後的數量
-        $json_col=array('inner_pic','spec','digital_spec','binary_switch','youtube_url','file_url');
+        $json_col=array('inner_pic','spec','digital_spec','binary_switch','youtube_url','youtube_pos','file_url');
         $col_num=array('inner_pic' =>15,
             'spec'=>10,
             'digital_spec'=>15,
             'binary_switch'=>0,
             'youtube_url'=>5,
+            'youtube_pos'=>5,            
             'file_url'=>3);
         
         //已有產品資料
@@ -3008,7 +3009,7 @@ class Cms_product extends CMS_Controller
 	{
 
 		// 輸入資料做XSS處理
-        $not_xss_clean_data = array();
+        $not_xss_clean_data = array('brief_description','des1','des2','des3','des4','des5','des6','des7','des8','des9','des10');
         $post_data = muki_data_xssclean($this->input->post(), $not_xss_clean_data);
 
         $table_name = 'product_list';
@@ -3034,51 +3035,25 @@ class Cms_product extends CMS_Controller
         $language_code= !empty($this->data['_language_all'])? array_keys($this->data['_language_all']): array();         
 
 
-        // 待修改=======================
-        $file_url= array('file_url1'=>$post_data['file_url1'], 'file_url2'=>$post_data['file_url2'], 'file_url3'=>$post_data['file_url3']);
-        $file_url= json_encode($file_url,JSON_UNESCAPED_UNICODE);
+        // 將群組欄位轉換為JSON格式
+        $formatting_data = array(
+            'file_url' => 3,
+            'youtube_url' => 5,
+            'youtube_pos' => 5,            
+            'spec' => 10,
+        );
 
-        unset($post_data['file_url1'],$post_data['file_url2'],$post_data['file_url3']);
-        $post_data['file_url']=$file_url;
-
-        $youtube_url= array('youtube_url1'=>$post_data['youtube_url1'], 'youtube_url2'=>$post_data['youtube_url2'], 'youtube_url3'=>$post_data['youtube_url3'],
-         'youtube_url4'=>$post_data['youtube_url4'], 'youtube_url5'=>$post_data['youtube_url5']);
-        $youtube_url= json_encode($youtube_url,JSON_UNESCAPED_UNICODE);
-
-        unset($post_data['youtube_url1'],$post_data['youtube_url2'],$post_data['youtube_url3'],$post_data['youtube_url4'],$post_data['youtube_url5']);
-        $post_data['youtube_url']=$youtube_url;
-
-        $spec= array('spec1'=>$post_data['spec1'], 'spec2'=>$post_data['spec2'], 'spec3'=>$post_data['spec3'],'spec4'=>$post_data['spec4'], 'spec5'=>$post_data['spec5'],
-            'spec6'=>$post_data['spec6'], 'spec7'=>$post_data['spec7'], 'spec8'=>$post_data['spec8'],'spec9'=>$post_data['spec9'], 'spec10'=>$post_data['spec10'],);
-        $post_spec= json_encode($spec,JSON_UNESCAPED_UNICODE);
-
-        unset($post_data['spec1'],$post_data['spec2'],$post_data['spec3'],$post_data['spec4'],$post_data['spec5'],
-            $post_data['spec6'],$post_data['spec7'],$post_data['spec8'],$post_data['spec9'],$post_data['spec10']);
-        $post_data['spec']=$post_spec;
-
-
-
-        $inner_pic_position = $this->common->get_data_f1('digital_spec','product_list_trans',"product_id = ?  AND language_code = ? ", array($product_id,$post_data['lang_code']));
-        $inner_pic_position = json_decode($inner_pic_position,TRUE);
-
-        $post_digital_spec=array();
-        for($i=1; $i<=15; $i++){
-            if(!isset($inner_pic_position['digital_spec'.$i])){
-                $inner_pic_position['digital_spec'.$i]='';
+        // 如果Youtube_url為空值,則清除對應的Youtube_pos
+        for($i=1; $i<= $formatting_data['youtube_pos']; $i++){
+            if($post_data['youtube_url'.$i]==''){
+                $post_data['youtube_pos'.$i]='';
             }
-            if($post_data['digital_spec'.$i]!=''){
-                $inner_pic_position['digital_spec'.$i] = $post_data['digital_spec'.$i];
-            }
-            unset($post_data['digital_spec'.$i]);
         }
-        $inner_pic_position= json_encode($inner_pic_position,JSON_UNESCAPED_UNICODE);
 
+        $post_data = $this->cms_common->JSON_column_formatting($post_data, $formatting_data);
 
 
         unset($post_data['product_content']);
-
-        // 待修改=======================
-
 
         // muki_printr($post_data);exit;
        	// 取得選單資料
@@ -3128,7 +3103,33 @@ class Cms_product extends CMS_Controller
 
                 $inner_pic[$current_inner_pic]= $result_data['file_name'];                
             }
+
+            $remove_flag = "remove_inner_pic{$pic_id}";
+            if($post_data[$remove_flag]==1){
+                //刪除帶有刪除標記的圖片
+                if($inner_pic_dir[$current_inner_pic]!=''){
+                    $file_path= "./".$inner_pic_dir[$current_inner_pic];
+                    unlink($file_path);                    
+                }
+                $inner_pic[$current_inner_pic]= "";                
+            }            
         }
+        // 處理inner_pic圖片位置
+        $inner_pic_position = $this->common->get_data_f1('digital_spec','product_list_trans',"product_id = ?  AND language_code = ? ", array($product_id,$post_data['lang_code']));
+        $inner_pic_position = json_decode($inner_pic_position,TRUE);
+        $post_digital_spec=array();
+        for($i=1; $i<=15; $i++){
+            //判斷沒有圖片則清除圖片位置
+            if(isset($inner_pic['inner_pic'.$i]) AND $inner_pic['inner_pic'.$i]!=''){
+                $inner_pic_position['digital_spec'.$i] = $post_data['digital_spec'.$i];
+            } else{
+                $inner_pic_position['digital_spec'.$i]='';
+            }
+            unset($post_data['digital_spec'.$i]);
+        }
+        $inner_pic_position= json_encode($inner_pic_position,JSON_UNESCAPED_UNICODE);
+
+        //將inner_pic打包成json格式
         $inner_pic= json_encode($inner_pic,JSON_UNESCAPED_UNICODE);
 
         // 處理product_files上傳

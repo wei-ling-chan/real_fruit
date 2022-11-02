@@ -764,7 +764,7 @@ class Cms_news extends CMS_Controller
         $trans_table = 'news_trans';
 
         // 輸入資料做XSS處理
-        $not_xss_clean_data = array();
+        $not_xss_clean_data = array("content");
         $post_data          = muki_data_xssclean($this->input->post(), $not_xss_clean_data);
 
         // 強制移除最後1筆記錄

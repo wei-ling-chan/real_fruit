@@ -1329,6 +1329,34 @@ class Cms_common extends CI_Model {
 	}
 
 /**
+ * 將指定POST欄位轉換為JSON格式
+ * @
+ * @param   string    $post_data                  POST資料
+ * @param   array     $formatting_data            JSON格式條件
+ * @return  array     $return_data                回傳
+ */
+	public function JSON_column_formatting($post_data, $formatting_data=array())
+	{
+		if(!empty($formatting_data)){
+			foreach($formatting_data as $column_name => $num){
+				$transfer_data = array();
+				//取得欄位群組值
+				for($i=1; $i<= $num; $i++){
+					$current_column = $column_name.$i;
+					if(isset($post_data[$current_column])){
+						$transfer_data[$column_name][$current_column] = $post_data[$current_column];
+						unset($post_data[$current_column]);
+					}
+				}
+				//將欄位群組轉換為JSON格式
+				$post_data[$column_name] = json_encode($transfer_data[$column_name],JSON_UNESCAPED_UNICODE);
+			}			
+		}
+    return $post_data;
+	}
+
+
+/**
  * 產生隨機字串
  * @
  * @param   int       $length                     隨機字串的長度

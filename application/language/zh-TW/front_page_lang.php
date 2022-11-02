@@ -9,7 +9,7 @@ $lang['website_page'] = array(
     'about_title' => '關於我們',
   ),
   'header' => array(
-    'nav_inquiry' => '詢價單',
+    'nav_inquiry' => '詢價',
     'search' => array(
       'title' => '搜尋產品',
       'confirm' => '確認',
@@ -126,7 +126,7 @@ $lang['website_page'] = array(
     'product_introduction' => '產品介紹',
     'add_inquiry' => '加入詢價',
     'sold_out' => '銷售一空',
-    'video' => '機械運作展示',
+    'video' => '相關影片',
     'product_description' => '產品敘述',
     'product_notice' => '產品注意事項',
     'product_specification' => '產品規格說明',

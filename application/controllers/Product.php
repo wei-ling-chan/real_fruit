@@ -308,7 +308,7 @@ class Product extends WEBSITE_Controller {
         $product_detailed=$res;
 
         //整理JSON格式欄位資料
-        $json_col= array('inner_pic','spec','digital_spec','binary_switch','youtube_url','file_url');
+        $json_col= array('inner_pic','spec','digital_spec','binary_switch','youtube_url','youtube_pos','file_url');
         foreach($product_detailed as $col => $data){
             if(in_array($col,$json_col) AND $data!=''){
                 $decode_data= json_decode($data,true);

@@ -116,11 +116,6 @@
         color: #6e6e6e!important;
         }
 
-        .en-title2 {
-        color: #ffffff !important;
-
-        }
-
         .scrolling #header-top .logo img {
             transform: scale(0.6) !important;
         }
@@ -153,6 +148,30 @@
             color: #fff;
             transform: scale(0.8);
         }
+
+
+        #header-top .nav-btn {
+            margin: 20px 16px 10px;
+        }
+
+        #header-top .lang_select_pc {
+            background-color: transparent;
+            border-color: transparent;
+        }
+
+        @media only screen and (max-width: 1024px) {
+            #header-top .nav-btn {
+                margin: 20px 0px 10px;
+            }
+
+            #header-top .lang_select_pc {
+                font-size: 20px;
+                height: 40px;
+            }
+        }
+
+
+
         @media(min-width: 1368px) {
             #num_rows {
                 left: 10px;
@@ -319,21 +338,22 @@
                         <?php }?>
 
                         <?php if($_language_count>1){ ?>
-                        <?php foreach($_language_all as $lang => $data){ ?>
-                        <li>
-                            <a href="http://www.<?= $lang=='tw'?'': $lang.'.'; ?><?= $_servername;?><?= $_uri;?>" 
-                                class="btn nav-btn no-arrow" style="<?= $_language==$lang? 'font-size:24px; font-weight: 900;': 'font-size:16px; font-weight: 500;' ;?>">
-                                <?= $data['name']; ?></a>
+                        <li class="list-item lang_list_pc">
+                            <select class="form-control lang_select_pc text-center nav-btn no-arrow" onchange="selectLanguage(this.value)">
+                                <?php foreach($_language_all as $lang => $data){ ?>
+                                <option value="<?= $lang; ?>" class="text-primary" <?= $_language==$lang? 'selected': '' ;?> ><?= $data['name']; ?></option>
+                                <?php } ?>
+                            </select>
                         </li>
-                        <?php } ?>
+
                         <?php } ?>
                         <li class="text-center">
-                            <a href="javascript:;" class="search-btn" onclick="search_product( );">
-                                <img src="/assets/images/icons/search.png" class="icon">
+                            <a href="javascript:;" class="search-btn nav-btn no-arrow" onclick="search_product( );">
+                                <img src="/assets/images/icons/search.png" class="icon" style="min-width: 20px;">
                             </a>                            
                         </li>
                         <li>
-                            <a href="/website/cart_list" class="btn nav-btn no-arrow " data-txt="詢價單">
+                            <a href="/website/cart_list" class="btn nav-btn no-arrow " data-txt="詢價">
                                 <img src="/assets/images/icons/inquiry.png" class="icon" style="max-width: 100%;"> 
                                 <?php if(isset($_SESSION['buy_array'])){ ?>
                                 <span id="num_rows" class="my-auto">
@@ -373,5 +393,15 @@
             if (result.isConfirmed) {}
         });
     }
+
+    function selectLanguage(language){
+
+        if(language=='tw'){
+            location.href = 'http://www.' + "<?= $_servername;?>" + "<?= $_uri;?>";
+        }else{
+            location.href = 'http://www.' + "<?= $lang; ?>" + "." + "<?= $_servername;?>" + "<?= $_uri;?>";
+        }
+    }
+
     </script>
 </html>
