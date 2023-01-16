@@ -80,11 +80,14 @@ class News extends WEBSITE_Controller {
         $default_seo= $this->website_model->get_seo_list($seo_pages_url);
         $own_pages_seo= $this->website_model->get_seo_list($this->data['own_pages_url']);
 
-        $news_title=""; $news_desc="";
+        $news_title=""; $news_desc=""; $cnt=0;
         foreach($this->data['news'] as $value){
-            $news_title.= " ".preg_symbol($value['title']);
-            $news_desc.= " ".preg_symbol($value['content']);
-
+            if($cnt==0){
+                $news_title= preg_symbol($value['title']);
+            } else{
+                $news_title.= " ".preg_symbol($value['title']);
+            }
+            $cnt++;
         }
 
         $append = array(

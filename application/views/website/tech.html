@@ -2,10 +2,6 @@
 
 <style type="text/css">
 
-.breadcrumbs {
-    padding-left: 0 !important;
-}
-
 @media (max-width: 768px) {
     iframe {
         width: 100%;
@@ -32,7 +28,7 @@
                 <?php } ?>
             </div>
         </div>
-        <?php } else{ ?>
+        <?php } elseif(isset($default_banner['banner'])){ ?>
         <div class="bnSwiper swiper" style="" id="bnSwiper-swiper">
             <div class="swiper-wrapper">
 

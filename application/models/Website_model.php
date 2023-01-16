@@ -188,10 +188,22 @@ class Website_model extends CI_Model {
         //取得banner類型
          $result_data=array();
         $filter_data = array(1);
-        // $banner_type = $this->common->get_data_f1('banner_type', 'banner_video', 'id = ?', $filter_data);
-        // muki_printr($banner_type);exit;
-        // $result_data = array();
-        // $result_data['banner_type'] = $banner_type;
+
+
+        // 查詢是否有指定頁面banner
+        $uri_encode = $_SERVER['REQUEST_URI'];
+        $uri_decode = urldecode($_SERVER['REQUEST_URI']);
+
+        $sql = "SELECT * FROM inbanner_list WHERE `status` > 0 AND ( page_url = ? OR page_url = ? ) ";
+        $filter_data = array($uri_encode,$uri_decode);
+        $res = $this->common->get_data($sql, $filter_data, 'MULTIPLE');
+
+        // 有指定頁面banner則使用指定的
+        if($res['num_rows']>0){
+            $result_data['banner'] = $res['result_data'];
+            return $result_data;
+        }
+
         //首頁輪播圖
         if($type=='home'){
             //圖片橫幅
@@ -229,9 +241,9 @@ class Website_model extends CI_Model {
             if ($res['num_rows'] > 0) {
                 $result_data['banner'] = $res['result_data'];
             }else{
-                // 取得type=all 所有頁面皆適用的banner
-                $sql = "SELECT * FROM inbanner_list WHERE `status` > 0 ";
-                 $sql .= " AND `type`='all'";
+                // 取得type=default 的預設所有頁面皆適用banner
+                $sql = "SELECT * FROM banner_list WHERE `status` > 0 ";
+                 $sql .= " AND `type`='default'";
                 $sql .= "ORDER BY sort_id ASC ";
                 $res = $this->common->get_data($sql, $filter_data, 'MULTIPLE');
                             // muki_printr($sql);
@@ -372,7 +384,7 @@ class Website_model extends CI_Model {
         $sql = "SELECT {$trans_table}.*, {$table_name}.*,{$category_trans_table}.category_name
                 FROM {$table_name}
                 LEFT JOIN {$trans_table} ON {$trans_table}.news_id= {$table_name}.id AND {$trans_table}.language_code= ?
-                LEFT JOIN {$category_trans_table} on {$table_name}.category_id = {$category_trans_table}.category_id AND {$trans_table}.language_code= ? 
+                LEFT JOIN {$category_trans_table} on {$table_name}.category_id = {$category_trans_table}.category_id AND {$category_trans_table}.language_code= ? 
                 WHERE {$table_name}.status > 0 AND {$table_name}.category_id = ? ";
         $filter_data = array($language_code, $language_code, $category_id);
         $sql .= "ORDER BY {$table_name}.sort_id ASC ";
@@ -854,13 +866,12 @@ class Website_model extends CI_Model {
 
     //banner---------------------------------------------------------------------------------------------------
     //
-    public function get_home_block_list()
+    public function get_home_block_list($language_code='tw')
     {
 
-
-        //圖片橫幅
-        $sql = "SELECT * FROM home_block WHERE `status` > 0 ";
-        $filter_data = array();
+        //首頁區塊圖文
+        $sql = "SELECT * FROM home_block WHERE language_code = ? AND `status` > 0 ";
+        $filter_data = array($language_code);
         $sql .= "ORDER BY sort_id ASC ";
         $res = $this->common->get_data($sql, $filter_data, 'MULTIPLE');
         if ($res['num_rows'] > 0) {

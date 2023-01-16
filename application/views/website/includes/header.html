@@ -28,7 +28,7 @@
     <meta name="description" content="<?= isset($pages_seo['desc'])? $pages_seo['desc']: $_seo_data['desc'];?>" />
     <meta property="og:description" content="<?= isset($pages_seo['desc'])? $pages_seo['desc']: $_seo_data['desc'];?>" />
     <meta name="keywords" content="<?= isset($pages_seo['keyword'])? $pages_seo['keyword']: $_seo_data['keyword'];?>" />
-    <meta name="og:image" content="<?= $_base_url; ?>assets/uploads/ori/<?= isset($pages_seo['og_image'])? $pages_seo['og_image']: $_SESSION['seo_array']['og_image'];?>" />
+    <meta property="og:image" content="<?= $_base_url; ?>assets/uploads/ori/<?= isset($pages_seo['og_image'])? $pages_seo['og_image']: $_SESSION['seo_array']['og_image'];?>" />
     <!-- 結構化 -->
     <script type="application/ld+json">
     [{
@@ -93,72 +93,65 @@
     ]
     </script>
 
-    <script type="application/ld+json">
-        
+<!-- Google Ads GCLID點擊代碼追蹤 -->
+<script>
 
-        
-    </script>
+    function getParam(p) {
+      var match = RegExp('[?&]' + p + '=([^&]*)').exec(window.location.search);
+      return match && decodeURIComponent(match[1].replace(/\+/g, ' '));
+    }
+  
+    function getExpiryRecord(value) {
+      var expiryPeriod = 90 * 24 * 60 * 60 * 1000; // 90 天到期，以毫秒計
+  
+      var expiryDate = new Date().getTime() + expiryPeriod;
+      return {
+        value: value,
+        expiryDate: expiryDate
+      };
+    }
+  
+    function addGclid() {
+      var gclidParam = getParam('gclid');
+      var gclidFormFields = ['gclid_field']; // 此處為所有可能的 Google 點擊 ID 表單欄位 ID
+      var gclidRecord = null;
+      var currGclidFormField;
+      var test_field;
+  
+      var gclsrcParam = getParam('gclsrc');
+      var isGclsrcValid = !gclsrcParam || gclsrcParam.indexOf('aw') !== -1;
+  
+      gclidFormFields.forEach(function (field) {
+        if (document.getElementsByClassName(field)) {
+          currGclidFormField = document.getElementsByClassName(field);
+        }
+      });
+      if (gclidParam && isGclsrcValid) {
+        gclidRecord = getExpiryRecord(gclidParam);
+        localStorage.setItem('gclid', JSON.stringify(gclidRecord));
+      }
+  
+      var gclid = gclidRecord || JSON.parse(localStorage.getItem('gclid'));
+      var isGclidValid = gclid && new Date().getTime() < gclid.expiryDate;
 
+      if (currGclidFormField && isGclidValid) {
+        // currGclidFormField.value = gclid.value;
+        let n;
+        for (n = 0; n < currGclidFormField.length; ++n) {
+            currGclidFormField[n].value= gclid.value;
+        }
+      }
+    }
+
+    window.addEventListener('load', addGclid);
+  </script>
 
 
 
     <style>
-        #header-top #menu-7 + label .menu {
-
-        background: #6e6e6e!important;
-        }
         .item-link{
-            color: #6e6e6e!important;
-                font-size: 18px;
+            font-size: 18px;
         }
-        
-        .text-secondary, main .title, header .title{
-        color: #6e6e6e!important;
-        }
-
-        .scrolling #header-top .logo img {
-            transform: scale(0.6) !important;
-        }
-
-        #header-top a.sub-nav-btn:after {
-            display: none;
-        }
-
-        #header-top .nav-icon-btn {
-
-            font-size: 27px;
-            color: #c30d23;
-            width: 50px;
-            height: 50px;
-            line-height: 50px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            margin-right: 77px;
-        }
-        #num_rows {
-            position: absolute;
-            bottom: 25px;
-            left: 0px;
-            background: #930a1a;
-            width: 20px;
-            height: 20px;
-            font-size: 12px;
-            border-radius: 50%;
-            color: #fff;
-            transform: scale(0.8);
-        }
-
-
-        #header-top .nav-btn {
-            margin: 20px 16px 10px;
-        }
-
-        #header-top .lang_select_pc {
-            background-color: transparent;
-            border-color: transparent;
-        }
-
         @media only screen and (max-width: 1024px) {
             #header-top .nav-btn {
                 margin: 20px 0px 10px;
@@ -169,9 +162,6 @@
                 height: 40px;
             }
         }
-
-
-
         @media(min-width: 1368px) {
             #num_rows {
                 left: 10px;
@@ -187,9 +177,6 @@
             #header-top a.sub-nav-btn {
                 justify-content: center;
             }
-
-
-
         }
 
 
@@ -198,6 +185,13 @@
             #header-top .nav-btn::after {
                 background: <?= $theme['primary']; ?> !important;
             }
+            #header-top .nav-icon-btn #num_rows {
+                background: <?= $theme['primary']; ?> !important;
+            }
+            .btn:focus, .btn.focus {
+                outline: 0;
+                box-shadow: 0 0 0 0.2rem <?= $theme['primary']; ?>40 !important;
+            }            
             .breadcrumbs-btn:hover {
                 color: <?= $theme['primary']; ?> !important;
             }
@@ -339,7 +333,7 @@
 
                         <?php if($_language_count>1){ ?>
                         <li class="list-item lang_list_pc">
-                            <select class="form-control lang_select_pc text-center nav-btn no-arrow" onchange="selectLanguage(this.value)">
+                            <select class="lang_select_pc text-center nav-btn no-arrow" onchange="selectLanguage(this.value)">
                                 <?php foreach($_language_all as $lang => $data){ ?>
                                 <option value="<?= $lang; ?>" class="text-primary" <?= $_language==$lang? 'selected': '' ;?> ><?= $data['name']; ?></option>
                                 <?php } ?>
@@ -352,7 +346,7 @@
                                 <img src="/assets/images/icons/search.png" class="icon" style="min-width: 20px;">
                             </a>                            
                         </li>
-                        <li>
+                        <li class="nav-icon-btn">
                             <a href="/website/cart_list" class="btn nav-btn no-arrow " data-txt="詢價">
                                 <img src="/assets/images/icons/inquiry.png" class="icon" style="max-width: 100%;"> 
                                 <?php if(isset($_SESSION['buy_array'])){ ?>
@@ -370,6 +364,7 @@
             </nav>
         </div>
     </header>
+
     <script type="text/javascript">
     function search_product(base_url) {
         Swal.fire({

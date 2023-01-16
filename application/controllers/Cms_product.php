@@ -3132,6 +3132,15 @@ class Cms_product extends CMS_Controller
         //將inner_pic打包成json格式
         $inner_pic= json_encode($inner_pic,JSON_UNESCAPED_UNICODE);
 
+
+
+        // 取既有product_files資料
+         $res= $this->common->get_data("SELECT * FROM product_files where product_id = ?",$product_id);
+         foreach($res['result_data'] as $val){
+            $product_files_config[$val['file_type']]= $val;
+            $product_files[$val['file_type']]= $val['files'];
+         }
+
         // 處理product_files上傳
         for($i=1; $i<=count($product_files_type); $i++)
         {

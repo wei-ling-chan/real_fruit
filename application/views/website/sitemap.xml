@@ -16,13 +16,13 @@
     <!-- 關於 -->
     <url>
         <loc>
-            <?= base_url();?>website/about/</loc>
+            <?= base_url();?>about/</loc>
         <priority>0.80</priority>
     </url>
     <!-- 聯絡我們 -->
     <url>
         <loc>
-            <?= base_url();?>website/contact_us/</loc>
+            <?= base_url();?>contact/</loc>
         <priority>0.80</priority>
     </url>
 

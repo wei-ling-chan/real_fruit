@@ -35,20 +35,21 @@
                                     </div>
                                 </div>
                             </div>
-
                             <div class="form-group row">
-                                <label class="col-3 required">頁面分類</label>
+                                <label class="col-3 required">圖片ALT</label>
                                 <div class="col-9">
                                     <div class="clearfix">
-                                        <select name="type" class="form-control">
-                                            <?php foreach ($banner_type as $key => $value): ?>
-                                                <?php if($key!=''): ?>
-                                                <option value="<?= $key; ?>" 
+                                        <input type="text" name="pic_pc_alt" class="form-control" value="<?= $form_list['pic_pc_alt']; ?>">
+                                    </div>
+                                </div>
+                            </div>
 
-                                                    <?= $form_list['type']==$key?'selected':'';?>> <?= $value; ?></option>
-                                                <?php endif ?>
-                                            <?php endforeach ?>
-                                        </select>
+
+                            <div class="form-group row">
+                                <label class="col-3 required">使用頁面的URL</label>
+                                <div class="col-9">
+                                    <div class="clearfix">
+                                        <input type="text" name="page_url" class="form-control" value="<?= $form_list['page_url']; ?>" placeholder="i.e. /product/detailed/xxx">
                                     </div>
                                 </div>
                             </div>

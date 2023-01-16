@@ -49,6 +49,12 @@ class Website extends WEBSITE_Controller {
         $this->load->view('website/sitemap.xml',$this->data);
     }
 
+    public function pages($file_name){
+
+        $this->data['file_name']=$file_name;
+
+		$this->load->view('website/file.html',$this->data);
+    }
     // public function yello_pages(){
     //     $this->load->view('website/yello_pages.html',$this->data);
     // }
@@ -63,7 +69,7 @@ class Website extends WEBSITE_Controller {
         $banner = $this->website_model->get_banner_list('home');
         $this->data['banner'] = isset($banner['banner'])?$banner:'';
 
-        $this->data['block_list']=$this->website_model->get_home_block_list();
+        $this->data['block_list']=$this->website_model->get_home_block_list($this->data['_language']);
 
         // muki_printr($this->data['block_list']);
 

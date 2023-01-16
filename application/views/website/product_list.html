@@ -1,13 +1,5 @@
 <?php $this->load->view($_header);?>
 <style>
-.breadcrumbs {
-    padding-left: 0 !important;
-}
-
-
-.breadcrumbs {
-    padding-left: 0 !important;
-}
 
 @media (min-width: 1000px) {
     #product_content {
@@ -16,93 +8,11 @@
     }
 }
 
-.left-nav-item .active{
-    font-weight: 700;
-}
-
-.img-min-h {
-    left: 0;
-    right: 0;
-    top: 0;
-    bottom: 0;
-    margin: auto;
-    max-width: 100%;
-    max-height: 100%;
-    position: absolute;
-    width: auto;
-    height: auto;
-}
-
 .img-contain{
     object-fit: contain;
     object-position: center;
 }
 
-.pro-img-box {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    position: relative;
-    height: 0;
-    padding-bottom: 100%;
-}
-
-#section-hot .hot-item .hot-pro .img-min-h {
-    height: auto;
-}
-
-.pagination {
-    display: flex;
-    padding-left: 0;
-    list-style: none;
-    border-radius: 0.25rem;
-}
-
-.paginations-simple .mk-pagination ol {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    margin-top: 5px;
-    margin-bottom: 48px;
-    width: 100%;
-    list-style: none;
-    padding: 0;
-}
-
-.paginations-simple .mk-pagination ol li.back, .paginations-simple .mk-pagination ol li.next {
-    margin: 0px 8px 0 8px;
-}
-
-.paginations-simple .mk-pagination ol li {
-    margin: 0px 8px 0 8px;
-    display: -webkit-box;
-    display: -ms-flexbox;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    width: 40px;
-    height: 40px;
-}
-
-.paginations-simple .mk-pagination ol li a {
-    color: #000;
-    font-size: 16px;
-    transition: all 0.3s;
-    display: block;
-    border-radius: 50%;
-    text-align: center;
-    text-decoration: none;
-    box-sizing: border-box;
-    line-height: 1;
-    cursor: pointer;
-}
-
-.paginations-simple .mk-pagination ol li a.active {
-    border: 1px #000 solid;
-    width: 40px;
-    height: 40px;
-    padding: 12px;
-}
 </style>
 <main>
     <section id="ms-header-bn">
@@ -266,34 +176,29 @@
                             <div class="hot-list row no-gutters">
                                 <?php foreach($product_list as $key => $val){ ?>
                                 <div class="hot-item col-12 col-md-6 col-lg-4 wow js-scroll-fade">
-                                    <a href="/product/detailed/<?= $val['path_name']?>" class="hot-pro shadow-sm h-100">
+                                    <a href="/product/detailed/<?= $val['path_name']?>" class="hot-pro d-flex flex-column shadow-sm h-100">
                                         <div class="pro-img-box">
                                             <img src="<?= $product_list[$key]['pic']!=''? $product_picture_src.$product_list[$key]['pic']: '/assets/images/no_product.png'; ?>" alt="" class="img-contain img-min-h">
                                         </div>
                                         <span class="tag"><?= $website_page['product_list']['list_tag']; ?></span>
-                                        <div class="info">
-                                            <div class="title" style="border-bottom:0px; white-space: normal; text-align:center;">
+                                        <div class="info d-flex justify-content-center align-items-center h-100">
+                                            <div class="title mb-0" style="border-bottom:0px; white-space: normal; text-align:center;">
                                                 <?=$val['product_name'];?>
                                             </div>
-                                            <!-- <div class="info-text info-type">
-                                            <?=$val['varchar1'];?>
-                                        </div>
-                                        <div class="info-text info-pro">
-                                            <?=$val['varchar2'];?>
-                                        </div> -->
+
                                         </div>
                                     </a>
                                 </div>
                                 <?php } ?>
                                 <?php if(!isset($product_list[0])){ ?>
                                 <div class="hot-item col-12 col-lg-4 wow js-scroll-fade">
-                                    <a href="/product/list" class="hot-pro shadow-sm">
+                                    <a href="/product/list" class="hot-pro d-flex flex-column shadow-sm">
                                         <div class="pro-img-box">
                                             <img src="/assets/images/no_product.png" alt="" class="img-contain img-min-h px-5">
                                         </div>
                                         <span class="tag"><?= $website_page['product_list']['list_tag_noproduct']; ?></span>
-                                        <div class="info">
-                                            <div class="title" style="border-bottom:0px; white-space: normal; text-align:center;"><?= $website_page['product_list']['list_info_noproduct']; ?> </div>
+                                        <div class="info d-flex justify-content-center align-items-center h-100">
+                                            <div class="title mb-0" style="border-bottom:0px; white-space: normal; text-align:center;"><?= $website_page['product_list']['list_info_noproduct']; ?> </div>
                                             <div class="info-text info-type">
                                             </div>
                                             <div class="info-text info-pro">

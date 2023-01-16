@@ -316,7 +316,7 @@ class WEBSITE_Controller extends MY_Controller {
 
         $this->data['product_category1'] = $res['result_data'];
         //取得聯絡資訊
-        $connection_info = $this->common->get_data_f1('content', 'system_conf', "code = 'CONNECTION_INFO'");
+        $connection_info = $this->common->get_data_f1('content', 'system_conf', "code = 'CONNECTION_INFO' AND language_code = ? ", $language);
         $this->data['connection_info'] = json_decode($connection_info,true);
 
         // 取得首頁區塊資料

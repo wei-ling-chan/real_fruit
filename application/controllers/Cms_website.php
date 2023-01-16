@@ -949,17 +949,19 @@ class Cms_website extends CMS_Controller
         redirect($_SESSION['go_back_page']['url']);
     }
 
-//收信資訊-----------------------------------------------------------------------------------------------------------
 
-	public function receiving_info()
-	{
-		$_SESSION['left_list_main_class'] = 'cms_website';
-		$_SESSION['left_list_sub_class'] = 'receiving_info';
 
-		// 權限判斷
-		auth_check($_SESSION['left_list_sub_class']);
+    //收信管理-----------------------------------------------------------------------------------------------------------
 
-		// 取得選單名稱
+    public function receiving_info()
+    {
+        $_SESSION['left_list_main_class'] = 'cms_website';
+        $_SESSION['left_list_sub_class'] = 'receiving_info';
+
+        // 權限判斷
+        auth_check($_SESSION['left_list_sub_class']);
+
+        // 取得選單名稱
         $menu_name_list = $this->cms_menu_generate->analysis_data($_SESSION['menu_name_list']);
         $menu_topic = $menu_name_list[$_SESSION['left_list_main_class']][$_SESSION['left_list_sub_class']]['topic'];
 
@@ -968,56 +970,56 @@ class Cms_website extends CMS_Controller
          *
          * own_pages_title : 定義自身頁面標題
          * check_pages_url : 定義處理頁面連結
-        **/
+         **/
         $this->data['own_pages_title'] = $menu_topic;
-		$this->data["check_pages_url"] = "/{$this->data['uri_first']}/receiving_info_check";
+        $this->data["check_pages_url"] = "/{$this->data['uri_first']}/receiving_info_check";
 
-		// 定義返回上頁網址
+        // 定義返回上頁網址
         $this->history_page->clearHistory();
         $this->history_page->pushPage('/' . $this->uri->uri_string(), $menu_topic);
 
         // 取得麵包屑
         $this->data['bread_html'] = $this->history_page->getHistoryToBreadHTML();
 
-		// 顯示資料
-		$sql = "SELECT code, data_type, content FROM system_conf WHERE code LIKE 'RECEIVING_INFO'";
-		$filter_data = array();
-		$res = $this->common->get_data($sql,$filter_data,'SINGEL');
-		$result_data = $res['result_data'];
+        // 顯示資料
+        $sql = "SELECT code, data_type, content FROM system_conf WHERE code LIKE 'RECEIVING_INFO'";
+        $filter_data = array();
+        $res = $this->common->get_data($sql, $filter_data, 'SINGEL');
+        $result_data = $res['result_data'];
 
-		if($result_data['data_type'] == 'json') {
-			$result_data['sys_value_analysis'] = json_decode($result_data['content'], TRUE);
-		} else {
-			$result_data['sys_value_analysis'] = $result_data['content'];
-		}
+        if ($result_data['data_type'] == 'json') {
+            $result_data['sys_value_analysis'] = json_decode($result_data['content'], TRUE);
+        } else {
+            $result_data['sys_value_analysis'] = $result_data['content'];
+        }
 
-		// 整理資料
-		foreach ($result_data as $key => $value) {
-			switch ($key) {
-				case 'code':
-					$this->data['form_list'][$key] = $value;
-					break;
+        // 整理資料
+        foreach ($result_data as $key => $value) {
+            switch ($key) {
+                case 'code':
+                    $this->data['form_list'][$key] = $value;
+                    break;
 
-				case 'content':
-					if($result_data['data_type'] == 'json') {
-						$content_analysis = json_decode($result_data['content'], TRUE);
+                case 'content':
+                    if ($result_data['data_type'] == 'json') {
+                        $content_analysis = json_decode($result_data['content'], TRUE);
 
-						foreach ($content_analysis as $analysis_key => $analysis_value) {
-							$this->data['form_list'][$analysis_key] = $analysis_value;
-						}
-					} else {
-						$result_data['content'] = $result_data['content'];
-					}
-					break;
-			}
-		}
+                        foreach ($content_analysis as $analysis_key => $analysis_value) {
+                            $this->data['form_list'][$analysis_key] = $analysis_value;
+                        }
+                    } else {
+                        $result_data['content'] = $result_data['content'];
+                    }
+                    break;
+            }
+        }
 
-		$this->load->view("/cms/website/receiving_info.html",$this->data);
-	}
+        $this->load->view("/cms/website/receiving_info.html", $this->data);
+    }
 
-	public function receiving_info_check()
-	{
-		// 取得選單資料
+    public function receiving_info_check()
+    {
+        // 取得選單資料
         $menu_name_list = $this->cms_menu_generate->analysis_data($_SESSION['menu_name_list']);
         $menu_data = $menu_name_list[$_SESSION['left_list_main_class']][$_SESSION['left_list_sub_class']];
 
@@ -1025,25 +1027,627 @@ class Cms_website extends CMS_Controller
         $not_xss_clean_data = array();
         $post_data = muki_data_xssclean($this->input->post(), $not_xss_clean_data);
 
-		// 整理輸入資料
-		$code = $post_data['code'];
-		$append_data = array(
-			'modify_time' => date('Y-m-d H:i:s'),
-			'modifier' => $_SESSION['admin_info']['account']
-		);
-		$unset_data = array('code');
+        // 整理輸入資料
+        $code = "RECEIVING_INFO";
+        $append_data = array(
+            'modify_time' => date('Y-m-d H:i:s'),
+            'modifier' => $_SESSION['admin_info']['account']
+        );
+        $unset_data = array('code');
+        $input_data = muki_data_arrange($post_data, $append_data, $unset_data);
+
+        // 修改資料
+        $data = array(
+            'filed_data' => array('content' => json_encode($input_data, JSON_UNESCAPED_UNICODE)),
+            'cond' => array('code' => $code)
+        );
+
+        $this->common->command('update', 'system_conf', $data, 'cms_update_after', array("{$menu_data['short_name']}_SET", "{$menu_data['short_topic']}設定"));
+
+        redirect($_SESSION['go_back_page']['url']);
+    }
+
+    //聯絡資訊管理-----------------------------------------------------------------------------------------------------------
+
+    public function connection_info($lang_code='tw')
+    {
+        $_SESSION['left_list_main_class'] = 'cms_website';
+        $_SESSION['left_list_sub_class'] = 'connection_info';
+
+        // 權限判斷
+        auth_check($_SESSION['left_list_sub_class']);
+
+        // 取得選單名稱
+        $menu_name_list = $this->cms_menu_generate->analysis_data($_SESSION['menu_name_list']);
+        $menu_topic = $menu_name_list[$_SESSION['left_list_main_class']][$_SESSION['left_list_sub_class']]['topic'];
+
+        /**
+         * 定義頁面參數
+         *
+         * own_pages_title : 定義自身頁面標題
+         * check_pages_url : 定義處理頁面連結
+         **/
+        $this->data['own_pages_title'] = $menu_topic;
+        $this->data["check_pages_url"] = "/{$this->data['uri_first']}/connection_info_check";
+
+        // 定義返回上頁網址
+        $this->history_page->clearHistory();
+        $this->history_page->pushPage('/' . $this->uri->uri_string(), $menu_topic);
+
+        // 取得麵包屑
+        $this->data['bread_html'] = $this->history_page->getHistoryToBreadHTML();
+
+        $res = $this->common->get_data('SELECT * FROM web_language WHERE code = ? ', $lang_code,'SINGEL');
+        $this->data['current_lang'] = $res['result_data'];
+
+        // 顯示資料
+        $sql = "SELECT code, data_type, content FROM system_conf WHERE code LIKE 'CONNECTION_INFO' AND language_code = ?";
+        $filter_data = array($lang_code);
+
+
+        $res = $this->common->get_data($sql, $filter_data, 'SINGEL');
+        $result_data = $res['result_data'];
+
+        if ($result_data['data_type'] == 'json') {
+            $result_data['sys_value_analysis'] = json_decode($result_data['content'], TRUE);
+        } else {
+            $result_data['sys_value_analysis'] = $result_data['content'];
+        }
+
+        // 整理資料
+        foreach ($result_data as $key => $value) {
+            switch ($key) {
+                case 'code':
+                    $this->data['form_list'][$key] = $value;
+                    break;
+
+                case 'content':
+                    if ($result_data['data_type'] == 'json') {
+                        $content_analysis = json_decode($result_data['content'], TRUE);
+
+                        foreach ($content_analysis as $analysis_key => $analysis_value) {
+                            $this->data['form_list'][$analysis_key] = $analysis_value;
+                        }
+                    } else {
+                        $result_data['content'] = $result_data['content'];
+                    }
+                    break;
+            }
+        }
+        $this->data['form_list']['lang_code'] = $lang_code;
+        $this->load->view("/cms/website/connection_info.html", $this->data);
+    }
+
+    public function connection_info_check()
+    {
+        // 取得選單資料
+        $menu_name_list = $this->cms_menu_generate->analysis_data($_SESSION['menu_name_list']);
+        $menu_data = $menu_name_list[$_SESSION['left_list_main_class']][$_SESSION['left_list_sub_class']];
+
+        // 輸入資料做XSS處理
+        $not_xss_clean_data = array();
+        $post_data = muki_data_xssclean($this->input->post(), $not_xss_clean_data);
+
+        // 整理輸入資料
+        $code = "CONNECTION_INFO";
+        $append_data = array(
+            'modify_time' => date('Y-m-d H:i:s'),
+            'modifier' => $_SESSION['admin_info']['account']
+        );
+        $unset_data = array('code','lang_code');
+        $input_data = muki_data_arrange($post_data, $append_data, $unset_data);
+
+        // 修改資料
+        $data = array(
+            'filed_data' => array('content' => json_encode($input_data, JSON_UNESCAPED_UNICODE)),
+            'cond' => array('code' => $code, 'language_code'=> $post_data['lang_code'])
+        );   
+
+        $this->common->command('update', 'system_conf', $data, 'cms_update_after', array("{$menu_data['short_name']}_SET", "{$menu_data['short_topic']}設定"));
+
+        redirect($_SESSION['go_back_page']['url']);
+    }
+
+    //上/下選單 導覽列表-----------------------------------------------------------------------------------------------------------
+
+    public function navbar_list($page=1)
+    {
+        // 定義選單
+        $_SESSION['left_list_main_class'] = 'cms_website';
+        $_SESSION['left_list_sub_class'] = 'navbar_list';
+
+        //權限判斷
+        auth_check($_SESSION['left_list_sub_class']);
+
+        // 取得選單名稱
+        $menu_name_list = $this->cms_menu_generate->analysis_data($_SESSION['menu_name_list']);
+        $menu_topic = $menu_name_list[$_SESSION['left_list_main_class']][$_SESSION['left_list_sub_class']]['topic'];
+
+        // 取得勾選選項紀錄
+        $options_record = $this->options_record->get_options_data($this->data['uri_second']);
+
+        // 輸入資料做XSS處理
+        $not_xss_clean_data = array();
+        $post_data = muki_data_xssclean($this->input->post(), $not_xss_clean_data);
+
+        // 定義表格資料
+        $this->data['table_list'] = array();
+
+        /**
+         * 定義頁面參數
+         *
+         * own_pages_url : 定義自身頁面連結
+         * add_pages_url : 定義新增連結
+         * multiple_del_pages_url : 定義多選刪除連結
+         * ajax_table_name : 定義ajax要處理的資料表名稱
+        **/
+        $this->data['own_pages_url'] = "/{$this->data['uri_first']}/{$this->data['uri_second']}";
+        $this->data['add_pages_url'] = "/{$this->data['uri_first']}/navbar_add";
+        $this->data['multiple_del_pages_url'] = "/{$this->data['uri_first']}/navbar_multiple_del/{$this->data['uri_second']}";
+        $this->data['ajax_table_name'] = "navbar_list";
+
+        /**
+         * 定義狀態參數
+         *
+         * status_label : 定義處理狀態名稱
+        **/
+        $this->data['status_label'] = $this->data['_phrase']['status'];
+
+        // 定義返回上頁網址
+        $this->history_page->clearHistory();
+        $this->history_page->pushPage('/' . $this->uri->uri_string(), $menu_topic);
+
+        // 取得麵包屑
+        $this->data['bread_html'] = $this->history_page->getHistoryToBreadHTML();
+
+        // 清除搜尋資料
+        $this->search_session->clearSearch($this->data['uri_second']);
+
+        // 定義搜尋陣列
+        $search_data = array('keyword'=>'', 'status_sel' => '');
+        $this->data = $this->search_session->initSearch($search_data,$this->data,$post_data);
+
+        // 定義資料庫搜尋
+        $sql = "SELECT *
+                FROM navbar_list
+                WHERE `status` >-2 ";
+        $filter_data = array();
+
+        // 定義關鍵字搜尋
+        if($this->data["keyword"] != "") {
+            $sql.= "AND (topic LIKE ? ) ";
+            $filter_data[] = "%{$this->data["keyword"]}%";
+        }
+
+        // 定義狀態搜尋
+        if($this->data["status_sel"] != "") {
+            $sql.= "AND status = ? ";
+            $filter_data[] = $this->data["status_sel"];
+        }
+
+        $sql.= "ORDER BY sort_id ";
+
+        // 定義分頁需要的變數
+        $page_variable = array(
+            'page' => $page,                                //當前頁數
+            'base_url' => $this->data['own_pages_url'],     //分頁URL
+            'per_page' => 30,                               //每頁顯示筆數
+            'uri_segment' => 3,                             //URI哪一段為頁數
+            'num_links' => 3,                               //頁碼前後連結頁數
+        );
+
+        // 取得資料
+        $return_data = $this->common->select_pages($sql,$filter_data,$page_variable);
+        $this->data['table_list'] = $return_data['table_list'];
+        $this->data['total_rows'] = $return_data['total_rows'];
+        $this->data['total_page'] = $return_data['total_page'];
+
+        // 整理資料
+        foreach ($this->data['table_list'] as $key => $value) {
+
+            // 定義狀態
+            $value['status_class'] = $this->data['_phrase']['status_class'][$value['status']];
+            $value['status_str'] = $this->data['status_label'][$value['status']];            
+
+            // 如果有勾選紀錄就將is_check設成1，反之為0
+            if (isset($options_record[$value['id']])) {
+                $value['is_check'] = 1;
+            } else {
+                $value['is_check'] = 0;
+            }
+
+            // 定義每筆資料的操作連結
+            $value['edit_url'] = "/{$this->data['uri_first']}/navbar_edit/{$value['id']}";
+            $value['del_url'] = "/{$this->data['uri_first']}/navbar_del/{$value['id']}";
+            $value['del_url'] = "/{$this->data['uri_first']}/navbar_del/{$value['id']}";
+
+            $this->data['table_list'][$key] = $value;
+            //頁面分類
+            $this->data['table_list'][$key]['type_name']= $this->data['_phrase']['navbar_type'][$value['type']];
+
+        }
+
+        $this->load->view('/cms/website/navbar_list.html',$this->data);
+    }
+    public function navbar_add()
+    {
+        // 定義選單
+        $_SESSION['left_list_main_class'] = 'cms_website';
+        $_SESSION['left_list_sub_class'] = 'navbar_list';
+
+        //權限判斷
+        auth_check($_SESSION['left_list_sub_class']);
+
+        // 取得選單名稱
+        $menu_name_list = $this->cms_menu_generate->analysis_data($_SESSION['menu_name_list']);
+        $menu_topic = $menu_name_list[$_SESSION['left_list_main_class']][$_SESSION['left_list_sub_class']]['short_topic'];
+
+        // 定義頁面參數
+        $this->data['own_pages_title'] = "新增{$menu_topic}";                                                             //定義自身頁面標題
+        $this->data['check_pages_url'] = '/'.$this->data['uri_first'].'/navbar_add_check';                  //定義處理頁面連結
+
+        // 定義返回上頁網址
+        $this->history_page->pushPage('/' . $this->uri->uri_string(), $this->data['own_pages_title']);
+
+        // 取得麵包屑
+        $this->data['bread_html'] = $this->history_page->getHistoryToBreadHTML();
+
+        // 取得最大排序
+        $this->data['max_sort'] = $this->common->get_data_f1('ifnull(count(id),0) + 1','navbar_list', ' `status` > -2');
+
+        $this->data['form_list'] = array(
+            'id' => 0,
+            'type' => 'user_defined',
+            'topic' => '',
+            'url_link' => '',
+            'internal_link' => '',
+            'is_open_another' => 0,
+            'sort_id' => $this->data['max_sort'],
+            'status' => 1,
+            'modifier' => '',
+            'create_time' => date('Y-m-d H:i:s'),
+            'modifier' => $_SESSION['admin_info']['account']
+        );
+
+        // 取得頁面類別
+        $this->data['navbar_type'] =  $this->data['_phrase']['navbar_type']; 
+        // muki_printr($this->data['navbar_type'] );exit;
+
+        $this->load->view('/cms/website/navbar_info.html',$this->data);
+    }
+
+    public function navbar_add_check()
+    {
+        $table_name = 'navbar_list';
+
+        // 輸入資料做XSS處理
+        $not_xss_clean_data = array();
+        $post_data = muki_data_xssclean($this->input->post(), $not_xss_clean_data);
+
+        // 強制移除最後1筆記錄
+        $this->history_page->removeHistoryDesc();
+
+       // 取得選單資料
+        $menu_name_list = $this->cms_menu_generate->analysis_data($_SESSION['menu_name_list']);
+        $menu_data = $menu_name_list[$_SESSION['left_list_main_class']][$_SESSION['left_list_sub_class']];
+
+        // 資料排序
+        $sort_radio = $post_data['sort'];               // 排序類型
+        $sort_value = $post_data['sort_value'];         // 排序值
+        $sort_id = $this->sort->sort_add('navbar_list',$sort_radio,$sort_value);
+
+        //取現有多語系
+        $language_code= !empty($this->data['_language_all'])? array_keys($this->data['_language_all']): array();  
+
+        foreach($language_code as $code){
+            // 整理輸入資料
+            $append_data = array(
+                'language_code' => $code,          
+                'type' => 'user_defined',
+                'sort_id' => $sort_id,
+                'is_open_another' => isset($post_data['is_open_another']) ? $post_data['is_open_another'] : 0,
+                'status' => isset($post_data['status']) ? $post_data['status'] : 0,
+                'create_time' => date('Y-m-d H:i:s'),
+                'modifier' => $_SESSION['admin_info']['account']
+            );
+            $unset_data = array('id','old_sort','sort','sort_value');
+            $input_data = muki_data_arrange($post_data,$append_data,$unset_data);
+
+            // 新增資料
+            $data = array(
+                'filed_data' => $input_data,
+                'cond' => array()
+            );
+
+            $this->common->command('insert',$table_name,$data,'cms_insert_after',array("{$menu_data['short_name']}_NAVBAR_ADD","新增{$menu_data['short_topic']}"));
+        }
+
+        //整理順序
+        $this->sort->resort_command($table_name, ' `status` >-2');
+
+        redirect($_SESSION['go_back_page']['url']);
+    }
+
+    public function navbar_edit($id)
+    {
+        // 定義選單
+        $_SESSION['left_list_main_class'] = 'cms_website';
+        $_SESSION['left_list_sub_class'] = 'navbar_list';
+
+        //權限判斷
+        auth_check($_SESSION['left_list_sub_class']);
+
+        // 取得選單名稱
+        $menu_name_list = $this->cms_menu_generate->analysis_data($_SESSION['menu_name_list']);
+        $menu_topic = $menu_name_list[$_SESSION['left_list_main_class']][$_SESSION['left_list_sub_class']]['short_topic'];
+
+        // 定義頁面參數
+        $this->data['own_pages_title'] = "修改{$menu_topic}";                                                                 //定義自身頁面標題
+        $this->data['check_pages_url'] = '/'.$this->data['uri_first'].'/navbar_edit_check';                 //定義處理頁面連結
+
+        // 定義返回上頁網址
+        $this->history_page->pushPage('/' . $this->uri->uri_string(), $this->data['own_pages_title']);
+
+        // 取得麵包屑
+        $this->data['bread_html'] = $this->history_page->getHistoryToBreadHTML();
+
+        $this->data['status_label'] = $this->data['_phrase']['status'];
+
+
+        // 顯示資料
+        $sql = "SELECT * FROM navbar_list WHERE id = ? ";
+        $filter_data = array($id);
+        $result_data = $this->common->select_edit($sql,$filter_data);
+        $this->data['form_list'] = $result_data;
+
+        $this->data['form_list']['status_class'] = $this->data['_phrase']['status_class'][$result_data['status']];
+        $this->data['form_list']['status_str'] = $this->data['status_label'][$result_data['status']];
+
+// muki_printr($this->data['form_list']);exit;
+        // 取得頁面類別
+        $this->data['navbar_type'] =  $this->data['_phrase']['navbar_type'];         
+
+        $this->load->view('/cms/website/navbar_info.html',$this->data);
+    }
+
+    public function navbar_edit_check()
+    {
+        $table_name = 'navbar_list';
+
+        // 輸入資料做XSS處理
+        $not_xss_clean_data = array();
+        $post_data = muki_data_xssclean($this->input->post(), $not_xss_clean_data);
+
+        // 強制移除最後1筆記錄
+        $this->history_page->removeHistoryDesc();
+
+        // 取得選單資料
+        $menu_name_list = $this->cms_menu_generate->analysis_data($_SESSION['menu_name_list']);
+        $menu_data = $menu_name_list[$_SESSION['left_list_main_class']][$_SESSION['left_list_sub_class']];
+
+        // 顯示順序處理
+        $sort_radio = $post_data['sort'];
+        $old_sort = $post_data['old_sort'];
+        $new_sort = intval($post_data['sort_value']);
+        $sort_id = $this->sort->sort_edit($table_name,$sort_radio,$old_sort,$new_sort);
+
+        // 整理輸入資料
+        $id = $post_data['id'];
+        $append_data = array(
+            'sort_id' => $sort_id,
+            'is_open_another' => isset($post_data['is_open_another']) ? $post_data['is_open_another'] : 0,
+            'status' => isset($post_data['status']) ? $post_data['status'] : 0,
+            'modify_time' => date('Y-m-d H:i:s'),
+            'modifier' => $_SESSION['admin_info']['account']
+        );
+        $unset_data = array('id','sort','old_sort','sort_value');
         $input_data = muki_data_arrange($post_data,$append_data,$unset_data);
 
-		// 修改資料
-		$data = array(
-			'filed_data' => array('content' => json_encode($input_data,JSON_UNESCAPED_UNICODE)),
-			'cond' => array('code' => $code)
-		);
+        // 修改資料
+        $data = array(
+            'filed_data' => $input_data,
+            'cond' => array('id' => $id)
+        );
 
-		$this->common->command('update','system_conf',$data,'cms_update_after',array("{$menu_data['short_name']}_SET","{$menu_data['short_topic']}設定"));
+        $this->common->command('update',$table_name,$data,'cms_update_after',array("{$menu_data['short_name']}_NAVBAR_EDIT","修改{$menu_data['short_topic']} ID: ({$id})"));
 
-		redirect($_SESSION['go_back_page']['url']);
-	}
+        $this->sort->resort_command($table_name, ' `status` >-2');
+
+        //整理順序
+        redirect($_SESSION['go_back_page']['url']);
+    }
+
+
+    public function navbar_del($id)
+    {
+        $table_name = 'navbar_list';
+        $table_sub_name = 'navbar_list';
+
+        if($id == ''){
+            redirect($_SESSION['go_back_page']['url']);
+        }
+
+        // 不是陣列就轉為陣列
+        if(!is_array($id)) {
+            $id = array($id);
+        }
+
+        // 取得選單資料
+        $menu_name_list = $this->cms_menu_generate->analysis_data($_SESSION['menu_name_list']);
+        $menu_data = $menu_name_list[$_SESSION['left_list_main_class']][$_SESSION['left_list_sub_class']];
+
+        foreach ($id as $key => $value) {
+            $data = array(
+                'filed_data' => array('status'=>'-2'),
+                'cond' => array('id' => $value)
+            );
+
+            // 資料刪除並重新排序且刪除相應檔案
+            $send_value = array("{$menu_data['short_name']}_NAVBAR_DEL","刪除{$menu_data['short_topic']} ID: ({$value})");
+            $this->common->command('update',$table_name,$data,'cms_delete_after',$send_value);
+        }
+        $this->sort->resort_command($table_name, ' `status` >-2');
+
+        redirect($_SESSION['go_back_page']['url']);
+    }
+
+    // 多選刪除處理
+    public function navbar_multiple_del($page_name)
+    {
+        // 取得勾選選項紀錄
+        $options_record = $this->options_record->get_options_data($page_name);
+
+        // 存在要刪除的多選資料，就刪除後將資料清空
+        if($options_record) {
+            foreach ($options_record as $key => $value) {
+                $delete_data[] = $key;
+            }
+
+            $this->navbar_del($delete_data);
+
+            // 清空該頁面勾選選項紀錄
+            $this->options_record->revome_options_data($page_name);
+        }
+
+        redirect($_SESSION['go_back_page']['url']);
+    }
+
+
+
+    //網站主題管理------------------------------------------------------------------------------------------------------
+
+    public function theme_info()
+    {
+        $_SESSION['left_list_main_class'] = 'cms_website';
+        $_SESSION['left_list_sub_class'] = 'theme_info';
+
+        // 權限判斷
+        auth_check($_SESSION['left_list_sub_class']);
+
+        // 取得選單名稱
+        $menu_name_list = $this->cms_menu_generate->analysis_data($_SESSION['menu_name_list']);
+        $menu_topic = $menu_name_list[$_SESSION['left_list_main_class']][$_SESSION['left_list_sub_class']]['topic'];
+
+        /**
+         * 定義頁面參數
+         *
+         * own_pages_title : 定義自身頁面標題
+         * check_pages_url : 定義處理頁面連結
+         **/
+        $this->data['own_pages_title'] = $menu_topic;
+        $this->data["check_pages_url"] = "/{$this->data['uri_first']}/theme_info_check";
+
+        // 定義返回上頁網址
+        $this->history_page->clearHistory();
+        $this->history_page->pushPage('/' . $this->uri->uri_string(), $menu_topic);
+
+        // 取得麵包屑
+        $this->data['bread_html'] = $this->history_page->getHistoryToBreadHTML();
+
+        // 顯示資料
+        $sql = "SELECT code, data_type, content FROM system_conf WHERE code = 'THEME_INFO'";
+        $filter_data = array();
+        $res = $this->common->get_data($sql, $filter_data, 'SINGEL');
+        $result_data = $res['result_data'];
+
+        if ($result_data['data_type'] == 'json') {
+            $result_data['sys_value_analysis'] = json_decode($result_data['content'], TRUE);
+        } else {
+            $result_data['sys_value_analysis'] = $result_data['content'];
+        }
+
+        // 整理資料
+        foreach ($result_data as $key => $value) {
+            switch ($key) {
+                case 'code':
+                    $this->data['form_list'][$key] = $value;
+                    break;
+
+                case 'content':
+                    if ($result_data['data_type'] == 'json') {
+                        $content_analysis = json_decode($result_data['content'], TRUE);
+
+                        foreach ($content_analysis as $analysis_key => $analysis_value) {
+                            $this->data['form_list'][$analysis_key] = $analysis_value;
+                        }
+                    } else {
+                        $result_data['content'] = $result_data['content'];
+                    }
+                    break;
+            }
+        }
+
+        $this->load->view("/cms/website/theme_info.html", $this->data);
+    }
+
+    public function theme_info_check()
+    {
+        // 取得選單資料
+        $menu_name_list = $this->cms_menu_generate->analysis_data($_SESSION['menu_name_list']);
+        $menu_data = $menu_name_list[$_SESSION['left_list_main_class']][$_SESSION['left_list_sub_class']];
+
+        // 輸入資料做XSS處理
+        $not_xss_clean_data = array();
+        $post_data = muki_data_xssclean($this->input->post(), $not_xss_clean_data);
+
+        // 整理輸入資料
+        $code = "THEME_INFO";
+        $append_data = array(
+            'status' => isset($post_data['status']) ? $post_data['status'] : 0,   
+            'primary_dark' => isset($post_data['primary_dark']) ? $post_data['primary_dark'] : 0,   
+            'secondary_dark' => isset($post_data['secondary_dark']) ? $post_data['secondary_dark'] : 0,   
+            'info_dark' => isset($post_data['info_dark']) ? $post_data['info_dark'] : 0,                        
+            'modify_time' => date('Y-m-d H:i:s'),
+            'modifier' => $_SESSION['admin_info']['account']
+        );
+        $unset_data = array('code');
+        $input_data = muki_data_arrange($post_data, $append_data, $unset_data);
+
+        // 修改資料
+        $data = array(
+            'filed_data' => array('content' => json_encode($input_data, JSON_UNESCAPED_UNICODE)),
+            'cond' => array('code' => $code)
+        );
+
+        $res=$this->common->command('update', 'system_conf', $data, 'cms_update_after', array("{$menu_data['short_name']}_SET", "{$menu_data['short_topic']}設定"));
+
+        redirect($_SESSION['go_back_page']['url']);
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 	//運費地點列表-----------------------------------------------------------------------------------------------------------
 

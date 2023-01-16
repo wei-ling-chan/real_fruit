@@ -10,7 +10,7 @@
     img {
       transition: 0.5s;
       transform-origin: left center;
-      max-width: 30vw;
+      max-width: 20vw;
     }
   }
   .container {
@@ -83,34 +83,34 @@
       @include imgCard2(100%, 0, 100%);
     }
   }
-  a.sub-nav-btn {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    overflow: hidden;
-    border-radius: 0;
-    position: relative;
-    &:after {
-      content: "";
-      width: 0;
-      height: 0;
-      border-style: solid;
-      border-width: 0 0 22px 22px;
-      border-color: transparent transparent #e7e7e7 transparent;
-      position: absolute;
-      right: 10px;
-      bottom: 10px;
-      opacity: 0;
-      transition: 0.5s;
-    }
-    &:hover {
-      outline: 2px $color-primary solid;
-      box-shadow: -4px 9px 19px rgba(0, 0, 0, 0.2);
-      &:after {
-        opacity: 1;
-      }
-    }
-  }
+  // a.sub-nav-btn {
+  //   display: flex;
+  //   align-items: center;
+  //   justify-content: space-between;
+  //   overflow: hidden;
+  //   border-radius: 0;
+  //   position: relative;
+  //   &:after {
+  //     content: "";
+  //     width: 0;
+  //     height: 0;
+  //     border-style: solid;
+  //     border-width: 0 0 22px 22px;
+  //     border-color: transparent transparent #e7e7e7 transparent;
+  //     position: absolute;
+  //     right: 10px;
+  //     bottom: 10px;
+  //     opacity: 0;
+  //     transition: 0.5s;
+  //   }
+  //   &:hover {
+  //     outline: 2px $color-primary solid;
+  //     box-shadow: -4px 9px 19px rgba(0, 0, 0, 0.2);
+  //     &:after {
+  //       opacity: 1;
+  //     }
+  //   }
+  // }
   .sub-more-btn {
     font-size: 18px;
     color: $color-primary;
@@ -179,7 +179,7 @@
     font-weight: 100;
     line-height: 27px;
     padding-bottom: 20px;
-    margin: 0 10px;
+    margin: 10px 10px 10px;
     font-weight: 500;
     height: 117px;
     transition: 0.5s;
@@ -240,6 +240,7 @@
     align-items: center;
     justify-content: center;
     margin: 0 0 0 27px;
+    
     img {
       transition: 0.5s;
     }
@@ -259,11 +260,15 @@
     }
     #num_rows {
       font-size: 1rem;
-      display: inline-block;
-      margin-left: 5px;
-      color: #333;
-      font-size: 14px;
-      margin-right: 20px;
+      position: absolute;
+      bottom: 25px;
+      left: 0px;
+      background: $color-primary;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      color: #fff;
+      transform: scale(0.8);      
     }
     &:hover {
       img {
@@ -271,6 +276,12 @@
       }
     }
   }
+  .lang_select_pc {
+    background-color: transparent;
+    min-width: 5rem;
+    border: 0;
+    outline: 0;
+  }  
   #menu-7 {
     display: none;
     & + label {
@@ -283,7 +294,7 @@
         border-radius: 100%;
         cursor: pointer;
         display: none;
-        background: $color-primary;
+        background: $color-sec;
 
         &_part {
           width: 18px;
@@ -501,7 +512,7 @@ body.scrolling {
       height: 70px;
     }
     .logo img {
-      transform: scale(0.8);
+      transform: scale(0.6);
     }
     .nav-btn {
       font-size: 1vmax;
@@ -735,6 +746,55 @@ main {
       }
     }
   }
+
+  /*paginations分頁*/
+  .pagination {
+    display: flex;
+    padding-left: 0;
+    list-style: none;
+    border-radius: 0.25rem;
+  }
+  .paginations-simple .mk-pagination ol {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-top: 5px;
+    margin-bottom: 48px;
+    width: 100%;
+    list-style: none;
+    padding: 0;
+  }
+  .paginations-simple .mk-pagination ol li.back, .paginations-simple .mk-pagination ol li.next {
+    margin: 0px 8px 0 8px;
+  }
+  .paginations-simple .mk-pagination ol li {
+    margin: 0px 8px 0 8px;
+    display: -webkit-box;
+    display: -ms-flexbox;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 40px;
+    height: 40px;
+  }
+  .paginations-simple .mk-pagination ol li a {
+    color: #000;
+    font-size: 16px;
+    transition: all 0.3s;
+    display: block;
+    border-radius: 50%;
+    text-align: center;
+    text-decoration: none;
+    box-sizing: border-box;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .paginations-simple .mk-pagination ol li a.active {
+    border: 1px #000 solid;
+    width: 40px;
+    height: 40px;
+    padding: 12px;
+  }
 }
 // 食品解決方案
 #section-food {
@@ -833,7 +893,29 @@ main {
       display: block;
       position: relative;
       width: 100%;
+
+      .pro-img-box {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        height: 0;
+        padding-bottom: 100%;
+      }
+
       .img-min-h {
+
+        left: 0;
+        right: 0;
+        top: 0;
+        bottom: 0;
+        margin: auto;
+        max-width: 100%;
+        max-height: 100%;
+        position: absolute;
+        width: auto;
+        height: auto;
+
         height: 302px;
         @include mac-down {
           height: 264px;
@@ -857,6 +939,7 @@ main {
       }
       .info {
         padding: 0.833vmax;
+        background-color: #f5f5f5;
         .title {
           color: #64588f;
           font-size: 1.354vmax;
@@ -1171,7 +1254,7 @@ main {
 #product_content {
   h1 {
     position: relative;
-    font-size: 3.645vmax;
+    font-size: 2.5vmax;
     @include tablet {
       font-size: 24px;
     }
@@ -1202,7 +1285,53 @@ main {
       }
     }
   }
+  #amount_area {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    margin-top: 20px;
 
+    .less-num, .add-num {
+      border: 1px #ccc solid;
+      width: 38px;
+      height: 38px;
+      line-height: 34px;
+      font-size: 1rem;
+      text-align: center;
+      margin: 0 8px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    #stock_area{
+      display: flex;
+    }
+    input#amount {
+      width: calc(60% - 80px);
+      height: 38px;
+      border-radius: 0;
+      text-align: center;
+    }
+    .item-wrap-simple div.context{
+      display: flex;
+    }    
+    #add_cart_button {
+      height: 38px;
+      width: 100%;
+      padding: 0 10px;
+      font-size: 1.125rem;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+  }
+  .text-block{
+    padding-top: 20px;
+    padding-bottom: 20px;
+    li {
+      list-style-type: disc;
+    }
+  }
 }
 
 

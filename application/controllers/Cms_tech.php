@@ -13,7 +13,7 @@ class Cms_tech extends CMS_Controller
          
     }
 
-//最新消息(無分類)-----------------------------------------------------------------------------------------------------------
+//技術支援列表-----------------------------------------------------------------------------------------------------------
     public function tech_list($page=1, $lang_code='tw')
     {
         // 定義選單
@@ -382,7 +382,7 @@ class Cms_tech extends CMS_Controller
         **/
         $upload_config = array(
             'upload_path' => ".{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['ori']}",
-            'file_name' => 'inbanner_'.date("YmdHis".rand(1,999999)),
+            'file_name' => 'tech_list_'.date("YmdHis".rand(1,999999)),
             'allowed_types' => 'jpg|jpeg|png',
             'max_size' => '102400000',
         );
@@ -498,7 +498,7 @@ class Cms_tech extends CMS_Controller
 
 
 
-//最新消息(無分類)-----------------------------------------------------------------------------------------------------------
+//技術支援區塊-----------------------------------------------------------------------------------------------------------
     public function tech_block($page=1, $lang_code='tw')
     {
         // 定義選單
@@ -553,6 +553,8 @@ class Cms_tech extends CMS_Controller
         //取得所有技術支援列表資料
         $this->load->model('website_model');
 
+
+
         $search = array();
         $tech_list = $this->website_model->get_tech_list_data($search);
         $this->data['tech_list'] = $tech_list['result_data'];
@@ -569,8 +571,16 @@ class Cms_tech extends CMS_Controller
         $sql = "SELECT tb_trans.*,tb.*, tl_trans.title as tach_list_name FROM tech_block as tb 
                 LEFT JOIN tech_block_trans as tb_trans ON tb.id = tb_trans.tech_id AND tb_trans.language_code = ? 
                 LEFT JOIN tech_list_trans as tl_trans ON tb.category_id=tl_trans.category_id AND  tl_trans.language_code = ? 
+                LEFT JOIN tech_list as tech_list ON tech_list.id = tl_trans.category_id
                 WHERE tb.status > -2 ";
         $filter_data = array($lang_code, $lang_code);
+
+
+        // 定義分類搜尋
+        if(isset($_GET["path_name"]) AND $_GET["path_name"] != "") {
+            $sql.= " AND (tech_list.path_name = ? ) ";
+            $filter_data[] = $_GET["path_name"];
+        }
 
         // 定義關鍵字搜尋
         if($this->data["keyword"] != "") {
@@ -662,6 +672,10 @@ class Cms_tech extends CMS_Controller
 
         //取得所有技術支援列表資料
         $this->load->model('website_model');
+
+        //取得分類標籤
+        $res = $this->common->get_data('SELECT * FROM tech_tag WHERE language_code = ? AND status > 0 ORDER BY sort_id', array($this->data['_language']),'MULTIPLE');
+        $this->data['tech_tag']= $res['result_data'];
 
         $search = array();
         $tech_list = $this->website_model->get_tech_list_data($search);
@@ -774,6 +788,7 @@ class Cms_tech extends CMS_Controller
 
         // 整理輸入資料
         $append_data = array(
+            'topic_tags' => json_encode($post_data['topic_tags'],JSON_UNESCAPED_UNICODE),
             'pic_pc' => isset($pic_pc)? $pic_pc: "",
             'file_name' => isset($files_name)? $files_name:'',
             'file_url' => isset($product_files)? $save_path.'/'.$product_files:'',
@@ -848,6 +863,10 @@ class Cms_tech extends CMS_Controller
         //取得所有技術支援列表資料
         $this->load->model('website_model');
 
+        //取得分類標籤
+        $res = $this->common->get_data('SELECT * FROM tech_tag WHERE language_code = ? AND status > 0 ORDER BY sort_id', array($lang_code),'MULTIPLE');
+        $this->data['tech_tag']= $res['result_data'];
+
         $search = array();
         $tech_list = $this->website_model->get_tech_list_data($search,'MULTIPLE','tech_list',$lang_code);
         $this->data['tech_list'] = $tech_list['result_data'];
@@ -867,6 +886,7 @@ class Cms_tech extends CMS_Controller
             ($this->data['form_list']['pic_pc'] != '') ? 
             "{$this->data['_upload_path']}/ori/{$this->data['form_list']['pic_pc']}" : '';
 
+        $this->data['form_list']['topic_tags_array'] = json_decode($result_data['topic_tags'],TRUE);
         $this->data['form_list']['lang_code'] = $lang_code;
 
         $this->load->view('/cms/tech/tech_block_edit.html',$this->data);
@@ -897,6 +917,7 @@ class Cms_tech extends CMS_Controller
         // 整理輸入資料
         $id = $post_data['id'];
         $append_data = array(
+            'topic_tags' => json_encode($post_data['topic_tags'],JSON_UNESCAPED_UNICODE),            
             'sort_id' => $sort_id,
             'status' => isset($post_data['status']) ? $post_data['status'] : 0,
             'modify_time' => date('Y-m-d H:i:s'),
@@ -1074,5 +1095,430 @@ class Cms_tech extends CMS_Controller
 
         redirect($_SESSION['go_back_page']['url']);
     }
+
+//分類標籤-----------------------------------------------------------------------------------------------------------
+    public function tech_tag($page=1, $lang_code='tw')
+    {
+        // 定義選單
+        $_SESSION['left_list_main_class'] = 'cms_tech';
+        $_SESSION['left_list_sub_class'] = 'tech_tag';
+
+        $table_name = "tech_tag";
+
+        //權限判斷
+        auth_check($_SESSION['left_list_sub_class']);
+
+        // 取得選單名稱
+        $menu_name_list = $this->cms_menu_generate->analysis_data($_SESSION['menu_name_list']);
+        $menu_topic = $menu_name_list[$_SESSION['left_list_main_class']][$_SESSION['left_list_sub_class']]['short_topic'];
+
+        // 取得勾選選項紀錄
+        $options_record = $this->options_record->get_options_data($this->data['uri_second']);
+
+        // 輸入資料做XSS處理
+        $not_xss_clean_data = array();
+        $post_data = muki_data_xssclean($this->input->post(), $not_xss_clean_data);
+
+        // 定義表格資料
+        $this->data['table_list'] = array();
+
+        /**
+         * 定義頁面參數
+         *
+         * own_pages_url : 定義自身頁面連結
+         * add_pages_url : 定義新增連結
+         * multiple_del_pages_url : 定義多選刪除連結
+         * ajax_table_name : 定義ajax要處理的資料表名稱
+        **/
+        $this->data['own_pages_url'] = "/{$this->data['uri_first']}/{$this->data['uri_second']}/";
+        $this->data['add_pages_url'] = "/{$this->data['uri_first']}/tech_tag_add/";
+
+        $this->data['multiple_del_pages_url'] = "/{$this->data['uri_first']}/tech_tag_multiple_del/{$this->data['uri_second']}";
+        $this->data['ajax_table_name'] = "tech_tag";
+        
+        /**
+         * 定義狀態參數
+         *
+         * status_label : 定義處理狀態名稱
+        **/
+        $this->data['status_label'] = $this->data['_phrase']['status'];
+
+        // 定義返回上頁網址
+        $this->history_page->clearHistory();
+        $this->history_page->pushPage('/' . $this->uri->uri_string(), $menu_topic);
+
+        // 取得麵包屑
+        $this->data['bread_html'] = $this->history_page->getHistoryToBreadHTML();
+
+        //取得所有技術支援列表資料
+        $this->load->model('website_model');
+
+        // 定義資料庫搜尋
+        $sql = "SELECT * FROM {$table_name} WHERE language_code = ? AND status > -2 ";
+        $filter_data = array($lang_code);
+
+        $sql.= " ORDER BY sort_id ";
+
+        // 定義分頁需要的變數
+        $page_variable = array(
+            'page' => $page,                                //當前頁數
+            'base_url' => $this->data['own_pages_url'],     //分頁URL
+            'per_page' => 30,                               //每頁顯示筆數
+            'uri_segment' => 3,                             //URI哪一段為頁數
+            'num_links' => 3,                               //頁碼前後連結頁數
+        );
+
+        // 取得資料
+        $return_data = $this->common->select_pages($sql,$filter_data,$page_variable);
+
+        $this->data['table_list'] = $return_data['table_list'];
+        $this->data['total_rows'] = $return_data['total_rows'];
+        $this->data['total_page'] = $return_data['total_page'];
+
+        // 整理資料
+        $list = array();
+        $list_ids = '';
+        $size_name = $this->data['_phrase']['pic_size_list']['tech_tag_icon'];
+
+        foreach ($this->data['table_list'] as $key => $value) {
+
+            // 如果有勾選紀錄就將is_check設成1，反之為0
+            if (isset($options_record[$value['id']])) {
+                $value['is_check'] = 1;
+            } else {
+                $value['is_check'] = 0;
+            }
+
+            // 定義每筆資料的操作連結
+            $value['edit_url'] = "/{$this->data['uri_first']}/tech_tag_edit/{$value['id']}/{$lang_code}";
+            $value['del_url'] = "/{$this->data['uri_first']}/tech_tag_del/{$value['id']}";
+
+            // 定義圖示連結
+            $value['pic_src'] = "{$this->data['_upload_path']}/{$size_name}/{$value['icon']}";
+
+
+            $this->data['table_list'][$key] = $value;
+            $list[$value['id']] = $value;
+
+            $list_ids .= ($list_ids == "" ? "" : ",").$value['id'];
+        }
+
+        $this->data['table_list'] = $list;
+        $this->data['language_code'] = $lang_code;
+
+        $this->load->view('/cms/tech/tech_tag.html',$this->data);
+    }
+
+    public function tech_tag_add()
+    {
+        $table_name = 'tech_tag';
+
+        //取現有多語系
+        $language_code= !empty($this->data['_language_all'])? array_keys($this->data['_language_all']): array();  
+
+        //權限判斷
+        auth_check($_SESSION['left_list_sub_class']);
+
+        // 取得麵包屑
+        $this->data['bread_html'] = $this->history_page->getHistoryToBreadHTML();
+
+        // 圖片尺寸
+        $this->data['pic_size'] = $this->data['_pic_size_list']['tech_tag_icon'];
+
+        // 輸入資料做XSS處理
+        $not_xss_clean_data = array();
+        $post_data = muki_data_xssclean($this->input->post(), $not_xss_clean_data);
+
+        // // 強制移除最後1筆記錄
+        // $this->history_page->removeHistoryDesc();
+
+        // 取得最大排序
+        $this->data['max_sort'] = $this->common->get_data_f1('ifnull(count(id),0) + 1','tech_tag', ' `status` > -2 ');
+
+        // 記錄上傳資料
+        $files_elem_name = 'icon';                            // 上傳元素名稱
+        $files_tmp_name = $_FILES["icon"]["tmp_name"];       // 上傳檔案暫存檔名
+
+        /** 定義上傳設定
+         * upload_path: 上傳路徑
+         * file_name: 定義檔案名稱
+         * allowed_types: 允許上傳檔類型
+         * max_size: 檔案大小限制
+         *
+        **/
+        $upload_config = array(
+            'upload_path' => ".{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['ori']}",            
+            'file_name' => 'website_tech_tag'.date("YmdHis".rand(1,9999)),
+            'allowed_types' => 'jpg|jpeg|png',
+            'max_size' => '102400000'
+        );
+
+        $result_data = muki_files_upload($files_elem_name,$files_tmp_name,$upload_config);
+
+
+        if($result_data != '') {
+            $icon = $result_data['file_name'];
+        }
+
+        // 有上傳圖片才做圖片處理
+        if($result_data != '') {
+            // 取得圖片寬高設定
+            $size_name = $this->data['_phrase']['pic_size_list']['tech_tag_icon'];
+            $pic_data = muki_getPicSize($size_name);
+
+            // 定議原檔路徑
+            $ori_path = ".{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['ori']}";
+
+            // 定義存檔路徑
+            $save_path = ".{$this->data['_upload_path']}/{$size_name}";
+
+            // 判斷資料夾是否存在，不存在就建立
+            $this->load->helper('file');
+            muki_produced_dir($save_path);
+
+            // 做縮圖
+            muki_ImageResize("{$ori_path}/{$result_data['file_name']}", "{$save_path}/{$result_data['file_name']}", $pic_data['width'], $pic_data['height'], 80);
+        }
+
+        // 整理輸入資料
+        $append_data = array(
+            'icon' =>$icon,
+            'sort_id' => $this->data['max_sort'],            
+            'create_time' => date('Y-m-d H:i:s'),
+            'modify_time' => date('Y-m-d H:i:s'),            
+            'modifier' => $_SESSION['admin_info']['account']
+        );
+        $unset_data= array("check_all");
+        $input_data = muki_data_arrange($post_data,$append_data,$unset_data);
+
+        // 新增資料
+        $data = array(
+            'filed_data' => $input_data,
+            'cond' => array()
+        );
+
+        $res = $this->common->command('insert',$table_name,$data,'cms_insert_after',array("tech_tag_ADD","新增技術分類標籤"));
+
+        // 同步新增多語系
+        foreach($language_code as $code){
+
+            if($post_data['language_code']!=$code){
+                $input_data['language_code']= $code;
+                // 新增資料
+                $data = array(
+                    'filed_data' => $input_data,
+                    'cond' => array()
+                );
+                $this->common->command('insert', $table_name,$data);                
+            }
+        }
+        redirect("/cms_tech/tech_tag");        
+    }
+
+
+    public function tech_tag_edit($id, $lang_code='tw')
+    {
+        $table_name = 'tech_tag';
+
+        // 定義選單
+        $_SESSION['left_list_main_class'] = 'cms_tech';
+        $_SESSION['left_list_sub_class'] = 'tech_tag';
+
+        //權限判斷
+        auth_check($_SESSION['left_list_sub_class']);
+
+        // 取得選單名稱
+        $menu_name_list = $this->cms_menu_generate->analysis_data($_SESSION['menu_name_list']);
+        $menu_topic = $menu_name_list[$_SESSION['left_list_main_class']][$_SESSION['left_list_sub_class']]['short_topic'];
+
+        // 定義頁面參數
+        $this->data['own_pages_title'] = "修改{$menu_topic}分類";                                                                   //定義自身頁面標題
+        $this->data['check_pages_url'] = '/'.$this->data['uri_first'].'/tech_tag_edit_check';                  //定義處理頁面連結
+
+        // 定義返回上頁網址
+        $this->history_page->pushPage('/' . $this->uri->uri_string(), $this->data['own_pages_title']);
+
+        // 取得麵包屑
+        $this->data['bread_html'] = $this->history_page->getHistoryToBreadHTML();
+
+        //取得所有技術支援列表資料
+        $this->load->model('website_model');
+
+
+        // 顯示資料
+        $sql = "SELECT * FROM {$table_name} WHERE language_code= ? AND id = ? ";
+        $filter_data = array($lang_code,$id);
+        $result_data = $this->common->select_edit($sql,$filter_data);
+        $this->data['form_list'] = $result_data;
+
+        // 圖片尺寸
+        $this->data['pic_size'] = $this->data['_pic_size_list']['tech_tag_icon'];
+        // 定義圖片路徑
+        $this->data['form_list']['icon_src'] = 
+            ($this->data['form_list']['icon'] != '') ? 
+            "{$this->data['_upload_path']}/{$this->data['pic_size']}/{$this->data['form_list']['icon']}" : '';
+
+        $this->data['form_list']['lang_code'] = $lang_code;
+
+        $this->load->view('/cms/tech/tech_tag_edit.html',$this->data);
+    }
+
+    public function tech_tag_edit_check()
+    {
+        $table_name = 'tech_tag';
+
+        // 輸入資料做XSS處理
+        $not_xss_clean_data = array('description');
+        $post_data = muki_data_xssclean($this->input->post(), $not_xss_clean_data);
+
+        // 強制移除最後1筆記錄
+        $this->history_page->removeHistoryDesc();
+
+        // 取得選單資料
+        $menu_name_list = $this->cms_menu_generate->analysis_data($_SESSION['menu_name_list']);
+        $menu_data = $menu_name_list[$_SESSION['left_list_main_class']][$_SESSION['left_list_sub_class']];
+
+        // 顯示順序處理
+        $sort_radio = $post_data['sort'];
+        $old_sort = $post_data['old_sort'];
+        $new_sort = intval($post_data['sort_value']);
+        $sort_id = $this->sort->sort_edit_command($table_name, ' `status` > -2 ',$sort_radio,$old_sort,$new_sort);
+
+        // 整理輸入資料
+        $id = $post_data['id'];
+        $append_data = array(
+            'sort_id' => $sort_id,
+            'status' => isset($post_data['status']) ? $post_data['status'] : 0,
+            'modify_time' => date('Y-m-d H:i:s'),
+            'modifier' => $_SESSION['admin_info']['account']
+        );
+        $unset_data = array('id','sort','old_sort','sort_value');
+        $input_data_all = muki_data_arrange($post_data,$append_data,$unset_data);
+
+        // 定義舊上傳資料
+        $filter_data = array($id);
+        $old_file = $this->common->get_data_f1('icon',$table_name,'id = ? ',$filter_data);
+        $ori_file_path = ".{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['ori']}/{$old_file}";
+
+        // 記錄上傳資料
+        $files_elem_name = 'icon';                                       //上傳元素名稱
+        $files_tmp_name = $_FILES["icon"]["tmp_name"];                   //上傳檔案暫存檔名
+
+        /** 定義上傳設定
+         * upload_path: 上傳路徑
+         * file_name: 定義檔案名稱
+         * allowed_types: 允許上傳檔類型
+         * max_size: 檔案大小限制
+         *
+        **/
+        $upload_config = array(
+            'upload_path' => ".{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['ori']}",            
+            'file_name' => 'website_tech_tag'.date("YmdHis".rand(1,999999)),
+            'allowed_types' => 'jpg|jpeg|png',
+            'max_size' => '102400000',
+        );
+
+        $result_data = muki_files_upload($files_elem_name,$files_tmp_name,$upload_config,$ori_file_path,1);
+
+        // 有上傳圖片才做圖片處理
+        if($result_data != '') {
+            // 取得圖片寬高設定
+            $size_name = $this->data['_phrase']['pic_size_list']['tech_tag_icon'];
+            $pic_data = muki_getPicSize($size_name);
+
+            $input_data_all['icon'] = $result_data['file_name'];
+
+            // 定議原檔路徑
+            $ori_path = ".{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['ori']}";
+
+            // 定義存檔路徑
+            $save_path = ".{$this->data['_upload_path']}/{$size_name}";
+
+            if (!is_dir($save_path)) {
+                mkdir($save_path, 0777);
+            }
+            // 刪除舊縮圖
+            muki_file_del("{$save_path}/{$old_file}");
+
+            // 做縮圖
+            muki_ImageResize("{$ori_path}/{$result_data['file_name']}", "{$save_path}/{$result_data['file_name']}", $pic_data['width'], $pic_data['height'], 80);
+        }
+
+        $input_data_main= $this->cms_common->unset_unused_postcolumn($table_name, $input_data_all);
+
+        // 修改資料
+        $data = array(
+            'filed_data' => $input_data_main,
+            'cond' => array('id' => $id)
+        );
+
+        $this->common->command('update',$table_name,$data,'cms_update_after',array("{$menu_data['short_name']}_EDIT","修改{$menu_data['short_topic']} ID: ({$id})"));
+
+
+        //整理順序
+        $this->sort->resort_command($table_name, ' `status` >-2 ');
+
+        redirect($_SESSION['go_back_page']['url']);
+    }
+
+
+
+
+    public function tech_tag_del($id)
+    {
+        $table_name = 'tech_tag';
+
+        if ($id == '') {
+            redirect($_SESSION['go_back_page']['url']);
+        }
+
+        // 不是陣列就轉為陣列
+        if (!is_array($id)) {
+            $id = array($id);
+        }
+
+        // 取得選單資料
+        $menu_name_list = $this->cms_menu_generate->analysis_data($_SESSION['menu_name_list']);
+        $menu_data      = $menu_name_list[$_SESSION['left_list_main_class']][$_SESSION['left_list_sub_class']];
+
+        // 取得要刪除的檔案
+        $sql         = "SELECT id FROM {$table_name} WHERE id IN ? ";
+        $filter_data = array($id);
+        $res         = $this->common->get_data($sql, $filter_data);
+
+        foreach ($res['result_data'] as $key => $value) {
+            $data = array(
+                'filed_data' => array(),
+                'cond'       => array('id' => $value['id']),
+            );
+
+            // 資料刪除
+            $this->common->command('delete', $table_name, $data);
+        }
+
+        redirect($_SESSION['go_back_page']['url']);
+    }
+
+    // 多選刪除處理
+    public function tech_tag_multiple_del($page_name)
+    {
+        // 取得勾選選項紀錄
+        $options_record = $this->options_record->get_options_data($page_name);
+
+        // 存在要刪除的多選資料，就刪除後將資料清空
+        if ($options_record) {
+            foreach ($options_record as $key => $value) {
+                $delete_data[] = $key;
+            }
+
+            $this->tech_tag_del($delete_data);
+
+            // 清空該頁面勾選選項紀錄
+            $this->options_record->revome_options_data($page_name);
+        }
+
+        redirect($_SESSION['go_back_page']['url']);
+    }
+
 
 }

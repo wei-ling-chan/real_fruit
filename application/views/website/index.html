@@ -1,23 +1,5 @@
 <?php $this->load->view($_header);?>
-<style>
-    .overlap {
-        background: rgb(244 183 202 / 30%);
-    }
-    
-    .text-secondary, main .title, header .title{
-    color: #6e6e6e!important;
-    }
 
-/*    .en-title2 {
-    color: #ffffff !important;
-
-    }*/
-    #section-new li .date {
-    /*background: #e02416;*/
-    padding: 8px;
-    }
-
-</style>
 <main>
     <?php if(isset($banner['banner'])){?>
     <section id="section-bn">
@@ -41,29 +23,22 @@
         <div class="container">
             <header class="wow js-scroll-fade">
                 <h2 class="title">
-                    <?= $website_page['index']['hot_title']; ?><span class="en-title2">Popular Product</span>
+                    <?= $website_page['index']['hot_title']; ?><span class="en-title">Popular Product</span>
                 </h2>
             </header>
-
             <div class="hot-list row no-gutters">
                 <?php foreach($product_hot as $product_id => $hot){ ?>
-                <div class="hot-item col-6 col-lg-3 wow js-scroll-fade d-flex">
-                    <a href="/product/detailed/<?=  $hot['path_name']; ?>" class="hot-pro shadow-sm d-flex flex-column h-100">
-                        <div class="my-auto mx-auto">
-                            <img src="/assets/uploads/ori/<?= $hot['pic']; ?>" alt="" class="img-cover img-min-h" style="left: 0; right: 0; top: 0; bottom: 0; margin: auto;width: auto; height: auto; max-width: 100%; max-height: 100%;" />
+                    <div class="hot-item col-12 col-md-6 col-lg-4 wow js-scroll-fade">
+                    <a href="/product/detailed/<?= $hot['path_name']?>" class="hot-pro d-flex flex-column shadow-sm h-100">
+                        <div class="pro-img-box">
+                            <img src="/assets/uploads/ori/<?= $hot['pic']; ?>" alt="" class="img-contain img-min-h">
                         </div>
-                        <span class="tag">
-                            <?=  $hot['product_name']; ?></span>
-                        <div class="info mt-auto">
-                            <div class="title" style="border-bottom:0px; white-space: normal; text-align:center;">
-                                <?=  $hot['product_name']; ?>
+                        <span class="tag"><?= $website_page['product_list']['list_tag']; ?></span>
+                        <div class="info d-flex justify-content-center align-items-center h-100">
+                            <div class="title mb-0" style="border-bottom:0px; white-space: normal; text-align:center;">
+                                <?=$hot['product_name'];?>
                             </div>
-                            <!-- <div class="info-text info-type">
-                <?=  $hot['varchar1']; ?>
-              </div>
-              <div class="info-text info-pro">
-                <?=  $hot['varchar2']; ?>
-              </div> -->
+
                         </div>
                     </a>
                 </div>
@@ -79,7 +54,7 @@
     <section id="section-new">
         <div class="container">
             <header class="wow js-scroll-fade-left">
-                <h2 class="title"><?= $website_page['index']['news_title']; ?><span class="en-title2">Up To Date</span></h2>
+                <h2 class="title"><?= $website_page['index']['news_title']; ?><span class="en-title">Up To Date</span></h2>
             </header>
             <ul class="wow js-scroll-fade-left">
                 <?php foreach($news_index as $news){ ?>

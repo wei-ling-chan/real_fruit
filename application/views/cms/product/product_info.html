@@ -678,19 +678,17 @@
                             <div class="form-group row">
                             <?php foreach($product_files_type as $key => $filetype){ ?>
                             <?php if($key!='') { ?>                        
-                                <label class="col-6 col-md-3 text-md-right"><?= $filetype;?> 檔案上傳</label>
-                                <div class="col-6 col-md-3">
+                                <label class="col-3"><?= $filetype;?> 檔案上傳</label>
+                                <div class="col-3 text-left">
                                     <div class="clearfix pt-1">
                                         <input type="file" class="d-none" name="product_file<?= $key;?>" id="product_file<?= $key;?>" accept="*" value="">
                                         <button class="btn btn-primary btn-sm font-weight-bold" type="button" onclick="$('#product_file<?= $key;?>').click()"><strong>選擇檔案</strong></button>
-                                        <div class="d-inline text-nowrap">
-                                            檔名 :
-                                            <span id="product_file_name<?= $key;?>">
-                                                <?php if(isset($form_list['product_files_type'][$filetype]['name'])){?>
-                                                <?=$form_list['product_files_type'][$filetype]['name']?>
-                                                <?php }?>
-                                            </span>                                            
-                                        </div>
+                                        檔名 :
+                                        <span id="product_file_name<?= $key;?>">
+                                            <?php if(isset($form_list['product_files_type'][$filetype]['name'])){?>
+                                            <?=$form_list['product_files_type'][$filetype]['name']?>
+                                            <?php }?>
+                                        </span>
                                     </div>
                                 </div>
                             <?php } ?>
@@ -795,36 +793,16 @@ $('#product_file').change(function(e) {
     $('#product_file_name').text(this.files[0].name)
 })
 
-$('#product_file1').change(function(e) {
-    var url = URL.createObjectURL(this.files[0]);
-    $('#product_file_preview').attr('src', url)
-    $('#product_file_name1').text(this.files[0].name)
-})
-$('#product_file2').change(function(e) {
-    var url = URL.createObjectURL(this.files[0]);
-    $('#product_file_preview').attr('src', url)
-    $('#product_file_name2').text(this.files[0].name)
-})
-$('#product_file3').change(function(e) {
-    var url = URL.createObjectURL(this.files[0]);
-    $('#product_file_preview').attr('src', url)
-    $('#product_file_name3').text(this.files[0].name)
-})
-$('#product_file4').change(function(e) {
-    var url = URL.createObjectURL(this.files[0]);
-    $('#product_file_preview').attr('src', url)
-    $('#product_file_name4').text(this.files[0].name)
-})
-$('#product_file5').change(function(e) {
-    var url = URL.createObjectURL(this.files[0]);
-    $('#product_file_preview').attr('src', url)
-    $('#product_file_name5').text(this.files[0].name)
-})
-$('#product_file6').change(function(e) {
-    var url = URL.createObjectURL(this.files[0]);
-    $('#product_file_preview').attr('src', url)
-    $('#product_file_name6').text(this.files[0].name)
-})
+// 取得專案phrase定義的檔案數量
+let product_files_type = "<?php echo count($product_files_type); ?>";
+// 選檔預覽(如有預設空值則<,如無則<=)
+for(let i=1; i<product_files_type; i++){
+    $('#product_file'+i).change(function(e) {
+        var url = URL.createObjectURL(this.files[0]);
+        $('#product_file_preview').attr('src', url)
+        $('#product_file_name' + i).text(this.files[0].name)
+    })    
+}
 
 
 

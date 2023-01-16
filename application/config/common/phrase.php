@@ -197,5 +197,6 @@ $config['phrase'] = array(
         'question_pic' => '200x200',                // 問卷圖片
         'catalog_pic' => '290x410',                 // 型錄圖片
         'tech_pic' => '400x400',                        // 技術支援
+        'tech_tag_icon' => '75x75',                 // 技術支援分類圖示
     )
 );
