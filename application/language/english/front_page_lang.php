@@ -4,6 +4,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 
 $lang['website_page'] = array(
   'index' => array(
+    'bread_first' => 'Home',
     'hot_title' => 'Hot product',
     'news_title' => 'Latest News',
     'about_title' => 'About Us',
@@ -22,6 +23,9 @@ $lang['website_page'] = array(
     'email' => 'Email',
     'service_line' => 'Online Service',
     'service_tel' => 'Online Service',   
+    'privacy_policy_desc'=>'This website uses cookies to collect necessary user browsing behavior so that we can provide you with a better browsing experience. By browsing this site, you agree to ',
+    'privacy_policy_link'=>'Online Privacy Statement',
+    'privacy_policy_close'=>'Close'          
   ),
   'about' => array(
     'bread_first' => 'Home',
@@ -159,5 +163,9 @@ $lang['website_page'] = array(
     'bread_first' => 'Home',
     'bread_second' => 'Support List',
     'bread_third' => 'Detailed',
-  ),   
+  ),
+  'privacy_policy' => array(
+    'bread_first' => 'Home',
+    'bread_second' => 'Privacy Policy',    
+  )         
 );

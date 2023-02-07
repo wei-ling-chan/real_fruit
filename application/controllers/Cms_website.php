@@ -1150,7 +1150,7 @@ class Cms_website extends CMS_Controller
 
     //上/下選單 導覽列表-----------------------------------------------------------------------------------------------------------
 
-    public function navbar_list($page=1)
+    public function navbar_list($lang_code='tw', $page=1)
     {
         // 定義選單
         $_SESSION['left_list_main_class'] = 'cms_website';
@@ -1200,6 +1200,9 @@ class Cms_website extends CMS_Controller
         // 取得麵包屑
         $this->data['bread_html'] = $this->history_page->getHistoryToBreadHTML();
 
+        $res = $this->common->get_data('SELECT * FROM web_language WHERE code = ? ', $lang_code,'SINGEL');
+        $this->data['current_lang'] = $res['result_data'];
+
         // 清除搜尋資料
         $this->search_session->clearSearch($this->data['uri_second']);
 
@@ -1212,6 +1215,12 @@ class Cms_website extends CMS_Controller
                 FROM navbar_list
                 WHERE `status` >-2 ";
         $filter_data = array();
+
+        // 定義語系
+        if($this->data["_language_count"] > 1) {
+            $sql.= "AND (language_code = ? ) ";
+            $filter_data[] = $lang_code;
+        }
 
         // 定義關鍵字搜尋
         if($this->data["keyword"] != "") {
@@ -1232,7 +1241,7 @@ class Cms_website extends CMS_Controller
             'page' => $page,                                //當前頁數
             'base_url' => $this->data['own_pages_url'],     //分頁URL
             'per_page' => 30,                               //每頁顯示筆數
-            'uri_segment' => 3,                             //URI哪一段為頁數
+            'uri_segment' => 4,                             //URI哪一段為頁數
             'num_links' => 3,                               //頁碼前後連結頁數
         );
 
@@ -1368,7 +1377,7 @@ class Cms_website extends CMS_Controller
         redirect($_SESSION['go_back_page']['url']);
     }
 
-    public function navbar_edit($id)
+    public function navbar_edit($id, $lang_code='tw')
     {
         // 定義選單
         $_SESSION['left_list_main_class'] = 'cms_website';

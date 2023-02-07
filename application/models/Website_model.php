@@ -179,6 +179,352 @@ class Website_model extends CI_Model {
     }
 
 
+/** 匯入範例資料
+    $input_data['BreadcrumbList'] = array(
+        'itemListElement'=> array(
+            ['position'=> 1,'@id'=> 'https://www.google.com.tw/', 'name'=> '首頁'],
+            ['position'=> 2, '@id'=> 'https://www.google.com.tw/', 'name'=> '次頁'],
+        ) 
+    );
+
+    $input_data['LocalBusiness'] = array(
+        'address' => '148 W 51st St Suit 42 Unit 7',
+        'name' => 'App Store',
+        "legalName"=> "XX塑膠",
+        'image'=> "https://www.google.com.tw/",
+        "description"=> "XX塑膠多年來專注在塑膠射出、射出成型相關技術設計研發及模具製造，在塑膠模具開發、射出成型、塑膠射出成型代工和零組件裝配的領域有豐富經驗，從專業團隊、完整生產線到優質機器設備一應俱全，為您提供塑膠射出成型最高品質的服務及產品，是值得信賴的塑膠成型相關服務製造商。",
+        "telephone"=> "886-2-85213611-3",
+        "faxNumber"=> "886-2-85215004",
+        "email"=> "chenbinfong@yeawen.com.tw"
+    );
+
+    $input_data['Organization'] = array(
+        "url"=> "https://www.example.com",
+        "logo"=> "https://www.example.com/images/logo.png"
+    );
+
+    $input_data['Article'] = array(
+        "headline"=> "What is Ethernet over Coax? EoC Helps Upgrade CCTV Systems",
+        "image"=> "https://global-uploads.webflow.com/635af36ee3bc1b67e4897341/635af36fe3bc1bbcdb898967_0.webp",
+        "datePublished"=> "Dec 29, 2022",
+        // "dateModified"=> "Dec 23, 2022",
+        "author"=> array(
+            "name"=> "Smart Cabling & Transmission Corp.",
+            "url"=> "https://www.sct.com.tw/"
+        )    
+    );
+ */
+
+    public function generate_structured_data($type='', $data=array()){
+
+        $is_valid = false;
+        $status_code = 0;
+
+        switch($type){
+            case 'BreadcrumbList':
+                // 驗證整體itemListElement的資料
+                if(!isset($data['BreadcrumbList']['itemListElement']) OR count($data['BreadcrumbList']['itemListElement'])<1 ){
+                    $status_code = -400;
+                    $status_str = "The {$type} data imported failed! Can't find ItemListElement data!";
+                    break;                
+                }
+
+                // 驗證 ListItem陣列內的資料
+                $index= 1; // ListItem Position 數值
+                foreach($data['BreadcrumbList']['itemListElement'] as $key => $item){
+                    // 輸入的ListItem缺乏必要欄位
+                    if(!isset($item['position']) OR !isset($item['@id']) OR !isset($item['name'])){
+                        $status_code = -500;
+                        $status_str = "Missing data! Unable to find {$type} ListItem properties(position | @id | name).";
+                        break;                           
+                    }
+                    // 輸入的ListItem必要欄位缺乏數值
+                    if(empty($item['position']) OR empty($item['@id']) OR empty($item['name'])){
+                        $status_code = -500;
+                        $status_str = "Missing data! Unable to find the value of {$type} ListItem properties(position | @id | name).";                           
+                        break;                           
+                    }
+                    // 輸入的ListItem Position欄位格式錯誤
+                    if(!is_int($item['position']) OR $item['position']!== $index){
+                        $status_code = -510;
+                        $status_str = "Data format error! Mismatched ListItem position properties. (Integer, 1 to n)";                           
+                        break;                           
+                    }
+                    // 輸入的ListItem @id欄位URL格式錯誤
+                    if(filter_var($item['@id'], FILTER_VALIDATE_URL) === false){
+                        $status_code = -520;
+                        $status_str = "Data format error! Url(@id) format error!";                           
+                        break; 
+                    }
+
+                    $itemListElement[] = [
+                        "@type"=> "ListItem",
+                        "position"=> $item['position'],
+                        "item"=> [
+                            "@id" => $item['@id'],
+                            "name" => $item['name']
+                        ]                        
+                    ]; 
+                    $index++;
+                }
+
+                $is_valid = $status_code<0 ? false: true;
+
+                if($is_valid){
+                    $ori_data = [
+                        "@context"=> "https://schema.org",
+                        "@type"=> "BreadcrumbList",
+                        "itemListElement"=> $itemListElement
+                    ];
+                    $structured_data = json_encode((object)$ori_data, JSON_UNESCAPED_UNICODE);
+                }
+
+                break;
+
+            case 'LocalBusiness':
+
+                // 驗證整體 LocalBusiness 的資料
+                if(!isset($data['LocalBusiness'])){
+                    $status_code = -400;
+                    $status_str = "The {$type} data imported failed! Can't find LocalBusiness data!";
+                    break;                
+                }
+
+                // 必填: address, name(商家名稱)
+                // 選填: url(地點的完整網址),legalName(公司正式名稱),description,image,telephone,faxNumber,email
+                $required_column = array('address','name');
+                $optional_column = array('legalName','description','image','telephone','faxNumber','email');
+
+                // 輸入的 LocalBusiness 缺乏必要欄位
+                if(!isset($data['LocalBusiness']['address']) OR !isset($data['LocalBusiness']['name']) ){
+                    $status_code = -500;
+                    $status_str = "Missing data! Unable to find {$type} ListItem required properties(address | name).";                           
+                }
+
+                foreach($data['LocalBusiness'] as $key => $item){
+
+                    // 輸入的 LocalBusiness 必要欄位缺乏數值
+                    if(in_array($key, $required_column) AND empty($item)){
+                        $status_code = -500;
+                        $status_str = "Missing data! Unable to find the value of {$type} ListItem properties(address | name).";                           
+                        break;                           
+                    }
+
+                    // 整理選填欄位, 有值才存入
+                    if(in_array($key, $optional_column) AND !empty($item)){
+                        // 圖片URL驗證
+                        if($key==='image' AND filter_var($item, FILTER_VALIDATE_URL) === false){
+                            $status_code = -520;
+                            $status_str = "Data format error! Image url format error!";                           
+                            break; 
+                        }
+                        //EMAIL驗證
+                        if($key==='email' AND filter_var($item, FILTER_SANITIZE_EMAIL) === false){
+                            $status_code = -520;
+                            $status_str = "Data format error! EMAIL format error!";                           
+                            break; 
+                        }
+                        $optional_data[$key] = $item;                                                  
+                    }                    
+                }
+
+                $is_valid = $status_code<0 ? false: true;
+                if($is_valid){
+                    $ori_data = [
+                        "@context"=> "https://schema.org",
+                        "@type"=> "Store",
+                        "name"=> $data['LocalBusiness']['name'],
+                        "address"=> [
+                            "@type"=> "PostalAddress",
+                            "streetAddress"=> $data['LocalBusiness']['address']
+                        ]
+                    ];
+
+                    if(!empty($optional_data)){
+                        $ori_data = array_merge($ori_data,$optional_data);
+                    }
+
+                    $structured_data = json_encode((object)$ori_data, JSON_UNESCAPED_UNICODE);
+                }
+
+                break;
+
+            case 'Organization':
+
+                // 驗證整體 Organization 的資料
+                if(!isset($data['Organization'])){
+                    $status_code = -400;
+                    $status_str = "The {$type} data imported failed! Can't find Organization data!";
+                    break;                
+                }
+                // 輸入的 Organization 缺乏必要欄位
+                if(!isset($data['Organization']['url']) OR !isset($data['Organization']['logo']) ){
+                    $status_code = -500;
+                    $status_str = "Missing data! Unable to find {$type} ListItem required properties(address | name).";                           
+                }
+
+                // 必填: url(網站網址), logo(商家圖示標誌url)
+                // 選填: url(地點的完整網址),legalName(公司正式名稱),description,
+
+
+                // "@context": "https://schema.org",
+                // "@type": "Organization",
+                // "url": "https://www.example.com",
+                // "logo": "https://www.example.com/images/logo.png"
+
+                // "logo": {
+                //     "@type": "ImageObject",
+                //     "url": "https://www.yeawen.com.tw/assets/images/logo.png"
+                // },                    
+                // "url": "https://www.yeawen.com.tw/",
+
+                foreach($data['Organization'] as $key => $item){
+                    if(empty($item)){
+                        $status_code = -500;
+                        $status_str = "Missing data! Unable to find the value of {$type} ListItem properties(address | name).";                           
+                        break;                           
+                    }
+
+                    if(filter_var($item, FILTER_VALIDATE_URL) === false){
+                        $status_code = -520;
+                        $status_str = "Data format error! Organization {$key} url format error!";                           
+                        break; 
+                    }
+                }
+
+                $is_valid = $status_code<0 ? false: true;
+
+                if($is_valid){
+                    $ori_data = [
+                        "@context"=> "https://schema.org",
+                        "@type"=> "Organization",
+                        "url"=> $data['Organization']["url"],
+                        "logo"=> $data['Organization']["logo"]
+                    ];
+                    $structured_data = json_encode((object)$ori_data, JSON_UNESCAPED_UNICODE);
+                }
+
+                break;
+
+            case 'Article':
+
+                // 驗證整體 Organization 的資料
+                if(!isset($data['Article'])){
+                    $status_code = -400;
+                    $status_str = "The {$type} data imported failed! Can't find Article data!";
+                    break;                
+                }
+
+                // 選填: author,dateModified,datePublished,headline(文章標題),image(文章圖片陣列)
+                $optional_column = array('author','dateModified','datePublished','headline','image');
+
+                foreach($data['Article'] as $key => $item){
+
+                    // 整理選填欄位, 有值才存入
+                    if(in_array($key, $optional_column) AND !empty($item)){
+                        // 圖片URL驗證
+                        if($key==='image'){
+                            $img_url_valid = true;
+
+                            if(is_array($item)){
+                                foreach($item as $val){
+                                    if(filter_var($val, FILTER_VALIDATE_URL) === false){
+                                        $img_url_valid = false;
+                                    }
+                                }
+                            } else{
+                                if(filter_var($item, FILTER_VALIDATE_URL) === false){
+                                    $img_url_valid = false;
+                                }
+                            }
+
+                            if(!$img_url_valid){
+                                $status_code = -520;
+                                $status_str = "Data format error! Image url format error!";                           
+                                break; 
+                            }
+
+                        }
+
+                        if($key==='author'){
+                            if(!isset($item['name']) OR !isset($item['url'])){
+                                $status_code = -500;
+                                $status_str = "Missing data! Unable to find {$type} author properties(url | name).";                           
+                                break;      
+                            }
+                            // 輸入的 author 缺乏欄位值
+                            if(empty($item['name']) OR empty($item['url']) ){
+                                $status_code = -500;
+                                $status_str = "Missing data! Unable to find the value of {$type}  properties(url | name).";                           
+                                break;                           
+                            }
+
+                            if(filter_var($item['url'], FILTER_VALIDATE_URL) === false){
+                                $status_code = -520;
+                                $status_str = "Data format error! Url format error!";                           
+                                break; 
+                            }
+                            $item['@type'] = "Organization";
+                        }
+
+
+                        $optional_data[$key] = $item;                                                  
+                    }                    
+                }
+
+                $is_valid = $status_code<0 ? false: true;
+
+                if($is_valid){
+                    $ori_data = [
+                        "@context"=> "https://schema.org",
+                        "@type"=> "Article"                      
+                    ];
+
+                    if(!empty($optional_data)){
+                        $ori_data = array_merge($ori_data,$optional_data);
+                    }
+
+                    $structured_data = json_encode((object)$ori_data, JSON_UNESCAPED_UNICODE);
+                }
+
+                break;
+
+            default:
+                $result_data['status_code'] = -400;
+                $result_data['status_str'] = 'The data type was not imported!';
+                $result_data['structured_data'] = array();
+
+                return $result_data;
+        }
+
+        if($is_valid){
+            $result_data['status_code'] = 200;
+            $result_data['status_str'] = "The {$type} data imported successfully!";
+            $result_data['structured_data'] = $structured_data;                    
+        } else{
+            $result_data['status_code'] = $status_code;
+            $result_data['status_str'] = $status_str;
+            $result_data['structured_data'] = array();  
+        }
+
+        return $result_data;
+    }
+
+    public function arrange_structured_data($data=array()){
+        $result_data = array();
+        foreach($data as $key => $item){
+            if($item['status_code']>0 AND !empty($item['structured_data'])){
+                if(!isset($result_data)){
+                    $result_data= $item['structured_data'];
+                } else{
+                    $result_data.= ",".$item['structured_data'];
+                }
+            }
+        }
+        return $result_data;
+    }
+
+
 
 //banner---------------------------------------------------------------------------------------------------
     //新聞分類

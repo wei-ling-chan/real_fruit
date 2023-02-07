@@ -359,6 +359,30 @@ class WEBSITE_Controller extends MY_Controller {
         //定義商品分類圖片2路徑
         $this->data['product_category2_src'] = "{$this->data['_upload_path']}/{$this->data['_pic_size_list']['product_category2_pic']}/";
 
+        // 取得結構化資料
+        $structured_data['LocalBusiness'] = array(
+            'address' => isset($this->data['connection_info']['address'])? $this->data['connection_info']['address']: '',
+            'name' => isset($this->data['connection_info']['company_name'])? $this->data['connection_info']['company_name']: '',
+            "legalName"=> isset($this->data['connection_info']['company_name'])? $this->data['connection_info']['company_name']: '',
+            'image'=> isset($this->data['_seo_data']['og_image'])? base_url().'assets/uploads/ori/'.$this->data['_seo_data']['og_image']: '',
+            "description"=> isset($this->data['_seo_data']['desc'])? $this->data['_seo_data']['desc']: '',
+            "telephone"=> isset($this->data['connection_info']['connection_tel'])? $this->data['connection_info']['connection_tel']: '',
+            "faxNumber"=> isset($this->data['connection_info']['fax'])? $this->data['connection_info']['fax']: '',
+            "email"=> isset($this->data['connection_info']['connection_email'])? $this->data['connection_info']['connection_email']: ''
+        );
+                
+        $structured_data['Organization'] = array(
+            "url"=> base_url(),
+            "logo"=> substr(base_url(),0,-1).$this->data['_logo']
+        );        
+
+
+   
+        $this->data['structured_data']['LocalBusiness'] = $this->website_model->generate_structured_data('LocalBusiness', $structured_data);
+        $this->data['structured_data']['Organization'] = $this->website_model->generate_structured_data('Organization', $structured_data);     
+  
+        // 預設用全域結構化, 再由個別頁面另行改寫
+        $this->data['encoded_structured_data'] = $this->website_model->arrange_structured_data($this->data['structured_data']);
 
     }
 
@@ -404,7 +428,7 @@ class WEBSITE_Controller extends MY_Controller {
     private function get_seo_info()
     {
         // 定義SEO預設資料
-        $data = array('title' => '','keyword' => '','desc' => '','analysis_code' => '','body_content' => '');
+        $data = array('title' => '','keyword' => '','desc' => '','og_image'=> '', 'analysis_code' => '','body_content' => '');
 
         // 取得現在頁面網址
         $now_page = $this->uri->uri_string();
@@ -420,6 +444,7 @@ class WEBSITE_Controller extends MY_Controller {
             'meta_title'=>$seo_data['title'],            
             'keyword' => $seo_data['keyword'],
             'desc' => $seo_data['desc'],
+            'og_image' => $seo_data['og_image'],
             'analysis_code' => $seo_data['analysis_code'],
             'body_content' => $seo_data['body_content']
         );

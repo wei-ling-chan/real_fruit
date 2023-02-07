@@ -4,6 +4,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 
 $lang['website_page'] = array(
   'index' => array(
+    'bread_first' => '首頁',
     'hot_title' => '熱門產品',
     'news_title' => '最新消息',
     'about_title' => '關於我們',
@@ -21,7 +22,10 @@ $lang['website_page'] = array(
     'telphone' => '電話',
     'email' => '信箱',
     'service_line' => '線上客服',
-    'service_tel' => '電話聯繫',            
+    'service_tel' => '電話聯繫',  
+    'privacy_policy_desc'=>'此網站使用cookies蒐集必要的使用者瀏覽行為，以讓我們能為您提供更好的瀏覽體驗。 瀏覽本網站，即表示您同意 ',
+    'privacy_policy_link'=>'線上隱私權聲明',
+    'privacy_policy_close'=>'關閉'    
   ),
   'about' => array(
     'bread_first' => '首頁',
@@ -159,5 +163,9 @@ $lang['website_page'] = array(
     'bread_first' => '首頁',
     'bread_second' => '技術支援',
     'bread_third' => '內容',
-  ),    
+  ),
+  'privacy_policy' => array(
+    'bread_first' => '首頁',
+    'bread_second' => '隱私權聲明',    
+  )    
 );

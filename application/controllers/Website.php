@@ -63,8 +63,6 @@ class Website extends WEBSITE_Controller {
 
 	public function index()
 	{
-        // muki_printr($this->data['navbar_list']);
-        // exit;
         //橫幅
         $banner = $this->website_model->get_banner_list('home');
         $this->data['banner'] = isset($banner['banner'])?$banner:'';
@@ -107,6 +105,14 @@ class Website extends WEBSITE_Controller {
         // muki_printr($product_hot);
         // exit;
 
+        // SEO結構化資料
+        $structured_data['BreadcrumbList'] = array(
+            'itemListElement'=> array(
+                ['position'=> 1,'@id'=> base_url(), 'name'=> $this->data['website_page']['index']['bread_first']]
+            ) 
+        );
+        $this->data['structured_data']['BreadcrumbList'] = $this->website_model->generate_structured_data('BreadcrumbList',$structured_data);
+        $this->data['encoded_structured_data'] = $this->website_model->arrange_structured_data($this->data['structured_data']);
 
 		$this->load->view('website/index.html',$this->data);
 	}
@@ -140,6 +146,16 @@ class Website extends WEBSITE_Controller {
 
         // muki_printr($this->data['product_list']);
         // muki_printr($_SESSION['buy_array']);exit;
+
+        // SEO結構化資料
+        $structured_data['BreadcrumbList'] = array(
+            'itemListElement'=> array(
+                ['position'=> 1,'@id'=> base_url(), 'name'=> $this->data['website_page']['index']['bread_first']],
+                ['position'=> 2,'@id'=> base_url().'website/cart_list', 'name'=> $this->data['website_page']['cart_list']['bread_second']]
+            ) 
+        );
+        $this->data['structured_data']['BreadcrumbList'] = $this->website_model->generate_structured_data('BreadcrumbList',$structured_data);
+        $this->data['encoded_structured_data'] = $this->website_model->arrange_structured_data($this->data['structured_data']);
 
         $this->load->view('website/cart_list.html',$this->data);
     }
@@ -1584,6 +1600,27 @@ class Website extends WEBSITE_Controller {
         );
         $res = $this->website_model->get_index_block($search);
         $this->data['privacy_policy'] = $res['result_data'];
+
+        // SEO結構化資料
+        $structured_data['BreadcrumbList'] = array(
+            'itemListElement'=> array(
+                ['position'=> 1,'@id'=> base_url(), 'name'=> $this->data['website_page']['index']['bread_first']],
+                ['position'=> 2,'@id'=> base_url().'website/cart_list', 'name'=> $this->data['website_page']['cart_list']['bread_second']]
+            ) 
+        );
+        $this->data['structured_data']['BreadcrumbList'] = $this->website_model->generate_structured_data('BreadcrumbList',$structured_data);
+        $this->data['encoded_structured_data'] = $this->website_model->arrange_structured_data($this->data['structured_data']);
+
+        // SEO結構化資料
+        $structured_data['BreadcrumbList'] = array(
+            'itemListElement'=> array(
+                ['position'=> 1,'@id'=> base_url(), 'name'=> $this->data['website_page']['index']['bread_first']],
+                ['position'=> 2,'@id'=> base_url().'website/cart_list', 'name'=> $this->data['website_page']['privacy_policy']['bread_second']]
+            ) 
+        );
+        $this->data['structured_data']['BreadcrumbList'] = $this->website_model->generate_structured_data('BreadcrumbList',$structured_data);
+        $this->data['encoded_structured_data'] = $this->website_model->arrange_structured_data($this->data['structured_data']);
+        
         // muki_printr($res);exit;
         $this->load->view('website/privacy_policy.html', $this->data);
     }

@@ -126,7 +126,15 @@ class Product extends WEBSITE_Controller {
             $this->data['product_category'] = $product_category;
             // muki_printr($product_list);exit;
 
-
+        // SEO結構化資料
+        $structured_data['BreadcrumbList'] = array(
+            'itemListElement'=> array(
+                ['position'=> 1,'@id'=> base_url(), 'name'=> $this->data['website_page']['index']['bread_first']],
+                ['position'=> 2,'@id'=> base_url().'product/search', 'name'=> $this->data['website_page']['product_list']['bread_second']]
+            ) 
+        );
+        $this->data['structured_data']['BreadcrumbList'] = $this->website_model->generate_structured_data('BreadcrumbList',$structured_data);
+        $this->data['encoded_structured_data'] = $this->website_model->arrange_structured_data($this->data['structured_data']);
 
      $this->load->view('/website/product_list.html',$this->data);
     }
@@ -273,6 +281,16 @@ class Product extends WEBSITE_Controller {
             $pages_seo= $this->website_model->arrange_seo_data($append,$this->data['_seo_data']); 
         }
         $this->data['pages_seo']= $pages_seo;
+
+        // SEO結構化資料
+        $structured_data['BreadcrumbList'] = array(
+            'itemListElement'=> array(
+                ['position'=> 1,'@id'=> base_url(), 'name'=> $this->data['website_page']['index']['bread_first']],
+                ['position'=> 2,'@id'=> base_url().'product/list', 'name'=> $this->data['website_page']['product_list']['bread_second']]
+            ) 
+        );
+        $this->data['structured_data']['BreadcrumbList'] = $this->website_model->generate_structured_data('BreadcrumbList',$structured_data);
+        $this->data['encoded_structured_data'] = $this->website_model->arrange_structured_data($this->data['structured_data']);
 
      $this->load->view('/website/product_list.html',$this->data);
     }
@@ -461,34 +479,16 @@ class Product extends WEBSITE_Controller {
         }
 
 
-
-
-        // foreach($product_detailed['product_picture_data'] as $key => $val){
-        //     $pic_src_arr[] = rtrim(base_url(),'/').$val['pic_src'];
-        // }
-
-        // $struture_data= array(
-        //     "@context"=> "https://schema.org/",
-        //     "@type"=> "Product",
-        //     "image"=> $pic_src_arr,
-        //     "name"=> $product_detailed['product_name'],
-        //     "description"=> $product_detailed['brief_description'],
-        //     "offers"=> array(
-        //         "@type"=> "Offer",
-        //         "url"=> "http://www.example.com/trinket_offer",   
-        //         "price"=> "39.99",
-        //         "priceCurrency"=> "USD",    
-        //     )     
-        // );
-        // $pages_seo['struture_data']= json_encode($struture_data,JSON_UNESCAPED_UNICODE);
-
-
-
-
-
-
-
-
+        // SEO結構化資料
+        $structured_data['BreadcrumbList'] = array(
+            'itemListElement'=> array(
+                ['position'=> 1,'@id'=> base_url(), 'name'=> $this->data['website_page']['index']['bread_first']],
+                ['position'=> 2,'@id'=> base_url().'product/list', 'name'=> $this->data['website_page']['product_list']['bread_second']],
+                ['position'=> 3,'@id'=> base_url()."product/detailed/{$path_name}", 'name'=> $product_detailed['product_name']]      
+            ) 
+        );
+        $this->data['structured_data']['BreadcrumbList'] = $this->website_model->generate_structured_data('BreadcrumbList',$structured_data);
+        $this->data['encoded_structured_data'] = $this->website_model->arrange_structured_data($this->data['structured_data']);
 
         $this->data['pages_seo']= $pages_seo;
         $this->load->view('/website/product_detailed.html',$this->data);

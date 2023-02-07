@@ -88,6 +88,13 @@
               swiper: swiperPro,
             },
         });
+    // 隱私權-關閉按鈕
+    $(function() {
+        $( "#footer_privacy_close_div" ).click(function() {
+            $(".footer_privacy-container").fadeOut("slow");
+        });
+    });
+
     $(function() {
         var navH = 76;
         $('.has-sub, .has-pro-sub').on('click', function() {
@@ -110,6 +117,8 @@
             $('body').removeClass('noscroll');
         }
     }
+
+
 </script> 
     
 </body>

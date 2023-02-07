@@ -31,66 +31,7 @@
     <meta property="og:image" content="<?= $_base_url; ?>assets/uploads/ori/<?= isset($pages_seo['og_image'])? $pages_seo['og_image']: $_SESSION['seo_array']['og_image'];?>" />
     <!-- 結構化 -->
     <script type="application/ld+json">
-    [{
-            "@context": "http:\/\/schema.org",
-            "@type": "Organization",
-            "url": "<?=base_url();?>",
-            "name": "<?=$_seo_data['title'];?>",
-            "legalName": "<?=$_seo_data['meta_title'];?>",
-            "description": "<?=$_seo_data['desc'];?>",
-            "logo": {
-                "@type": "ImageObject",
-                "url": "<?=base_url();?>assets/images/logo.png"
-            },
-            "image": ["<?=base_url();?>assets/images/logo.png"],
-            "telephone": "<?=$connection_info['connection_tel']?>",
-            "faxNumber": "<?=$connection_info['fax']?>",
-            "email": "<?=$connection_info['connection_email']?>",
-            "address": "<?=$connection_info['address']?>"
-        },
-        {
-            "@context": "http:\/\/schema.org",
-            "@type": "BreadcrumbList",
-            "itemListElement": [{
-                    "@type": "ListItem",
-                    "position": 1,
-                    "item": { "@id": "<?=base_url();?>", "name": "首頁" }
-                },
-                {
-                    "@type": "ListItem",
-                    "position": 2,
-                    "item": {
-                        "@id": "<?=base_url();?>product/list",
-                        "name": "產品一覽"
-                    }
-                },
-                {
-                    "@type": "ListItem",
-                    "position": 3,
-                    "item": {
-                        "@id": "<?=base_url();?>website/tech",
-                        "name": "技術支援"
-                    }
-                },
-                {
-                    "@type": "ListItem",
-                    "position": 3,
-                    "item": {
-                        "@id": "<?=base_url();?>website/about",
-                        "name": "公司資訊"
-                    }
-                },
-                {
-                    "@type": "ListItem",
-                    "position": 4,
-                    "item": {
-                        "@id": "<?=base_url();?>website/contact_us",
-                        "name": "聯絡我們"
-                    }
-                }
-            ]
-        }
-    ]
+    [<?= isset($encoded_structured_data)? $encoded_structured_data: ''; ?>]
     </script>
 
 <!-- Google Ads GCLID點擊代碼追蹤 -->

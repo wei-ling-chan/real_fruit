@@ -78,6 +78,16 @@ class About extends WEBSITE_Controller {
 
         $this->data['pages_seo']= $pages_seo;
 
+        // SEO結構化資料
+        $structured_data['BreadcrumbList'] = array(
+            'itemListElement'=> array(
+                ['position'=> 1,'@id'=> base_url(), 'name'=> $this->data['website_page']['index']['bread_first']],
+                ['position'=> 2,'@id'=> base_url().'about', 'name'=> $this->data['website_page']['about']['bread_second']]
+            ) 
+        );
+        $this->data['structured_data']['BreadcrumbList'] = $this->website_model->generate_structured_data('BreadcrumbList',$structured_data);
+        $this->data['encoded_structured_data'] = $this->website_model->arrange_structured_data($this->data['structured_data']);
+
         $this->load->view('website/about.html',$this->data);
     }
 }

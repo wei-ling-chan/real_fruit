@@ -3325,6 +3325,9 @@ class Cms_product extends CMS_Controller
 
             if($post_data['lang_code']!=''){
                 // 修改資料
+                if($post_data['lang_code']!='tw'){
+                    unset($input_data_main['status'],$input_data_main['sort_id']);
+                }                
                 $data = array(
                     'filed_data' => $input_data_main,
                     'cond' => array('id' => $post_data['product_id'])

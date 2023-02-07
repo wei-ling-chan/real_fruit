@@ -37,7 +37,7 @@ class Cms_index extends CMS_Controller
 
         //首頁區塊管理-----------------------------------------------------------------------------------------------------------
 
-	public function index_block_list($page=1)
+	public function index_block_list($lang_code='tw', $page=1)
 	{
 		// 定義選單
 		$_SESSION['left_list_main_class'] = 'cms_index';
@@ -82,6 +82,10 @@ class Cms_index extends CMS_Controller
         // 取得麵包屑
         $this->data['bread_html'] = $this->history_page->getHistoryToBreadHTML();
 
+
+        $res = $this->common->get_data('SELECT * FROM web_language WHERE code = ? ', $lang_code,'SINGEL');
+        $this->data['current_lang'] = $res['result_data'];
+
 		// 清除搜尋資料
 		$this->search_session->clearSearch($this->data['uri_second']);
 
@@ -97,6 +101,11 @@ class Cms_index extends CMS_Controller
 
         $filter_data = array();
 
+        // 定義語系
+        if($this->data["_language_count"] > 1) {
+            $sql.= "AND (language_code = ? ) ";
+            $filter_data[] = $lang_code;
+        }        
         // 關鍵字搜尋
         if($this->data["keyword"] != "") {
 			$sql.= "AND (topic like ?) ";
@@ -116,7 +125,7 @@ class Cms_index extends CMS_Controller
 			'page' => $page,								//當前頁數
 			'base_url' => $this->data['own_pages_url'],		//分頁URL
 			'per_page' => 30,								//每頁顯示筆數
-			'uri_segment' => 3,								//URI哪一段為頁數
+			'uri_segment' => 4,								//URI哪一段為頁數
 			'num_links' => 3,								//頁碼前後連結頁數
 		);
 

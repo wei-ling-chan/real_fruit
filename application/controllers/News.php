@@ -106,6 +106,16 @@ class News extends WEBSITE_Controller {
 
         $this->data['pages_seo']= $pages_seo;
 
+        // SEO結構化資料
+        $structured_data['BreadcrumbList'] = array(
+            'itemListElement'=> array(
+                ['position'=> 1,'@id'=> base_url(), 'name'=> $this->data['website_page']['index']['bread_first']],
+                ['position'=> 2,'@id'=> base_url().'news/list', 'name'=> $this->data['website_page']['news_list']['bread_second']]
+            ) 
+        );
+        $this->data['structured_data']['BreadcrumbList'] = $this->website_model->generate_structured_data('BreadcrumbList',$structured_data);
+        $this->data['encoded_structured_data'] = $this->website_model->arrange_structured_data($this->data['structured_data']);
+
         $this->load->view('website/news_list.html',$this->data);
     }
 
@@ -123,7 +133,6 @@ class News extends WEBSITE_Controller {
         // 定義圖片路徑
         $this->data['news_detailed']['pic_src']=
          ($this->data['news_detailed']['pic'] != '') ? "{$this->data['_upload_path']}/{$this->data['_pic_size_list']['news_pic']}/{$this->data['news_detailed']['pic']}" : '';
-
 
         //取得分類
         $news_category = $this->website_model->get_news_category();
@@ -156,6 +165,18 @@ class News extends WEBSITE_Controller {
             $pages_seo= $this->website_model->arrange_seo_data($append,$this->data['_seo_data']); 
         }
         $this->data['pages_seo']= $pages_seo;
+
+        // SEO結構化資料
+        $structured_data['BreadcrumbList'] = array(
+            'itemListElement'=> array(
+                ['position'=> 1,'@id'=> base_url(), 'name'=> $this->data['website_page']['index']['bread_first']],
+                ['position'=> 2,'@id'=> base_url().'news/list', 'name'=> $this->data['website_page']['news_list']['bread_second']],
+                ['position'=> 3,'@id'=> base_url()."news/detailed/{$path_name}", 'name'=> $this->data['news_detailed']['title']]
+
+            ) 
+        );
+        $this->data['structured_data']['BreadcrumbList'] = $this->website_model->generate_structured_data('BreadcrumbList',$structured_data);
+        $this->data['encoded_structured_data'] = $this->website_model->arrange_structured_data($this->data['structured_data']);
 
         $this->load->view('website/news_detailed.html',$this->data);
     }

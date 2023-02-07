@@ -103,6 +103,16 @@ class Support extends WEBSITE_Controller {
 
         $this->data['pages_seo']= $pages_seo;
 
+
+        // SEO結構化資料
+        $structured_data['BreadcrumbList'] = array(
+            'itemListElement'=> array(
+                ['position'=> 1,'@id'=> base_url(), 'name'=> $this->data['website_page']['index']['bread_first']],
+                ['position'=> 2,'@id'=> base_url().'support', 'name'=> $this->data['website_page']['tech']['bread_second']]
+            ) 
+        );
+        $this->data['structured_data']['BreadcrumbList'] = $this->website_model->generate_structured_data('BreadcrumbList',$structured_data);
+        $this->data['encoded_structured_data'] = $this->website_model->arrange_structured_data($this->data['structured_data']);
         // muki_printr($this->data['tech_detailed']);exit;
 
         $this->load->view('website/tech.html',$this->data);
@@ -180,6 +190,16 @@ class Support extends WEBSITE_Controller {
 
         // muki_printr($this->data['tech_detailed']);exit;
 
+        // SEO結構化資料
+        $structured_data['BreadcrumbList'] = array(
+            'itemListElement'=> array(
+                ['position'=> 1,'@id'=> base_url(), 'name'=> $this->data['website_page']['index']['bread_first']],
+                ['position'=> 2,'@id'=> base_url().'support/resources', 'name'=> $this->data['website_page']['tech']['bread_second']]
+            ) 
+        );
+        $this->data['structured_data']['BreadcrumbList'] = $this->website_model->generate_structured_data('BreadcrumbList',$structured_data);
+        $this->data['encoded_structured_data'] = $this->website_model->arrange_structured_data($this->data['structured_data']);
+
         $this->load->view('website/tech.html',$this->data);
     }
 
@@ -255,6 +275,17 @@ class Support extends WEBSITE_Controller {
         }
 
         $this->data['pages_seo']= $pages_seo;
+
+        // SEO結構化資料
+        $structured_data['BreadcrumbList'] = array(
+            'itemListElement'=> array(
+                ['position'=> 1,'@id'=> base_url(), 'name'=> $this->data['website_page']['index']['bread_first']],
+                ['position'=> 2,'@id'=> base_url().'support', 'name'=> $this->data['website_page']['tech']['bread_second']],
+                ['position'=> 3,'@id'=> base_url()."support/detailed/{$tech_id}", 'name'=> $this->data['tech_detailed']['title']]
+            ) 
+        );
+        $this->data['structured_data']['BreadcrumbList'] = $this->website_model->generate_structured_data('BreadcrumbList',$structured_data);
+        $this->data['encoded_structured_data'] = $this->website_model->arrange_structured_data($this->data['structured_data']);
 
         // muki_printr($this->data['tech_detailed']);exit;
 
