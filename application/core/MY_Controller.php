@@ -375,8 +375,6 @@ class WEBSITE_Controller extends MY_Controller {
             "url"=> base_url(),
             "logo"=> substr(base_url(),0,-1).$this->data['_logo']
         );        
-
-
    
         $this->data['structured_data']['LocalBusiness'] = $this->website_model->generate_structured_data('LocalBusiness', $structured_data);
         $this->data['structured_data']['Organization'] = $this->website_model->generate_structured_data('Organization', $structured_data);     

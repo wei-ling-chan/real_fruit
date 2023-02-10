@@ -179,41 +179,41 @@ class Website_model extends CI_Model {
     }
 
 
-/** 匯入範例資料
-    $input_data['BreadcrumbList'] = array(
-        'itemListElement'=> array(
-            ['position'=> 1,'@id'=> 'https://www.google.com.tw/', 'name'=> '首頁'],
-            ['position'=> 2, '@id'=> 'https://www.google.com.tw/', 'name'=> '次頁'],
-        ) 
-    );
+    /** 匯入範例資料
+        $input_data['BreadcrumbList'] = array(
+            'itemListElement'=> array(
+                ['position'=> 1,'@id'=> 'https://www.google.com.tw/', 'name'=> '首頁'],
+                ['position'=> 2, '@id'=> 'https://www.google.com.tw/', 'name'=> '次頁'],
+            ) 
+        );
 
-    $input_data['LocalBusiness'] = array(
-        'address' => '148 W 51st St Suit 42 Unit 7',
-        'name' => 'App Store',
-        "legalName"=> "XX塑膠",
-        'image'=> "https://www.google.com.tw/",
-        "description"=> "XX塑膠多年來專注在塑膠射出、射出成型相關技術設計研發及模具製造，在塑膠模具開發、射出成型、塑膠射出成型代工和零組件裝配的領域有豐富經驗，從專業團隊、完整生產線到優質機器設備一應俱全，為您提供塑膠射出成型最高品質的服務及產品，是值得信賴的塑膠成型相關服務製造商。",
-        "telephone"=> "886-2-85213611-3",
-        "faxNumber"=> "886-2-85215004",
-        "email"=> "chenbinfong@yeawen.com.tw"
-    );
+        $input_data['LocalBusiness'] = array(
+            'address' => '148 W 51st St Suit 42 Unit 7',
+            'name' => 'App Store',
+            "legalName"=> "XX塑膠",
+            'image'=> "https://www.google.com.tw/",
+            "description"=> "XX塑膠多年來專注在塑膠射出、射出成型相關技術設計研發及模具製造，在塑膠模具開發、射出成型、塑膠射出成型代工和零組件裝配的領域有豐富經驗，從專業團隊、完整生產線到優質機器設備一應俱全，為您提供塑膠射出成型最高品質的服務及產品，是值得信賴的塑膠成型相關服務製造商。",
+            "telephone"=> "886-2-85213611-3",
+            "faxNumber"=> "886-2-85215004",
+            "email"=> "chenbinfong@yeawen.com.tw"
+        );
 
-    $input_data['Organization'] = array(
-        "url"=> "https://www.example.com",
-        "logo"=> "https://www.example.com/images/logo.png"
-    );
+        $input_data['Organization'] = array(
+            "url"=> "https://www.example.com",
+            "logo"=> "https://www.example.com/images/logo.png"
+        );
 
-    $input_data['Article'] = array(
-        "headline"=> "What is Ethernet over Coax? EoC Helps Upgrade CCTV Systems",
-        "image"=> "https://global-uploads.webflow.com/635af36ee3bc1b67e4897341/635af36fe3bc1bbcdb898967_0.webp",
-        "datePublished"=> "Dec 29, 2022",
-        // "dateModified"=> "Dec 23, 2022",
-        "author"=> array(
-            "name"=> "Smart Cabling & Transmission Corp.",
-            "url"=> "https://www.sct.com.tw/"
-        )    
-    );
- */
+        $input_data['Article'] = array(
+            "headline"=> "What is Ethernet over Coax? EoC Helps Upgrade CCTV Systems",
+            "image"=> "https://global-uploads.webflow.com/635af36ee3bc1b67e4897341/635af36fe3bc1bbcdb898967_0.webp",
+            "datePublished"=> "Dec 29, 2022",
+            // "dateModified"=> "Dec 23, 2022",
+            "author"=> array(
+                "name"=> "Smart Cabling & Transmission Corp.",
+                "url"=> "https://www.sct.com.tw/"
+            )    
+        );
+    */
 
     public function generate_structured_data($type='', $data=array()){
 
@@ -511,10 +511,10 @@ class Website_model extends CI_Model {
     }
 
     public function arrange_structured_data($data=array()){
-        $result_data = array();
+        $result_data = "";
         foreach($data as $key => $item){
             if($item['status_code']>0 AND !empty($item['structured_data'])){
-                if(!isset($result_data)){
+                if($result_data==""){
                     $result_data= $item['structured_data'];
                 } else{
                     $result_data.= ",".$item['structured_data'];

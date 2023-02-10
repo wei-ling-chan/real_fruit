@@ -2,7 +2,6 @@
 
 /**
  * PHPExcel_Writer_Excel5_Workbook
- // * WPGear Edition. PHP Version 7.4
  *
  * Copyright (c) 2006 - 2015 PHPExcel
  *

@@ -1,7 +1,6 @@
 <?php
 
 /** PHPExcel root directory */
-// * WPGear Edition. PHP Version 7.4
 if (!defined('PHPEXCEL_ROOT')) {
     /**
      * @ignore
@@ -80,7 +79,7 @@ class PHPExcel_Cell_DefaultValueBinder implements PHPExcel_Cell_IValueBinder
             return PHPExcel_Cell_DataType::TYPE_STRING;
         } elseif ($pValue instanceof PHPExcel_RichText) {
             return PHPExcel_Cell_DataType::TYPE_INLINE;
-        } elseif ($pValue[0] === '=' && strlen($pValue) > 1) {
+        } elseif (0 === strpos($pValue, '=') && strlen($pValue) > 1) {
             return PHPExcel_Cell_DataType::TYPE_FORMULA;
         } elseif (is_bool($pValue)) {
             return PHPExcel_Cell_DataType::TYPE_BOOL;

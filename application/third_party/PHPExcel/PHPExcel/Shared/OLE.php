@@ -1,8 +1,7 @@
 <?php
 /* vim: set expandtab tabstop=4 shiftwidth=4: */
-// * WPGear Edition. PHP Version 7.4
 // +----------------------------------------------------------------------+
-// | PHP Version 7.4                                                        |
+// | PHP Version 4                                                        |
 // +----------------------------------------------------------------------+
 // | Copyright (c) 1997-2002 The PHP Group                                |
 // +----------------------------------------------------------------------+
@@ -286,7 +285,7 @@ class PHPExcel_Shared_OLE
                     $pps = new PHPExcel_Shared_OLE_PPS_File($name);
                     break;
                 default:
-                    continue 2;
+                    break;//chino edit
             }
             fseek($fh, 1, SEEK_CUR);
             $pps->Type    = $type;

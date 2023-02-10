@@ -1,7 +1,6 @@
 <?php
 
 /** PHPExcel root directory */
-// * WPGear Edition. PHP Version 7.4
 if (!defined('PHPEXCEL_ROOT')) {
     /**
      * @ignore
