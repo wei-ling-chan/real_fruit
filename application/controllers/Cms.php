@@ -51,6 +51,13 @@ class Cms extends CMS_Controller
 		// 取得LOGO圖
 		$this->data['logo'] = '/assets/uploads/logo/'.$this->common->get_data_f1('content','system_conf',"code = 'LOGO'");
 
+        // 取得SEO
+        $sql = "SELECT content FROM system_conf
+                WHERE code = 'SEO_DATA'";
+
+        $seo = $this->common->get_data($sql, [], 'SINGLE');
+        $_SESSION['seo_array'] = json_decode($seo['result_data']['content'], TRUE);
+		
 		// 取得CSRF資訊
 		$this->data['csrf'] = muki_get_csrf();
 		$this->load->view('/cms/login.html',$this->data);

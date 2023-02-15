@@ -1217,7 +1217,7 @@ class Cms_website extends CMS_Controller
         $filter_data = array();
 
         // 定義語系
-        if($this->data["_language_count"] > 1) {
+        if($this->data["_language_count"] >= 1) {
             $sql.= "AND (language_code = ? ) ";
             $filter_data[] = $lang_code;
         }

@@ -111,7 +111,8 @@ class MY_Controller extends CI_Controller {
             header('Location: /404');
             exit();
         }*/
-	}
+
+    }
 }
 
 //ajax類別-----------------------------------------------------------------------------------------
@@ -374,13 +375,17 @@ class WEBSITE_Controller extends MY_Controller {
         $structured_data['Organization'] = array(
             "url"=> base_url(),
             "logo"=> substr(base_url(),0,-1).$this->data['_logo']
-        );        
-   
+        );
+        $structured_data['BreadcrumbList'] = $this->get_breadcrumb_list();
+
+        $this->data['structured_data']['BreadcrumbList'] = $this->website_model->generate_structured_data('BreadcrumbList', $structured_data);           
         $this->data['structured_data']['LocalBusiness'] = $this->website_model->generate_structured_data('LocalBusiness', $structured_data);
         $this->data['structured_data']['Organization'] = $this->website_model->generate_structured_data('Organization', $structured_data);     
   
         // 預設用全域結構化, 再由個別頁面另行改寫
         $this->data['encoded_structured_data'] = $this->website_model->arrange_structured_data($this->data['structured_data']);
+        // muki_printr($this->data['structured_data']);
+        // exit;
 
     }
 
@@ -461,6 +466,286 @@ class WEBSITE_Controller extends MY_Controller {
 
         return $data;
     }
+
+
+    // $input_data['BreadcrumbList'] = array(
+    //     'itemListElement'=> array(
+    //         ['position'=> 1,'@id'=> 'https://www.google.com.tw/', 'name'=> '首頁'],
+    //         ['position'=> 2, '@id'=> 'https://www.google.com.tw/', 'name'=> '次頁'],
+    //     ) 
+    // );
+
+    // 取得麵包屑架構
+    private function get_breadcrumb_list(){
+
+        $uri_seg = $this->uri->segment_array();
+        // 取lang設定的片語
+        $page_phrase = $this->data['website_page'];
+
+        //預設根目錄
+        $result_data['itemListElement'][] = array(
+            'position'=> 1,
+            '@id'=> base_url(), 
+            'name'=> $page_phrase['index']['bread_first']
+        );
+
+        for($i=1; $i<= count($uri_seg); $i++){
+
+
+
+            if($i==1){
+                //uri-1
+                if($uri_seg[1]=='website'){
+                    // 拆分Contriller的版本(新版), Website底下的路徑跳過本層設定
+                    continue;                    
+                } else{
+
+                    // 是否有預設頁面
+                    $has_index = true;
+                    $list_page = '/list';
+
+                    switch($uri_seg[1]){
+                        case 'about':
+                            $pos1_name = isset($page_phrase['about']['bread_second']) ? $page_phrase['about']['bread_second'] : '關於我們';
+                            break;
+                        case 'contact':
+                            $pos1_name = isset($page_phrase['contact_us']['bread_second']) ? $page_phrase['contact_us']['bread_second'] : '聯絡我們';
+                            break;
+                        case 'product':
+                            //不論第2層uri是list/search或detial,第2層都是列表頁
+                            $has_index = false;
+                            $pos1_name = isset($page_phrase['product_list']['bread_second']) ? $page_phrase['product_list']['bread_second'] : '產品列表';
+                            break;
+                        case 'support':
+                            $pos1_name = isset($page_phrase['tech']['bread_second']) ? $page_phrase['tech']['bread_second'] : '支援';
+                            break;
+                        case 'news':
+                            //不論第2層uri是list或detial,第2層都是列表頁
+                            $has_index = false;
+                            $pos1_name = isset($page_phrase['news_list']['bread_second']) ? $page_phrase['news_list']['bread_second'] : '最新消息';
+                            break;                        
+                    }
+                    
+                    $pos2_uri= $has_index===true ? base_url().$uri_seg[1] : base_url().$uri_seg[1].$list_page;
+                    $result_data['itemListElement'][] = array(
+                        'position'=> 2,
+                        '@id'=> $pos2_uri, 
+                        'name'=> $pos1_name
+                    );   
+                }            
+            } elseif($i==2){
+                //uri-2
+                switch($uri_seg[1]){
+                    case 'website':
+                        if($uri_seg[2]=='cart_list'){
+                            $pos2_name = isset($page_phrase[$uri_seg[2]]['bread_second']) ? $page_phrase[$uri_seg[2]]['bread_second'] : '購物車';
+                        } elseif($uri_seg[2]=='register'){
+                            $pos2_name = isset($page_phrase[$uri_seg[2]]['bread_second']) ? $page_phrase[$uri_seg[2]]['bread_second'] : '註冊';
+                        } elseif($uri_seg[2]=='login'){
+                            $pos2_name = isset($page_phrase[$uri_seg[2]]['bread_second']) ? $page_phrase[$uri_seg[2]]['bread_second'] : '登錄頁';
+                        } elseif($uri_seg[2]=='privacy_policy'){
+                            $pos2_name = isset($page_phrase[$uri_seg[2]]['bread_second']) ? $page_phrase[$uri_seg[2]]['bread_second'] : '隱私權聲明';
+                        } elseif($uri_seg[2]=='terms_of_use'){
+                            $pos2_name = isset($page_phrase[$uri_seg[2]]['bread_second']) ? $page_phrase[$uri_seg[2]]['bread_second'] : '使用條款';
+                        } else {
+                            // 跳離不做該層麵包屑設定
+                            break;
+                        }
+
+                        $result_data['itemListElement'][] = array(
+                            'position'=> 2,
+                            '@id'=> base_url().$uri_seg[1].'/'.$uri_seg[2], 
+                            'name'=> $pos2_name
+                        );
+
+                        break;
+                    case 'about':
+                        // 版本相容用, 確保有path_name才使用
+                        if(! $this->common->check_table_column_isset('company_list','path_name')){
+                            break;
+                        } 
+
+                        $res = $this->db->select('company_list_trans.title')->from('company_list')
+                        ->join('company_list_trans','company_list.id = company_list_trans.company_id','LEFT')
+                        ->where('company_list.path_name',rawurldecode($uri_seg[2]))
+                        ->where('language_code',$this->data['_language'])
+                        ->get()->result_array();
+                        $res= isset($res[0]['title']) ? $res[0]['title']: '';
+
+                        if($res!=''){
+                            $result_data['itemListElement'][] = array(
+                                'position'=> 3,
+                                '@id'=> base_url().$uri_seg[1].'/'.$uri_seg[2], 
+                                'name'=> $res
+                            ); 
+                        }
+                        break;
+                    case 'contact':
+                        //公版contact不會有第2層uri
+                        break;
+                    case 'product':
+                        if($uri_seg[2]=='list'){
+                            // 跳至下一層
+                            break;
+                        } elseif($uri_seg[2]=='detailed'){
+                            // 跳至下一層
+                            break;                            
+                        } elseif($uri_seg[2]=='search'){
+                            $pos3_name = isset($page_phrase['header']['search']['title']) ? $page_phrase['header']['search']['title'] : '搜尋產品';
+                        }
+
+                        $result_data['itemListElement'][] = array(
+                            'position'=> 3,
+                            '@id'=> base_url().$uri_seg[1].'/'.$uri_seg[2], 
+                            'name'=> $pos3_name
+                        );                         
+                        break;
+                    case 'support':
+                        // 取技術支援分類頁
+                        if($uri_seg[2]=='detailed'){
+                            $res = $this->db->select('tech_list.path_name, tech_list_trans.title')->from('tech_block')
+                            ->join('tech_list','tech_block.category_id = tech_list.id','LEFT')
+                            ->join('tech_list_trans','tech_list.id = tech_list_trans.category_id','LEFT')
+                            ->where('tech_block.path_name', rawurldecode($uri_seg[3]))
+                            ->where('language_code',$this->data['_language'])
+                            ->get()->result_array();                                                       
+                            $res= isset($res[0]['title']) AND isset($res[0]['path_name']) ? $res[0]: '';
+                            if($res!=''){
+                                $result_data['itemListElement'][] = array(
+                                    'position'=> 3,
+                                    '@id'=> base_url().$uri_seg[1].'/resources/'.$res['path_name'], 
+                                    'name'=> $res['title']
+                                ); 
+                            }  
+                            
+                        }
+
+                        break;
+                    case 'news':
+                        // 跳至下一層
+                        break;
+                }
+            } elseif($i==3){
+                //uri-3
+                switch($uri_seg[1]){
+                    case 'website':
+                        //公版不會有第3層uri
+                        break;
+                    case 'about':
+                        //公版不會有第3層uri
+                        break;
+                    case 'contact':
+                        //公版不會有第3層uri
+                        break;
+                    case 'product':
+                        if($uri_seg[2]=='list'){
+                            //有選分類的產品列表
+                            $res = $this->db->select('product_category_trans.category_name')->from('product_category')
+                            ->join('product_category_trans','product_category.id = product_category_trans.category_id','LEFT')
+                            ->where('product_category.path_name', rawurldecode($uri_seg[3]))
+                            ->where('language_code',$this->data['_language'])
+                            ->get()->result_array();                           
+                            
+                            $res= isset($res[0]['category_name']) ? $res[0]['category_name']: '';
+
+                            if($res!=''){
+                                $result_data['itemListElement'][] = array(
+                                    'position'=> 3,
+                                    '@id'=> base_url().$uri_seg[1].'/'.$uri_seg[2].'/'.$uri_seg[3], 
+                                    'name'=> $res
+                                ); 
+                            }                            
+
+                        } elseif($uri_seg[2]=='detailed'){
+                            $res = $this->db->select('product_list_trans.product_name')->from('product_list')
+                            ->join('product_list_trans','product_list.id = product_list_trans.product_id','LEFT')
+                            ->where('product_list.path_name', rawurldecode($uri_seg[3]))
+                            ->where('language_code',$this->data['_language'])
+                            ->get()->result_array();                                                       
+                            $res= isset($res[0]['product_name']) ? $res[0]['product_name']: '';
+                            if($res!=''){
+                                $result_data['itemListElement'][] = array(
+                                    'position'=> 3,
+                                    '@id'=> base_url().$uri_seg[1].'/'.$uri_seg[2].'/'.$uri_seg[3], 
+                                    'name'=> $res
+                                ); 
+                            }      
+                        } 
+                                             
+                        break;
+                    case 'support':
+
+                        if($uri_seg[2]=='resources'){
+                            $res = $this->db->select('tech_list_trans.title')->from('tech_list')
+                            ->join('tech_list_trans','tech_list.id = tech_list_trans.category_id','LEFT')
+                            ->where('tech_list.path_name', rawurldecode($uri_seg[3]))
+                            ->where('language_code',$this->data['_language'])
+                            ->get()->result_array();                                                       
+                            $res= isset($res[0]['title']) ? $res[0]['title']: '';
+                            if($res!=''){
+                                $result_data['itemListElement'][] = array(
+                                    'position'=> 3,
+                                    '@id'=> base_url().$uri_seg[1].'/'.$uri_seg[2].'/'.$uri_seg[3], 
+                                    'name'=> $res
+                                ); 
+                            }  
+                        } elseif($uri_seg[2]=='detailed'){
+                            $res = $this->db->select('tech_block_trans.title')->from('tech_block')
+                            ->join('tech_block_trans','tech_block.id = tech_block_trans.tech_id','LEFT')
+                            ->where('tech_block.path_name', rawurldecode($uri_seg[3]))
+                            ->where('language_code',$this->data['_language'])
+                            ->get()->result_array();                                                       
+                            $res= isset($res[0]['title']) ? $res[0]['title']: '';
+                            if($res!=''){
+                                $result_data['itemListElement'][] = array(
+                                    'position'=> 4,
+                                    '@id'=> base_url().$uri_seg[1].'/'.$uri_seg[2].'/'.$uri_seg[3], 
+                                    'name'=> $res
+                                ); 
+                            }  
+                        }
+
+                        break;
+                    case 'news':
+                        if($uri_seg[2]=='list'){
+                            $res = $this->db->select('news_category_trans.category_name')->from('news_category')
+                            ->join('news_category_trans','news_category.id = news_category_trans.category_id','LEFT')
+                            ->where('news_category.path_name', rawurldecode($uri_seg[3]))
+                            ->where('language_code',$this->data['_language'])
+                            ->get()->result_array();                                                       
+                            $res= isset($res[0]['category_name']) ? $res[0]['category_name']: '';
+                            if($res!=''){
+                                $result_data['itemListElement'][] = array(
+                                    'position'=> 3,
+                                    '@id'=> base_url().$uri_seg[1].'/'.$uri_seg[2].'/'.$uri_seg[3], 
+                                    'name'=> $res
+                                ); 
+                            }  
+                            break;
+                        } elseif($uri_seg[2]=='detailed'){
+                            $res = $this->db->select('news_trans.title')->from('news')
+                            ->join('news_trans','news.id = news_trans.news_id','LEFT')
+                            ->where('news.path_name', rawurldecode($uri_seg[3]))
+                            ->where('language_code',$this->data['_language'])
+                            ->get()->result_array();                                                       
+                            $res= isset($res[0]['title']) ? $res[0]['title']: '';
+                            if($res!=''){
+                                $result_data['itemListElement'][] = array(
+                                    'position'=> 3,
+                                    '@id'=> base_url().$uri_seg[1].'/'.$uri_seg[2].'/'.$uri_seg[3], 
+                                    'name'=> $res
+                                ); 
+                            } 
+                        } 
+                        break;
+                }
+            }
+        }
+        // muki_printr($result_data);
+        // exit;
+        return $result_data;
+    }
+
 }
 //手機板
 class MOBILE_Controller extends MY_Controller {

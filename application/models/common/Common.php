@@ -376,6 +376,31 @@ class Common extends CI_Model {
         }
     }
 
+/**
+ * 檢測資料表欄位是否存在
+ *
+ * @param   string  $table          資料表名稱
+ * @param   string  $column         檢查欄位名稱
+ * @return  string
+ */
+
+    public function check_table_column_isset($table, $column=''){
+        $res =$this->db->select('COLUMN_NAME as col_name')
+        ->from('INFORMATION_SCHEMA.COLUMNS')
+        ->where('TABLE_SCHEMA',$this->db->database)
+        ->where('TABLE_NAME',$table)
+        ->get()->result_array();
+        foreach($res as $val){
+            $table_col[]= $val['col_name'];
+        }
+
+        if(isset($table_col) AND in_array($column,$table_col)){
+            return true;
+        } else{
+            return false;
+        }
+    }
+
 
 
 

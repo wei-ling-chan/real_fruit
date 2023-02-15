@@ -1734,6 +1734,10 @@ class Cms_index extends CMS_Controller
         // 取得麵包屑
         $this->data['bread_html'] = $this->history_page->getHistoryToBreadHTML();
 
+        // 取得code
+        $filter_data = array($id);
+        $this->data['code'] = $this->common->get_data_f1('code','home_block','id = ?',$filter_data);
+
         // 顯示資料
         if($lang_code=='tw'){        
             $sql = "SELECT * FROM home_block WHERE id = ? AND status >= 0 ";

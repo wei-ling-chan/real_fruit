@@ -61,6 +61,9 @@ class Product extends WEBSITE_Controller {
             'level'=>1,
         );
 
+        //取所有分類側標(全部展開)
+        $category_all= $this->website_product_model->get_product_category_map_all($this->data['_language']);
+        $this->data['category_all'] = $category_all;
 
         //取側標分類
         $res= $this->website_product_model->get_product_category_map(0,$this->data['_language']);
