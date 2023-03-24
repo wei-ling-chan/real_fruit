@@ -1221,11 +1221,11 @@ class Website_model extends CI_Model {
         $sql .= "ORDER BY sort_id ASC ";
         $res = $this->common->get_data($sql, $filter_data, 'MULTIPLE');
         if ($res['num_rows'] > 0) {
-            $result_data= $res['result_data'];
+            $res= $res['result_data'];
+            foreach($res as $val){
+                $result_data[$val['group_code']][$val['code']] = $val;
+            }
         }
-
-
-
-        return $result_data;
+        return $result_data;    
     }
 }

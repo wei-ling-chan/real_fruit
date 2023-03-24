@@ -6,6 +6,7 @@ $lang['website_page'] = array(
   'index' => array(
     'bread_first' => '首頁',
     'hot_title' => '熱門產品',
+    'solution_title' => '解決方案',
     'news_title' => '最新消息',
     'about_title' => '關於我們',
   ),
@@ -61,7 +62,8 @@ $lang['website_page'] = array(
       'content' => array(
         'label' => '內容',
         'placeholder' => '請輸入意見內容',
-      ),               
+      ),
+      'subscribe_mailchimp' => '我們將不定期發佈電子報，是否想要訂閱電子報，第一時間收到最新資訊？'      
     ),
     'form_submit' => '確定送出'
   ),

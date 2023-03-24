@@ -21,7 +21,7 @@
                     <input type="hidden" name="is_finish" value="<?= $is_finish; ?>" />
 
                     <input type="hidden" name="lang_code" value="<?= $lang_code; ?>" />                    
-                    <?php if($lang_code=='tw'): ?>                                                                                        
+                    <?php if($lang_code==$_default_lang): ?>                                                                                        
                     <!-- 第二層的數量 -->
                     <!-- <input type="hidden" id="count_category_2" value="<?=count($product_category_2_data);?>"> -->
                     <!-- 第三層的數量 -->
@@ -45,7 +45,7 @@
                             </div>
                         </div>
                         <div class="card-body">
-                            <?php if($lang_code=='tw'){ ?>
+                            <?php if($lang_code==$_default_lang){ ?>
                             <!-- #form 單獨分類階層-->
                             <!-- <div id="div_category_1" class="form-group row">
                                 <label class="col-3 required">產品主分類</label>
@@ -182,15 +182,7 @@
                                 </div>
                             </div>
                             <!-- #form -->
-                            <?php if($lang_code=='tw'){ ?>                        
-<!--                             <div class="form-group row">
-                                <label class="col-3 required">產品英文名稱</label>
-                                <div class="col-9">
-                                    <div class="clearfix">
-                                        <input type="text" name="product_name_en" value="<?= $form_list['product_name_en']; ?>" class="form-control" />
-                                    </div>
-                                </div>
-                            </div>    -->  
+                            <?php if($lang_code==$_default_lang){ ?>                        
                             <div class="form-group row">
                                 <label class="col-3">開啟修改路徑</label>
                                 <div class="col-3 clearfix d-flex flex-row">
@@ -218,6 +210,9 @@
                                 <input type="hidden" name="path_name" id="path_name" class="form-control" readOnly />
                             <?php } ?>
 
+
+                            <!-- #form -->
+                            <?php if($lang_code==$_default_lang): ?>                                                
                             <!-- #form -->
                             <div class="form-group row">
                                 <label class="col-3 required">產品型號</label>
@@ -227,8 +222,7 @@
                                     </div>
                                 </div>
                             </div>
-                            <!-- #form -->
-                            <?php if($lang_code=='tw'): ?>                                                
+
                             <div class="form-group row">
                                 <label class="col-3 ">價格</label>
                                 <div class="col-9">
@@ -697,7 +691,7 @@
 
 
 
-                            <?php if($lang_code=='tw'){ ?>                                                
+                            <?php if($lang_code==$_default_lang){ ?>                                                
                             <!-- #form -->
                             <div class="form-group row">
                                 <label class="col-3">順序</label>

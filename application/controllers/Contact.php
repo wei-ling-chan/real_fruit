@@ -49,6 +49,10 @@ class Contact extends WEBSITE_Controller {
         //表單型態
         $this->data['form_type'] = 2;//1:洽詢車;2:聯絡我們;
 
+        $system_status = $this->common->get_data_f1('content','system_conf',"code = 'SYSTEM_STATUS'");   
+        $system_status = json_decode($system_status,TRUE);
+        $this->data['mailchimp_status'] = isset($system_status['mailchimp']) ? $system_status['mailchimp']: 0;
+
         //reCAPTCHA驗證
         $this->data['captcha_v3_code'] = $this->data['_phrase']['captcha_v3_code']['front_end'];
         
@@ -192,6 +196,20 @@ class Contact extends WEBSITE_Controller {
 
         } 
 
+        if(isset($system_status['mailchimp']) AND $system_status['mailchimp']==1){
+            $this->load->library('mailchimp');
+            $member = [
+                "email_address" => $post_data['email'],
+                "name" => $post_data['username']
+            ];
+
+            $res = $this->mailchimp->add_list_member($member);
+            // 如果有錯誤則寫入會員內容
+            if($res['status_code']<0){
+                $member_content = $res['message'];
+            }
+        }
+
         //==================未開啟黑名單或並非黑名單成員執行後續動作===========================
 
         //會員model
@@ -216,6 +234,7 @@ class Contact extends WEBSITE_Controller {
                 'email' => $post_data['email'],
                 'phone' => $post_data['tel'],
                 'company' => $post_data['company'],
+                'content' => isset($member_content)? $member_content: '',
                 'status' => 1,
                 'modifier' => '前台註冊',
                 'create_time' => date('Y-m-d H:i:s')

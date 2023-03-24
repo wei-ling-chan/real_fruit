@@ -21,6 +21,8 @@ $config['phrase'] = array(
     //reCAPTCHA
     'captcha_v3_code' => array('front_end' =>'6LeJU64fAAAAAM0dXGYi2osVckAKu2r3UmG9jo2e', 
         'backend' =>'6LeJU64fAAAAAHMb1FLtnf3JbK22tsR8R43FiAuy',
+        'localvhost'=>'www.template.com', 'front_end_local' =>'6LcZIYwkAAAAAKLFhF9-VRO3qG2DndRezMRH8T8X', 
+        'backend_local' =>'6LcZIYwkAAAAAInNbD7U-CvYXnrzhI2iIYReGqgv',
         'domain_name'=> 'ycseo.tw', 'user_account'=> 'ycb2bsem@gmail.com'),
 
     //banner列表

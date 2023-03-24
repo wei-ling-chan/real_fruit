@@ -6,6 +6,7 @@ $lang['website_page'] = array(
   'index' => array(
     'bread_first' => 'Home',
     'hot_title' => 'Hot product',
+    'solution_title' => 'Solution',
     'news_title' => 'Latest News',
     'about_title' => 'About Us',
   ),
@@ -61,7 +62,8 @@ $lang['website_page'] = array(
       'content' => array(
         'label' => 'Content',
         'placeholder' => 'Please enter the content.',
-      ),               
+      ), 
+      'subscribe_mailchimp' => 'We will publish EDM from time to time, do you want to subscribe to the EDM and receive the latest news as soon as possible?'                    
     ),
     'form_submit' => 'Submit'
   ),

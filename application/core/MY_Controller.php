@@ -64,6 +64,13 @@ class MY_Controller extends CI_Controller {
         $this->data['_language_all']= $language_all;   
         $this->data['_language_count']= count($language_all);   
 
+        // 取得預設的語系
+        $res='';
+        if($this->common->check_table_column_isset('web_language','is_default')){
+            $res= $this->db->select("code")->from("web_language")->where("status",1)->where("is_default",1)->limit(1)->get()->result_array();
+        }
+        $this->data['_default_lang'] = isset($res[0]['code'])? $res[0]['code']: 'tw';            
+
         //取得目前的網域語系與主網域域名        
         if(in_array($server_lang, array_keys($language_all))){
             $this->data['_language']= $server_lang;
@@ -475,7 +482,7 @@ class WEBSITE_Controller extends MY_Controller {
     //     ) 
     // );
 
-    // 取得麵包屑架構
+    // 取得麵包屑架構, 新版
     private function get_breadcrumb_list(){
 
         $uri_seg = $this->uri->segment_array();
@@ -491,8 +498,6 @@ class WEBSITE_Controller extends MY_Controller {
 
         for($i=1; $i<= count($uri_seg); $i++){
 
-
-
             if($i==1){
                 //uri-1
                 if($uri_seg[1]=='website'){
@@ -506,23 +511,23 @@ class WEBSITE_Controller extends MY_Controller {
 
                     switch($uri_seg[1]){
                         case 'about':
-                            $pos1_name = isset($page_phrase['about']['bread_second']) ? $page_phrase['about']['bread_second'] : '關於我們';
+                            $pos2_name = isset($page_phrase['about']['bread_second']) ? $page_phrase['about']['bread_second'] : '關於我們';
                             break;
                         case 'contact':
-                            $pos1_name = isset($page_phrase['contact_us']['bread_second']) ? $page_phrase['contact_us']['bread_second'] : '聯絡我們';
+                            $pos2_name = isset($page_phrase['contact_us']['bread_second']) ? $page_phrase['contact_us']['bread_second'] : '聯絡我們';
                             break;
                         case 'product':
                             //不論第2層uri是list/search或detial,第2層都是列表頁
                             $has_index = false;
-                            $pos1_name = isset($page_phrase['product_list']['bread_second']) ? $page_phrase['product_list']['bread_second'] : '產品列表';
+                            $pos2_name = isset($page_phrase['product_list']['bread_second']) ? $page_phrase['product_list']['bread_second'] : '產品列表';
                             break;
                         case 'support':
-                            $pos1_name = isset($page_phrase['tech']['bread_second']) ? $page_phrase['tech']['bread_second'] : '支援';
+                            $pos2_name = isset($page_phrase['tech']['bread_second']) ? $page_phrase['tech']['bread_second'] : '支援';
                             break;
                         case 'news':
                             //不論第2層uri是list或detial,第2層都是列表頁
                             $has_index = false;
-                            $pos1_name = isset($page_phrase['news_list']['bread_second']) ? $page_phrase['news_list']['bread_second'] : '最新消息';
+                            $pos2_name = isset($page_phrase['news_list']['bread_second']) ? $page_phrase['news_list']['bread_second'] : '最新消息';
                             break;                        
                     }
                     
@@ -530,7 +535,7 @@ class WEBSITE_Controller extends MY_Controller {
                     $result_data['itemListElement'][] = array(
                         'position'=> 2,
                         '@id'=> $pos2_uri, 
-                        'name'=> $pos1_name
+                        'name'=> $pos2_name
                     );   
                 }            
             } elseif($i==2){
@@ -565,20 +570,22 @@ class WEBSITE_Controller extends MY_Controller {
                             break;
                         } 
 
+                        // 手動設定path_name
                         $res = $this->db->select('company_list_trans.title')->from('company_list')
                         ->join('company_list_trans','company_list.id = company_list_trans.company_id','LEFT')
                         ->where('company_list.path_name',rawurldecode($uri_seg[2]))
                         ->where('language_code',$this->data['_language'])
                         ->get()->result_array();
-                        $res= isset($res[0]['title']) ? $res[0]['title']: '';
 
+                        $res= isset($res[0]['title']) ? $res[0]['title']: '';
+                        
                         if($res!=''){
                             $result_data['itemListElement'][] = array(
                                 'position'=> 3,
                                 '@id'=> base_url().$uri_seg[1].'/'.$uri_seg[2], 
                                 'name'=> $res
                             ); 
-                        }
+                        }                        
                         break;
                     case 'contact':
                         //公版contact不會有第2層uri
@@ -632,7 +639,23 @@ class WEBSITE_Controller extends MY_Controller {
                         //公版不會有第3層uri
                         break;
                     case 'about':
-                        //公版不會有第3層uri
+                        //動態定義第三層pathname
+                        $res = $this->db->select('company_list_trans.title')->from('company_list')
+                        ->join('company_list_trans','company_list.id = company_list_trans.company_id','LEFT')
+                        ->where('company_list.path_name',rawurldecode($uri_seg[3]))
+                        ->where('language_code',$this->data['_language'])
+                        ->get()->result_array();
+
+                        $res= isset($res[0]['title']) ? $res[0]['title']: '';
+                        
+                        if($res!=''){
+                            $result_data['itemListElement'][] = array(
+                                'position'=> 3,
+                                '@id'=> base_url().$uri_seg[1]."/{$uri_seg[2]}/".$uri_seg[3], 
+                                'name'=> $res
+                            ); 
+                        }
+
                         break;
                     case 'contact':
                         //公版不會有第3層uri
@@ -745,7 +768,7 @@ class WEBSITE_Controller extends MY_Controller {
         // exit;
         return $result_data;
     }
-
+    
 }
 //手機板
 class MOBILE_Controller extends MY_Controller {

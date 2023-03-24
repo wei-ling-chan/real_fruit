@@ -1533,7 +1533,7 @@ class Cms_product extends CMS_Controller
                 'cond' => array()
             );  
             $result = $this->common->command('insert',$table_name,$data);
-                muki_printr($result);             
+                // muki_printr($result);             
 
             $import_cnt++;
 
@@ -2033,12 +2033,12 @@ class Cms_product extends CMS_Controller
         //             LEFT JOIN product_spec AS ps ON product_list.id = ps.product_id
         //         WHERE 1=1 ";
 
-        $sql = "SELECT product_list_trans.*, product_list.*,  product_picture.pic
-                FROM product_list AS product_list
-                    LEFT JOIN product_list_trans ON product_list.id= product_list_trans.product_id AND language_code='tw'
-                    LEFT JOIN product_picture AS product_picture ON product_list.id = product_picture.product_id AND product_picture.list_show = 1
-                    LEFT JOIN product_category_map ON product_list.id = product_category_map.product_id
-                    LEFT JOIN product_spec AS ps ON product_list.id = ps.product_id
+        $sql = "SELECT product_list_trans.*, pl.id, pl.path_name, pl.product_model, pl.stock, pl.price, pl.hot, pl.status, pl.sort_id, product_picture.pic
+                FROM product_list AS pl
+                    LEFT JOIN product_list_trans ON pl.id= product_list_trans.product_id AND language_code='tw'
+                    LEFT JOIN product_picture AS product_picture ON pl.id = product_picture.product_id AND product_picture.list_show = 1
+                    LEFT JOIN product_category_map ON pl.id = product_category_map.product_id
+                    LEFT JOIN product_spec AS ps ON pl.id = ps.product_id
                 WHERE 1=1 ";
 
 
@@ -2046,7 +2046,7 @@ class Cms_product extends CMS_Controller
 
 		// 定義關鍵字搜尋
 		if($this->data["keyword"] != "") {
-			$sql.= "AND (product_list.product_name LIKE ? ) ";
+			$sql.= "AND (pl.product_name LIKE ? ) ";
 			$filter_data[] = "%{$this->data["keyword"]}%";
 		}
 
@@ -2097,7 +2097,7 @@ class Cms_product extends CMS_Controller
 		// 	$filter_data[] = $this->data["status_sel"];
 		// }
 
-		$sql.= "GROUP BY product_list.id ORDER BY product_list.sort_id ASC ";
+		$sql.= "GROUP BY pl.id ORDER BY pl.sort_id ASC ";
 
 		// 定義分頁需要的變數
 		$page_variable = array(
@@ -2343,29 +2343,49 @@ class Cms_product extends CMS_Controller
         // 取得麵包屑
         $this->data['bread_html'] = $this->history_page->getHistoryToBreadHTML();
 
-        if($product_id > 0) {
-            // if($lang_code==""){
-            // $sql = "SELECT finish_step, is_finish FROM product_list WHERE id = ? ";
-            // $filter_data[] = $product_id;
+            
+        $sql = "SELECT finish_step, is_finish FROM product_list_trans WHERE product_id = ?  AND language_code = ? ";
+        $filter_data[] = $product_id;               
+        $filter_data[] = $lang_code;                
 
-            // } else{
-            $sql = "SELECT finish_step, is_finish FROM product_list_trans WHERE product_id = ?  AND language_code = ? ";
-            $filter_data[] = $product_id;               
-            $filter_data[] = $lang_code;                
+        $res = $this->common->get_data($sql, $filter_data, 'SINGLE');
 
-            // }
-
-
-
-
-            $res = $this->common->get_data($sql, $filter_data, 'SINGLE');
-
+        if(!empty($res['result_data'])){
             $finish_step = $res['result_data']['finish_step'];
             $is_finish = $res['result_data']['is_finish'];
-        } else {
+        } else{
+            // 如果多語系沒資料則新增
+            $sql = "SELECT * FROM product_list_trans WHERE product_id = ? order by id";
+            $res = $this->common->get_data($sql, $product_id, 'SINGLE');
+            $res = $res['result_data'];
+
+            if($res!=''){
+
+                // 整理輸入資料
+                $append_data = array(
+                    'language_code' => $lang_code,
+                    'finish_step' => 0,
+                    'is_finish' => 0,                
+                    'create_time' => date('Y-m-d H:i:s'),
+                    'modify_time' => date('Y-m-d H:i:s'),
+                    'modifier' => $_SESSION['admin_info']['account']
+                );
+                $unset_data = array('id');
+                $input_data = muki_data_arrange($res,$append_data,$unset_data);
+
+                $data = array(
+                    'filed_data' => $input_data,
+                    'cond' => array()
+                );
+
+                $res = $this->common->command('insert','product_list_trans',$data,'cms_insert_after',array("PRO{$product_id}_{$lang_code}_ADD","新增產品id{$product_id}_{$lang_code}語系"));
+
+            }
             $finish_step = 0;
             $is_finish = 0;
+
         }
+        // muki_printr($res);exit;
 
         // 產品初始化處理
         $this->_product_initialize($step_name, $product_id, $finish_step, $is_finish, 'edit');
@@ -2739,21 +2759,10 @@ class Cms_product extends CMS_Controller
         $language_code= array_keys($this->data['_language_all']); 
 
         if($this->data['lang_code']!=''){
-            // foreach($language_code as $code){
-            //     if($code==$this->data['lang_code']){
-            //         $table_name= $table_name."_".$code;
-            //     }
-            // }
+
             $table_name= 'product_list_trans';
         }
         // muki_printr($send_data);exit;
-
-        /**
-         * 定義預設參數
-         *
-         * temperature_level_status : 取得產品資訊 - 溫層狀態
-        **/
-        // $this->data['temperature_level_status'] = $this->product_info['temperature_level_status'];
 
 		/**
          * 定義頁面參數
@@ -2792,7 +2801,7 @@ class Cms_product extends CMS_Controller
         //已有產品資料
         if($this->data['product_id'] > 0) {
             // 取得產品資訊
-            $sql = "SELECT product_list_trans.*, pl.* FROM product_list AS pl 
+            $sql = "SELECT product_list_trans.*, pl.path_name, pl.product_model, pl.stock, pl.price, pl.hot, pl.status, pl.status, pl.sort_id FROM product_list AS pl 
                         LEFT JOIN product_list_trans ON pl.id= product_list_trans.product_id AND language_code= ? WHERE pl.id = ?  ";
 
 
@@ -2844,7 +2853,7 @@ class Cms_product extends CMS_Controller
                 $this->data['form_list']['path_name']= '';
             }
             // 取得檔案資訊
-            if($this->data['lang_code']!=''){
+            if($this->data['lang_code']!= $this->data['_default_lang'] ){
                 $res= $this->db->select('file_type,name,file_url')->from('product_files')
                     ->where('product_id', $this->data['product_id'])
                     ->where('language_code',$this->data['lang_code'])                    
@@ -3006,10 +3015,16 @@ class Cms_product extends CMS_Controller
 	}
 
 	public function product_info_check()
-	{
-
-		// 輸入資料做XSS處理
+	{    
+		// 輸入資料做XSS處理        
         $not_xss_clean_data = array('brief_description','des1','des2','des3','des4','des5','des6','des7','des8','des9','des10');
+        $ori_post= $this->input->post();
+
+        foreach($not_xss_clean_data as $key => $col){
+            if(!isset($ori_post[$col])){
+                unset($not_xss_clean_data[$key]);
+            }
+        }            
         $post_data = muki_data_xssclean($this->input->post(), $not_xss_clean_data);
 
         $table_name = 'product_list';
@@ -3105,7 +3120,7 @@ class Cms_product extends CMS_Controller
             }
 
             $remove_flag = "remove_inner_pic{$pic_id}";
-            if($post_data[$remove_flag]==1){
+            if(isset($post_data[$remove_flag]) AND $post_data[$remove_flag]==1){
                 //刪除帶有刪除標記的圖片
                 if($inner_pic_dir[$current_inner_pic]!=''){
                     $file_path= "./".$inner_pic_dir[$current_inner_pic];
@@ -3278,10 +3293,13 @@ class Cms_product extends CMS_Controller
         /* 編輯 */
         } else {
             // 顯示順序處理
-            $sort_radio = $post_data['sort'];
-            $old_sort = $post_data['old_sort'];
-            $new_sort = intval($post_data['sort_value']);
-            $sort_id = $this->sort->sort_edit_command($table_name, ' `status` > -2 ', $sort_radio, $old_sort, $new_sort);
+            if(isset($post_data['sort']) AND isset($post_data['old_sort']) AND isset($post_data['sort_value'])){
+                $sort_radio = $post_data['sort'];
+                $old_sort = $post_data['old_sort'];
+                $new_sort = intval($post_data['sort_value']);
+                $sort_id = $this->sort->sort_edit_command($table_name, ' `status` > -2 ', $sort_radio, $old_sort, $new_sort);
+            }
+
 
 
             if(isset($product_files)){
@@ -3295,14 +3313,15 @@ class Cms_product extends CMS_Controller
 
                 foreach($product_files as $type => $file_name){
 
-                    $input_data_file= muki_data_arrange($product_files_config[$type],array('product_id' => $product_id));
+                    $unset_data = array('id');
+                    $input_data_file= muki_data_arrange($product_files_config[$type],array('product_id' => $product_id),$unset_data);
                     // 新增資料
                     $file_data = array(
                         'filed_data' => $input_data_file,
                         'cond' => array()
                     );
                     $res = $this->common->command('insert','product_files',$file_data);
-                }
+                } 
             }
 
             $append_data = array(
@@ -3323,11 +3342,9 @@ class Cms_product extends CMS_Controller
             $input_data_main = $this->cms_common->unset_unused_postcolumn('product_list',$input_data_all);
 
 
-            if($post_data['lang_code']!=''){
+            if($post_data['lang_code']==$this->data['_default_lang']){
                 // 修改資料
-                if($post_data['lang_code']!='tw'){
-                    unset($input_data_main['status'],$input_data_main['sort_id']);
-                }                
+         
                 $data = array(
                     'filed_data' => $input_data_main,
                     'cond' => array('id' => $post_data['product_id'])
@@ -3353,7 +3370,7 @@ class Cms_product extends CMS_Controller
 
         } 
 
-        if($post_data['lang_code']=='tw')
+        if($post_data['lang_code']==$this->data['_default_lang'])
         {
             $data = array(
                 'filed_data' => array(),

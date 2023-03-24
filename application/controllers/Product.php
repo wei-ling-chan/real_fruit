@@ -164,7 +164,7 @@ class Product extends WEBSITE_Controller {
          *
          * own_pages_url : 定義自身頁面連結
         **/
-        $this->data['own_pages_url'] = "/{$this->data['uri_first']}/{$this->data['uri_second']}/$path_name";
+        $this->data['own_pages_url'] = "/{$this->data['uri_first']}/{$this->data['uri_second']}/$path_name/";
 
         $res= $this->common->get_data_f1('level', 'product_category',"id={$category_id}");
         $level= !empty($res)? $res: 0;
@@ -186,8 +186,8 @@ class Product extends WEBSITE_Controller {
         $page_variable = array(
             'page' => $page,                                //當前頁數
             'base_url' => $this->data['own_pages_url'],     //分頁URL
-            'per_page' => 30,                                //每頁顯示筆數
-            'uri_segment' => 4,                             //URI哪一段為頁數
+            'per_page' => $path_name==''? 999: 15,                                //每頁顯示筆數
+            'uri_segment' => 4,          //URI哪一段為頁數
             'num_links' => 3,                               //頁碼前後連結頁數
         );
 
