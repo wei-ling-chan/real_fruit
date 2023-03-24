@@ -640,6 +640,7 @@ class Cms_tech extends CMS_Controller
         }
 
         $this->data['table_list'] = $list;
+// muki_printr($this->data['table_list']);exit;
 
         $this->load->view('/cms/tech/tech_block.html',$this->data);
     }
@@ -792,6 +793,7 @@ class Cms_tech extends CMS_Controller
             'pic_pc' => isset($pic_pc)? $pic_pc: "",
             'file_name' => isset($files_name)? $files_name:'',
             'file_url' => isset($product_files)? $save_path.'/'.$product_files:'',
+            'path_name' => isset($post_data['path_name'])? $post_data['path_name']: $this->common->get_data_f1('ifnull(max(id),0) + 1',$table_name,),
             'list_show' => 1,
             'sort_id' => $sort_id,
             'status' => isset($post_data['status']) ? $post_data['status'] : 0,

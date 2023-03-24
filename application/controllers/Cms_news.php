@@ -74,7 +74,7 @@ class Cms_news extends CMS_Controller
         $this->data = $this->search_session->initSearch($search_data,$this->data,$post_data);
 
         // 定義資料庫搜尋
-        $sql = "SELECT news_category.id, news_category.status,
+        $sql = "SELECT news_category.id, news_category.status, news_category.path_name,
                        news_category.sort_id, news_category_trans.category_name, ifnull(count(news.id),0) as num
                 FROM news_category AS news_category
                     LEFT JOIN news_category_trans ON news_category.id= news_category_trans.category_id AND language_code= ?
@@ -474,7 +474,7 @@ class Cms_news extends CMS_Controller
         }
 
         // 定義資料庫搜尋
-        $sql = "SELECT a.*,b.`category_name`,
+        $sql = "SELECT a.*,b.`category_name`, 
                 IF(a.`modify_time` != '0000-00-00 00:00:00', a.`modify_time`, a.`create_time`) AS modify_time,
                 news_trans.pic, news_trans.pic_title, news_trans.title, news_trans.brief_introduction, news_trans.content
                 FROM news as a

@@ -107,7 +107,7 @@
 					                            	</label>
 					                          	</div>
 					                        </td>
-											<td><?= $value['category_name']; ?></td>
+											<td><a href="/news/list/<?= $value['path_name']; ?>" target="_blank"><?= $value['category_name']; ?></a></td>
 											<td class="nowrap text-center sort-wrap">
 												<a href="javascript:;" class="sort-btn"
 													onclick="ajax_sort('up', '<?= $ajax_table_name; ?>', <?= $value['id']; ?>, 'status > -2')">↑</a>

@@ -615,16 +615,16 @@ class WEBSITE_Controller extends MY_Controller {
                             ->join('tech_list_trans','tech_list.id = tech_list_trans.category_id','LEFT')
                             ->where('tech_block.path_name', rawurldecode($uri_seg[3]))
                             ->where('language_code',$this->data['_language'])
-                            ->get()->result_array();                                                       
-                            $res= isset($res[0]['title']) AND isset($res[0]['path_name']) ? $res[0]: '';
-                            if($res!=''){
-                                $result_data['itemListElement'][] = array(
-                                    'position'=> 3,
-                                    '@id'=> base_url().$uri_seg[1].'/resources/'.$res['path_name'], 
-                                    'name'=> $res['title']
-                                ); 
-                            }  
-                            
+                            ->get()->result_array();     
+                                                  
+                            if(!isset($res[0]['title']) || !isset($res[0]['path_name'])){
+                                break;
+                            }
+                            $result_data['itemListElement'][] = array(
+                                'position'=> 3,
+                                '@id'=> base_url().$uri_seg[1].'/resources/'.$res[0]['path_name'], 
+                                'name'=> $res[0]['title']
+                            ); 
                         }
 
                         break;
