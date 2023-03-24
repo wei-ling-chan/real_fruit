@@ -107,6 +107,13 @@
                                 <label for="content">*<?= $website_page['contact_us']['form_row']['content']['label']; ?></label>
                                 <textarea class="form-control" name="content" id="content" rows="5" placeholder="<?= $website_page['contact_us']['form_row']['content']['placeholder']; ?>"></textarea>
                             </div>
+                            <?php if($mailchimp_status==1){ ?> 
+                            <div class="form-group form-check col-md-12">
+                                <input type="checkbox" class="form-check-input position-relative ml-0" id="subscribe_mailchimp" name="subscribe_mailchimp" checked>
+                                <label for="subscribe_mailchimp" class="form-check-label"><?= $website_page['contact_us']['form_row']['subscribe_mailchimp']; ?></label>
+                            </div>
+                            <?php } ?>
+
                         </div>
                         <div class="sect-btn text-center">
                             <!-- <button type="submit" class="btn btn-primary">確定送出</button> -->
@@ -114,6 +121,11 @@
                         </div>
 
                         <input type="hidden" class="gclid_field" id="gclid_field" name="gclid_field" value="">
+
+                        <input type="hidden" class="gclid_utm" name="utm_source" value=""/>
+                        <input type="hidden" class="gclid_utm" name="utm_medium" value=""/>
+                        <input type="hidden" class="gclid_utm" name="utm_campaign" value=""/>
+                        <input type="hidden" class="gclid_utm" name="utm_term" value=""/>
 
                 </form>
             </div>

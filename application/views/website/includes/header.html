@@ -85,6 +85,36 @@
     }
 
     window.addEventListener('load', addGclid);
+
+    
+    // 寫入其他utm參數
+    function setUTMFields() {
+        var fields = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term'];
+        var localStorageKey = 'utm_params';
+
+        // 確認 localStorage 已經有儲存 UTM params
+        var storedParams = JSON.parse(localStorage.getItem(localStorageKey)) || {};
+
+        // Update stored params with any new values from URL
+        fields.forEach(function(field) {
+            var value = getParam(field);
+            if (value) {
+            storedParams[field] = value;
+            }
+        });
+
+        localStorage.setItem(localStorageKey, JSON.stringify(storedParams));
+
+        // 填入隱藏欄位
+        var hiddenFields = document.querySelectorAll('input[type="hidden"]');
+        hiddenFields.forEach(function(field) {
+            if (fields.includes(field.name)) {
+            field.value = storedParams[field.name] || '';
+            }
+        });
+    } 
+    window.addEventListener('load', setUTMFields);
+
   </script>
 
 
@@ -160,7 +190,11 @@
                 background: <?= $theme['primary']; ?> !important;                
             }
             .fa{
-                color: <?= $theme['primary']; ?> !important;                
+                color: <?= $theme['primary']; ?>;                
+            }
+            .fa:hover{
+                color: <?= $theme['primary']; ?>aa;
+
             }
             .table-primary{
                 background-color: <?= $theme['primary']; ?> !important;
