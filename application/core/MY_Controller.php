@@ -367,6 +367,12 @@ class WEBSITE_Controller extends MY_Controller {
         //定義商品分類圖片2路徑
         $this->data['product_category2_src'] = "{$this->data['_upload_path']}/{$this->data['_pic_size_list']['product_category2_pic']}/";
 
+        // 取得Google地圖評論 
+        if(!isset($_SESSION['google_reviews']) || empty($_SESSION['google_reviews'])){
+            $this->load->library('google_map_reviews');
+            $_SESSION['google_reviews'] = $this->google_map_reviews->get_reviews();
+        }
+
         // 取得結構化資料
         $structured_data['LocalBusiness'] = array(
             'address' => isset($this->data['connection_info']['address'])? $this->data['connection_info']['address']: '',

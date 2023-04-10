@@ -1,7 +1,7 @@
 <?php $this->load->view($_header);?>
 <!-- #左側選單 -->
 <?php $this->load->view($_menu);?>
-<div class="d-flex flex-column flex-row-fluid wrapper p-index_block_pic_list " id="kt_wrapper">
+<div class="d-flex flex-column flex-row-fluid wrapper p-home_block_pic_list " id="kt_wrapper">
 	<!-- 頁首 -->
 		<?= $bread_html; ?>
 		<!--begin::Entry-->
@@ -81,6 +81,7 @@
 											</div>
 										</th>
 										<th>圖片</th>
+										<th>內容</th>
 										<th>連結</th>
 										<th class="text-center">順序</th>
 										<th class="text-center">是否另開視窗</th>
@@ -101,9 +102,10 @@
 											</div>
 										</td>
 										<td><img src="<?= $value['pic_src_pc']; ?>" width="200"></td>
+										<td><?= $value['content']; ?></td>
 										<td><?= $value['url_link']; ?></td>
 										<td class="nowrap text-center sort-wrap">
-											<a href="javascript:;" class="sort-btn" onclick="ajax_sort('up', '<?= $ajax_table_name; ?>', <?= $value['id']; ?>, 'index_block_id = <?= $value["index_block_id"]; ?> AND status >= 0')">↑</a> <?= $value['sort_id']; ?> <a href="javascript:;" class="sort-btn" onclick="ajax_sort('down', '<?= $ajax_table_name; ?>', <?= $value['id']; ?>, 'index_block_id = <?= $value["index_block_id"]; ?> AND status >= 0')">↓</a>
+											<a href="javascript:;" class="sort-btn" onclick="ajax_sort('up', '<?= $ajax_table_name; ?>', <?= $value['id']; ?>, 'home_block_id = <?= $value["home_block_id"]; ?> AND status >= 0')">↑</a> <?= $value['sort_id']; ?> <a href="javascript:;" class="sort-btn" onclick="ajax_sort('down', '<?= $ajax_table_name; ?>', <?= $value['id']; ?>, 'home_block_id = <?= $value["home_block_id"]; ?> AND status >= 0')">↓</a>
 										</td>
 										<td>
 											<span class="switch switch-outline switch-icon switch-success">

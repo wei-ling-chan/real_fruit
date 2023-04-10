@@ -13,8 +13,8 @@
         <div class="breadcrumbs-simple">
             <div class="container">
                 <ul>
-                    <li><a href="/website">Home</a></li>
-                    <li><a href="/website/privacy_policy">Privacy Policy</a></li>
+                    <li><a href="/website"><?= $website_page['privacy_policy']['bread_first']; ?></a></li>
+                    <li><a href="/website/privacy_policy"><?= $website_page['privacy_policy']['bread_second']; ?></a></li>
                 </ul>
             </div>
         </div>
@@ -26,7 +26,7 @@
                 <div class="col col-12">
                     <div class="article-info-box">
                         <div class="article-title text-center">
-                            Privacy Policy
+                            <?= $website_page['privacy_policy']['bread_second']; ?>
                         </div>
                     </div>
                 </div>

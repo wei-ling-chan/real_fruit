@@ -200,5 +200,8 @@ $config['phrase'] = array(
         'catalog_pic' => '290x410',                 // 型錄圖片
         'tech_pic' => '400x400',                        // 技術支援
         'tech_tag_icon' => '75x75',                 // 技術支援分類圖示
+
+        'default_md_pic' => '600x500'             // 預設md尺寸
+
     )
 );

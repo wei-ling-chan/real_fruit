@@ -489,6 +489,46 @@ class Website_model extends CI_Model {
 
                 break;
 
+            case 'FAQPage':
+
+                // 驗證整體 FAQPage 的資料
+                if(!isset($data['FAQPage']) || empty($data['FAQPage']) || !is_array($data['FAQPage'])){
+                    $status_code = -400;
+                    $status_str = "The {$type} data imported failed! Can't find {$type} data!";
+                    break;                
+                }
+
+                foreach($data['FAQPage'] as $key => $item ){
+                    if(!isset($item['Question']) || empty($item['Question']) || !isset($item['Answer']) || empty($item['Answer']) ){
+                        continue;
+                    }
+                    $faq_list[] = [
+                        "@type"=> "Question",
+                        "name"=> $item['Question'],
+                        "acceptedAnswer"=> [
+                            "@type"=> "Answer",
+                            "text"=> $item['Answer']
+                        ]
+                    ];
+                }
+                if(!isset($faq_list)){
+                    $status_code = -400;
+                    $status_str = "The {$type} data imported failed! The {$type} data structure error!";
+                    break;                
+                }
+
+                $is_valid = $status_code<0 ? false: true;
+
+                if($is_valid){
+                    $ori_data = [
+                        "@context"=> "https://schema.org",
+                        "@type"=> "FAQPage",
+                        "mainEntity"=> $faq_list
+                    ];
+                    $structured_data = json_encode((object)$ori_data, JSON_UNESCAPED_UNICODE);
+                }
+                break;
+
             default:
                 $result_data['status_code'] = -400;
                 $result_data['status_str'] = 'The data type was not imported!';
@@ -1186,7 +1226,11 @@ class Website_model extends CI_Model {
             $sql .= "AND code = ? ";
             $filter_data[] = $search_data['code'];
         }
-
+        if (isset($search_data['language_code']) and $search_data['language_code'] !== '') {
+            $sql .= "AND language_code = ? ";
+            $filter_data[] = $search_data['language_code'];
+        }
+        
         $res = $this->common->get_data($sql, $filter_data, $type);
 
         return $res;
@@ -1228,4 +1272,62 @@ class Website_model extends CI_Model {
         }
         return $result_data;    
     }
+
+    public function get_index_block_pic_list($search_data){
+        $sql = "SELECT pic_list.* FROM index_block 
+        LEFT JOIN index_block_picture as pic_list ON index_block.id = pic_list.index_block_id
+        WHERE index_block.status = 1 AND pic_list.status = 1 AND index_block.code = ? 
+        ORDER BY pic_list.sort_id ";
+
+        $filter_data = array();
+
+        // code搜尋
+        if (!isset($search_data['code']) OR $search_data['code'] == '') {
+            return '';            
+        }
+        if (is_array($search_data['code'])) {
+            foreach($search_data['code'] as $val){
+
+                $filter_data = $val;
+
+                $res = $this->common->get_data($sql, $filter_data);
+                
+                $return_data[$val] = $res['result_data'];
+            }
+        } else{
+            $filter_data = $search_data['code'];
+            $res = $this->common->get_data($sql, $filter_data);
+            $return_data[$search_data['code']] = $res['result_data'];
+        }
+        return $return_data;
+    }
+
+    public function get_home_block_pic_list($search_data){
+        $sql = "SELECT pic_list.* FROM home_block 
+        LEFT JOIN home_block_picture as pic_list ON home_block.id = pic_list.home_block_id
+        WHERE home_block.status = 1 AND pic_list.status = 1 AND home_block.code = ? 
+        ORDER BY pic_list.sort_id ";
+
+        $filter_data = array();
+
+        // code搜尋
+        if (!isset($search_data['code']) OR $search_data['code'] == '') {
+            return '';            
+        }
+        if (is_array($search_data['code'])) {
+            foreach($search_data['code'] as $val){
+
+                $filter_data = $val;
+
+                $res = $this->common->get_data($sql, $filter_data);
+                
+                $return_data[$val] = $res['result_data'];
+            }
+        } else{
+            $filter_data = $search_data['code'];
+            $res = $this->common->get_data($sql, $filter_data);
+            $return_data[$search_data['code']] = $res['result_data'];
+        }
+        return $return_data;
+    }    
 }

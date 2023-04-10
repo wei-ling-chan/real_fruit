@@ -161,6 +161,11 @@ $lang['website_page'] = array(
     'button_download' => '下載檔案', 
     'button_more' => '了解更多',  
   ),
+  'faq' => array(
+    'bread_first' => '首頁',
+    'bread_second' => '常見問題',
+    'title' => '常見問題',    
+  ),    
   'tech_detailed' => array(
     'bread_first' => '首頁',
     'bread_second' => '技術支援',

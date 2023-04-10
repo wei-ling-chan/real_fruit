@@ -161,6 +161,11 @@ $lang['website_page'] = array(
     'button_download' => 'Download', 
     'button_more' => 'More',  
   ),
+  'faq' => array(
+    'bread_first' => 'Home',
+    'bread_second' => 'FAQ',
+    'title' => 'FAQ',    
+  ),    
   'tech_detailed' => array(
     'bread_first' => 'Home',
     'bread_second' => 'Support List',

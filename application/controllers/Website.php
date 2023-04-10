@@ -1596,7 +1596,8 @@ class Website extends WEBSITE_Controller {
     public function privacy_policy()
     {
         $search = array(
-            "code" => "privacy_policy"
+            "code" => "privacy_policy",
+            "language_code" => $this->data['_language']
         );
         $res = $this->website_model->get_index_block($search);
         $this->data['privacy_policy'] = $res['result_data'];

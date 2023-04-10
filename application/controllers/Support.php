@@ -198,9 +198,25 @@ class Support extends WEBSITE_Controller {
             ) 
         );
         $this->data['structured_data']['BreadcrumbList'] = $this->website_model->generate_structured_data('BreadcrumbList',$structured_data);
+
+        if($path_name=='faq'){
+            if(!empty($this->data['tech_detailed']['block_data']) && is_array($this->data['tech_detailed']['block_data'])){
+                foreach($this->data['tech_detailed']['block_data'] as $item){
+                    $structured_data['FAQPage'][] = [
+                        'Question' => $item['title'],
+                        'Answer' => $item['content'],
+                    ];
+                }
+                $this->data['structured_data']['FAQPage'] = $this->website_model->generate_structured_data('FAQPage', $structured_data);
+            }
+        }
         $this->data['encoded_structured_data'] = $this->website_model->arrange_structured_data($this->data['structured_data']);
 
-        $this->load->view('website/tech.html',$this->data);
+        if($path_name=='faq'){
+            $this->load->view('website/faq.html',$this->data);
+        } else{
+            $this->load->view('website/tech.html',$this->data);
+        }
     }
 
     public function detailed($tech_id = 0)

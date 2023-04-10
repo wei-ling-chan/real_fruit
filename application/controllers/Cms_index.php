@@ -504,7 +504,7 @@ class Cms_index extends CMS_Controller
 		// 定義資料庫搜尋
         $sql = "SELECT index_block_picture.id, index_block_picture.index_block_id, index_block.code,
                        index_block_picture.pic_pc, index_block_picture.pic_mobile,
-                       index_block_picture.url_link, index_block_picture.sort_id,
+                       index_block_picture.url_link, index_block_picture.content, index_block_picture.sort_id,
                        index_block_picture.is_open_another, index_block_picture.status,
                        if(index_block_picture.modify_time != '0000-00-00 00:00:00', index_block_picture.modify_time, index_block_picture.create_time) AS modify_time
                 FROM index_block
@@ -543,10 +543,15 @@ class Cms_index extends CMS_Controller
                     $pic_size_pc = $this->data['_phrase']['pic_size_list']['index_banner_pc'];
                     $pic_size_mobile = $this->data['_phrase']['pic_size_list']['index_banner_mobile'];
                     break;
-            }
+                default:
+                    $pic_size_pc = $this->data['_phrase']['pic_size_list']['default_md_pic'];
+                    $pic_size_mobile = '';
+                    break;  
 
-			$value['pic_src_pc'] = ($value['pic_pc'] != '') ? "/assets/uploads/{$pic_size_pc}/{$value['pic_pc']}" : '';
-			$value['pic_src_mobile'] = ($value['pic_mobile'] != '') ? "/assets/uploads/{$pic_size_mobile}/{$value['pic_mobile']}" : '';
+            }
+            $value['pic_src_pc'] = ($value['pic_pc'] != '') ? "/assets/uploads/{$pic_size_pc}/{$value['pic_pc']}" : '';
+            $value['pic_src_mobile'] = ($value['pic_mobile'] != '') ? "/assets/uploads/{$pic_size_mobile}/{$value['pic_mobile']}" : '';
+            
 
 			$return_data['table_list'][$key] = $value;
 		}
@@ -604,7 +609,11 @@ class Cms_index extends CMS_Controller
             case 'index_banner':
                 $this->data['pic_size_pc'] = $this->data['_phrase']['pic_size_list']['index_banner_pc'];
                 $this->data['pic_size_mobile'] = $this->data['_phrase']['pic_size_list']['index_banner_mobile'];
-                break;
+                break;             
+            default:
+                $this->data['pic_size_pc'] = $this->data['_phrase']['pic_size_list']['default_md_pic'];
+                $this->data['pic_size_mobile'] = '';
+                break;            
         }
 
         $this->load->view('/cms/index/index_block_pic_list_add.html',$this->data);
@@ -613,7 +622,7 @@ class Cms_index extends CMS_Controller
 	public function index_block_pic_list_add_check()
     {
     	// 輸入資料做XSS處理
-        $not_xss_clean_data = array();
+        $not_xss_clean_data = array('content');
         $post_data = muki_data_xssclean($this->input->post(), $not_xss_clean_data);
 
 		$table_name = 'index_block_picture';
@@ -646,6 +655,10 @@ class Cms_index extends CMS_Controller
                 $pic_size_pc = $this->data['_phrase']['pic_size_list']['index_banner_pc'];
                 $pic_size_mobile = $this->data['_phrase']['pic_size_list']['index_banner_mobile'];
                 break;
+            default:
+                $pic_size_pc = $this->data['_phrase']['pic_size_list']['default_md_pic'];
+                $pic_size_mobile = '';
+                break;                   
         }
 
         // 取得圖片寬高設定與路徑
@@ -765,6 +778,12 @@ class Cms_index extends CMS_Controller
                 $this->data['pic_size_pc'] = $this->data['_phrase']['pic_size_list']['index_banner_pc'];
                 $this->data['pic_size_mobile'] = $this->data['_phrase']['pic_size_list']['index_banner_mobile'];
                 break;
+
+            default:
+                $this->data['pic_size_pc'] = $this->data['_phrase']['pic_size_list']['default_md_pic'];
+                $this->data['pic_size_mobile'] = $this->data['_phrase']['pic_size_list']['index_banner_mobile'];
+                break;
+
         }
 
         // 顯示資料
@@ -787,7 +806,7 @@ class Cms_index extends CMS_Controller
     	$table_name = 'index_block_picture';
 
     	// 輸入資料做XSS處理
-        $not_xss_clean_data = array();
+        $not_xss_clean_data = array('content');
         $post_data = muki_data_xssclean($this->input->post(), $not_xss_clean_data);
 
         $index_block_id = $post_data['index_block_id'];
@@ -821,6 +840,12 @@ class Cms_index extends CMS_Controller
                 $pic_size_pc = $this->data['_phrase']['pic_size_list']['index_banner_pc'];
                 $pic_size_mobile = $this->data['_phrase']['pic_size_list']['index_banner_mobile'];
                 break;
+
+            default:
+                $pic_size_pc = $this->data['_phrase']['pic_size_list']['default_md_pic'];
+                $pic_size_mobile = $this->data['_phrase']['pic_size_list']['index_banner_mobile'];
+                break;
+
         }
 
         // 取得圖片寬高設定與路徑
@@ -1943,14 +1968,15 @@ class Cms_index extends CMS_Controller
 
     //區塊橫幅列表-----------------------------------------------------------------------------------------------------------
 
-    public function home_block_pic_list($home_block_id, $page=1)
-    {
-        // 定義選單
-        $_SESSION['left_list_main_class'] = 'cms_index';
-        $_SESSION['left_list_sub_class'] = 'home_block_list';
 
-        // 權限判斷
-        auth_check($_SESSION['left_list_sub_class']);
+	public function home_block_pic_list($home_block_id, $page=1)
+    {
+		// 定義選單
+		$_SESSION['left_list_main_class'] = 'cms_index';
+		$_SESSION['left_list_sub_class'] = 'home_block_list';
+
+		// 權限判斷
+		auth_check($_SESSION['left_list_sub_class']);
 
         // 取得選單名稱
         $menu_topic = $this->common->get_data_f1('topic','home_block',"id={$home_block_id}");
@@ -1962,69 +1988,69 @@ class Cms_index extends CMS_Controller
         $not_xss_clean_data = array();
         $post_data = muki_data_xssclean($this->input->post(), $not_xss_clean_data);
 
-        /**
-         * 定義頁面參數
-         *
-         * own_pages_url : 定義自身頁面連結
-         * add_pages_url : 定義新增連結
-         * multiple_del_pages_url : 定義多選刪除連結
-         * ajax_table_name : 定義ajax要處理的資料表名稱
-        **/
-        $this->data['own_pages_url'] = "/{$this->data['uri_first']}/{$this->data['uri_second']}/{$home_block_id}";
-        $this->data['add_pages_url'] = "/{$this->data['uri_first']}/home_block_pic_list_add/{$home_block_id}";
+		/**
+		 * 定義頁面參數
+		 *
+		 * own_pages_url : 定義自身頁面連結
+		 * add_pages_url : 定義新增連結
+		 * multiple_del_pages_url : 定義多選刪除連結
+		 * ajax_table_name : 定義ajax要處理的資料表名稱
+		**/
+		$this->data['own_pages_url'] = "/{$this->data['uri_first']}/{$this->data['uri_second']}/{$home_block_id}";
+		$this->data['add_pages_url'] = "/{$this->data['uri_first']}/home_block_pic_list_add/{$home_block_id}";
         $this->data['multiple_del_pages_url'] = "/{$this->data['uri_first']}/home_block_pic_list_multiple_del/{$this->data['uri_second']}";
         $this->data['ajax_table_name'] = 'home_block_picture';
         $this->data['table_list'] = array();
 
         /**
-         * 定義狀態參數
-         *
-         * status_label : 定義處理狀態名稱
-        **/
+		 * 定義狀態參數
+		 *
+		 * status_label : 定義處理狀態名稱
+		**/
         $this->data['status_label'] = $this->data['_phrase']['status'];
 
-        // 定義返回上頁網址
+		// 定義返回上頁網址
         $this->history_page->pushPage('/' . $this->uri->uri_string(), $menu_topic);
 
         // 取得麵包屑
         $this->data['bread_html'] = $this->history_page->getHistoryToBreadHTML();
 
-        // 清除搜尋資料
-        $this->search_session->clearSearch($this->data['uri_second']);
+		// 清除搜尋資料
+		$this->search_session->clearSearch($this->data['uri_second']);
 
-        // 定義搜尋陣列
-        $search_data = array('keyword' => '','status_sel' => '');
-        $this->data = $this->search_session->initSearch($search_data,$this->data,$post_data);
+		// 定義搜尋陣列
+		$search_data = array('keyword' => '','status_sel' => '');
+		$this->data = $this->search_session->initSearch($search_data,$this->data,$post_data);
 
-        // 定義資料庫搜尋
+		// 定義資料庫搜尋
         $sql = "SELECT home_block_picture.id, home_block_picture.home_block_id, home_block.code,
                        home_block_picture.pic_pc, home_block_picture.pic_mobile,
-                       home_block_picture.url_link, home_block_picture.sort_id,
+                       home_block_picture.url_link, home_block_picture.content, home_block_picture.sort_id,
                        home_block_picture.is_open_another, home_block_picture.status,
                        if(home_block_picture.modify_time != '0000-00-00 00:00:00', home_block_picture.modify_time, home_block_picture.create_time) AS modify_time
                 FROM home_block
                     LEFT JOIN home_block_picture AS home_block_picture ON home_block.id = home_block_picture.home_block_id
                 WHERE home_block.id = ? AND home_block.status >= 0 AND home_block_picture.status >= 0 ";
-        $filter_data = array($home_block_id);
+		$filter_data = array($home_block_id);
 
         if($this->data["status_sel"] != "") {
-            $sql.= "AND home_block_picture.status = ? ";
+			$sql.= "AND home_block_picture.status = ? ";
             $filter_data[] = $this->data["status_sel"];
-        }
-        $sql.= "ORDER BY home_block_picture.sort_id ";
+		}
+		$sql.= "ORDER BY home_block_picture.sort_id ";
 
-        // 定義分頁需要的變數
-        $page_variable = array(
-            'page' => $page,                                //當前頁數
-            'base_url' => $this->data['own_pages_url'],     //分頁URL
-            'per_page' => 30,                               //每頁顯示筆數
-            'uri_segment' => 4,                             //URI哪一段為頁數
-            'num_links' => 3,                               //頁碼前後連結頁數
-        );
+		// 定義分頁需要的變數
+		$page_variable = array(
+			'page' => $page,								//當前頁數
+			'base_url' => $this->data['own_pages_url'],		//分頁URL
+			'per_page' => 30,								//每頁顯示筆數
+			'uri_segment' => 4,								//URI哪一段為頁數
+			'num_links' => 3,								//頁碼前後連結頁數
+		);
 
-        // 取得資料
-        $return_data = $this->common->select_pages($sql,$filter_data,$page_variable);
-        foreach ($return_data['table_list'] as $key => $value){
+		// 取得資料
+		$return_data = $this->common->select_pages($sql,$filter_data,$page_variable);
+		foreach ($return_data['table_list'] as $key => $value){
             // 如果有勾選紀錄就將is_check設成1，反之為0
             if (isset($options_record[$value['id']])) {
                 $value['is_check'] = 1;
@@ -2034,53 +2060,58 @@ class Cms_index extends CMS_Controller
 
             //圖片尺寸
             switch ($value['code']) {
-                case 'home_banner':
-                    $pic_size_pc = $this->data['_phrase']['pic_size_list']['home_banner_pc'];
-                    $pic_size_mobile = $this->data['_phrase']['pic_size_list']['home_banner_mobile'];
+                case 'index_banner':
+                    $pic_size_pc = $this->data['_phrase']['pic_size_list']['index_banner_pc'];
+                    $pic_size_mobile = $this->data['_phrase']['pic_size_list']['index_banner_mobile'];
                     break;
-            }
+                default:
+                    $pic_size_pc = $this->data['_phrase']['pic_size_list']['default_md_pic'];
+                    $pic_size_mobile = '';
+                    break;  
 
+            }
             $value['pic_src_pc'] = ($value['pic_pc'] != '') ? "/assets/uploads/{$pic_size_pc}/{$value['pic_pc']}" : '';
             $value['pic_src_mobile'] = ($value['pic_mobile'] != '') ? "/assets/uploads/{$pic_size_mobile}/{$value['pic_mobile']}" : '';
+            
 
-            $return_data['table_list'][$key] = $value;
-        }
+			$return_data['table_list'][$key] = $value;
+		}
 
-        $this->data['table_list'] = $return_data['table_list'];
-        $this->data['total_rows'] = $return_data['total_rows'];
-        $this->data['total_page'] = $return_data['total_page'];
+		$this->data['table_list'] = $return_data['table_list'];
+		$this->data['total_rows'] = $return_data['total_rows'];
+		$this->data['total_page'] = $return_data['total_page'];
 
-        // 定義每筆資料的操作連結
-        foreach ($this->data['table_list'] as $key => $value) {
-            $this->data['table_list'][$key]['edit_url'] =  "/{$this->data['uri_first']}/home_block_pic_list_edit/{$value['home_block_id']}/{$value['id']}";
-            $this->data['table_list'][$key]['del_url'] =  "/{$this->data['uri_first']}/home_block_pic_list_del/{$value['id']}";
-        }
+		// 定義每筆資料的操作連結
+		foreach ($this->data['table_list'] as $key => $value) {
+			$this->data['table_list'][$key]['edit_url'] =  "/{$this->data['uri_first']}/home_block_pic_list_edit/{$value['home_block_id']}/{$value['id']}";
+			$this->data['table_list'][$key]['del_url'] =  "/{$this->data['uri_first']}/home_block_pic_list_del/{$value['id']}";
+		}
 
-        $this->load->view('/cms/index/home_block_pic_list.html',$this->data);
-    }
+		$this->load->view('/cms/index/home_block_pic_list.html',$this->data);
+	}
 
-    public function home_block_pic_list_add($home_block_id)
+	public function home_block_pic_list_add($home_block_id)
     {
-        $this->data['home_block_id'] = $home_block_id;
+		$this->data['home_block_id'] = $home_block_id;
 
-        // 定義選單
+		// 定義選單
         $_SESSION['left_list_main_class'] = 'cms_index';
-        $_SESSION['left_list_sub_class'] = 'index_block_list';
+        $_SESSION['left_list_sub_class'] = 'home_block_list';
 
         // 權限判斷
         auth_check($_SESSION['left_list_sub_class']);
 
         // 取得選單名稱
-        $menu_topic = $this->common->get_data_f1('topic','index_block',"id={$index_block_id}");
+        $menu_topic = $this->common->get_data_f1('topic','home_block',"id={$home_block_id}");
 
         /**
-         * 定義頁面參數
-         *
-         * own_pages_title : 定義自身頁面標題
-         * check_pages_url : 定義處理頁面連結
-        **/
+		 * 定義頁面參數
+		 *
+		 * own_pages_title : 定義自身頁面標題
+		 * check_pages_url : 定義處理頁面連結
+		**/
         $this->data['own_pages_title'] = "新增{$menu_topic}";
-        $this->data['check_pages_url'] = "/{$this->data['uri_first']}/index_block_pic_list_add_check";
+        $this->data['check_pages_url'] = "/{$this->data['uri_first']}/home_block_pic_list_add_check";
 
         // 定義返回上頁網址
         $this->history_page->pushPage('/' . $this->uri->uri_string(), $this->data['own_pages_title']);
@@ -2089,29 +2120,33 @@ class Cms_index extends CMS_Controller
         $this->data['bread_html'] = $this->history_page->getHistoryToBreadHTML();
 
         // 取得最大排序
-        $this->data['max_sort'] = $this->common->get_data_f1('ifnull(count(id),0) + 1','index_block_picture', "index_block_id = {$index_block_id} AND status >= 0");
+        $this->data['max_sort'] = $this->common->get_data_f1('ifnull(count(id),0) + 1','home_block_picture', "home_block_id = {$home_block_id} AND status >= 0");
 
         // 取得code
-        $code = $this->common->get_data_f1('code','index_block',"id = {$index_block_id}");
+        $code = $this->common->get_data_f1('code','home_block',"id = {$home_block_id}");
 
         //圖片尺寸
         switch ($code) {
             case 'index_banner':
-                $this->data['pic_size_pc'] = $this->data['_phrase']['pic_size_list']['home_banner_pc'];
-                $this->data['pic_size_mobile'] = $this->data['_phrase']['pic_size_list']['home_banner_mobile'];
-                break;
+                $this->data['pic_size_pc'] = $this->data['_phrase']['pic_size_list']['index_banner_pc'];
+                $this->data['pic_size_mobile'] = $this->data['_phrase']['pic_size_list']['index_banner_mobile'];
+                break;             
+            default:
+                $this->data['pic_size_pc'] = $this->data['_phrase']['pic_size_list']['default_md_pic'];
+                $this->data['pic_size_mobile'] = '';
+                break;            
         }
 
         $this->load->view('/cms/index/home_block_pic_list_add.html',$this->data);
-    }
+	}
 
-    public function home_block_pic_list_add_check()
+	public function home_block_pic_list_add_check()
     {
-        // 輸入資料做XSS處理
-        $not_xss_clean_data = array();
+    	// 輸入資料做XSS處理
+        $not_xss_clean_data = array('content');
         $post_data = muki_data_xssclean($this->input->post(), $not_xss_clean_data);
 
-        $table_name = 'home_block_picture';
+		$table_name = 'home_block_picture';
         $home_block_id = $post_data['home_block_id'];
 
         // 強制移除最後1筆記錄
@@ -2137,10 +2172,14 @@ class Cms_index extends CMS_Controller
 
         //圖片尺寸
         switch ($code) {
-            case 'home_banner':
-                $pic_size_pc = $this->data['_phrase']['pic_size_list']['home_banner_pc'];
-                $pic_size_mobile = $this->data['_phrase']['pic_size_list']['home_banner_mobile'];
+            case 'index_banner':
+                $pic_size_pc = $this->data['_phrase']['pic_size_list']['index_banner_pc'];
+                $pic_size_mobile = $this->data['_phrase']['pic_size_list']['index_banner_mobile'];
                 break;
+            default:
+                $pic_size_pc = $this->data['_phrase']['pic_size_list']['default_md_pic'];
+                $pic_size_mobile = '';
+                break;                   
         }
 
         // 取得圖片寬高設定與路徑
@@ -2148,22 +2187,22 @@ class Cms_index extends CMS_Controller
         $pic_size_mobile_detail = muki_getPicSize($pic_size_mobile);
 
         // 記錄上傳資料
-        $files_elem_name = 'pic_pc';                            // 上傳元素名稱
+        $files_elem_name = 'pic_pc';                  			// 上傳元素名稱
         $files_tmp_name = $_FILES["pic_pc"]["tmp_name"];        // 上傳檔案暫存檔名
 
         /** 定義上傳設定
-         * upload_path: 上傳路徑
-         * file_name: 定義檔案名稱
-         * allowed_types: 允許上傳檔類型
-         * max_size: 檔案大小限制
-         *
-        **/
-        $upload_config = array(
-            'upload_path' => ".{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['ori']}",
-            'file_name' => "{$code}_".date("YmdHis".rand(1,999999)),
-            'allowed_types' => 'jpg|jpeg|png',
-            'max_size' => '102400000'
-        );
+		 * upload_path: 上傳路徑
+		 * file_name: 定義檔案名稱
+		 * allowed_types: 允許上傳檔類型
+		 * max_size: 檔案大小限制
+		 *
+		**/
+		$upload_config = array(
+			'upload_path' => ".{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['ori']}",
+			'file_name' => "{$code}_".date("YmdHis".rand(1,999999)),
+			'allowed_types' => 'jpg|jpeg|png',
+			'max_size' => '102400000'
+		);
 
         $result_data =  muki_files_upload($files_elem_name,$files_tmp_name,$upload_config);
 
@@ -2181,22 +2220,22 @@ class Cms_index extends CMS_Controller
 
         if(isset($_FILES["pic_mobile"])) {
             // 記錄上傳資料
-            $files_elem_name = 'pic_mobile';                        // 上傳元素名稱
+            $files_elem_name = 'pic_mobile';                     	// 上傳元素名稱
             $files_tmp_name = $_FILES["pic_mobile"]["tmp_name"];    // 上傳檔案暫存檔名
 
             /** 定義上傳設定
-             * upload_path: 上傳路徑
-             * file_name: 定義檔案名稱
-             * allowed_types: 允許上傳檔類型
-             * max_size: 檔案大小限制
-             *
-            **/
-            $upload_config = array(
-                'upload_path' => ".{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['ori']}",
-                'file_name' => "{$code}_".date("YmdHis".rand(1,999999)),
-                'allowed_types' => 'jpg|jpeg|png',
-                'max_size' => '102400000'
-            );
+			 * upload_path: 上傳路徑
+			 * file_name: 定義檔案名稱
+			 * allowed_types: 允許上傳檔類型
+			 * max_size: 檔案大小限制
+			 *
+			**/
+			$upload_config = array(
+				'upload_path' => ".{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['ori']}",
+				'file_name' => "{$code}_".date("YmdHis".rand(1,999999)),
+				'allowed_types' => 'jpg|jpeg|png',
+				'max_size' => '102400000'
+			);
 
             $result_data =  muki_files_upload($files_elem_name,$files_tmp_name,$upload_config);
 
@@ -2220,13 +2259,13 @@ class Cms_index extends CMS_Controller
             'cond' => array()
         );
 
-        $this->common->command('insert',$table_name,$data,'cms_insert_after',array('home_BANNER_ADD','新增首頁橫幅'));
+        $this->common->command('insert',$table_name,$data,'cms_insert_after',array('INDEX_BANNER_ADD','新增首頁橫幅'));
 
         redirect($_SESSION['go_back_page']['url']);
     }
 
     public function home_block_pic_list_edit($home_block_id,$picture_id){
-        // 定義選單
+    	// 定義選單
         $_SESSION['left_list_main_class'] = 'cms_index';
         $_SESSION['left_list_sub_class'] = 'home_block_list';
 
@@ -2237,11 +2276,11 @@ class Cms_index extends CMS_Controller
         $menu_topic = $this->common->get_data_f1('topic','home_block',"id={$home_block_id}");
 
         /**
-         * 定義頁面參數
-         *
-         * own_pages_title : 定義自身頁面標題
-         * check_pages_url : 定義處理頁面連結
-        **/
+		 * 定義頁面參數
+		 *
+		 * own_pages_title : 定義自身頁面標題
+		 * check_pages_url : 定義處理頁面連結
+		**/
         $this->data['own_pages_title'] = "修改{$menu_topic}";
         $this->data['check_pages_url'] = "/{$this->data['uri_first']}/home_block_pic_list_edit_check";
 
@@ -2256,10 +2295,16 @@ class Cms_index extends CMS_Controller
 
         //圖片尺寸
         switch ($code) {
-            case 'home_banner':
-                $this->data['pic_size_pc'] = $this->data['_phrase']['pic_size_list']['home_banner_pc'];
-                $this->data['pic_size_mobile'] = $this->data['_phrase']['pic_size_list']['home_banner_mobile'];
+            case 'index_banner':
+                $this->data['pic_size_pc'] = $this->data['_phrase']['pic_size_list']['index_banner_pc'];
+                $this->data['pic_size_mobile'] = $this->data['_phrase']['pic_size_list']['index_banner_mobile'];
                 break;
+
+            default:
+                $this->data['pic_size_pc'] = $this->data['_phrase']['pic_size_list']['default_md_pic'];
+                $this->data['pic_size_mobile'] = $this->data['_phrase']['pic_size_list']['index_banner_mobile'];
+                break;
+
         }
 
         // 顯示資料
@@ -2279,10 +2324,10 @@ class Cms_index extends CMS_Controller
 
     public function home_block_pic_list_edit_check()
     {
-        $table_name = 'home_block_picture';
+    	$table_name = 'home_block_picture';
 
-        // 輸入資料做XSS處理
-        $not_xss_clean_data = array();
+    	// 輸入資料做XSS處理
+        $not_xss_clean_data = array('content');
         $post_data = muki_data_xssclean($this->input->post(), $not_xss_clean_data);
 
         $home_block_id = $post_data['home_block_id'];
@@ -2312,10 +2357,16 @@ class Cms_index extends CMS_Controller
 
         //圖片尺寸
         switch ($code) {
-            case 'home_banner':
-                $pic_size_pc = $this->data['_phrase']['pic_size_list']['home_banner_pc'];
-                $pic_size_mobile = $this->data['_phrase']['pic_size_list']['home_banner_mobile'];
+            case 'index_banner':
+                $pic_size_pc = $this->data['_phrase']['pic_size_list']['index_banner_pc'];
+                $pic_size_mobile = $this->data['_phrase']['pic_size_list']['index_banner_mobile'];
                 break;
+
+            default:
+                $pic_size_pc = $this->data['_phrase']['pic_size_list']['default_md_pic'];
+                $pic_size_mobile = $this->data['_phrase']['pic_size_list']['index_banner_mobile'];
+                break;
+
         }
 
         // 取得圖片寬高設定與路徑
@@ -2323,26 +2374,26 @@ class Cms_index extends CMS_Controller
         $pic_size_mobile_detail = muki_getPicSize($pic_size_mobile);
 
         // 定義舊上傳資料
-        $old_file = $this->common->get_data_f1('pic_pc',$table_name,"id = '{$id}'");
-        $old_upload = ($old_file != '') ? "./assets/uploads/ori/".$old_file : '';
+		$old_file = $this->common->get_data_f1('pic_pc',$table_name,"id = '{$id}'");
+		$old_upload = ($old_file != '') ? "./assets/uploads/ori/".$old_file : '';
 
         // 記錄上傳資料
-        $files_elem_name = 'pic_pc';                        //上傳元素名稱
+        $files_elem_name = 'pic_pc';                    	//上傳元素名稱
         $files_tmp_name = $_FILES["pic_pc"]["tmp_name"];    //上傳檔案暫存檔名
 
         /** 定義上傳設定
-         * upload_path: 上傳路徑
-         * file_name: 定義檔案名稱
-         * allowed_types: 允許上傳檔類型
-         * max_size: 檔案大小限制
-         *
-        **/
-        $upload_config = array(
-            'upload_path' => ".{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['ori']}",
-            'file_name' => "{$code}_".date("YmdHis".rand(1,999999)),
-            'allowed_types' => 'jpg|jpeg|png',
-            'max_size' => '102400000'
-        );
+		 * upload_path: 上傳路徑
+		 * file_name: 定義檔案名稱
+		 * allowed_types: 允許上傳檔類型
+		 * max_size: 檔案大小限制
+		 *
+		**/
+		$upload_config = array(
+			'upload_path' => ".{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['ori']}",
+			'file_name' => "{$code}_".date("YmdHis".rand(1,999999)),
+			'allowed_types' => 'jpg|jpeg|png',
+			'max_size' => '102400000'
+		);
 
         $result_data = muki_files_upload($files_elem_name,$files_tmp_name,$upload_config,$old_upload,'1');
 
@@ -2358,27 +2409,27 @@ class Cms_index extends CMS_Controller
         }
 
         // 定義舊上傳資料
-        $old_file = $this->common->get_data_f1('pic_mobile',$table_name,"id = '{$id}'");
-        $old_upload = ($old_file != '') ? "./assets/uploads/ori/".$old_file : '';
+		$old_file = $this->common->get_data_f1('pic_mobile',$table_name,"id = '{$id}'");
+		$old_upload = ($old_file != '') ? "./assets/uploads/ori/".$old_file : '';
 
         if(isset($_FILES["pic_mobile"])) {
             // 記錄上傳資料
-            $files_elem_name = 'pic_mobile';                        // 上傳元素名稱
+            $files_elem_name = 'pic_mobile';                  		// 上傳元素名稱
             $files_tmp_name = $_FILES["pic_mobile"]["tmp_name"];    // 上傳檔案暫存檔名
 
             /** 定義上傳設定
-             * upload_path: 上傳路徑
-             * file_name: 定義檔案名稱
-             * allowed_types: 允許上傳檔類型
-             * max_size: 檔案大小限制
-             *
-            **/
-            $upload_config = array(
-                'upload_path' => ".{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['ori']}",
-                'file_name' => "{$code}_".date("YmdHis".rand(1,999999)),
-                'allowed_types' => 'jpg|jpeg|png',
-                'max_size' => '102400000'
-            );
+			 * upload_path: 上傳路徑
+			 * file_name: 定義檔案名稱
+			 * allowed_types: 允許上傳檔類型
+			 * max_size: 檔案大小限制
+			 *
+			**/
+			$upload_config = array(
+				'upload_path' => ".{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['ori']}",
+				'file_name' => "{$code}_".date("YmdHis".rand(1,999999)),
+				'allowed_types' => 'jpg|jpeg|png',
+				'max_size' => '102400000'
+			);
 
             $result_data = muki_files_upload($files_elem_name,$files_tmp_name,$upload_config,$old_upload,'1');
 
@@ -2400,10 +2451,15 @@ class Cms_index extends CMS_Controller
             'cond' => array('id' => $id)
         );
 
-        $this->common->command('update',$table_name,$data,'cms_update_after',array('home_BANNER_EDIT','修改首頁橫幅 ID: ('.$id.')'));
+        $this->common->command('update',$table_name,$data,'cms_update_after',array('INDEX_BANNER_EDIT','修改首頁橫幅 ID: ('.$id.')'));
 
         redirect($_SESSION['go_back_page']['url']);
     }
+    
+
+
+
+
 
     public function home_block_pic_list_del($picture_id)
     {

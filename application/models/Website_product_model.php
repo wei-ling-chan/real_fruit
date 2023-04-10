@@ -1495,25 +1495,16 @@ class website_product_model extends CI_Model {
         if(!empty($product_category_id)){
             $product_related=array();
 
-            if($language== "en"){
-
-                $res =$this->db->select('pl.path_name, pl_en.*')
-                    ->from("product_list as pl")
-                    ->join('product_list_en as pl_en', 'pl.id= pl_en.id')
-                    ->join('product_category_map as pcm', 'pcm.product_id= pl.id')
-                    ->where('pcm.node_type','node')
-                    ->where('pcm.category_id',$product_category_id)
-                    ->get()->result_array();
-            }else{
-
-                $res =$this->db->select('pl.*')
-                    ->from("product_list as pl")
-                    ->join('product_category_map as pcm', 'pcm.product_id= pl.id')
-                    ->where('pcm.node_type','node')
-                    ->where('pcm.category_id',$product_category_id)
-                    ->get()->result_array();
+            $res =$this->db->select('pl.*, plt.product_name')
+                ->from("product_list as pl")
+                ->join('product_list_trans as plt', 'pl.id = plt.product_id')
+                ->join('product_category_map as pcm', 'pcm.product_id= pl.id')
+                ->where('pcm.node_type','node')
+                ->where('pcm.category_id',$product_category_id)
+                ->where('plt.language_code', $language)
+                ->get()->result_array();
                 
-            } 
+            
             $product_related= $res;
 
             // 商品照片
@@ -1523,7 +1514,7 @@ class website_product_model extends CI_Model {
                 if(isset($res[0]['pic'])){
                     $product_related[$key]['default_pic_src']= $folder_src.$res[0]['pic'];
                 } else{
-                    $product_related[$key]['default_pic_src']='';
+                    $product_related[$key]['default_pic_src']='/assets/uploads/620x410/no_photo.png';
                 }
             }
         } else{
@@ -1532,6 +1523,7 @@ class website_product_model extends CI_Model {
 
         return $product_related;        
     }
+
 
 
     public function get_product_hot($language_code='tw')

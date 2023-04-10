@@ -11,7 +11,7 @@
 			<div class="page-content">
 				<form action="<?= $check_pages_url; ?>" method="POST" class="form-horizontal" role="form" id="validation-form" enctype="multipart/form-data">
 					<?php $this->load->view($_csrf);?>
-					<input type="hidden" name="index_block_id" value="<?= $index_block_id; ?>">
+					<input type="hidden" name="home_block_id" value="<?= $home_block_id; ?>">
 					<div class="card card-custom example example-compact">
 						<div class="card-header">
 							<div class="card-title">
@@ -32,6 +32,7 @@
 									</div>
 								</div>
 							</div>
+							
 							<!-- #form -->
 							<div class="form-group row">
 								<label class="col-3 required">圖片</label>
@@ -55,7 +56,14 @@
 							</div>
 							<!-- #form -->
 							<?php endif ?>
-
+							<div class="form-group row">
+								<label class="col-3">內容</label>
+								<div class="col-9">
+									<div class="clearfix padding_top-7">
+										<textarea class="ce1 form-control" name="content" rows="16"></textarea>
+									</div>
+								</div>
+							</div>	
 							<div class="form-group row">
 								<label class="col-3">順序</label>
 								<div class="col-9">

@@ -82,6 +82,7 @@
 										</th>
 										<th>圖片</th>
 										<th>連結</th>
+										<th>內容</th>
 										<th class="text-center">順序</th>
 										<th class="text-center">是否另開視窗</th>
 										<th class="text-center">啟用狀態</th>
@@ -102,6 +103,7 @@
 										</td>
 										<td><img src="<?= $value['pic_src_pc']; ?>" width="200"></td>
 										<td><?= $value['url_link']; ?></td>
+										<td><?= $value['content']; ?></td>
 										<td class="nowrap text-center sort-wrap">
 											<a href="javascript:;" class="sort-btn" onclick="ajax_sort('up', '<?= $ajax_table_name; ?>', <?= $value['id']; ?>, 'index_block_id = <?= $value["index_block_id"]; ?> AND status >= 0')">↑</a> <?= $value['sort_id']; ?> <a href="javascript:;" class="sort-btn" onclick="ajax_sort('down', '<?= $ajax_table_name; ?>', <?= $value['id']; ?>, 'index_block_id = <?= $value["index_block_id"]; ?> AND status >= 0')">↓</a>
 										</td>
