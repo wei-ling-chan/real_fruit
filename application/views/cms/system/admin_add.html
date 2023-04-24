@@ -145,7 +145,7 @@
 						},
 						account: {
 							required: true,
-							regex: '^[\\w]{6,20}$',
+							regex: '^[\\w]{1,20}$',
 							remote:{
 				              	url:"/ajax/ajax_common/field_validate",    //後台處理程序
 				              	type:"post",                			//數據發送方式
@@ -182,7 +182,7 @@
 					messages: {
 						account: {
 							remote: "帳號不得重複",
-							regex: '帳號為 6~20個字元的英文字母、數字、底線混合，但不含空白鍵及特殊符號'
+							regex: '帳號為 1~20個字元的英文字母、數字、底線混合，但不含空白鍵及特殊符號'
 						},
 						password: {
 							regex: '密碼為 6~20個字元的英文字母、數字、底線混合，但不含空白鍵及特殊符號'

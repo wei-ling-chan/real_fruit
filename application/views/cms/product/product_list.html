@@ -131,15 +131,15 @@
                                             </div>
                                         </th>
                                         <th style="width:100px">圖片</th>
-                                        <!-- <th>分類</th> -->
+                                        <th>分類</th>
                                         <th>產品名稱</th>
-                                        <th>售價</th>
-                                        <th>庫存</th>
+                                        <!-- <th>售價</th>
+                                        <th>庫存</th> -->
                                         <th class="text-center">順序</th>
                                         <th class="text-center">啟用狀態</th>
                                         <th class="text-center">熱門</th>
 
-                                        <th>報價</th>
+                                        <!-- <th>報價</th> -->
 
                                         <th>操作</th>
                                         <?php if($_language_count>1){ ?> 
@@ -174,12 +174,13 @@
                                                     <?php endif; ?>
                                                 </div>
                                             </td> -->
+                                            <td><?= $value['category_name_map']; ?></td>
 											<td class="nowrap">
                                                 <a href="/product/detailed/<?=$value['path_name'];?>" target='_blank'><p><?= $value['product_name']; ?></p></a>
                                                 <p class="text-danger"><?= $value['current_step_str']; ?></p>
                                             </td>
-                                            <td><?= $value['price']; ?></td>
-                                            <td><?= $value['stock']; ?></td>
+                                            <!-- <td><?= $value['price']; ?></td>
+                                            <td><?= $value['stock']; ?></td> -->
                                             <td class="nowrap text-center sort-wrap">
                                                 <a href="javascript:;" class="sort-btn"
                                                     onclick="ajax_sort('up', '<?= $ajax_table_name; ?>', <?= $value['id']; ?>, '')">↑</a>
@@ -204,13 +205,13 @@
                                                 </span>
                                             </td>
 
-                                            <td>
+                                            <!-- <td>
                                                 <div class="btn-group">
                                                     <a href="<?= $value['quote_pages_url']; ?>" class="btn btn-success no-radius">
                                                         <i class="ace-icon fa fa-pencil-square-o bigger-100"></i>修改
                                                     </a>
                                                 </div>
-                                            </td>
+                                            </td> -->
 
 											<td>
 												<div class="btn-group">

@@ -15,6 +15,10 @@
 					<input type="hidden" name="lang_code"  id="lang_code" value="<?= $form_list['lang_code']; ?>" />
 
 					<input type="hidden" name="parent_id" id="parent_id" value="<?= $form_list['parent_id']; ?>" />
+
+					<input type="hidden" name="concat_category_map" id="concat_category_map" value="<?= $form_list['concat_category_map']; ?>" />
+
+
 					<input type="hidden" name="old_sort" id="old_sort" value="<?= $form_list['sort_id']; ?>" />
 					<div class="card card-custom example example-compact">
 						<div class="card-header">
@@ -89,7 +93,6 @@
 							</div>							
 							<?php } ?>
 
-							<!-- <?php if($form_list['parent_id']>0){?> -->
 							<!-- #form -->
 							<div class="form-group row">
 								<label class="col-3 ">分類簡述</label>
@@ -109,7 +112,7 @@
 								</div>
 							</div>
 							<!-- #form -->
-							<div class="form-group row">
+							<!-- <div class="form-group row">
 								<label class="col-3">型錄檔案</label>
 								<div class="col-9">
 									<div class="clearfix pt-1">
@@ -123,18 +126,47 @@
 										</span>
 									</div>
 								</div>
-							</div>
+							</div> -->
 							<!-- #form -->
-							<div class="form-group row">
+							<!-- <div class="form-group row">
 								<label class="col-3">影片</label>
 								<div class="col-9">
 									<div class="clearfix">
 										<textarea id="video" class="form-control" name="video" rows="4"><?= $form_list['video']; ?></textarea>
 									</div>
 								</div>
-							</div>
-							<!-- <?php }?> -->
+							</div> -->
 							<!-- #form -->
+
+							<?php if ($form_list['has_child']==0) { ?>
+								<div class="form-group row">
+									<label class="col-3">產品分類</label>
+									<div class="col-9">
+										<div class="row">
+											<!-- #section:plugins/input.duallist -->
+											<label class="dual_list_label_left control-label col-6">未加入此分類</label>
+											<label class="dual_list_label_right control-label col-6">已加入此分類</label>
+											<select multiple="multiple" size="10" name="product_id_in_category[]" id="duallist">
+	
+												<?php if (isset($product_category_map_data) && count($product_category_map_data)>0) { ?>
+												<?php foreach ($product_category_map_data as $key => $value){ ?>
+													<option value="<?= $value['product_id']; ?>" 
+														<?= $value['selected']=='selected'? "selected='selected'": ''?> >
+													<?= $value['product_name']; ?></option>
+												<?php } ?>
+												<?php } ?>
+	
+											</select>
+											<!-- /section:plugins/input.duallist -->
+											<div class="hr hr-16 hr-dotted"></div>
+										</div>
+									</div>
+								</div>
+								<?php } ?>
+
+
+
+
 							<?php if($form_list['id']>1){ ?>
 								<div class="form-group row">
 									<label class="col-3">順序</label>
@@ -207,11 +239,21 @@
 <?php $this->load->view($_footer_page);?>
 <?php $this->load->view($_footer);?>
 <script src="/plugin/ce1/ce1.js"></script>
+<!-- 雙列表框的 -->
+<script src="/assets/js/ace_backstage/jquery.bootstrap-duallistbox.js"></script>
 
 <script src="/assets/js/ace_backstage/ace/elements.fileinput.js"></script>
 <script>
-
 	$(function(){
+
+		//多選移動
+		jQuery(function ($) {
+			var demo1 = $('#duallist').bootstrapDualListbox();
+			var container1 = demo1.bootstrapDualListbox('getContainer');
+			container1.find('.btn').addClass('btn-white btn-info btn-bold');
+		});
+
+
 		// 選檔預覽
 		$('#file').change(function (e) {
 			var url = URL.createObjectURL(this.files[0]);

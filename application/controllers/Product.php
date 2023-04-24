@@ -364,8 +364,13 @@ class Product extends WEBSITE_Controller {
             $product_category_id[]= $data['category_id'];
         }
 
-        $product_related= $this->website_product_model->get_product_related($product_category_id[0],$this->data['_language']);
-        $this->data['product_related'] = $product_related;
+        if(!empty($product_category_id)){
+            $product_related= $this->website_product_model->get_product_related($product_category_id[0],$this->data['_language']);
+            $this->data['product_related'] = $product_related;    
+        } else{
+            $this->data['product_related'] = [];    
+        }
+
 
 
 
@@ -385,49 +390,58 @@ class Product extends WEBSITE_Controller {
         // muki_printr($this->data['category_all']);exit;
 
         $max_level= $this->common->get_data_f1('max(level)', 'product_category');
-        $level= $this->common->get_data_f1('level', 'product_category',"id={$product_category_id[0]}");
-        //取側標分類(主分類)
-        $res= $this->website_product_model->get_product_category_map($product_category_id[0],$this->data['_language']);
-        $this->data['category_list']=$res['category_list'];
 
-        $category_have_product= $this->common->get_data_distinct('category_id','product_category_map');
-        for($i=0; $i<=$level; $i++){
-            $next_level= $i+1;
 
-            // 未選取產品分類
-            if($i==0){
-                $search_data = array(
-                    'level' => $next_level,
-                );    
-            } else{
-                $parent_id = $this->data['category_list']['category'.$i];
-                $search_data = array(
-                    'level' => $next_level,
-                    'parent_id' => $parent_id,    
-                );                
-            }
+        if(!empty($product_category_id)){
 
-            // 當SQL product_category沒有下一層
-            if($next_level>$max_level AND $i!=0){
-                break;
-            }
-
-            $result = $this->website_product_model->get_product_category_level($search_data,'MULTIPLE',array(),$this->data['_language']);
-            $result = $result['result_data'];
-
-            // 移除沒有產品的分類
-            if($result!='' AND $category_have_product!=''){
-                foreach($result as $key => $value){
-                    if(!in_array($value['id'], $category_have_product)){
-                        unset($result[$key]);
+            $level= $this->common->get_data_f1('level', 'product_category',"id={$product_category_id[0]}");
+            //取側標分類(主分類)
+            $res= $this->website_product_model->get_product_category_map($product_category_id[0],$this->data['_language']);
+            $this->data['category_list']=$res['category_list'];
+    
+            $category_have_product= $this->common->get_data_distinct('category_id','product_category_map');
+            for($i=0; $i<=$level; $i++){
+                $next_level= $i+1;
+    
+                // 未選取產品分類
+                if($i==0){
+                    $search_data = array(
+                        'level' => $next_level,
+                    );    
+                } else{
+                    $parent_id = $this->data['category_list']['category'.$i];
+                    $search_data = array(
+                        'level' => $next_level,
+                        'parent_id' => $parent_id,    
+                    );                
+                }
+    
+                // 當SQL product_category沒有下一層
+                if($next_level>$max_level AND $i!=0){
+                    break;
+                }
+    
+                $result = $this->website_product_model->get_product_category_level($search_data,'MULTIPLE',array(),$this->data['_language']);
+                $result = $result['result_data'];
+    
+                // 移除沒有產品的分類
+                if($result!='' AND $category_have_product!=''){
+                    foreach($result as $key => $value){
+                        if(!in_array($value['id'], $category_have_product)){
+                            unset($result[$key]);
+                        }
                     }
                 }
+                $product_category[$i+1] = $result;
             }
-            $product_category[$i+1] = $result;
+    
+            // 產品分類側標
+            $this->data['product_category'] = $product_category;
+        } else{
+            $this->data['category_list']= [];
+            $this->data['product_category'] = [];
         }
 
-        // 產品分類側標
-        $this->data['product_category'] = $product_category;
 
 
         // 取出附件

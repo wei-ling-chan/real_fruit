@@ -89,7 +89,7 @@
                                     </button>
                                 </div>
                             </form> -->
-
+                            <?php if(isset($product_category[1])){ ?>
                             <?php foreach($product_category[1] as $categoryData){ ?>
                             <h3 class="left-nav-item <?= ($categoryData['id']==$category_list['category1'])? 'has-sub active':'' ;?> text-secondary border-bottom border-secondary font-weight-bold">
                                 <a href="/product/list/<?= $categoryData['path_name'] ?>" class="item-link" onclick="closeSubMenu()">
@@ -115,6 +115,7 @@
                                     <?php } ?>
                                 </ul>
                                 <?php } ?>
+                            <?php } ?>
                             <?php } ?>
 
                         </div>

@@ -46,130 +46,30 @@
                         </div>
                         <div class="card-body">
                             <?php if($lang_code==$_default_lang){ ?>
-                            <!-- #form 單獨分類階層-->
-                            <!-- <div id="div_category_1" class="form-group row">
-                                <label class="col-3 required">產品主分類</label>
-                                <div class="col-9">
-                                    <div class="clearfix">
-                                        <select name="product_category_1" class="chosen-select form-control" onchange="get_next_category(1, this.value);">
-                                            <option value="">請選擇主分類</option>
-                                            <?php foreach ($product_category_1_data as $key => $value) : ?>
-                                            <option value="<?= $value['id']; ?>" <?php if ($value['id']==$form_list['category_id1']) { echo 'selected' ; } ?>>
-                                                <?= $value['category_name']; ?>
-                                            </option>
-                                            <?php endforeach; ?>
-                                        </select>
-                                    </div>
-                                </div>
-                            </div>
-                            <div id="div_category_2" class="form-group row">
-                                <label class=" col-3 ">產品分類2</label>
-                                <div class=" col-9">
-                                    <div class="clearfix">
-                                        <select id="product_category_2" name="product_category_2" class="chosen-select form-control" onchange="get_next_category(2, this.value);">
-                                            <option value="">請選擇子分類</option>
-                                            <?php if (isset($product_category_2_data) && count($product_category_2_data)>0) { ?>
-                                            <?php foreach ($product_category_2_data as $key => $value) : ?>
-                                            <option value="<?= $value['id']; ?>" <?php if ($value['id']==$form_list['category_id2']) { echo 'selected' ; } ?>>
-                                                <?= $value['category_name']; ?>
-                                            </option>
-                                            <?php endforeach; ?>
+
+							<div class="form-group row">
+								<label class="col-3">產品加入分類</label>
+								<div class="col-9">
+                                    <div class="row">
+                                        <!-- #section:plugins/input.duallist -->
+                                        <label class="dual_list_label_left control-label col-6">未加入分類</label>
+                                        <label class="dual_list_label_right control-label col-6">已加入分類</label>
+                                        <select multiple="multiple" size="10" name="product_category_map[]" id="duallist">
+
+                                            <?php if (isset($exist_category_map) && count($exist_category_map)>0) { ?>
+                                            <?php foreach ($exist_category_map as $key => $value){ ?>
+                                                <option value="<?= $value['category_id_map']; ?>" 
+                                                    <?= in_array($key, array_keys($form_list['product_category_map']))? "selected='selected'": ''?> >
+                                                <?= $value['category_name_map']; ?></option>
                                             <?php } ?>
-                                        </select>
-                                    </div>
-                                </div>
-                            </div>
-                            <div id="div_category_3" class="form-group row">
-                                <label class="col-3  ">產品分類3</label>
-                                <div class="col-9">
-                                    <div class="clearfix">
-                                        <select id="product_category_3" name="product_category_3" class="chosen-select form-control" onchange="get_next_category(3, this.value);">
-                                            <option value="">請選擇子分類</option>
-                                            <?php if (isset($product_category_3_data) && count($product_category_3_data)>0) { ?>
-                                            <?php foreach ($product_category_3_data as $key => $value) : ?>
-                                            <option value="<?= $value['id']; ?>" <?php if ($value['id']==$form_list['category_id3']) { echo 'selected' ; } ?>>
-                                                <?= $value['category_name']; ?>
-                                            </option>
-                                            <?php endforeach; ?>
                                             <?php } ?>
+
                                         </select>
+                                        <!-- /section:plugins/input.duallist -->
+                                        <div class="hr hr-16 hr-dotted"></div>
                                     </div>
-                                </div>
-                            </div>
-                            <div id="div_category_4" class="form-group row">
-                                <label class="col-3  ">產品分類4</label>
-                                <div class="col-9">
-                                    <div class="clearfix">
-                                        <select id="product_category_4" name="product_category_4" class="chosen-select form-control">
-                                            <option value="">請選擇分類</option>
-                                            <?php if (isset($product_category_4_data) && count($product_category_3_data)>0) { ?>
-                                            <?php foreach ($product_category_4_data as $key => $value) : ?>
-                                            <option value="<?= $value['id']; ?>" <?php if ($value['id']==$form_list['category_id4']) { echo 'selected' ; } ?>>
-                                                <?= $value['category_name']; ?>
-                                            </option>
-                                            <?php endforeach; ?>
-                                            <?php } ?>
-                                        </select>
-                                    </div>
-                                </div>
-                            </div> -->
-
-
-
-
-
-
-                            <div class="form-group row">
-                                <?php $num=0; ?>
-                                <table class="table table-hover">
-                                    <thead>
-                                        <tr>
-                                            <th style="width:25%; text-align: right;">
-                                                <input type="hidden" id="num" value="<?= $num;?>">
-                                                <button class="btn btn-info" type="button" id="add_category" onClick="addCategory()">
-                                                    <i class="ace-icon fa fa-pencil bigger-110"></i>
-                                                    新增分類
-                                                </button>  
-                                            </th>
-                                            <th>若產品有多重分類屬性, 可以點擊右方新增分類</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody id="product_category_list">
-                                        <?php foreach($form_list['product_category_map'] as $map_data){ $num++;?>
-                                        <tr id="category_<?= $num;?>" >
-                                            <td style="text-align: right;">
-                                                <?php if($num>1){ ?> 
-                                                <button class="btn btn-danger" type="button" id="delete_category<?= $num;?>" onClick="deleteCategory(<?= $num;?>)">
-                                                    <i class="ace-icon fa fa-pencil bigger-110"></i>刪除此分類
-                                                </button>
-                                                <?php }else{ ?>    
-                                                <label class="required">產品主分類</label>
-                                                <?php } ?>
-
-                                            </td>
-                                            <td>
-                                                <select id="product_category_<?= $num;?>" name="product_category_map[]" class="chosen-select form-control" >
-                                                    <option value="<?= $map_data['category_id_map']; ?>">
-                                                        目前分類:<?= $map_data['category_name_map']!=''? $map_data['category_name_map']: "尚未選擇"; ?>, 請選擇分類</option>
-                                                    <?php if (isset($exist_category_map) && count($exist_category_map)>0) { ?>
-                                                    <?php foreach ($exist_category_map as $key => $value){ ?>
-                                                    <option value="<?= $value['category_id_map']; ?>" >
-                                                        <?= $value['category_name_map']; ?>
-                                                    </option>
-                                                    <?php } ?>
-                                                    <?php } ?>
-                                                </select>
-                                            </td>
-                                        </tr>
-                                        <?php } ?>
-
-
-
-
-                                    </tbody>
-                                </table>
-                            </div>
-
+								</div>
+							</div>
 
                             <?php } ?>
                             <!-- #form -->
@@ -225,20 +125,19 @@
 
                             <div class="form-group row">
                                 <label class="col-3 ">價格</label>
-                                <div class="col-9">
+                                <div class="col-3">
                                     <div class="clearfix">
                                         <input type="number" name="price" value="<?= $form_list['price']; ?>" class="form-control" />
                                     </div>
                                 </div>
-                            </div>
-                            <div class="form-group row">
                                 <label class="col-3 required">庫存</label>
-                                <div class="col-9">
+                                <div class="col-3">
                                     <div class="clearfix">
                                         <input type="number" name="stock" value="<?= $form_list['stock']; ?>" class="form-control" />
                                     </div>
                                 </div>
                             </div>
+
                             <?php endif ?>                                                
                             <div class="form-group row">
                                 <label class="col-3 ">產品簡述</label>
@@ -258,7 +157,7 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="form-group row">
+                            <!-- <div class="form-group row">
                                 <label class="col-3 ">檔案下載(網址)</label>
                                 <div class="col-9">
                                     <div class="clearfix">
@@ -281,7 +180,7 @@
                                         <input type="text" name="file_url3" value="<?= $form_list['file_url3']; ?>" class="form-control" />
                                     </div>
                                 </div>
-                            </div>
+                            </div> -->
 
                             <div class="form-group row">
                                 <label class="col-3 ">YouTube連結代碼</label>
@@ -335,7 +234,7 @@
                                 </div>
                             </div>
 
-                            <div class="form-group row">
+                            <!-- <div class="form-group row">
                                 <?php for($idx=1; $idx<=10; $idx++){ ?> 
                                 <label class="col-6 col-md-3 text-md-right">規格列表-<?= $idx; ?></label>
                                 <div class="col-6 col-md-3">
@@ -344,7 +243,7 @@
                                     </div>
                                 </div>
                                 <?php } ?>
-                            </div>
+                            </div> -->
 
 
 
@@ -370,7 +269,7 @@
                                 </div>
                             </div>
 
-                            <div class="form-group row">
+                            <!-- <div class="form-group row">
                                 <label class="col-3 ">材質</label>
                                 <div class="col-9">
                                     <div class="clearfix">
@@ -385,9 +284,9 @@
                                         <textarea name="des6" class="form-control" rows="4"><?= $form_list['des6']; ?></textarea>
                                     </div>
                                 </div>
-                            </div>
+                            </div> -->
 
-                            <div class="form-group row">
+                            <!-- <div class="form-group row">
                                 <label class="col-3">內文圖片位置 1 -> 3</label>
                                 <div class="col-3">
                                     <select id="inner_pic_pos1" name="digital_spec1" class="chosen-select form-control">
@@ -667,9 +566,9 @@
                                         <input type="hidden" name="remove_inner_pic15" id="remove_inner_pic15" value="0" />
                                     </div>
                                 </div>  
-                            </div>  
+                            </div>   -->
 
-                            <div class="form-group row">
+                            <!-- <div class="form-group row">
                             <?php foreach($product_files_type as $key => $filetype){ ?>
                             <?php if($key!='') { ?>                        
                                 <label class="col-3"><?= $filetype;?> 檔案上傳</label>
@@ -687,7 +586,7 @@
                                 </div>
                             <?php } ?>
                             <?php } ?>
-                            </div>
+                            </div> -->
 
 
 
@@ -760,7 +659,8 @@
 <?php $this->load->view($_footer_page);?>
 <?php $this->load->view($_footer);?>
 
-
+<!-- 雙列表框的 -->
+<script src="/assets/js/ace_backstage/jquery.bootstrap-duallistbox.js"></script>
 <!-- 上傳套件 -->
 <script src="/assets/js/ace_backstage/ace/elements.fileinput.js"></script>
 
@@ -962,6 +862,14 @@ function delete_rows(id) {
 }
 
 $(function() {
+
+    //多選移動
+    jQuery(function ($) {
+        var demo1 = $('#duallist').bootstrapDualListbox();
+        var container1 = demo1.bootstrapDualListbox('getContainer');
+        container1.find('.btn').addClass('btn-white btn-info btn-bold');
+    });
+
     $('input[name="path_edit"]').change(function(e){
         let path_name= document.getElementById("path_name");
         if(this.checked) {
@@ -1064,24 +972,7 @@ $(function() {
                 }
             },   
 
-            // product_category_2: {
-            //     required: function() {
-            //         if ($('#count_category_2').val()>0) {
-            //             return true;
-            //         } else {
-            //             return false;
-            //         }
-            //     }
-            // },
-            // product_category_3: {
-            //     required: function() {
-            //         if ($('#count_category_3').val()>0) {
-            //             return true;
-            //         } else {
-            //             return false;
-            //         }
-            //     }
-            // },
+
         },
 
         messages: {

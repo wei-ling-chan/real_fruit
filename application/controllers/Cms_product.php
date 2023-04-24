@@ -421,6 +421,15 @@ class Cms_product extends CMS_Controller
         // 取得麵包屑
         $this->data['bread_html'] = $this->history_page->getHistoryToBreadHTML();
 
+
+        $res = $this->cms_common->get_product_category_map_data($id, $lang_code);
+        $this->data['product_category_map_data'] = $res;
+        // muki_printr($id);
+        // muki_printr($res);exit;
+
+
+
+
 		// 顯示資料
 		$sql = "SELECT pct.*, pc.* FROM product_category as pc 
                     LEFT JOIN product_category_trans as pct ON pc.id = pct.category_id AND pct.language_code= ?
@@ -429,7 +438,24 @@ class Cms_product extends CMS_Controller
 		$filter_data[] = $id;
 
 		$result_data = $this->common->select_edit($sql,$filter_data);
-		$this->data['form_list'] = $result_data;
+
+
+
+        $result_data['has_child']= $this->common->get_data_f1('count(id)','product_category',"parent_id = ? ", $result_data['id']);        
+        $this->data['form_list'] = $result_data;
+
+
+        $max_level = $this->common->get_data_f1('max(level)','product_category','id = ?',$id);
+        $concat_category_map = $id;
+        $current_id = $id;
+
+        for($level = $max_level; $level>1; $level--){
+            $parent_id = $this->common->get_data_f1('parent_id','product_category',"level = {$level} AND id = ?",$current_id);
+            $concat_category_map = $parent_id.'||'.$concat_category_map;
+            $current_id = $parent_id;
+        }
+        $this->data['form_list']['concat_category_map'] = $concat_category_map;
+
 
         $this->data['form_list']['lang_code'] = $lang_code;
 
@@ -472,7 +498,69 @@ class Cms_product extends CMS_Controller
         $not_xss_clean_data = array('content');
         $post_data = muki_data_xssclean($this->input->post(),$not_xss_clean_data);
 
-		// 強制移除最後1筆記錄
+        // ===========================================================
+        $map_data = $this->cms_common->get_product_category_map_data($post_data['id'], $post_data['lang_code']);
+        $products_in_category = [];
+
+        // 取得修改前原始category_map的串接id及產品id
+        foreach($map_data as $val){
+            if(empty($val['concat_map_id'])){
+                continue;
+            }
+            $products_in_category[] = $val['product_id']; 
+        }
+              
+        // 取得POST回傳那些產品          
+        $post_product_arr = isset($post_data['product_id_in_category'])? $post_data['product_id_in_category']: array();
+        
+        // 比對回傳被取消選取的項目
+        $remove_products_map = array_diff($products_in_category, $post_product_arr);
+
+        if(!empty($remove_products_map)){
+            // 如果POST回傳的有map已被取消選取, 則刪除對應map的資料
+            foreach($remove_products_map as $p_id){
+
+                // 拆分要刪除的map id
+                $map_arr = explode("||", $map_data[$p_id]['concat_map_id']);
+                foreach($map_arr as $val){
+                    $data = array(
+                        'filed_data' => array(),
+                        'cond' => array('id' => $val)
+                    );
+                    $result = $this->common->command('delete','product_category_map',$data);
+                }
+            }
+        }
+        
+        // 比對回傳被新增的項目
+        $add_products_map = array_diff($post_product_arr, $products_in_category);
+
+        if(!empty($add_products_map)){
+            // 如果POST回傳的產品要加入
+            foreach($add_products_map as $p_id){
+                // 拆分要新增的category id
+                $category_arr = explode("||", $post_data['concat_category_map']);
+                for($level=1; $level<= count($category_arr); $level++){
+                    $index = $level-1;
+
+                    $data = array(
+                        'filed_data' => array(
+                            'product_id'=> $p_id,
+                            'node_type' => count($category_arr)==$level?'node': 'folder',
+                            'parent_id' => $level>1? $category_arr[$index-1]: 0,
+                            'category_id' => $category_arr[$index],
+                            'level' => $level,
+                            'sort_id' => $this->common->get_data_f1('max(sort_id)+1','product_category_map')
+                        ),
+                        'cond' => array()
+                    );
+                    $res = $this->common->command('insert', 'product_category_map', $data);
+                }
+            }
+        }
+        // ===================================================================
+
+        // 強制移除最後1筆記錄
 		$this->history_page->removeHistoryDesc();
 
 		// 取得選單資料
@@ -2208,9 +2296,16 @@ class Cms_product extends CMS_Controller
 
 
 
+            // 解析產品所屬分類
+            // 產品分類
+            $product_category_map= $this->cms_common->arrange_category_map("product_category", array('product_id'=> $value['product_id'])); 
+            $category_name_map='';
+            foreach($product_category_map as $c_node_id => $map_data){
+                $category_label= "<a href='/cms_product/product_category_edit/{$c_node_id}' target='_blank'>{$map_data['category_name_map']}</a>";
 
-
-
+                $category_name_map = $category_name_map==''? $category_label: $category_name_map.'<br>'.$category_label;
+            }
+            $value['category_name_map'] = $category_name_map;
 
 			// 定義每筆資料的操作連結
 			$value['edit_url'] = ($value['is_finish'] == 0) ? "/{$this->data['uri_first']}/product_add/{$step_data[$current_step]['name']}/{$value['id']}" : 
@@ -2221,7 +2316,7 @@ class Cms_product extends CMS_Controller
 
 			$this->data['table_list'][$key] = $value;
 		}
-
+            // muki_printr($category_name_map);exit;
 		$this->load->view('/cms/product/product_list.html',$this->data);
 	}
 
@@ -2233,7 +2328,7 @@ class Cms_product extends CMS_Controller
 		$_SESSION['left_list_main_class'] = 'cms_product';
 		$_SESSION['left_list_sub_class'] = 'product_list';
 
-		//權限判斷
+        //權限判斷
 		auth_check($_SESSION['left_list_sub_class']);
 
         // 取得選單名稱
@@ -2261,11 +2356,11 @@ class Cms_product extends CMS_Controller
         $this->data['bread_html'] = $this->history_page->getHistoryToBreadHTML();
 
         if($product_id > 0) {
-        	$sql = "SELECT finish_step, is_finish FROM product_list WHERE id = ? ";
+        	$sql = "SELECT finish_step, is_finish FROM product_list_trans WHERE product_id = ? ";
         	$filter_data = array($product_id);
         	$res = $this->common->get_data($sql, $filter_data, 'SINGLE');
 
-        	$finish_step = $res['result_data']['finish_step'];
+            $finish_step = $res['result_data']['finish_step'];
         	$is_finish = $res['result_data']['is_finish'];
         } else {
         	$finish_step = 0;
@@ -2849,7 +2944,7 @@ class Cms_product extends CMS_Controller
             }            
 
             $this->data['form_list'] = $result_data;
-            if($this->data['lang_code']!=''){
+            if($this->data['lang_code']!=$this->data['_default_lang']){
                 $this->data['form_list']['path_name']= '';
             }
             // 取得檔案資訊
@@ -2879,8 +2974,6 @@ class Cms_product extends CMS_Controller
                     );
             }else{
                 $this->data['form_list']['product_content'] = json_decode($this->data['form_list']['product_content'], true);
-
-
             }
             // 取得排序
             $this->data['max_sort'] = isset($result_data['sort_id'])?$result_data['sort_id']:'';
@@ -2890,7 +2983,7 @@ class Cms_product extends CMS_Controller
 
             // 產品分類
             $product_category_map= $this->cms_common->arrange_category_map("product_category", array('product_id'=>$this->data['product_id'])); 
-            // muki_printr($exist_category_map);exit;
+
             $this->data['form_list']['product_category_map'] = $product_category_map;
 
 
@@ -3241,6 +3334,9 @@ class Cms_product extends CMS_Controller
 	        $unset_data = array('product_id', 'is_forever', 'product_category_1', 'product_category_2','product_category_3','product_category_4','sort', 'sort_value','lang_code','path_edit','product_category_map');
 	        $input_data_all = muki_data_arrange($post_data,$append_data,$unset_data);
 
+            //更新排序
+            $res= $this->cms_common->arrange_db_sort('product_list',$input_data_all['sort_id']);
+
             $input_data_main = $this->cms_common->unset_unused_postcolumn('product_list',$input_data_all);
 
 
@@ -3338,6 +3434,9 @@ class Cms_product extends CMS_Controller
                 array_push($unset_data,'path_name');
             }
 	        $input_data_all = muki_data_arrange($post_data,$append_data,$unset_data);
+
+            //更新排序
+            $res= $this->cms_common->arrange_db_sort('product_list',$input_data_all['sort_id']);
 
             $input_data_main = $this->cms_common->unset_unused_postcolumn('product_list',$input_data_all);
 

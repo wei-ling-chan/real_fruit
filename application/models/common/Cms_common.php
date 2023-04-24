@@ -933,6 +933,152 @@ class Cms_common extends CI_Model {
 	}
 
 /**
+ * 取得分類MAP的完整階層id陣列
+ * @
+ * @param   string    $table_name                 分類資料表
+ * @param   string    $table_name                 分類資料表
+ * 
+ * @return  array     $exist_category_map         已存在的各層分類資料(id/name)
+*/	
+	public function get_product_category_map_data($target_node_id, $lang_code='tw')
+	{
+		$table_name='product_category_map';
+
+		// 取所有分類最大階層的結點
+		$res = $this->db->select("cm.id, cm.product_id, plt.product_name, cm.category_id, cm.parent_id , cm.level, IF(cm.category_id={$target_node_id},'selected','') AS selected")
+		->from("{$table_name} AS cm")
+		->join('product_list_trans as plt', 'plt.product_id = cm.product_id')
+		->where('cm.node_type', 'node')
+		->where('language_code', $lang_code)
+		->order_by("cm.id", "ASC")->get()->result_array();
+		
+		// 沒有分類結點資料則跳出
+		if(empty($res)){
+			return;
+		}
+
+		$map_data = [];
+		foreach($res as $key => $item){
+			if($item['selected']!='selected' && isset($map_data[$item['product_id']])){
+				continue;
+			} 
+			$map_data[$item['product_id']] = $item;
+		}
+
+		// 輪詢所有結點資料, 處理目標結點分類的產品
+		foreach($map_data as $key => $item){			
+			if($item['selected']!='selected'){
+				$map_data[$key]['concat_map_id']="";
+				$map_data[$key]['concat_category_id']="";
+				continue;
+			}
+			// 由結點往父層查詢各階層分類的產品map id
+			$concat_map_id = $item['id'];
+			// 由結點往父層查詢各階層分類的category id
+			$concat_category_id = $item['category_id'];
+
+			for($level = $item['level']; $level>1; $level--){
+
+				//在 where 子句中使用 null，將會在生成的 SQL 語句中去掉參數化處理，從而使運算式 cm.level - 1 可以正確地被 MySQL 處理。此外，我們使用了 ABS() 函數來計算距離的絕對值。
+				$res2 = $this->db->select("parent_cm.id as parent_map_id, cm.parent_id, ABS(parent_cm.id - cm.id) AS distance")->from("{$table_name} AS cm")
+				->join("{$table_name} AS parent_cm", "cm.parent_id = parent_cm.category_id", "LEFT")
+				->where("cm.level", $level)
+				->where("parent_cm.level = cm.level - 1", null, false)
+				->where("cm.product_id",$item['product_id'])
+				->order_by("distance", "ASC")
+				->LIMIT(1)
+				->get()->result_array();
+
+				if(!isset($res2[0]['parent_map_id'])){
+					break;
+				}
+				$current_parent_id = $res2[0]['parent_map_id'];
+				$concat_map_id = $current_parent_id.'||'.$concat_map_id;
+
+				$current_parent_category = $res2[0]['parent_id'];
+				$concat_category_id = $current_parent_category.'||'.$concat_category_id;
+
+			}
+
+			$map_data[$key]['concat_map_id'] = $concat_map_id;
+			$map_data[$key]['concat_category_id'] = $concat_category_id;
+		}
+		$has_map_product_ids = array_keys($map_data);
+
+		// 補上無分類的產品
+		$temp = $this->db->select("pl.id as product_id, plt.product_name")->from("product_list as pl")
+		->join("product_list_trans AS plt", "pl.id = plt.product_id", "LEFT")
+		->where("plt.language_code", $lang_code)
+		->order_by("sort_id", "ASC")
+		->get()->result_array();
+
+		//整理所有產品
+		foreach($temp as $val){
+			$all_products[$val['product_id']]= $val;
+		}
+
+		foreach($all_products as $p_id => $val){
+			if(in_array($p_id, $has_map_product_ids)){
+				continue;
+			}
+			$map_data[$p_id] = [
+				'id' => 0,
+				'product_id' => $p_id,
+				'product_name' => $val['product_name'],
+				'category_id' => 0,
+				'parent_id' => 0,
+				'level' => 1,
+				'selected' => '',
+				'concat_map_id' => '',
+				'concat_category_id' => ''
+			];
+		}
+
+		return $map_data;
+	}
+
+/**
+ * 更新排序
+ * @
+ * @param   string    $table_name                 分類資料表
+ * @param   string    $sort                       待新增/更新排序
+ * 
+ * @return  array     $return_data                回傳結果
+*/	
+	public function arrange_db_sort($table='', $sort=1)
+	{
+		// 沒有指定表格則跳出
+		if($table==''){
+			return;
+		}
+
+		// 取得既有排序
+		$res = $this->db->select('sort_id')->from($table)->get()->result_array();
+		$exist_sort=[];
+		foreach($res as $val){
+			$exist_sort[]= $val['sort_id'];
+		}
+
+		// 有重複排序則將大於等於的排序+1
+		if(in_array($sort,$exist_sort)){
+			$is_update = $this->db->set('sort_id', 'sort_id+1', FALSE)->where('sort_id >=', $sort)->update($table);			
+		}
+
+		if(empty($is_update)){
+			$return_data = [
+				'message' => '沒有重複排序, 不須更新'
+			];
+		} else{
+			$return_data = [
+				'message' => '已將重複排序+1'
+			];
+		}
+		return $return_data;
+	}
+
+
+
+/**
  * 整理已存在SQL資料表的分類MAP
  * @
  * @param   string    $table_name                 分類資料表
@@ -1358,7 +1504,9 @@ class Cms_common extends CI_Model {
 					}
 				}
 				//將欄位群組轉換為JSON格式
-				$post_data[$column_name] = json_encode($transfer_data[$column_name],JSON_UNESCAPED_UNICODE);
+				if(isset($transfer_data[$column_name])){
+					$post_data[$column_name] = json_encode($transfer_data[$column_name],JSON_UNESCAPED_UNICODE);
+				}
 			}			
 		}
     return $post_data;

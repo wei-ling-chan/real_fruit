@@ -572,7 +572,7 @@ class Website_model extends CI_Model {
     public function get_banner_list($type='all')
     {
         //取得banner類型
-         $result_data=array();
+        $result_data=array();
         $filter_data = array(1);
 
 

@@ -548,7 +548,7 @@ class Cms_news extends CMS_Controller
 
             $this->data['table_list'][$key] = $value;
         }
-
+// muki_printr($this->data['table_list']);exit;
         $this->load->view('/cms/news/news_single.html', $this->data);
     }
 
@@ -615,7 +615,7 @@ class Cms_news extends CMS_Controller
         // 資料排序
         $sort_radio = $post_data['sort'];               // 排序類型
         $sort_value = $post_data['sort_value'];         // 排序值
-        $sort_id = $this->sort->sort_add_command('news_category', ' `status` > -2 ', $sort_radio, $sort_value);
+        $sort_id = $this->sort->sort_add_command('news', ' `status` > -2 ', $sort_radio, $sort_value);
 
         // 整理輸入資料
         $append_data = array(
@@ -627,7 +627,9 @@ class Cms_news extends CMS_Controller
         $unset_data = array('id', 'sort', 'sort_value');
         $input_data_all = muki_data_arrange($post_data, $append_data, $unset_data);
 
-
+        //更新排序
+        $res= $this->cms_common->arrange_db_sort('news',$input_data['sort_id']);
+     
         if(isset($_FILES["pic"]["tmp_name"])){
 
             // 取得圖片寬高設定與路徑
@@ -794,6 +796,10 @@ class Cms_news extends CMS_Controller
             array_push($unset_data,'path_name');
         }          
         $input_data_all = muki_data_arrange($post_data, $append_data, $unset_data);
+
+        //更新排序
+        $res= $this->cms_common->arrange_db_sort('news',$input_data_all['sort_id']);
+     
 
         // 取得圖片寬高設定與路徑
         $pic_size_pic             = $this->data['_phrase']['pic_size_list']['news_pic'];
