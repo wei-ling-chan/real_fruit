@@ -83,7 +83,50 @@ class Ajax_cms extends AJAX_Controller {
 
                     $this->data['response_data']['result'] = $res['result'];
 
+                } 
+                    
+                // 取得目前資料的排序進行比對, 如果該排序有多筆則對其他筆相同資料以及大於的排序+1
+                $current_sort = $this->common->get_data_f1('sort_id',$table,'id = ? ',$filter_data);
+                $count = $this->common->get_data_f1('count(id)',$table,'sort_id = ? ',$old_sort);
+
+                // 若有重複的排序, 則更新相同的排序
+                if($count>1){
+                    // 取得相同排序的所有資料id
+                    if($condition==''){
+                        $res = $this->db->select('id')->from($table)->where('sort_id',$old_sort)->where('id!= ', $id)
+                        ->get()->result_array();
+
+                        $index=0;
+                        $id_arr = array_column($res, 'id');
+                        foreach($id_arr as $val){
+                            $res = $this->db->set('sort_id', $old_sort + $index, FALSE)->where('id= ', $val)->update($table);                    
+                            $index++;
+                        }
+
+                        // 對原本大於的排序加上對應排序階層(例如, 原本1,1,1,2 則對排序2 +2)
+                        $res = $this->db->set('sort_id', $old_sort + $count-1, FALSE)->where('sort_id >', $old_sort)->where_not_in('id', $id_arr)
+                       ->update($table);    
+
+                    } elseif($condition!=''){
+                        $res = $this->db->select('id')->from($table)->where('sort_id',$old_sort)->where('id!= ', $id)
+                        ->where($condition)->get()->result_array();
+                        // 對相同排序的資料逐一增加排序
+                        $index=0;
+                        $id_arr = array_column($res, 'id');
+                        foreach($id_arr as $val){
+                            $res = $this->db->set('sort_id', $old_sort + $index, FALSE)->where('id= ', $val)->update($table);                    
+                            $index++;
+                        }
+
+                        // 對原本大於的排序加上對應排序階層(例如, 原本1,1,1,2 則對排序2 +2)
+                        $res = $this->db->set('sort_id', $old_sort + $count-1, FALSE)->where('sort_id >', $old_sort)->where_not_in('id', $id_arr)
+                        ->where($condition)->update($table);    
+                    }
+
+                    
+                
                 }
+
             }
 
             echo json_encode($this->data['response_data']);

@@ -219,8 +219,11 @@ class Support extends WEBSITE_Controller {
         }
     }
 
-    public function detailed($tech_id = 0)
+    public function detailed($path_name = '')
     {
+        //取得 id
+        $tech_id= $this->common->get_data_f1("id", "tech_block", "path_name = ? ", $path_name);
+
          //定義所選資料分類id
         $category_id= $this->common->get_data_f1("category_id", "tech_block", "id = ? ", $tech_id);
 
@@ -228,7 +231,7 @@ class Support extends WEBSITE_Controller {
         $search = array('id' => $category_id);
         $tech_list = $this->website_model->get_tech_list_data($search);
         $tech_list = $tech_list['result_data'][0];
-        $path_name = $tech_list['path_name'];
+        // $path_name = $tech_list['path_name'];
 
         $banner = $this->website_model->get_banner_list($path_name);
         $this->data['banner'] = isset($banner['banner'])?$banner:'';

@@ -1,14 +1,41 @@
 <?php $this->load->view($_header);?>
 <!-- #左側選單 -->
 <?php $this->load->view($_menu);?>
+
+<style>
+    .wrapper .search-items{
+        flex-wrap: wrap;
+    }
+    .card .table-responsive{
+        height: 84vh;
+    }
+    .card .pro-img{
+        max-width: 100px;
+        max-height: 50px;
+        object-fit: contain;
+    }
+    .alert.alert-custom {
+        padding: 0.5rem 2rem;
+        margin-bottom: 0.5rem;
+    }
+
+
+    @media (min-width: 992px){
+        .header-fixed.subheader-fixed.subheader-enabled .wrapper {
+            padding-top: 0px;
+        }        
+    }
+    @media (max-width: 992px){
+        .wrapper .pc-items{
+            display: none;
+        }        
+    }
+
+
+</style>
+
 <div class="d-flex flex-column flex-row-fluid wrapper p-product_list" id="kt_wrapper">
 	<!-- 頁首 -->
-
-
-		<?= $bread_html; ?>
-
-
-
 		<!--begin::Entry-->
 		<div class="d-flex flex-column-fluid">
 			<!--begin::Container-->
@@ -17,103 +44,106 @@
 				<form action="<?= $own_pages_url;?>" method="POST" id="search_form">
 					<?php $this->load->view($_csrf);?>
 					<div class="card card-custom alert alert-custom alert-white">
-						<div class="row align-items-center">
-							<div class="items">
-								<div class="input-icon">
-									<input type="text" class="form-control" placeholder="請輸入任意欄位資料"
-										id="keyword" name="keyword" value="<?= $keyword; ?>" style="width:190px">
-									<span><i class="flaticon2-search-1 text-muted"></i></span>
-								</div>
-							</div>
-
-							<div class="items">
-								<div class="d-flex align-items-center">
-									<label class="col-form-label text-right">產品分類:</label>
-									<select name="product_category_1" class="chosen-select form-control" onchange="get_next_category(1, this.value);">
-                                        <option value="">請選擇主分類</option>
-                                        <?php foreach ($product_category_1_data as $key => $value) : ?>
-                                            <option value="<?= $value['id']; ?>" <?php if ($value['selected'] == 1) { echo 'selected'; } ?>><?= $value['category_name']; ?></option>
-                                        <?php endforeach; ?>
-                                    </select>
-
-								</div>
-                            </div>
-                            <?php if($category_max_level >= 2) : // 分類最大層級有到兩層才顯示 ?>
-							<div class="items">
-								<div class="btn-group no-float">
-                                    <select name="product_category_2" class="chosen-select form-control" onchange="get_next_category(2, this.value);">
-                                        <option value="">請選擇子分類</option>
-                                        <?php foreach ($product_category_2_data as $key => $value) : ?>
-                                            <option value="<?= $value['id']; ?>" <?php if ($value['selected'] == 1) { echo 'selected'; } ?>><?= $value['category_name']; ?></option>
-                                        <?php endforeach; ?>
-                                    </select>
+						<div class="align-items-center d-flex " style="justify-content: space-between;">
+                            <div class="search-items d-flex">
+                                <div class="items">
+                                    <div class="input-icon">
+                                        <input type="text" class="form-control" placeholder="請輸入搜尋"
+                                            id="keyword" name="keyword" value="<?= $keyword; ?>" style="width:190px">
+                                        <span><i class="flaticon2-search-1 text-muted"></i></span>
+                                    </div>
+                                </div>
+    
+                                <div class="items pc-items">
+                                    <div class="d-flex align-items-center">
+                                        <label class="col-form-label text-right">分類:</label>
+                                        <select name="product_category_1" class="chosen-select form-control" onchange="get_next_category(1, this.value);">
+                                            <option value="">請選擇主分類</option>
+                                            <?php foreach ($product_category_1_data as $key => $value) : ?>
+                                                <option value="<?= $value['id']; ?>" <?php if ($value['selected'] == 1) { echo 'selected'; } ?>><?= $value['category_name']; ?></option>
+                                            <?php endforeach; ?>
+                                        </select>
+    
+                                    </div>
+                                </div>
+                                <?php if($category_max_level >= 2) : // 分類最大層級有到兩層才顯示 ?>
+                                <div class="items pc-items">
+                                    <div class="btn-group no-float">
+                                        <select name="product_category_2" class="chosen-select form-control" onchange="get_next_category(2, this.value);">
+                                            <option value="">請選擇子分類</option>
+                                            <?php foreach ($product_category_2_data as $key => $value) : ?>
+                                                <option value="<?= $value['id']; ?>" <?php if ($value['selected'] == 1) { echo 'selected'; } ?>><?= $value['category_name']; ?></option>
+                                            <?php endforeach; ?>
+                                        </select>
+                                    </div>
+                                </div>
+                                <?php endif; ?>
+                                <?php if($category_max_level >= 3) : // 分類最大層級有到三層才顯示 ?>
+                                <div class="items pc-items">
+    
+                                    <div class="btn-group no-float">
+                                        <select name="product_category_3" class="chosen-select form-control">
+                                            <option value="">請選擇子分類</option>
+                                            <?php foreach ($product_category_3_data as $key => $value) : ?>
+                                                <option value="<?= $value['id']; ?>" <?php if ($value['selected'] == 1) { echo 'selected'; } ?>><?= $value['category_name']; ?></option>
+                                            <?php endforeach; ?>
+                                        </select>
+                                    </div>
+                                </div>
+                                <?php endif; ?>
+                                <?php if($category_max_level >= 3) : // 分類最大層級有到三層才顯示 ?>
+                                <div class="items">
+    
+                                    <div class="btn-group no-float pc-items">
+                                        <select name="product_category_4" class="chosen-select form-control">
+                                            <option value="">請選擇子分類</option>
+                                            <?php foreach ($product_category_4_data as $key => $value) : ?>
+                                                <option value="<?= $value['id']; ?>" <?php if ($value['selected'] == 1) { echo 'selected'; } ?>><?= $value['category_name']; ?></option>
+                                            <?php endforeach; ?>
+                                        </select>
+                                    </div>
+                                </div>
+                                <?php endif; ?>
+                                <div class="items pc-items">
+                                    <div class="d-flex align-items-center">
+                                        <label class="col-form-label text-right">狀態:</label>
+                                        <select name="status_sel" id="status_sel" class="form-control">
+                                            <?php foreach ($status_label as $key => $value): ?>
+                                            <option value="<?= $key; ?>" <?php if($status_sel == (String)$key){echo 'selected';} ?>>
+                                                <?= $value; ?></option>
+                                            <?php endforeach ?>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="items">
+                                    <button type="submit" class="btn btn-light-primary px-6 font-weight-bold">
+                                        <span class="ace-icon fa fa-search icon-on-right bigger-110"></span>
+                                        搜尋
+                                    </button>
+                                    <button type="button" class="btn btn-light-primary px-6 font-weight-bold" onclick="clearfilter(this);">
+                                        <span class="ace-icon fa fa-filter icon-on-right bigger-110"></span>
+                                        清除
+                                    </button>
                                 </div>
                             </div>
-                            <?php endif; ?>
-                            <?php if($category_max_level >= 3) : // 分類最大層級有到三層才顯示 ?>
-							<div class="items">
 
-                                <div class="btn-group no-float">
-                                    <select name="product_category_3" class="chosen-select form-control">
-                                        <option value="">請選擇子分類</option>
-                                        <?php foreach ($product_category_3_data as $key => $value) : ?>
-                                            <option value="<?= $value['id']; ?>" <?php if ($value['selected'] == 1) { echo 'selected'; } ?>><?= $value['category_name']; ?></option>
-                                        <?php endforeach; ?>
-                                    </select>
-                                </div>
-                            </div>
-                            <?php endif; ?>
-                            <?php if($category_max_level >= 3) : // 分類最大層級有到三層才顯示 ?>
-                            <div class="items">
 
-                                <div class="btn-group no-float">
-                                    <select name="product_category_4" class="chosen-select form-control">
-                                        <option value="">請選擇子分類</option>
-                                        <?php foreach ($product_category_4_data as $key => $value) : ?>
-                                            <option value="<?= $value['id']; ?>" <?php if ($value['selected'] == 1) { echo 'selected'; } ?>><?= $value['category_name']; ?></option>
-                                        <?php endforeach; ?>
-                                    </select>
-                                </div>
+
+                            <div class="table_perv">
+                                <?php if ($_SESSION['go_back_page']['url'] != ''): // 有定義上一頁連結才顯示按鈕?>
+                                <a href="<?= $_SESSION['go_back_page']['url']; ?>" class="btn btn-s-md btn-primary">上一頁</a>
+                                <?php endif ?>
+    
+                                <?php if(isset($add_pages_url) AND $add_pages_url != '') : // 有定義新增連結才顯示按鈕 ?>
+                                <a href="<?= $add_pages_url; ?>" class="btn btn-primary">新增</a>
+                                <?php endif ?>
                             </div>
-                            <?php endif; ?>
-							<div class="items">
-								<div class="d-flex align-items-center">
-									<label class="col-form-label text-right">啟用狀態:</label>
-									<select name="status_sel" id="status_sel" class="form-control">
-										<?php foreach ($status_label as $key => $value): ?>
-										<option value="<?= $key; ?>" <?php if($status_sel == (String)$key){echo 'selected';} ?>>
-											<?= $value; ?></option>
-										<?php endforeach ?>
-									</select>
-								</div>
-							</div>
-							<div class="items">
-								<button type="submit" class="btn btn-light-primary px-6 font-weight-bold">
-									<span class="ace-icon fa fa-search icon-on-right bigger-110"></span>
-									搜尋
-								</button>
-								<button type="button" class="btn btn-light-primary px-6 font-weight-bold" onclick="clearfilter(this);">
-									<span class="ace-icon fa fa-filter icon-on-right bigger-110"></span>
-									清除
-								</button>
-							</div>
+
 						</div>
 					</div>
 				</form>
 				<!-- 搜尋列結束 -->
-                <div class="row">
-                    <div class="col-12 text-right pb-5">
-                        <div class="table_perv">
-                            <?php if ($_SESSION['go_back_page']['url'] != ''): // 有定義上一頁連結才顯示按鈕?>
-                            <a href="<?= $_SESSION['go_back_page']['url']; ?>" class="btn btn-s-md btn-primary">上一頁</a>
-                            <?php endif ?>
 
-                            <?php if(isset($add_pages_url) AND $add_pages_url != '') : // 有定義新增連結才顯示按鈕 ?>
-                            <a href="<?= $add_pages_url; ?>" class="btn btn-primary">新增</a>
-                            <?php endif ?>
-                        </div>
-                    </div>
-                </div>
 				<!-- 表格 -->
 				<div class="card card-custom">
 					<div class="card-body py-0">
@@ -160,7 +190,13 @@
                                                     </label>
                                                 </div>
                                             </td>
-											<td><img src="<?= $value['pic_src']; ?>" alt="" width="<?= $thumb_size; ?>"></td>
+											<td>
+                                                <img class="pro-img" src="<?= $value['pic_src']; ?>" alt="" width="<?= $thumb_size; ?>"
+                                                data-img-url="<?= $value['pic_src']; ?>" class="img-thumbnail" data-toggle="modal" data-target="#imageModal">
+
+
+
+                                            </td class="nowrap">
 <!--                                             <td class="nowrap">
                                                 <div id="category_info_<?= $value['id']; ?>" style="margin-left:30px;">
                                                     <?php if($value['product_belong_category_data']) : ?>
@@ -174,7 +210,7 @@
                                                     <?php endif; ?>
                                                 </div>
                                             </td> -->
-                                            <td><?= $value['category_name_map']; ?></td>
+                                            <td class="nowrap"><?= $value['category_name_map']; ?></td>
 											<td class="nowrap">
                                                 <a href="/product/detailed/<?=$value['path_name'];?>" target='_blank'><p><?= $value['product_name']; ?></p></a>
                                                 <p class="text-danger"><?= $value['current_step_str']; ?></p>
@@ -243,6 +279,7 @@
                                             </td>
 
 										</tr>
+                                        
 									<?php endforeach; ?>
 								</tbody>
 							</table>
@@ -250,6 +287,7 @@
 						<!--end::Table-->
 					</div>
 				</div>
+                
 				<div class="row mt-3">
 					<div class="col-sm-6">
 						<div class="dataTables_info" id="DataTables_Table_0_info">
@@ -275,11 +313,30 @@
 
 </div>
 
+<div class="modal fade " id="imageModal" tabindex="-1" role="dialog" aria-labelledby="imageModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg" role="document" style="max-width: 40vw;">
+      <div class="modal-content">
+        <div class="modal-body">
+          <img class="w-100"  alt="" loading="lazy" style="max-height: 80vh; object-fit: contain;">
+        </div>
+      </div>
+    </div>
+</div>
+
 <?php $this->load->view($_footer_page);?>
 <?php $this->load->view($_footer);?>
 
 <script src="/assets/js/ace_backstage/date-time/bootstrap-datepicker.js"></script>
 <script>
+
+$(document).ready(function() {
+    $('#imageModal').on('show.bs.modal', function(e) {
+      var imageUrl = $(e.relatedTarget).data('img-url');
+      $(this).find('img').attr('src', imageUrl);
+    });
+});
+
+
     // 取得下一層級分類
     function get_next_category(level, parent_id) {
         var next_level = level + 1;

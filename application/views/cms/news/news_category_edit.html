@@ -37,28 +37,34 @@
 								</div>
 							</div>
 
-							<div class="form-group row">
-								<label class="col-3">開啟修改路徑</label>
-								<div class="col-3 clearfix d-flex flex-row">
-									<span class="switch switch-outline switch-icon switch-success ">
-										<label>
-											<input id="path_edit" class="ace ace-switch ace-switch-3" type="checkbox" value="0">
-											<span class="lbl"></span>
-										</label>
-									</span>
-								</div>
-								<label class="col-6">原路徑名稱: <?= $form_list['path_name']; ?></label>
-							</div>
-
-							<div class="form-group row">
-								<label class="col-3 ">路徑名稱</label>
-								<div class="col-9">
-									<div class="clearfix">
-										<input type="text" name="path_name" id="path_name" class="form-control" readOnly />
-										<span>範例：/website/product_list/### 則填###, 請勿填入特殊符號(只接受底線符號)</span>
+                            <?php if($form_list['lang_code']==$_default_lang){ ?>                        
+								<div class="form-group row">
+									<label class="col-3">開啟修改路徑</label>
+									<div class="col-3 clearfix d-flex flex-row">
+										<span class="switch switch-outline switch-icon switch-success ">
+											<label>
+												<input id="path_edit" class="ace ace-switch ace-switch-3" type="checkbox" value="0">
+												<span class="lbl"></span>
+											</label>
+										</span>
 									</div>
+									<label class="col-6">原路徑名稱: <?= $form_list['path_name']; ?></label>
 								</div>
-							</div>			
+	
+								<div class="form-group row">
+									<label class="col-3 ">路徑名稱</label>
+									<div class="col-9">
+										<div class="clearfix">
+											<input type="text" name="path_name" id="path_name" class="form-control" readOnly />
+											<span>範例：/website/product_list/### 則填###, </span><br>
+											<span class="text-danger">請勿填入特殊符號(只接受破折號'-'及底線符號'_')</span>
+										</div>
+									</div>
+								</div>	
+							<?php } else{ ?>
+								<input name="path_edit" class="ace ace-switch ace-switch-3" type="checkbox" value="0" style="display:none">
+								<input type="hidden" name="path_name" id="path_name" class="form-control" readOnly />
+							<?php } ?>	
 
 							<!-- #form -->
 							<div class="form-group row">
@@ -167,7 +173,9 @@
 								return "path_name";
 							},
 							value: function () {
-								return $("#path_name").val().replace(/[^A-Za-z0-9_]/g,'');
+								const processedValue = $("#path_name").val().replace(/[^\-A-Za-z0-9_]/g,'').toLowerCase();
+                            	$("#path_name").val(processedValue); // 設定處理後的值到 #path_name 的 value
+								return processedValue;
 							},
 							csrf_test_name: function () {
 								return $('.csrf_test_name').val();

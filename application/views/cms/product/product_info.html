@@ -101,7 +101,8 @@
                                 <div class="col-9">
                                     <div class="clearfix">
                                         <input type="text" name="path_name" id="path_name" class="form-control" readOnly />
-                                        <span>範例：/website/product_list/### 則填###, 請勿填入特殊符號(只接受底線符號)</span>
+                                        <span>範例：/website/product_list/### 則填###, </span><br>
+										<span class="text-danger">請勿填入特殊符號(只接受破折號'-'及底線符號'_')</span>
                                     </div>
                                 </div>
                             </div>   
@@ -123,7 +124,7 @@
                                 </div>
                             </div>
 
-                            <div class="form-group row">
+                            <!-- <div class="form-group row">
                                 <label class="col-3 ">價格</label>
                                 <div class="col-3">
                                     <div class="clearfix">
@@ -136,7 +137,7 @@
                                         <input type="number" name="stock" value="<?= $form_list['stock']; ?>" class="form-control" />
                                     </div>
                                 </div>
-                            </div>
+                            </div> -->
 
                             <?php endif ?>                                                
                             <div class="form-group row">
@@ -182,7 +183,7 @@
                                 </div>
                             </div> -->
 
-                            <div class="form-group row">
+                            <!-- <div class="form-group row">
                                 <label class="col-3 ">YouTube連結代碼</label>
                                 <label class="col-9 ">說明: 取watch?v=之後的連結代碼(紅字), YouTube網址範例: https://www.youtube.com/watch?v=<label style="color: red;">#######</label> </label>
                             </div>
@@ -206,7 +207,7 @@
                                     </select>
                                 </div>
                                 <?php } ?>
-                            </div>
+                            </div> -->
 
                             <!-- <div class="form-group row">
                                 <label class="col-3">附件下載</label>
@@ -954,7 +955,9 @@ $(function() {
                             return "path_name";
                         },
                         value: function () {
-                            return $("#path_name").val().replace(/[^A-Za-z0-9_]/g,'');
+                            const processedValue = $("#path_name").val().replace(/[^\-A-Za-z0-9_]/g,'').toLowerCase();
+                            $("#path_name").val(processedValue); // 設定處理後的值到 #path_name 的 value
+                            return processedValue;
                         },
                         csrf_test_name: function () {
                             return $('.csrf_test_name').val();

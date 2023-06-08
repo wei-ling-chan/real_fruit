@@ -126,7 +126,7 @@
                     <?php foreach($news_index as $news){ ?>
                     <li class="d-flex flex-lg-row align-items-start flex-column">
                         <span class="date en-title">
-                            <?=$news['public_date'];?></span><a href="/news/detailed/<?=$news['id'];?>" class="news-item"><span class="category title">
+                            <?=$news['public_date'];?></span><a href="/news/detailed/<?=$news['path_name'];?>" class="news-item"><span class="category title">
                                 <?=$news['category_name'];?>｜</span>
                             <?=$news['title'];?>
                         </a>

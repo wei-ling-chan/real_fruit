@@ -16,7 +16,9 @@
 
                     <span class="text-muted font-weight-bold pl-3" style="border-left: 1px #D1D3E0 solid;">
                         <a href="<?= base_url()?>" class="website-link" target="_blank">
-                            [<?php echo $_SESSION['seo_array']['title']; ?>] 網站首頁
+                            [<?php echo (strpos($_SESSION['seo_array']['title'], ',') !== false) ? 
+                            substr($_SESSION['seo_array']['title'], 0, strpos($_SESSION['seo_array']['title'], ',')) : 
+                            $_SESSION['seo_array']['title'] ?>] 網站首頁
                         </a>                    
                     </span>        
 
