@@ -11,6 +11,16 @@
 
 <main>
 
+    <!-- <div class="row container mx-auto">
+        <div class="col-4" id="player-1"></div>
+        <div class="col-4" id="player-2"></div>
+        <div class="col-4" id="player-3"></div>
+    </div>  -->
+
+
+
+
+
     <section id="ms-header-bn">
         <?php /* ==== 多圖輪播 ==== */ ?>
         <?php if(isset($banner['banner'])){?>
@@ -49,67 +59,101 @@
         <div class="container breadcrumbs-wrap p30">
             <ul class="breadcrumbs">
                 <li><a href="/" class="breadcrumbs-btn"><?= $website_page['tech']['bread_first']; ?></a></li>
-                <li><a href="javascript:;" class="breadcrumb-item"><?= $website_page['tech']['bread_second']; ?></a></li>
+                <li><a href="javascript:;" class="breadcrumb-item"><?= $tech_detailed['title'] ?></a></li>
             </ul>
         </div>
         <br>
         <div class="container">
 
             <header class="wow js-scroll-fade-left">
-                <h2 class="text-wrap-title title"><?= $website_page['tech']['title']; ?><span class="en-title">EDM</span></h2>
+                <h2 class="text-wrap-title title"><?= $tech_detailed['title'] ?></h2>
             </header>
 
-            <?php if(isset($tech_detailed['content_status']) AND $tech_detailed['content_status']==1){ ?>
-            <?= $tech_detailed['content']; ?>
-            <?php } ?>
-            <?php if($tech_detailed['block_status']==1 AND isset($tech_detailed['block_data'])){ ?>
-            <div class="row" style="">
-                <?php $row=0; foreach($tech_detailed['block_data'] as $key => $block){ ?>
-                <div class=" col-xl-4 col-md-6 d-flex" style="border-left: 1em; border-right: 1em;">
-                    <div class="card w-100">
-                        <?php if($block['pic_pc']!=""){ ?>
-                        <div class="card-body d-flex flex-column">
-                            <img src="<?= $tech_detailed['pic_pc_src'] ?>/<?= $block['pic_pc']?>" class="my-auto">
-                        </div>
+            <div class="text-editor">
+                <?= $tech_detailed['content']; ?>
+            </div>
+
+            <?php if($tech_detailed['block_status']==2){ 
+                    $this->load->view($_support_pic_row);
+                } elseif($tech_detailed['block_status']==3){
+                    $this->load->view($_support_card);
+                } elseif($tech_detailed['block_status']==4){
+                    $this->load->view($_support_table);
+                } elseif($tech_detailed['block_status']==5 || $tech_detailed['block_status']==6){
+                    $this->load->view($_support_iframe);
+                }
+            ?>
+
+
+            <div class="paginations-simple">
+                <nav class="pagination mk-pagination">
+                    <ol>
+
+                        <?php if($this->pagination->create_links()!=''){ ?>
+                                <?= $this->pagination->create_links(); ?>
                         <?php } ?>
 
-                        <div class="card-footer bg-transparent border-0 d-flex flex-column">
-                            <h3 class="card-title mt-auto" style="text-align: center;font-weight: bold;">
-                                <?= $block['title']; ?>
-                            </h3>
-                            <p class="card-text" style="text-align: center; font-size: 1.15rem;">
-                                <?= $block['brief_introduction']; ?>
-                            </p>
-
-                            <?php if($block['file_url']!=''){ ?>
-                            <center> <a href="<?= $block['file_url']; ?>" class="btn btn-primary" download><?= $website_page['tech']['button_download']; ?></a> </center>
-                            <?php } elseif($block['ref_url']!=''){ ?>
-                            <center> <a href="<?= $block['ref_url']; ?>" class="btn btn-primary" target="_blank"><?= $website_page['tech']['button_more']; ?></a> </center>
-                            <?php } else{ ?>
-                            <center> <a href="/support/detailed/<?= $block['id']; ?>" class="btn btn-primary" target="_blank"><?= $website_page['tech']['button_more']; ?></a> </center>                            
-                            <?php } ?>             
-                        </div>
-                    </div>
-                </div>
-
-                <?php if($block['iframe_code']!=""){ ?>
-                <div class=" col-xl-6 col-md-12" style="border-left: 1em; border-right: 1em;">
-                    <div style="margin-bottom: 2em;">
-                        <center>
-                            <?php echo html_entity_decode($block["iframe_code"]); ?>
-                        </center>
-                    </div>
-                </div>
-                <?php } ?>
-                <?php } ?>
-
+                    </ol>
+                </nav>
             </div>
-            <?php } ?>
+
         </div>
 
     </section>
 </main>
 
+<!-- <script>
+
+    // 2. This code loads the IFrame Player API code asynchronously.
+    var tag = document.createElement('script');
+
+    tag.src = "https://www.youtube.com/iframe_api";
+    var firstScriptTag = document.getElementsByTagName('script')[0];
+    firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+
+    // 3. 以foreach分別建立每個影片的播放器實例
+    //    This function creates an <iframe> (and YouTube player)
+    //    after the API code downloads.
+    var player;
+    var videos = [
+        {id: 'gDMdzj4tsGQ', container: 'player-1'},
+        {id: 'jBOgIxUUCqk', container: 'player-2'},
+        {id: '3XlkakR5aws', container: 'player-3'}
+        // 添加更多的影片，每個影片都需要指定videoId和容器的ID
+    ];
+
+    function onYouTubeIframeAPIReady() {
+        videos.forEach(function(video) {
+                player = new YT.Player(video.container, {
+                videoId: video.id,
+                events: {
+                'onReady': onPlayerReady,
+                'onStateChange': onPlayerStateChange
+                }
+            });
+        });
+    }
+
+
+    // 4. The API will call this function when the video player is ready.
+    function onPlayerReady(event) {
+        event.target.playVideo();
+    }
+
+    // 5. The API calls this function when the player's state changes.
+    //    The function indicates that when playing a video (state=1),
+    //    the player should play for six seconds and then stop.
+    var done = false;
+    function onPlayerStateChange(event) {
+        if (event.data == YT.PlayerState.PLAYING && !done) {
+            setTimeout(stopVideo, 6000);
+            done = true;
+        }
+    }
+    function stopVideo() {
+        player.stopVideo();
+    }
+</script> -->
 
 <!-- 
 <script>

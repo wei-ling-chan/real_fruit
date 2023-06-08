@@ -76,16 +76,24 @@
               </div> -->
                             <!-- #form -->
                             <div class="form-group row">
-                                <label class="col-3">內容顯示</label>
+                                <label class="col-3">列表顯示類型</label>
                                 <div class="col-9 clearfix d-flex flex-row">
-                                    <span class="switch switch-outline switch-icon switch-success">
-                                        <label>
-                                            <input name="content_status" class="ace ace-switch
-                      ace-switch-3" type="checkbox" value="<?= $form_list['content_status']; ?>" <?php if($form_list['content_status']=="1" ) { echo "checked" ; } ?>
-                                            />
-                                            <span class="lbl"></span>
-                                        </label>
-                                    </span>
+                                    <select name="block_status" class="chosen-select form-control" id="block_status">
+                                    <?php foreach($block_status_type_label as $key => $val){ ?>
+                                        <option value="<?= $key; ?>" <?= $key==$form_list['block_status']? 'selected':''; ?> ><?= $val; ?></option>
+                                    <?php } ?>
+                                    </select>
+                                </div>
+                            </div>
+                            <!-- #form -->
+                            <div class="form-group row">
+                                <label class="col-3">內容顯示類型</label>
+                                <div class="col-9 clearfix d-flex flex-row">
+                                    <select name="content_status" class="chosen-select form-control">
+                                    <?php foreach($content_status_type_label as $key => $val){ ?>
+                                    <option value="<?= $key; ?>" <?= $key==$form_list['content_status']? 'selected':''; ?> ><?= $val; ?></option>
+                                    <?php } ?>
+                                    </select>
                                 </div>
                             </div>
                             <!-- #form -->
@@ -98,20 +106,7 @@
                                     </div>
                                 </div>
                             </div>
-                            <!-- #form -->
-                            <div class="form-group row">
-                                <label class="col-3">區塊顯示</label>
-                                <div class="col-9 clearfix d-flex flex-row">
-                                    <span class="switch switch-outline switch-icon switch-success">
-                                        <label>
-                                            <input name="block_status" class="ace ace-switch
-                      ace-switch-3" type="checkbox" value="<?= $form_list['block_status']; ?>" <?php if($form_list['block_status']=="1" ) { echo "checked" ; } ?>
-                                            />
-                                            <span class="lbl"></span>
-                                        </label>
-                                    </span>
-                                </div>
-                            </div>
+
                             <!-- <div class="form-group row">
                 <label class="col-3 required">圖片</label>
                 <div class="col-9">
@@ -357,5 +352,14 @@ $(function() {
         thumbnail: "fit", //縮圖尺寸
         icon_remove: null, //不出現叉叉
     });
+});
+
+const selectElement = document.getElementById('block_status');
+
+selectElement.addEventListener('change', function() {
+    const selectedOption = this.value;
+    if (selectedOption === '1') {
+        Swal.fire({type:'warning',text:'選擇自訂需與技術人員尋求協助,確認已完成自訂頁面設計後才能顯示自訂頁面'});
+    }
 });
 </script>

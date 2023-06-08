@@ -161,6 +161,12 @@ class Cms_tech extends CMS_Controller
         // 圖片尺寸
         $this->data['pic_size'] = $this->data['_pic_size_list']['tech_pic'];
 
+        // 定義列表/內容類型
+        $this->data['block_status_type_label'] = $this->data['_phrase']['block_status_type'];
+        $this->data['content_status_type_label'] = $this->data['_phrase']['content_status_type'];
+
+
+
         // 取得最大排序
         $this->data['max_sort'] = $this->common->get_data_f1('ifnull(count(id),0) + 1','tech_list', ' `status` > -2 ');
 
@@ -326,6 +332,11 @@ class Cms_tech extends CMS_Controller
             "{$this->data['_upload_path']}/ori/{$this->data['form_list']['pic_pc']}" : '';
 
         $this->data['form_list']['lang_code'] = $lang_code;
+
+
+        $this->data['block_status_type_label'] = $this->data['_phrase']['block_status_type'];
+        $this->data['content_status_type_label'] = $this->data['_phrase']['content_status_type'];
+// exit;        
 
 
         $this->load->view('/cms/tech/tech_list_edit.html',$this->data);
@@ -640,10 +651,22 @@ class Cms_tech extends CMS_Controller
             $list[$value['id']] = $value;
 
             $list_ids .= ($list_ids == "" ? "" : ",").$value['id'];
+
+            // 加上 分類標籤
+            $tags = '';
+            if($value['topic_tags']!='null'){
+                $tags_arr = json_decode($value['topic_tags'],TRUE);
+
+                foreach($tags_arr as $tag){
+                    $tag_name = $this->common->get_data_f1('title','tech_tag_trans','tag_id = ? AND language_code = ? ', array($tag,$lang_code));
+                    $tags.= $tag_name.',';
+                }
+            }
+            $list[$value['id']]['tag_name']= $tags!=''? $tags: '';
+
         }
 
         $this->data['table_list'] = $list;
-// muki_printr($this->data['table_list']);exit;
 
         $this->load->view('/cms/tech/tech_block.html',$this->data);
     }
@@ -678,7 +701,10 @@ class Cms_tech extends CMS_Controller
         $this->load->model('website_model');
 
         //取得分類標籤
-        $res = $this->common->get_data('SELECT * FROM tech_tag WHERE language_code = ? AND status > 0 ORDER BY sort_id', array($this->data['_language']),'MULTIPLE');
+        $sql="SELECT tag.*, tag_trans.title, tag_trans.description, tag_trans.icon FROM tech_tag as tag 
+                LEFT JOIN tech_tag_trans as tag_trans ON tag.id = tag_trans.tag_id
+                WHERE tag_trans.language_code = ? AND tag.status > 0 ORDER BY tag.sort_id";
+        $res = $this->common->get_data($sql, array($this->data['_language']),'MULTIPLE');
         $this->data['tech_tag']= $res['result_data'];
 
         $search = array();
@@ -869,7 +895,10 @@ class Cms_tech extends CMS_Controller
         $this->load->model('website_model');
 
         //取得分類標籤
-        $res = $this->common->get_data('SELECT * FROM tech_tag WHERE language_code = ? AND status > 0 ORDER BY sort_id', array($lang_code),'MULTIPLE');
+        $sql="SELECT tag.*, tag_trans.title, tag_trans.description, tag_trans.icon FROM tech_tag as tag 
+                LEFT JOIN tech_tag_trans as tag_trans ON tag.id = tag_trans.tag_id
+                WHERE tag_trans.language_code = ? ORDER BY tag.sort_id";        
+        $res = $this->common->get_data($sql, array($lang_code),'MULTIPLE');
         $this->data['tech_tag']= $res['result_data'];
 
         $search = array();
@@ -1112,6 +1141,7 @@ class Cms_tech extends CMS_Controller
         $_SESSION['left_list_sub_class'] = 'tech_tag';
 
         $table_name = "tech_tag";
+        $trans_table_name = 'tech_tag_trans';
 
         //權限判斷
         auth_check($_SESSION['left_list_sub_class']);
@@ -1162,7 +1192,9 @@ class Cms_tech extends CMS_Controller
         $this->load->model('website_model');
 
         // 定義資料庫搜尋
-        $sql = "SELECT * FROM {$table_name} WHERE language_code = ? AND status > -2 ";
+        $sql = "SELECT tag.*, tag_trans.title, tag_trans.description, tag_trans.icon FROM {$table_name} AS tag
+                LEFT JOIN {$trans_table_name} AS tag_trans ON tag.id = tag_trans.tag_id
+                WHERE tag_trans.language_code = ? AND tag.status > -2 ";
         $filter_data = array($lang_code);
 
         $sql.= " ORDER BY sort_id ";
@@ -1198,7 +1230,7 @@ class Cms_tech extends CMS_Controller
             }
 
             // 定義每筆資料的操作連結
-            $value['edit_url'] = "/{$this->data['uri_first']}/tech_tag_edit/{$value['id']}/{$lang_code}";
+            $value['edit_url'] = "/{$this->data['uri_first']}/tech_tag_edit/{$value['id']}";
             $value['del_url'] = "/{$this->data['uri_first']}/tech_tag_del/{$value['id']}";
 
             // 定義圖示連結
@@ -1220,6 +1252,8 @@ class Cms_tech extends CMS_Controller
     public function tech_tag_add()
     {
         $table_name = 'tech_tag';
+        $trans_table_name = 'tech_tag_trans';
+
 
         //取現有多語系
         $language_code= !empty($this->data['_language_all'])? array_keys($this->data['_language_all']): array();  
@@ -1290,13 +1324,13 @@ class Cms_tech extends CMS_Controller
 
         // 整理輸入資料
         $append_data = array(
-            'icon' =>$icon,
+            // 'icon' =>$icon,
             'sort_id' => $this->data['max_sort'],            
             'create_time' => date('Y-m-d H:i:s'),
             'modify_time' => date('Y-m-d H:i:s'),            
             'modifier' => $_SESSION['admin_info']['account']
         );
-        $unset_data= array("check_all");
+        $unset_data= array("check_all","language_code", "title", "description");
         $input_data = muki_data_arrange($post_data,$append_data,$unset_data);
 
         // 新增資料
@@ -1306,19 +1340,29 @@ class Cms_tech extends CMS_Controller
         );
 
         $res = $this->common->command('insert',$table_name,$data,'cms_insert_after',array("tech_tag_ADD","新增技術分類標籤"));
+        $tag_id = $res['value'];
 
         // 同步新增多語系
         foreach($language_code as $code){
 
-            if($post_data['language_code']!=$code){
-                $input_data['language_code']= $code;
-                // 新增資料
-                $data = array(
-                    'filed_data' => $input_data,
-                    'cond' => array()
-                );
-                $this->common->command('insert', $table_name,$data);                
-            }
+            // 新增資料
+            // 整理輸入資料
+            $append_data = array(
+                'tag_id' => $tag_id,
+                'language_code' => $code,
+                'icon' =>$icon,
+                'create_time' => date('Y-m-d H:i:s'),
+                'modify_time' => date('Y-m-d H:i:s'),            
+                'modifier' => $_SESSION['admin_info']['account']
+            );
+            $unset_data= array("check_all", "sort_id", "status");
+            $input_data = muki_data_arrange($post_data,$append_data,$unset_data);
+
+            $data = array(
+                'filed_data' => $input_data,
+                'cond' => array()
+            );
+            $this->common->command('insert', $trans_table_name,$data);                
         }
         redirect("/cms_tech/tech_tag");        
     }
@@ -1327,6 +1371,7 @@ class Cms_tech extends CMS_Controller
     public function tech_tag_edit($id, $lang_code='tw')
     {
         $table_name = 'tech_tag';
+        $trans_table_name = 'tech_tag_trans';
 
         // 定義選單
         $_SESSION['left_list_main_class'] = 'cms_tech';
@@ -1354,7 +1399,13 @@ class Cms_tech extends CMS_Controller
 
 
         // 顯示資料
-        $sql = "SELECT * FROM {$table_name} WHERE language_code= ? AND id = ? ";
+        $sql = "SELECT tag.*, tag_trans.title, tag_trans.description, tag_trans.icon FROM {$table_name} AS tag
+        LEFT JOIN {$trans_table_name} AS tag_trans ON tag.id = tag_trans.tag_id
+        WHERE tag_trans.language_code = ? AND tag.id = ? ";
+
+
+
+
         $filter_data = array($lang_code,$id);
         $result_data = $this->common->select_edit($sql,$filter_data);
         $this->data['form_list'] = $result_data;
@@ -1374,6 +1425,7 @@ class Cms_tech extends CMS_Controller
     public function tech_tag_edit_check()
     {
         $table_name = 'tech_tag';
+        $trans_table_name = 'tech_tag_trans';
 
         // 輸入資料做XSS處理
         $not_xss_clean_data = array('description');
@@ -1404,8 +1456,8 @@ class Cms_tech extends CMS_Controller
         $input_data_all = muki_data_arrange($post_data,$append_data,$unset_data);
 
         // 定義舊上傳資料
-        $filter_data = array($id);
-        $old_file = $this->common->get_data_f1('icon',$table_name,'id = ? ',$filter_data);
+        $filter_data = array($id,$post_data['lang_code']);
+        $old_file = $this->common->get_data_f1('icon',$trans_table_name,'id = ? AND language_code = ? ',$filter_data);
         $ori_file_path = ".{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['ori']}/{$old_file}";
 
         // 記錄上傳資料
@@ -1462,7 +1514,17 @@ class Cms_tech extends CMS_Controller
 
         $this->common->command('update',$table_name,$data,'cms_update_after',array("{$menu_data['short_name']}_EDIT","修改{$menu_data['short_topic']} ID: ({$id})"));
 
+        $input_data_trans= $this->cms_common->unset_unused_postcolumn($trans_table_name, $input_data_all);
 
+        // 修改資料
+        $data = array(
+            'filed_data' => $input_data_trans,
+            'cond' => array('tag_id' => $id, 'language_code' => $post_data['lang_code'])
+        );
+
+        $this->common->command('update',$trans_table_name,$data,'cms_update_after',array("{$menu_data['short_name']}_EDIT","修改{$menu_data['short_topic']} ID: ({$id})"));
+
+        
         //整理順序
         $this->sort->resort_command($table_name, ' `status` >-2 ');
 

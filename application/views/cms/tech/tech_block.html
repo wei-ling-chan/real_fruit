@@ -102,8 +102,10 @@
 						                            </label>
 					                            </div>
 											</th>
-											<th style="width:40%;">標題</th>
+											<th >標題</th>
 											<th class="text-center">列表分類</th>
+											<th class="text-center">子分類標籤</th>
+
 											<th class="text-center">順序</th>
 											<th class="text-center" style="width:5%;">啟用狀態</th>
 											<th class="text-center">操作</th>
@@ -126,6 +128,8 @@
 					                        </td>
 											<td><a href="/support/detailed/<?= $value['path_name']; ?>" target="_blank"><?= $value['title']; ?></a></td>
 											<th class="text-center"><?= $value['tach_list_name']; ?></th>
+											<th class="text-center"><?= $value['tag_name'] ; ?></th>
+
 											<td class="nowrap text-center sort-wrap">
 												<a href="javascript:;" class="sort-btn"
 													onclick="ajax_sort('up', '<?= $ajax_table_name; ?>', <?= $value['id']; ?>, '')">↑</a>

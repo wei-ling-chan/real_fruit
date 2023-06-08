@@ -2850,13 +2850,7 @@ class Cms_product extends CMS_Controller
 		$this->data['finish_step'] = $send_data['finish_step'];
         $this->data['lang_code'] = isset($send_data['lang_code'])?$send_data['lang_code']:'';
 
-        $table_name= "product_list";
         $language_code= array_keys($this->data['_language_all']); 
-
-        if($this->data['lang_code']!=''){
-
-            $table_name= 'product_list_trans';
-        }
         // muki_printr($send_data);exit;
 
 		/**

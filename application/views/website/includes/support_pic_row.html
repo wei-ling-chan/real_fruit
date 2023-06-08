@@ -1,0 +1,16 @@
+<div class="pic-row" >
+    <h3 class="section-title wow js-scroll-fade" style="visibility: visible;"><?= $tech_detailed['title'] ?></h3> 
+    <div class="pic-list row">
+        <?php foreach($tech_detailed['block_data'] as $key => $block){ ?>
+
+        <a href="<?= $tech_detailed['content_status']>0? '/support/detailed/'.$block['path_name']: 'javascript:;' ?>" 
+            class="col-md-6 col-xl-4 my-3 wow js-scroll-fade" style="visibility: visible;"> 
+            <?php if($block['pic_pc']!=""){ ?>
+                <img class="w-100 h-100" src="<?= $tech_detailed['pic_pc_src'] ?>/<?= $block['pic_pc']?>" class="my-auto" style="object-fit: cover;">
+            <?php } else{ ?>
+                <img class="w-100 h-100" src="/assets/images/no_product.png" class="my-auto" style="object-fit: cover;">
+            <?php } ?>              
+        </a>
+        <?php }?>
+    </div>
+</div>

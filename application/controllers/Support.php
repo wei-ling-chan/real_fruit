@@ -25,6 +25,12 @@ class Support extends WEBSITE_Controller {
         $default_banner = $this->website_model->get_banner_list('default');
         $this->data['default_banner'] = isset($default_banner['banner'])?$default_banner:'';
 
+        $this->data['_support_card'] = '/website/includes/support_card.html';
+        $this->data['_support_table'] = '/website/includes/support_table.html';
+        $this->data['_support_pic_row'] = '/website/includes/support_pic_row.html';
+        $this->data['_support_iframe'] = '/website/includes/support_iframe.html';
+
+
         // 取得SEO
         $sql = "SELECT content FROM system_conf
                 WHERE code = 'SEO_DATA'";
@@ -39,6 +45,8 @@ class Support extends WEBSITE_Controller {
     {
         $banner = $this->website_model->get_banner_list('tech');
         $this->data['banner'] = isset($banner['banner'])?$banner:'';
+
+        $this->data['own_pages_url'] = "/{$this->data['uri_first']}/{$this->data['uri_second']}";
 
          //定義所選資料id
         $tech_id = $this->common->get_data_f1("id", "tech_list", "status = 1");
@@ -62,15 +70,27 @@ class Support extends WEBSITE_Controller {
         $tech_list = $this->website_model->get_tech_list_data($search);
         $this->data['tech_list'] = $tech_list['result_data'];
 
+
+        // 定義分頁需要的變數
+        $page_variable = array(
+            'page' => 1,                                //當前頁數
+            'base_url' => $this->data['own_pages_url'],     //分頁URL
+            'per_page' => 999,                                //每頁顯示筆數
+            'uri_segment' => 3,          //URI哪一段為頁數
+            'num_links' => 3,                               //頁碼前後連結頁數
+        );
+
         //取得所有技術區塊資料
         $search = array('category_id' => $tech_id);
-        $tech_block = $this->website_model->get_tech_block_data($search,'MULTIPLE','tech_block',$this->data['_language']);
+        $tech_block = $this->website_model->get_tech_block_data($search,'MULTIPLE','tech_block',$this->data['_language'], $page_variable);
         // muki_printr($tech_block);exit;
         //挑出所選資料
         foreach ($this->data['tech_list'] as $key => $val) {
             if ($tech_id == $val['id']) {
                 $this->data['tech_detailed'] = $val;
-                $this->data['tech_detailed']['block_data'] = $tech_block['result_data'];
+                $this->data['tech_detailed']['block_data'] = $tech_block['table_list'];
+                $this->data['tech_detailed']['block_page']['total_rows'] = $tech_block['total_rows'];
+                $this->data['tech_detailed']['block_page']['total_page'] = $tech_block['total_page'];
             }
         }
 
@@ -118,14 +138,15 @@ class Support extends WEBSITE_Controller {
         $this->load->view('website/tech.html',$this->data);
     }
 
-    public function resources($path_name = '')
+    public function resources($path_name = '',$page=1, $tag_id = '')
     {
         $banner = $this->website_model->get_banner_list('tech');
         $this->data['banner'] = isset($banner['banner'])?$banner:'';
 
+        $this->data['own_pages_url'] = "/{$this->data['uri_first']}/{$this->data['uri_second']}/$path_name";
+
          //定義所選資料id
         $tech_id = $this->common->get_data_f1("id", "tech_list", "path_name = ? AND status = 1", $path_name);
-
         $this->data['tech_id'] = $tech_id;
 
         //未選定則導流至最小排序,若無tech則導回首頁
@@ -136,24 +157,32 @@ class Support extends WEBSITE_Controller {
             redirect("/"); exit;
         }
 
-         //定義所選資料id
-        $this->data['tech_id'] = $tech_id;
-
-
         //取得所有技術支援列表資料
         $search = array();
         $tech_list = $this->website_model->get_tech_list_data($search);
         $this->data['tech_list'] = $tech_list['result_data'];
 
         //取得所有技術區塊資料
-        $search = array('category_id' => $tech_id);
-        $tech_block = $this->website_model->get_tech_block_data($search,'MULTIPLE','tech_block',$this->data['_language']);
+        // 定義分頁需要的變數
+        $page_variable = array(
+            'page' => $page,                                //當前頁數
+            'base_url' => $this->data['own_pages_url'],     //分頁URL
+            'per_page' => 15,                                //每頁顯示筆數
+            'uri_segment' => 4,          //URI哪一段為頁數
+            'num_links' => 3,                               //頁碼前後連結頁數
+        );
+
+        $search = array('category_id' => $tech_id, 'tag_id' => $tag_id);
+        $tech_block = $this->website_model->get_tech_block_data($search,'MULTIPLE','tech_block',$this->data['_language'], $page_variable);
         // muki_printr($tech_block);exit;
         //挑出所選資料
         foreach ($this->data['tech_list'] as $key => $val) {
             if ($tech_id == $val['id']) {
                 $this->data['tech_detailed'] = $val;
-                $this->data['tech_detailed']['block_data'] = $tech_block['result_data'];
+                $this->data['tech_detailed']['block_data'] = $tech_block['table_list'];
+                $this->data['tech_detailed']['block_page']['total_rows'] = $tech_block['total_rows'];
+                $this->data['tech_detailed']['block_page']['total_page'] = $tech_block['total_page'];
+
             }
         }
 
@@ -231,7 +260,6 @@ class Support extends WEBSITE_Controller {
         $search = array('id' => $category_id);
         $tech_list = $this->website_model->get_tech_list_data($search);
         $tech_list = $tech_list['result_data'][0];
-        // $path_name = $tech_list['path_name'];
 
         $banner = $this->website_model->get_banner_list($path_name);
         $this->data['banner'] = isset($banner['banner'])?$banner:'';

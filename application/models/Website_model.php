@@ -999,7 +999,7 @@ class Website_model extends CI_Model {
         return $res;
     }
 
-    public function get_tech_block_data($search_data, $type = 'MULTIPLE',$table_name="tech_block", $language_code='tw')
+    public function get_tech_block_data($search_data, $type = 'MULTIPLE',$table_name="tech_block", $language_code='tw',$page_variable=array())
     {
         $table_name="tech_block";
         $trans_table="tech_block_trans";
@@ -1020,9 +1020,19 @@ class Website_model extends CI_Model {
             $filter_data[] = $search_data['id'];
         }
         
+        // 分類標籤搜尋,選填
+        if(isset($search_data['tag_id']) and $search_data['tag_id'] != ''){
+            // 篩選json閣室內的tags id
+            $sql .= "AND {$table_name}.topic_tags LIKE ? ";
+            $filter_data[] = "%\"".$search_data['tag_id']."\"%";
+        }
         $sql .= "ORDER BY {$table_name}.sort_id ASC";
 
-        $res = $this->common->get_data($sql, $filter_data, $type);
+        if($type=='MULTIPLE'){
+            $res = $this->common->select_pages($sql, $filter_data, $page_variable, 'Website');
+        } else{
+            $res = $this->common->get_data($sql, $filter_data, $type);
+        }
 
         return $res;
     }
