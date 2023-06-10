@@ -1,0 +1,210 @@
+<?php $this->load->view($_header);?>
+<!-- #左側選單 -->
+<?php $this->load->view($_menu);?>
+<div class="d-flex flex-column flex-row-fluid wrapper" id="kt_wrapper">
+	<!-- 頁首 -->
+
+
+	<?= $bread_html; ?>
+
+
+
+	<!--begin::Entry-->
+	<div class="d-flex flex-column-fluid">
+		<!--begin::Container-->
+		<div class="container">
+
+			<!-- 搜尋列結束 -->
+			<!-- 表格 -->
+			<div class="row">
+				<div class="col-6">
+
+					<p class="green hr-6">當要 <a href="<?= $multiple_del_pages_url; ?>"
+							class="btn btn-s-md btn-danger btn-sm mb-2" onclick="deleteAll(this);">刪除選取</a> 其他資料時，建議點擊
+						<button class="btn btn-primary btn-sm font-weight-bold"
+							onclick="save_check_list('<?= $uri_second; ?>',-2)">取消已選取</button> 並重新選取，避免刪除資料錯誤。
+					</p>
+				</div>
+				<div class="col-6 text-right pb-5">
+					<div class="table_perv">
+						<?php if ($_SESSION['go_back_page']['url'] != ''): // 有定義上一頁連結才顯示按鈕?>
+						<a href="<?= $_SESSION['go_back_page']['url']; ?>" class="btn btn-s-md btn-primary">上一頁</a>
+						<?php endif ?>
+					</div>
+          <!-- <?php if($_language_count>1){ ?> 
+					<div class="select_lang">
+						<label>選擇編輯語系</label>
+            <select class="form-select" onchange="selectLanguage(this.value)">
+                <?php foreach($_language_all as $lang => $data){ ?>
+                <option value="<?= $lang; ?>" class="text-primary"  <?= $language_code==$lang? 'selected': '' ;?>><?= $data['name']; ?></option>
+                <?php } ?>
+            </select>						
+					</div>
+          <?php } ?> -->
+				</div>
+			</div>
+
+			<div class="card card-custom">
+				<div class="card-body py-0">
+					<!--begin::Table-->
+					<div class="table-responsive">
+						<table class="table table-head-custom table-vertical-center" id="kt_advance_table_widget_3">
+							<thead>
+								<tr>
+									<th class="text-center">
+										<div class="checkbox">
+											<label>
+												<input type="checkbox" name="check_all" class="ace" onchange="check_all(this,'<?= $uri_second; ?>');">
+												<span class="lbl"></span>
+											</label>
+										</div>
+									</th>
+									<th class="">標籤標題</th>
+									<th class="">標籤描述</th>
+									<th class="">標籤圖示</th>									
+									<th class="text-center">啟用狀態</th>
+									<th class="">操作</th>
+									<?php if($_language_count>1){ ?> 
+									<th class="">多語系</th>
+									<?php } ?>
+
+								</tr>
+							</thead>
+							<tbody>
+
+								<tr>
+									<form action="<?= $add_pages_url; ?>" method="POST" enctype="multipart/form-data">
+										<?php $this->load->view($_csrf);?>
+										<input type="hidden" name="language_code" value="<?= $language_code;?>">
+										<td></td>
+										<td><input type="text" class="form-control" name="title" required></td>
+										<td><input type="text" class="form-control" name="description"></td>
+										<td>
+											<div class="clearfix" style="max-width: 500px;">
+												<input type="file" name="icon" id="icon"  
+													accept="image/jpg,image/jpeg,image/png" />
+											</div>
+										</td>
+										<td>
+											<span class="switch switch-outline switch-icon switch-success ">
+												<label>
+													<input name="status" class="ace ace-switch ace-switch-3" type="checkbox" value="1"
+													checked>
+													<span class="lbl"></span>
+												</label>
+											</span>											
+										</td>
+										<td>
+											<div class="btn-group">
+
+												<button type="submit" class="btn btn-primary no-radius" id="send">
+													<i class="ace-icon fa fa-pencil-square-o bigger-100"></i>新增
+												</button>
+											</div>
+										</td>
+										<td></td>
+									</form>
+								</tr>
+
+
+
+
+								<?php foreach($table_list as $value) : ?>
+								<tr>
+									<td>
+										<div class="checkbox">
+											<label>
+												<input type="checkbox" name="check_col[]" value="<?= $value['id']; ?>" class="ace"
+													<?php if ($value['is_check'] == 1) echo 'checked'; ?>
+													onchange="save_check_list('<?= $uri_second; ?>',this.value,$(this).is(':checked'));">
+												<span class="lbl"></span>
+											</label>
+										</div>
+									</td>
+									<td><?= $value['title']; ?></td>
+									<td><?= $value['description']; ?></td>
+
+									<td><img src="<?= $value['pic_src']; ?>" alt=""></td>
+
+									<td class="text-center">
+										<span class="switch switch-outline switch-icon switch-success ">
+											<label>
+												<input name="status" class="ace ace-switch ace-switch-3" type="checkbox" value="<?php $value['status'] ?>"
+												<?php if($value['status'] == "1") { echo "checked"; } ?>
+												onclick="ajax_database_data_update('tech_tag', 'status', this, <?= $value['id']; ?> );"
+												>
+												<span class="lbl"></span>
+											</label>
+										</span>
+
+									</td>
+
+									<td>
+										<div class=" btn-group">
+											<a href="<?= $value['edit_url']; ?>" class="btn btn-primary no-radius">
+												<i class="ace-icon fa fa-pencil-square-o bigger-100"></i>修改
+											</a>
+											<?php if($_SESSION['admin_info']['competence'] == '1') : ?>
+											<a href="<?= $value['del_url']; ?>" class="btn btn-danger no-radius"
+												onClick="confirm_custom('確定要刪除資料嗎？',this);">
+												<i class="ace-icon fa fa-trash-o bigger-100"></i>刪除
+											</a>
+											<?php endif; ?>
+										</div>
+									</td>
+									<td>
+										<div class="btn-group">
+											<?php if($_language_count>1){ ?> 
+											<?php foreach($_language_all as $lang => $data){ ?>
+											<?php if($lang!='tw'){ ?> 
+											<a href="<?= $value['edit_url']; ?>/<?= $lang;?>" class="btn btn-success no-radius">
+												<i class="ace-icon fa fa-pencil-square-o bigger-100"></i><?= $data['cms_name'];?>
+											</a>
+											<?php } ?>                                                                                                        
+											<?php } ?>                                                    
+											<?php } ?>
+										</div>
+									</td>
+								</tr>
+								<?php endforeach; ?>
+							</tbody>
+						</table>
+					</div>
+					<!--end::Table-->
+				</div>
+			</div>
+			<div class="row mt-3">
+				<div class="col-sm-6">
+					<div class="dataTables_info" id="DataTables_Table_0_info">
+						共計<span><?= $total_rows; ?></span>筆，共<span><?= $total_page; ?></span>頁
+					</div>
+				</div>
+				<div class="col-sm-6">
+					<div class="dataTables_paginate">
+						<ul class="pagination">
+							<?= $this->pagination->create_links(); ?>
+						</ul>
+					</div>
+				</div>
+			</div>
+
+
+			<!-- 表格 結束 -->
+
+		</div>
+		<!--end::Container-->
+	</div>
+	<!--end::Entry-->
+</div>
+<!-- 主內容 end -->
+
+
+
+<?php $this->load->view($_footer_page);?>
+<?php $this->load->view($_footer);?>
+
+<script>
+  function selectLanguage(language){
+    location.href = "<?= $_base_url;?>" + "cms_tech/tech_tag/1/" + language;
+  }	
+</script>                

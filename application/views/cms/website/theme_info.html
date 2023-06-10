@@ -1,0 +1,196 @@
+<?php $this->load->view($_header);?>
+<!-- #左側選單 -->
+<?php $this->load->view($_menu);?>
+<div class="d-flex flex-column flex-row-fluid wrapper p-logo_set" id="kt_wrapper">
+	<!-- 頁首 -->
+	<?= $bread_html; ?>
+	<!--begin::Entry-->
+	<div class="d-flex flex-column-fluid">
+		<!--begin::Container-->
+		<div class="container">
+			<div class="page-content">
+				<form action="<?= $check_pages_url; ?>" method="POST" enctype="multipart/form-data"
+					class="form-horizontal" role="form" id="validation-form">
+					<?php $this->load->view($_csrf);?>
+					<div class="card card-custom example example-compact">
+						<div class="card-header">
+							<div class="card-title">
+								<h3 class="card-label">
+									<?= $own_pages_title; ?>
+								</h3>
+							</div>
+							<div class="card-toolbar">
+							</div>
+						</div>
+						<div class="card-body">
+							<div class="form-group row">
+								<label class="col-3" style="color: red;">注意事項</label>
+								<div class="col-9">
+									<label class="clearfix padding_top-7" style="color: red;">
+										請避免主/配色選擇相同或相近的色系
+									</label>
+								</div>
+							</div>
+
+							<div class="form-group row">
+								<label class="col-3">啟用狀態</label>
+								<div class="col-9 clearfix d-flex flex-row">
+									<span class="switch switch-outline switch-icon switch-success ">
+										<label>
+											<input name="status" class="ace ace-switch ace-switch-3" type="checkbox" value="1"
+											 <?php if($form_list['status'] == "1") { echo "checked"; } ?>>
+											<span class="lbl"></span>
+										</label>
+									</span>
+								</div>
+							</div>
+
+							<!-- #form -->
+							<div class="form-group row">
+								<label class="col-3 col-xl-3">主題主色(Primary)</label>
+								<div class="col-9 col-xl-3 text-left">
+									<div class="clearfix">
+										<input value="<?= $form_list['primary']?>" name="primary" data-jscolor="{}">
+									</div>
+								</div>
+
+								<label class="col-3 col-xl-2 text-right">主色深色模式</label>
+								<div class="col-9 col-xl-4 clearfix d-flex flex-row">
+									<span class="switch switch-outline switch-icon switch-success ">
+										<label>
+											<input name="primary_dark" class="ace ace-switch ace-switch-3" type="checkbox" value="1"
+											 <?php if($form_list['primary_dark'] == "1") { echo "checked"; } ?>>
+											<span class="lbl"></span>
+										</label>
+									</span>
+								</div>
+							</div>
+							<!-- #form -->							
+							<div class="form-group row">
+								<label class="col-3 col-xl-3">主題配色(Secondary)</label>
+								<div class="col-9 col-xl-3 text-left">
+									<div class="clearfix">
+										<input value="<?= $form_list['secondary']?>" name="secondary" data-jscolor="{}">
+									</div>
+								</div>
+								<label class="col-3 col-xl-2 text-right">配色深色模式</label>
+								<div class="col-9 col-xl-4 clearfix d-flex flex-row">
+									<span class="switch switch-outline switch-icon switch-success ">
+										<label>
+											<input name="secondary_dark" class="ace ace-switch ace-switch-3" type="checkbox" value="1"
+											 <?php if($form_list['secondary_dark'] == "1") { echo "checked"; } ?>>
+											<span class="lbl"></span>
+										</label>
+									</span>
+								</div>
+							</div>
+							<!-- #form -->
+							<div class="form-group row">
+								<label class="col-3 col-xl-3">標籤背景色(Info)</label>
+								<div class="col-9 col-xl-3">
+									<div class="clearfix">
+										<input value="<?= $form_list['info']?>" name="info" data-jscolor="{}">
+									</div>
+								</div>
+								<label class="col-3 col-xl-2 text-right">標籤深色模式</label>
+								<div class="col-9 col-xl-4 clearfix d-flex flex-row">
+									<span class="switch switch-outline switch-icon switch-success ">
+										<label>
+											<input name="info_dark" class="ace ace-switch ace-switch-3" type="checkbox" value="1"
+											 <?php if($form_list['info_dark'] == "1") { echo "checked"; } ?>>
+											<span class="lbl"></span>
+										</label>
+									</span>
+								</div>								
+							</div>
+
+							<div class="form-group row">
+								<label class="col-3">字體顏色(Text)</label>
+								<div class="col-9">
+									<div class="clearfix">
+										<input value="<?= $form_list['text']?>" name="text" data-jscolor="{}">
+									</div>
+								</div>							
+							</div>
+
+							<div class="form-group row">
+								<label class="col-3">主題背景字體顏色(Text_with_bg)</label>
+								<div class="col-9">
+									<div class="clearfix">
+										<input value="<?= $form_list['text_with_bg']?>" name="text_with_bg" data-jscolor="{}">
+									</div>
+								</div>
+							</div>
+
+
+
+							<div class="form-group row">
+								<label class="col-3">編輯時間</label>
+								<div class="col-9">
+									<label class="clearfix">
+										<?= $form_list['modify_time']; ?>
+									</label>
+								</div>
+							</div>
+							<div class="form-group row">
+								<label class="col-3">編輯者</label>
+								<div class="col-9">
+									<label class="clearfix ">
+										<?= $form_list['modifier']; ?>
+									</label>
+								</div>
+							</div>
+						</div>
+						<div class="card-footer">
+							<div class="row">
+								<div class="col-lg-8 ml-lg-auto">
+									<?php if ($_SESSION['go_back_page']['url'] != ''): ?>
+									<a href="<?= $_SESSION['go_back_page']['url']; ?>"
+										title="<?= $_SESSION['go_back_page']['name']; ?>"
+										class="btn btn-light-primary btn-lg font-weight-bolder mr-2"><i
+											class="ki ki-long-arrow-back icon-sm"></i>
+										返回</a>
+									<?php endif ?>
+									<div class="btn-group">
+										<button type="submit" id="send"
+											class="btn btn-primary btn-lg font-weight-bolder btn-kt-form-submit">
+											<i class="ki ki-check icon-sm"></i>
+											送出
+										</button>
+									</div>
+
+								</div>
+							</div>
+						</div>
+					</div>
+				</form>
+			</div>
+			<!--end::Container-->
+		</div>
+		<!--end::Entry-->
+	</div>
+	<!-- 主內容 end -->
+
+</div>
+<?php $this->load->view($_footer_page);?>
+<?php $this->load->view($_footer);?>
+<!-- 色彩選擇器 -->
+<script src="<?= $_resource_base_url ;?>/plugin/jscolor/jscolor.js"></script>
+<!-- 色彩選擇器的預選色彩 -->
+<script>
+// Here we can adjust defaults for all color pickers on page:
+jscolor.presets.default = {
+	palette: [
+		'#000000', '#7d7d7d', '#870014', '#ec1c23', '#ff7e26', '#fef100', '#22b14b', '#00a1e7', '#3f47cc', '#a349a4',
+		'#ffffff', '#c3c3c3', '#b87957', '#feaec9', '#ffc80d', '#eee3af', '#b5e61d', '#99d9ea', '#7092be', '#c8bfe7',
+	],
+	//paletteCols: 12,
+	//hideOnPaletteClick: true,
+	//width: 271,
+	//height: 151,
+	//position: 'right',
+	//previewPosition: 'right',
+	//backgroundColor: 'rgba(51,51,51,1)', controlBorderColor: 'rgba(153,153,153,1)', buttonColor: 'rgba(240,240,240,1)',
+}
+
+</script>
