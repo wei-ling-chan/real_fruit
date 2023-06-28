@@ -117,7 +117,11 @@
 												</label>
 											</div>
 										</td>
-										<td><?= $value['topic']; ?></td>
+										<td> 
+											<a href="<?= $value['url_link']!=''? $value['url_link']: $value['internal_link'];?>" target="_blank">
+												<?= $value['topic']; ?>
+											</a> 
+										</td>
 										<td><?= $value['type_name']; ?></td>
 										<td><?= $value['sub_nav_type']; ?></td>
 										<td><?= $value['nav_page_type']; ?></td>

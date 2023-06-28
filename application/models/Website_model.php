@@ -674,15 +674,189 @@ class Website_model extends CI_Model {
         $sql .= "ORDER BY sort_id ASC ";        
 
         $res = $this->common->get_data($sql, $filter_data, 'MULTIPLE');
-        if ($res['num_rows'] > 0) {
-            $result_data = $res['result_data'];
-        }else{
+
+        // 如果沒有資料就跳出
+        if ($res['num_rows'] <1) {
             $result_data='';
+            return $result_data;
+        } else{
+            $res = $res['result_data'];
+            $result_data= $res;
+
         }
+
+
+
+        foreach($res as $key => $val){
+            // 子選單選項為 無/自訂, 或是選單頁面類型為單一頁面 則跳出
+            if($val['sub_nav_type']==0 || $val['nav_page_type']=='user_defined' || $val['nav_page_type']=='about' || $val['nav_page_type']=='news' 
+                || $val['nav_page_type']=='product' || $val['nav_page_type']=='tech_block' || $val['nav_page_type']=='contact'){
+
+                continue;
+            } 
+            $filter_data = array();
+            $filter_data[] = $language_code;
+
+            // 選單頁面類型
+            if($val['nav_page_type']=='news_category'){
+
+                $sql = "SELECT nc.id, CONCAT('/news/list/',nc.path_name) as path_name, nct.category_name FROM news_category as nc
+                LEFT JOIN news_category_trans as nct ON nc.id= nct.category_id
+                WHERE nct.language_code = ? AND nc.status > 0 ";
+
+                if($val['root_category_id']!=0){
+                    $sql .= " AND id = ?";
+                    $filter_data[] = $val['root_category_id'];
+                }
+
+                $temp_data = $this->common->get_data($sql, $filter_data);
+
+
+                $result_data[$key]['sub_nav'][1] = $temp_data['result_data'];
+
+
+            } elseif($val['nav_page_type']=='product_category'){
+                if($val['sub_nav_type']==1){
+                    // 單層
+                    $sql = "SELECT pc.id, CONCAT('/product/list/',pc.path_name) as path_name, pct.category_name FROM product_category as pc
+                    LEFT JOIN product_category_trans as pct ON pc.id= pct.category_id
+                    WHERE pct.language_code = ? AND pc.parent_id = ? AND pc.status > 0 ";
+
+                    $filter_data[] = $val['root_category_id'];
+                    $temp_data = $this->common->get_data($sql, $filter_data);
+                    if($temp_data['result_data']!=''){
+                        $result_data[$key]['sub_nav'][1] = $temp_data['result_data'];
+                    }
+
+                } elseif($val['sub_nav_type']==9){
+                    // 多層
+                    $pro_nav_list = $this->get_product_navbar_list($language_code);
+
+                    if($val['root_category_id']==0){
+
+                        foreach($pro_nav_list['map_data'] as $level => $item){
+
+                            if($level==1){
+                                $result_data[$key]['sub_nav'][$level][$val['root_category_id']] = $item;
+                            } else{
+                                $result_data[$key]['sub_nav'][$level] = $item;
+
+                            }
+
+                        }
+
+
+                    } else{
+                        $root_level = $this->common->get_data_f1('level','product_category','id= ? ',$val['root_category_id']);
+
+                        foreach($pro_nav_list['map_data'] as $level => $item){
+                            if($level>$root_level){
+
+                                $sub_nav_level = $level-$root_level;
+                                $result_data[$key]['sub_nav'][$sub_nav_level] = $item;
+
+                            }
+                        }
+                    }
+                }
+
+
+
+
+            } elseif($val['nav_page_type']=='tech_list'){
+                $sql = "SELECT tag.id, CONCAT('/support/resources/', tag.id) as path_name, tag_trans.title as category_name FROM tech_tag as tag
+                LEFT JOIN tech_tag_trans as tag_trans ON tag.id= tag_trans.tag_id
+                WHERE tag_trans.language_code = ? AND tag.status > 0 ";
+
+                $temp_data = $this->common->get_data($sql, $filter_data);
+
+
+
+                if($temp_data['result_data']!=''){
+                    // 確認該分類標籤有頁面才顯示
+                    $count = 0;
+                    foreach($temp_data['result_data'] as $key2 => $val2){
+                        $temp_filter = array("%\"".$val2['id']."\"%");
+                        $count = $this->common->get_data_f1('count(id)', 'tech_block', 'topic_tags LIKE ? ', $temp_filter);
+
+                        if($count>0){
+                            $result_data[$key]['sub_nav'][1][] = $val2;
+                        }
+                    }
+                }
+
+
+            }
+
+        }
+
+
+
+
 
         return $result_data;
     }
 
+
+    
+    public function get_product_navbar_list($language_code='tw')
+    {
+
+        // 取得最大分類階層
+        $max_level = $this->common->get_data_f1('max(level)', 'product_category', "status>0");
+
+        for($level=1; $level<= $max_level; $level++){
+            //取得主分類
+            if($level==1){
+                $sql = "SELECT DISTINCT pc.id, CONCAT('/product/list/',pc.path_name) as path_name, pc.level, pct.category_name, count(pcm.id) as count_product FROM product_category as pc 
+                        LEFT JOIN product_category_trans as pct ON pc.id = pct.category_id AND pct.language_code = ? 
+                        LEFT JOIN product_category_map as pcm ON pcm.category_id = pc.id
+                        WHERE pc.level = 1 AND pc.status>0 
+                        GROUP BY pcm.category_id ORDER BY pc.sort_id";  
+                $filter_data = array($language_code);
+                $res = $this->common->get_data($sql,$filter_data,"MULTIPLE");
+                $res = $res['result_data'];
+
+                foreach($res as $val){
+                    //判斷下一層有沒有產品
+                    $count_child = $this->common->get_data_f1('count(category_id)','product_category_map','parent_id= ? ', $val['id']);
+                    $val['has_child'] = $count_child>0 ? 1: 0;
+
+
+                    $product_navbar_list['level_group'][$level][]= $val['id'];
+                    $product_navbar_list['map_data'][$level][$val['id']]= $val;
+                }
+
+            } else{
+                $parent_level = $level-1;
+                //取得關聯子分類
+                foreach($product_navbar_list['level_group'][$parent_level] as $parent_id){
+                    $sql = "SELECT DISTINCT pc.id, CONCAT('/product/list/',pc.path_name) as path_name, pc.level, pct.category_name, count(pcm.id) as count_product FROM product_category as pc 
+                            LEFT JOIN product_category_trans as pct ON pc.id = pct.category_id AND pct.language_code = ? 
+                            LEFT JOIN product_category_map as pcm ON pcm.category_id = pc.id
+                            WHERE pc.level = ? AND pc.parent_id = ? AND pc.status>0 
+                            GROUP BY pcm.category_id ORDER BY pc.sort_id";  
+                    $filter_data = array($language_code, $level, $parent_id);
+                    $res = $this->common->get_data($sql,$filter_data,"MULTIPLE");
+                    $res = $res['result_data'];     
+
+                    foreach($res as $key => $val){
+
+                        $count_child = $this->common->get_data_f1('count(category_id)','product_category_map','parent_id= ? ', $val['id']);
+                        $res[$key]['has_child'] = $count_child>0 ? 1: 0;
+
+                        $product_navbar_list['level_group'][$level][]= $val['id'];
+                    }
+                    if(!empty($res)){
+                        $product_navbar_list['map_data'][$level][$parent_id]= $res;
+                    }
+
+                }
+            }
+        }
+
+        return $product_navbar_list;
+    }
 
 //首頁推薦---------------------------------------------------------------------------------------------------
     //首頁推薦

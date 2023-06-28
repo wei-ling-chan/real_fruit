@@ -205,4 +205,70 @@ class Ajax_cms extends AJAX_Controller {
 
         echo json_encode($this->data['response_data']);
     }
+
+/**
+ * 取得列表選單，依據列表選項
+ *
+ * @return  JSON
+ */
+
+    public function ajax_select_navlist()
+    {
+        $nav_page_type = $this->data['input_data']['nav_page_type'];
+        $default_lang = $this->data['input_data']['default_lang'];
+        $filter_data[] = $default_lang;
+
+        if($nav_page_type=='news_category'){
+
+            $sql = "SELECT nc.id, nc.path_name, nct.category_name FROM news_category as nc
+                    LEFT JOIN news_category_trans as nct ON nc.id= nct.category_id
+                    WHERE nct.language_code = ? AND nc.status > 0 ";
+            $res = $this->common->get_data($sql, $filter_data);
+
+        } elseif($nav_page_type=='product_category'){
+
+            $sql = "SELECT pc.id, pc.path_name , pc.level, pct.category_name FROM product_category as pc
+                    LEFT JOIN product_category_trans as pct ON pc.id= pct.category_id
+                    WHERE pct.language_code = ? AND pc.status > 0 ORDER BY level";
+            $res = $this->common->get_data($sql, $filter_data);
+
+            foreach($res['result_data'] as $key => $val){
+                $res['result_data'][$key]['category_name'] = '階層'.$val['level'].': '.$val['category_name'];
+            }
+
+        } elseif($nav_page_type=='tech_list'){
+
+            $sql = "SELECT tl.id, tl.path_name ,tlt.title as category_name FROM tech_list as tl
+                    LEFT JOIN tech_list_trans as tlt ON tl.id= tlt.category_id
+                    WHERE tlt.language_code = ? AND tl.status > 0 ";
+            $res = $this->common->get_data($sql, $filter_data);
+
+        } elseif($nav_page_type=='news'){
+
+            $sql = "SELECT n.id, CONCAT('/news/detailed/',n.path_name) as path_name, nt.title as page_name FROM news as n
+                    LEFT JOIN news_trans as nt ON n.id= nt.news_id
+                    WHERE nt.language_code = ? AND n.status > 0 ";
+            $res = $this->common->get_data($sql, $filter_data);
+
+        } elseif($nav_page_type=='product'){
+
+            $sql = "SELECT pl.id, CONCAT('/product/detailed/', pl.path_name) as path_name, plt.product_name as page_name FROM product_list as pl
+                    LEFT JOIN product_list_trans as plt ON pl.id= plt.product_id
+                    WHERE plt.language_code = ? AND pl.status > 0 ";
+            $res = $this->common->get_data($sql, $filter_data);
+
+        } elseif($nav_page_type=='tech_block'){
+         
+            $sql = "SELECT tb.id, CONCAT('/support/detailed/', tb.path_name) as path_name, tbt.title as page_name FROM tech_block as tb
+                    LEFT JOIN tech_block_trans as tbt ON tb.id= tbt.tech_id
+                    WHERE tbt.language_code = ? AND tb.status > 0 ";
+            $res = $this->common->get_data($sql, $filter_data);            
+
+        }
+
+        $this->data['response_data']['result_data'] = $res['result_data'];
+
+        echo json_encode($this->data['response_data']);
+    }
+
 }

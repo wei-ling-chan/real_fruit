@@ -7,6 +7,12 @@
 		color: gray;
 		background-color: #F3F6F9;
 	}
+	.form-group input:read-only{
+		color: gray;
+		background-color: #F3F6F9;
+	}
+
+
 </style>
 
 <div class="d-flex flex-column flex-row-fluid wrapper p-logo_set" id="kt_wrapper">
@@ -156,7 +162,7 @@
 								</div>
 							</div>
 							<!-- #form -->
-							<div class="form-group row">
+							<!-- <div class="form-group row">
 								<label class="col-3">是否在下選單顯示</label>
 								<div class="col-9 clearfix d-flex flex-row">
 									<span class="switch switch-outline switch-icon switch-success ">
@@ -167,13 +173,12 @@
 										</label>
 									</span>
 								</div>
-							</div>
+							</div> -->
 
 
 							<!-- #form -->
 							<div class="form-group row align-items-center">
 								<label class="col-3">啟用狀態</label>
-								<?php if($form_list['type']=='user_defined'){ ?> 
 								<div class="col-9 clearfix d-flex flex-row">
 									<span class="switch switch-outline switch-icon switch-success ">
 										<label>
@@ -183,13 +188,7 @@
 										</label>
 									</span>
 								</div>
-								<?php }else{ ?> 
-									<div class="col-9 clearfix d-flex flex-row">
-										<input name="status" type="hidden" value="<?= $form_list['status']; ?>">
-										<span class="label label-inline label-lg label-inline <?= $form_list['status_class']; ?>"><?= $form_list['status_str']; ?></span>
-									</div>
 
-								<?php } ?>
 							</div>
 						</div>
 						<div class="card-footer">
@@ -250,11 +249,6 @@
 				ajax_select_navlist();
 			});
 
-
-
-
-
-
 			function set_nav_page_uri(nav_page_type){
 
 				let path_name = '';
@@ -301,11 +295,10 @@
 				var csrf_test_name = $('.csrf_test_name').val();
 
 				if(nav_page_type!='user_defined'){
-					$('#internal_link').prop('disabled', true);
+					$('#internal_link').prop('readonly', true);
 				} else{
-					$('#internal_link').prop('disabled', false);
+					$('#internal_link').prop('readonly', false);
 				}
-
 
 				$('.rendered-content').remove();
 
@@ -314,9 +307,6 @@
 					// 將選項固定設為無子選單並禁用選擇
 					$('select[name="sub_nav_type"] option[value="0"]').prop('selected', true);
 					$('select[name="sub_nav_type"]').prop('disabled', true);
-
-
-
 
 					// 提供詳細頁選單
 					if(nav_page_type=='news' || nav_page_type=='product' || nav_page_type=='tech_block' ){
@@ -487,4 +477,3 @@
 			  	});
 			});
 		</script>
-

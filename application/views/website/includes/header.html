@@ -17,7 +17,7 @@
     <!-- fontawesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
 
-    <link href="<?= isset($_resource_base_url)? $_resource_base_url: '';?>/assets/css/font-awesome.css" rel="stylesheet">    
+    <!-- <link href="<?= isset($_resource_base_url)? $_resource_base_url: '';?>/assets/css/font-awesome.css" rel="stylesheet">     -->
     <!-- ---------------------------------------- -->
     <title>
         <?= isset($pages_seo['title'])? $pages_seo['title']: $_seo_data['title'];?>
@@ -279,6 +279,7 @@
         <?php } ?>
 
     </style>
+
 </head>
 
 <body>
@@ -299,12 +300,113 @@
             <nav class="nav">
                 <div class="wrap-nav">
                     <ul class="wrap-nav-list">
-                        <?php foreach($navbar_list as $nav_item){?> 
+                        <!-- <?php foreach($navbar_list as $nav_item){?> 
                         <li>
                             <a href="<?= $nav_item['internal_link']!=''? $nav_item['internal_link']: $nav_item['url_link'];?>" class="btn nav-btn no-arrow" target="<?= $nav_item['is_open_another']==1? '_blank' :'_self' ;?>" >
                                 <?= $nav_item['topic'];?></a>
                         </li>
+                        <?php }?>  -->
+
+                        <?php foreach($navbar_list as $nav_item){?> 
+                        <li class="list-item <?= isset($nav_item['sub_nav'])? 'has-sub-item': '';?> ">
+                            <a href="<?= $nav_item['internal_link']!=''? $nav_item['internal_link']: $nav_item['url_link'];?>" 
+                                class="btn nav-btn no-arrow pc-nav-btn" target="<?= $nav_item['is_open_another']==1? '_blank' :'_self' ;?>">
+                            <span><?= $nav_item['topic']; ?></span></a>
+
+                            <a href="<?= isset($nav_item['sub_nav'])? 'javascript:;': ($nav_item['internal_link']!=''? $nav_item['internal_link']: $nav_item['url_link']);?>" 
+                                class="btn nav-btn no-arrow mobile-nav-btn" target="<?= $nav_item['is_open_another']==1? '_blank' :'_self' ;?>">
+                            <span><?= $nav_item['topic']; ?></span></a>
+
+
+
+                        
+                            <?php if(isset($nav_item['sub_nav'][1]) && $nav_item['sub_nav_type']==9 ){?>
+                            <?php foreach($nav_item['sub_nav'][1] as $parent_id => $sub_category1){?>
+                            <?php if($nav_item['root_category_id']==$parent_id || $nav_item['root_category_id']==0  ){ ?>
+                            <ul class="sub-item sub-item-1">
+                                <?php foreach($sub_category1 as $sub1_items){?>
+                                    <?php if($sub1_items['count_product']<=0){ continue;} ?>
+                                    <li class="<?= $sub1_items['has_child']==1? 'has-sub-item': '';?>">
+                                        <!--<a href="<?= $sub1_items['has_child']==1? 'javascript:;':$sub1_items['path_name']?>" class="nav-btn-sub">
+                                            <span><?= $sub1_items['category_name']?></span>
+                                        </a> -->
+
+                                        <a href="<?= $sub1_items['path_name'];?>" 
+                                            class="btn nav-btn-sub no-arrow pc-nav-btn">
+                                            <span><?= $sub1_items['category_name']; ?></span>
+                                        </a>
+
+                                        <a href="<?= $sub1_items['has_child']==1? 'javascript:;': $sub1_items['path_name'];?>" 
+                                            class="btn nav-btn-sub no-arrow mobile-nav-btn" >
+                                            <span><?= $sub1_items['category_name']; ?></span>
+                                        </a>
+
+
+                                        <?php if(isset($nav_item['sub_nav'][2])){?>
+                                        <?php foreach($nav_item['sub_nav'][2] as $parent_id2 => $sub_category2){?>
+                                        <?php if($sub1_items['id']==$parent_id2){ ?>
+                                        <ul class="sub-item sub-item-2">
+                                            <?php foreach($sub_category2 as $sub2_items){?>
+                                                <?php if($sub2_items['count_product']<=0){ continue;} ?>
+
+                                                <li class="<?= $sub2_items['has_child']==1? 'has-sub-item': '';?>">
+                                                    <a href="<?= $sub2_items['path_name'];?>" 
+                                                        class="btn nav-btn-sub no-arrow pc-nav-btn">
+                                                        <span><?= $sub2_items['category_name']; ?></span>
+                                                    </a>
+
+                                                    <a href="<?= $sub2_items['has_child']==1? 'javascript:;': $sub2_items['path_name'];?>" 
+                                                        class="btn nav-btn-sub no-arrow mobile-nav-btn" >
+                                                        <span><?= $sub2_items['category_name']; ?></span>
+                                                    </a>
+
+                                                    <?php if(isset($nav_item['sub_nav'][3])){?>
+                                                    <?php foreach($nav_item['sub_nav'][3] as $parent_id3 => $sub_category3){?>
+                                                    <?php if($sub2_items['id']==$parent_id3){ ?>
+                                                    <ul class="sub-item sub-item-3">
+                                                        <?php foreach($sub_category3 as $sub3_items){?>
+                                                            <?php if($sub3_items['count_product']<=0){ continue;} ?>
+
+                                                            <li class="<?= $sub3_items['has_child']==1? 'has-sub-item': '';?>">
+                                                                <a href="<?= $sub3_items['path_name']?>" class="btn nav-btn-sub no-arrow">
+                                                                    <span><?= $sub3_items['category_name']?></span>
+                                                                </a>                             
+                                                            </li>
+                                                        <?php }?>
+                                                    </ul>
+                                                    <?php }?>
+                                                    <?php }?>
+                                                    <?php }?>
+
+                                                </li>
+                                            <?php }?>
+                                        </ul>
+                                        <?php }?>
+                                        <?php }?>
+                                        <?php }?>
+                                    
+                                    </li>
+                                <?php }?>
+                            </ul>
+                            <?php }?>
+                            <?php }?>
+                            <?php }?>
+
+                            <?php if(isset($nav_item['sub_nav'][1]) && $nav_item['sub_nav_type']==1 ){?>
+                            <ul class="sub-item sub-item-1">
+                                <?php foreach($nav_item['sub_nav'][1] as $sub1_items){?>
+                                    <li>
+                                        <a href="<?= $sub1_items['path_name']?>" class="nav-btn-sub">
+                                            <span><?= $sub1_items['category_name']?></span>
+                                        </a>              
+                                    </li>
+                                <?php }?>
+                            </ul>
+                            <?php }?>
+                        </li>
                         <?php }?>
+
+
 
                         <?php if($_language_count>1){ ?>
                         <li class="list-item lang_list_pc">

@@ -6720,8 +6720,7 @@ button.close {
   align-items: center;
   width: 100%;
   transition: transform 0.6s ease;
-  -webkit-backface-visibility: hidden;
-          backface-visibility: hidden;
+  backface-visibility: hidden;
   perspective: 1000px;
 }
 
@@ -12518,4 +12517,118 @@ main #section-new .swiper-slide .card-date {
   opacity: 0.5;
   font-size: 1.2rem;
   margin-bottom: 0;
+}
+
+#header-top .nav {
+  /* 第一層hover時，第2層顯示在下方 */
+  /* 第2層以後的hover時，下一層顯示在右方 */
+  /* 第2層以後的hover時，下一層顯示在右方 */
+  /* 觸及前隱藏所有子選單, 設定樣式 */
+  /* 調整位置 */
+  /* 電腦版子選單*/
+}
+#header-top .nav .list-item:hover > .sub-item {
+  display: block;
+}
+#header-top .nav .sub-item-1 li:hover > .sub-item-2 {
+  display: block;
+}
+#header-top .nav .sub-item-2 li:hover > .sub-item-3 {
+  display: block;
+}
+#header-top .nav .sub-item {
+  display: none;
+  position: absolute;
+  left: 0;
+  top: 100%;
+  width: 100%;
+  background-color: #fff;
+  box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.2); /* 加上陰影 */
+}
+#header-top .nav .list-item {
+  position: relative;
+}
+#header-top .nav .list-item > .sub-item {
+  top: calc(100% - 10px);
+}
+#header-top .nav .sub-item li {
+  position: relative;
+  padding: 10px 10px 10px 12px;
+  border-bottom: 1px solid #e5e5e5;
+}
+#header-top .nav .sub-item li > .sub-item {
+  position: absolute;
+  left: 101%;
+  top: 6px;
+}
+#header-top .nav .has-sub-item {
+  position: relative;
+}
+#header-top .nav .sub-item .has-sub-item::after {
+  content: "\f0da";
+  font-family: "FontAwesome";
+  font-style: normal;
+  font-weight: normal;
+  text-decoration: inherit;
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  transform: translateY(-50%);
+}
+#header-top .nav .nav-btn-sub {
+  display: block;
+  width: 100%;
+  font-size: 16px;
+}
+#header-top .nav .pc-nav-btn {
+  display: inline-flex;
+}
+#header-top .nav .mobile-nav-btn {
+  display: none;
+}
+@media (max-width: 1368px) {
+  #header-top .nav .list-item {
+    border-bottom: 2px solid #e5e5e5;
+  }
+  #header-top .nav .sub-item li {
+    border-bottom: 0px;
+  }
+  #header-top .nav a.nav-btn-sub {
+    display: block;
+    width: 100%;
+    margin: 0 auto;
+  }
+  #header-top .nav a.pc-nav-btn {
+    display: none;
+  }
+  #header-top .nav a.mobile-nav-btn {
+    display: block;
+  }
+  #header-top .nav a.nav-btn-sub::after {
+    content: "";
+    display: block;
+    width: 100%;
+    height: 2px;
+    background-color: #e5e5e5;
+    right: 0;
+    top: 100%;
+  }
+  #header-top .nav .wrap-nav .sub-item {
+    position: relative;
+    box-shadow: none;
+  }
+  #header-top .nav .wrap-nav .sub-item li > .sub-item {
+    position: relative;
+    left: auto;
+  }
+  #header-top .nav .wrap-nav-list {
+    width: 100%;
+    text-align: center;
+  }
+  #header-top .nav .sub-item .has-sub-item::after {
+    content: "";
+  }
+  #header-top .nav .sub-item {
+    background-color: transparent;
+  }
 }/*# sourceMappingURL=style.css.map */

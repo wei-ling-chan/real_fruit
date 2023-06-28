@@ -1274,6 +1274,8 @@ class Cms_website extends CMS_Controller
             //頁面分類
             $this->data['table_list'][$key]['type_name']= $this->data['_phrase']['navbar_type'][$value['type']];
 
+            $this->data['table_list'][$key]['sub_nav_type']= $this->data['_phrase']['sub_nav_type'][$value['sub_nav_type']];
+            $this->data['table_list'][$key]['nav_page_type']= $this->data['_phrase']['nav_page_type'][$value['nav_page_type']];
         }
 
         $this->load->view('/cms/website/navbar_list.html',$this->data);
@@ -1307,10 +1309,14 @@ class Cms_website extends CMS_Controller
         $this->data['form_list'] = array(
             'id' => 0,
             'type' => 'user_defined',
+            'nav_page_type' => 'user_defined',
+            'sub_nav_type' => 0,
+            'root_category_id' => 0,
             'topic' => '',
             'url_link' => '',
             'internal_link' => '',
             'is_open_another' => 0,
+            'show_on_foot' => 0,
             'sort_id' => $this->data['max_sort'],
             'status' => 1,
             'modifier' => '',
@@ -1320,6 +1326,8 @@ class Cms_website extends CMS_Controller
 
         // 取得頁面類別
         $this->data['navbar_type'] =  $this->data['_phrase']['navbar_type']; 
+        $this->data['sub_nav_type']= $this->data['_phrase']['sub_nav_type'];
+        $this->data['nav_page_type']= $this->data['_phrase']['nav_page_type'];
         // muki_printr($this->data['navbar_type'] );exit;
 
         $this->load->view('/cms/website/navbar_info.html',$this->data);
@@ -1415,6 +1423,8 @@ class Cms_website extends CMS_Controller
 // muki_printr($this->data['form_list']);exit;
         // 取得頁面類別
         $this->data['navbar_type'] =  $this->data['_phrase']['navbar_type'];         
+        $this->data['sub_nav_type']= $this->data['_phrase']['sub_nav_type'];
+        $this->data['nav_page_type']= $this->data['_phrase']['nav_page_type'];
 
         $this->load->view('/cms/website/navbar_info.html',$this->data);
     }
