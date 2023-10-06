@@ -1417,12 +1417,12 @@ class website_product_model extends CI_Model {
 
     public function get_product_list($search_data, $page_variable = array(), $language_code='tw')
     {
-
-        $sql = "SELECT DISTINCT pl.id, pl_trans.*, pl.*, pl_trans.product_name, pp.pic 
+        $filter_data= [];
+        $sql = "SELECT  pl.id, pl_trans.*, pl.*, pl_trans.product_name, pp.pic 
                 FROM product_category_map AS pm 
                 LEFT JOIN product_list AS pl ON pl.id = pm.product_id 
-                LEFT JOIN product_list_trans as pl_trans ON pl.id= pl_trans.product_id AND pl_trans.language_code = ?
-                LEFT JOIN product_picture AS pp ON pp.product_id = pm.product_id ";
+                LEFT JOIN product_list_trans as pl_trans ON pl.id= pl_trans.product_id AND pl_trans.language_code = '{$language_code}'
+                LEFT JOIN product_picture AS pp ON pp.product_id = pm.product_id AND pp.language_code = '{$language_code}' ";
 
         if (isset($search_data['level']) and $search_data['level'] !== '') {
             $sql.=" LEFT JOIN  product_category_map AS pm2 ON pm.product_id=pm2.product_id AND pm2.level= " .($search_data['level']+1) ;
@@ -1430,7 +1430,7 @@ class website_product_model extends CI_Model {
         $sql.=" WHERE pl.status = 1 AND (pp.pic IS NULL OR (pp.status = 1 AND pp.list_show = 1)) ";
 
 
-        $filter_data= array($language_code);
+        // $filter_data= array($language_code);
         // 產品分類層級搜尋
         if (isset($search_data['parent_id']) and $search_data['parent_id'] !== '') {
             $sql .= "AND pm.category_id = ? ";
@@ -1500,6 +1500,7 @@ class website_product_model extends CI_Model {
                 ->join('product_list_trans as plt', 'pl.id = plt.product_id')
                 ->join('product_category_map as pcm', 'pcm.product_id= pl.id')
                 ->where('pcm.node_type','node')
+                ->where('pl.status', 1)
                 ->where('pcm.category_id',$product_category_id)
                 ->where('plt.language_code', $language)
                 ->get()->result_array();
@@ -1531,6 +1532,7 @@ class website_product_model extends CI_Model {
         $product_id =$this->db->select('id')
             ->from('product_list')
             ->where('status',1)
+            ->order_by('sort_id')
             ->get()->result_array();
 
         if(!empty($product_id)){
@@ -1636,7 +1638,8 @@ class website_product_model extends CI_Model {
         $sql = "SELECT DISTINCT pc.*, {$trans_table}.category_name FROM `product_category` AS pc 
                 LEFT JOIN {$trans_table} ON {$trans_table}.category_id = pc.id AND {$trans_table}.language_code = ?
                 LEFT JOIN product_category_map AS pcm ON pc.id = pcm.category_id 
-                WHERE pcm.product_id IS NOT NULL AND pc.status=1
+                LEFT JOIN product_list AS pl ON pcm.product_id = pl.id 
+                WHERE pcm.product_id IS NOT NULL AND pc.status=1 AND pl.status>0
                 order by pc.sort_id";
             
         $filter_data = array($language_code);

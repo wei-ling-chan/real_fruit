@@ -49,7 +49,7 @@ class Website_model extends CI_Model {
 
     public function get_tech_list_map(){
         
-        $res =$this->db->select('id')
+        $res =$this->db->select('path_name')
             ->from('tech_list')
             ->where('status',1)
             ->order_by('id')
@@ -117,11 +117,11 @@ class Website_model extends CI_Model {
             $append[$key]= isset($append[$key])? $append[$key]:'';
             $str= $value;            
             if($key== "title"){
-                if(mb_strlen($value,"utf-8")<30)
+                if(mb_strlen($value,"utf-8")<30 && !empty($append[$key]))
                 {
-                    $str.= $str==''? $append[$key]: ("-".$append[$key]); 
+                    $str.= $str=='' ? $append[$key]: ("-".$append[$key]); 
                 } 
-                if(mb_strlen($str,"utf-8")<30)
+                if(mb_strlen($str,"utf-8")<30 && !empty($website_seo[$key]))
                 {
                     $str.= $str==''? $website_seo[$key]: ("-".$website_seo[$key]);
                 } 
@@ -134,11 +134,11 @@ class Website_model extends CI_Model {
                 }
             }
             elseif($key== "meta_title"){
-                if(mb_strlen($value,"utf-8")<30)
+                if(mb_strlen($value,"utf-8")<30 && !empty($append[$key]))
                 {
-                    $str.= $str==''? $append[$key]: ("-".$append[$key]); 
+                    $str.= $str=='' ? $append[$key]: ("-".$append[$key]); 
                 } 
-                if(mb_strlen($str,"utf-8")<30)
+                if(mb_strlen($str,"utf-8")<30 && !empty($website_seo[$key]))
                 {
                     $meta_title= isset($website_seo[$key])? $website_seo[$key]: $website_seo["title"];
                     $str.= $str==''? $meta_title:("-".$meta_title);
@@ -151,11 +151,11 @@ class Website_model extends CI_Model {
                 }
             }
             elseif($key== "desc"){
-                if(mb_strlen($value,"utf-8")<120)
+                if(mb_strlen($value,"utf-8")<120 && !empty($append[$key]))
                 {
-                    $str.= $str==''? $append[$key]: ("-".$append[$key]); 
+                    $str.= $str=='' ? $append[$key]: ("-".$append[$key]); 
                 } 
-                if(mb_strlen($str,"utf-8")<120)
+                if(mb_strlen($str,"utf-8")<120 && !empty($website_seo[$key]))
                 {
                     $str.= $str==''? $website_seo[$key]:("-".$website_seo[$key]);
                 } 
@@ -415,6 +415,7 @@ class Website_model extends CI_Model {
                     break;                
                 }
 
+                
                 // 選填: author,dateModified,datePublished,headline(文章標題),image(文章圖片陣列)
                 $optional_column = array('author','dateModified','datePublished','headline','image');
 
@@ -528,6 +529,60 @@ class Website_model extends CI_Model {
                     $structured_data = json_encode((object)$ori_data, JSON_UNESCAPED_UNICODE);
                 }
                 break;
+
+            case 'VideoObject':
+                // 驗證整體 FAQPage 的資料
+                if(!isset($data) || empty($data) || !is_array($data)){
+                    $status_code = -400;
+                    $status_str = "The {$type} data imported failed! Can't find {$type} data!";
+                    break;                
+                }
+
+                foreach($data as $key => $item ){
+                    if(empty($item['name']) || empty($item['thumbnailUrl']) || empty($item['uploadDate']) ){
+                        continue;
+                    }
+                    $optional_column = array('description','embedUrl');
+
+                    foreach($item as $col => $val){
+                        if(in_array($col, $optional_column) AND !empty($val)){
+                            $optional_data[$col] = $val;
+                        }
+                    }
+
+
+
+
+
+
+                    $ori_data = [
+                        "@context"=> "https://schema.org",
+                        "@type"=> "VideoObject",
+                        "name"=> $item['name'],
+                        "uploadDate"=> $item['uploadDate'],
+                        "thumbnailUrl"=> $item['thumbnailUrl']
+                    ];
+                    if(!empty($optional_data)){
+                        $ori_data = array_merge($ori_data,$optional_data);
+                    }
+
+                    $structured_data_array[] = json_encode((object)$ori_data, JSON_UNESCAPED_UNICODE);
+
+                }
+                $structured_data='';
+                foreach($structured_data_array as $data2){
+                    if($structured_data==''){
+                        $structured_data.= $data2;
+                    } else{
+                        $structured_data.= ','.$data2;
+                    }
+                }
+                $structured_data = "<script type='application/ld+json'>[".$structured_data.']</script>';
+                muki_printr(htmlspecialchars($structured_data));exit;
+
+                $is_valid = $status_code<0 ? false: true;
+                break;
+
 
             default:
                 $result_data['status_code'] = -400;
@@ -989,7 +1044,7 @@ class Website_model extends CI_Model {
                 LEFT JOIN {$category_trans_table} on {$table_name}.category_id = {$category_trans_table}.category_id AND {$category_trans_table}.language_code= ?
                 WHERE {$table_name}.status > 0 AND {$table_name}.hot =1 ";
         $filter_data = array($language_code,$language_code);
-        $sql .= "ORDER BY {$table_name}.sort_id ASC LIMIT 4";
+        $sql .= "ORDER BY {$table_name}.sort_id ASC";
         $res = $this->common->get_data($sql, $filter_data, 'MULTIPLE');
         // muki_printr($res);exit;
 
@@ -1450,7 +1505,15 @@ class Website_model extends CI_Model {
         $res = $this->common->get_data($sql, $filter_data, 'MULTIPLE');
         if ($res['num_rows'] > 0) {
             $res= $res['result_data'];
-            foreach($res as $val){
+            foreach($res as $val){                
+                // 類型視同片列表則撈取列表資料
+                if($val['type']=='pic_list'){
+                    $sql = "SELECT * FROM home_block_picture WHERE home_block_id = ? AND `status` > 0 ";
+                    $filter_data = array($val['id']);
+                    $res2 = $this->common->get_data($sql, $filter_data, 'MULTIPLE');
+
+                    $val['pic_list'] = $res2['result_data'];
+                }
                 $result_data[$val['group_code']][$val['code']] = $val;
             }
         }

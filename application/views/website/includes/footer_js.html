@@ -119,6 +119,35 @@
     }
 
 
+    $(document).ready(function() {
+        let connectionCount = 0;
+        let connectionKeys = ['connection_tel', 'facebook', 'line', 'instagram', 'youtube'];
+
+        var connection_info = {
+            connection_tel: "<?php echo $connection_info['connection_tel']; ?>",
+            facebook: "<?php echo $connection_info['facebook']; ?>",
+            line: "<?php echo $connection_info['line']; ?>",
+            instagram: "<?php echo $connection_info['instagram']; ?>",
+            youtube: "<?php echo $connection_info['youtube']; ?>"
+        };
+
+
+        // 檢查有多少個 connection_info 變數有值
+        for (let i = 0; i < connectionKeys.length; i++) {
+            if (connection_info[connectionKeys[i]]) {
+                connectionCount++;
+            }
+        }
+        
+        // 根據 connectionCount 數量控制顯示/隱藏
+        if (connectionCount === 1) {
+            $('.quicky-link-wrap-single').removeClass('d-none');
+            $('.quicky-link-wrap').addClass('d-none');
+        } else {
+            $('.quicky-link-wrap-single').addClass('d-none');
+            $('.quicky-link-wrap').removeClass('d-none');
+        }
+    });
 </script> 
     
 </body>

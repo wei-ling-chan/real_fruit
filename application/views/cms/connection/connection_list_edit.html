@@ -29,14 +29,14 @@
 						</div>
 						<div class="card-body">
 							<!-- #form -->
-							<div class="form-group row">
+							<!-- <div class="form-group row">
 								<label class="col-3">聯絡項目</label>
 								<div class="col-9">
 									<div class="clearfix">
 										<label><?= $form_list['connection_item']?></label>
 									</div>
 								</div>
-							</div>
+							</div> -->
 
 							<!-- #form -->
 							<div class="form-group row">
@@ -52,24 +52,13 @@
 
 							<!-- #form -->
 							<div class="form-group row">
-								<label class="col-3">聯絡人編號</label>
-								<div class="col-9">
-									<div class="clearfix">
-										<label>
-											<?= $form_list['contact_person_number']?>
-										</label>
-									</div>
-								</div>
-							</div>
-
-							<!-- #form -->
-							<div class="form-group row">
 								<label class="col-3">聯絡人姓名</label>
 								<div class="col-9">
 									<div class="clearfix">
-										<label>
-											<?= $form_list['contact_person_number']?>
-										</label>
+										<a href="/cms_member/member_edit/<?= $form_list['member_id']; ?>">
+											<?= $form_list['contact_person_name']?>											
+										</a>
+
 									</div>
 								</div>
 							</div>

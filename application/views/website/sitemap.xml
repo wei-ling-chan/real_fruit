@@ -56,16 +56,16 @@
     <?php } ?>
 
     <!-- 技術支援列表 -->
-    <url>
+    <!-- <url>
         <loc>
             <?= base_url();?>support/</loc>
         <priority>0.80</priority>
-    </url>
+    </url> -->
 
     <?php foreach($tech_list_all as $key => $val){ ?> 
       <url>
           <loc>
-              <?= base_url();?>support/resources/<?=$val['pathname'];?></loc>
+              <?= base_url();?>support/resources/<?=$val['path_name'];?></loc>
           <priority>0.80</priority>
       </url>
     <?php } ?>    

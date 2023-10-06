@@ -295,6 +295,7 @@ class WEBSITE_Controller extends MY_Controller {
         //取得上/下方選單導覽列
         $this->data['navbar_list'] = $this->website_model->get_navbar_list($language);
 
+        // muki_printr($this->data['navbar_list']);exit;
 
         //取得關鍵字
         $search = array();
@@ -395,9 +396,29 @@ class WEBSITE_Controller extends MY_Controller {
         $this->data['structured_data']['LocalBusiness'] = $this->website_model->generate_structured_data('LocalBusiness', $structured_data);
         $this->data['structured_data']['Organization'] = $this->website_model->generate_structured_data('Organization', $structured_data);     
   
+
+        $video_data[] = [
+            "name"=> "HDMI Extender HE01ERK - Full Operation & Tutorial Video",
+            "uploadDate"=> "2023-03-08",
+            "thumbnailUrl"=> "https://www.example.com/daily-workout.jpg",
+            "description"=> "HE01ERK is a compact HDMI Extender that saves both your space and time. Without the hassle of setup, it allows the extension of the HDMI signal to go easily and smoothly.",
+            "embedUrl"=> "https://www.youtube.com/embed/gDMdzj4tsGQ"
+        ];
+        $video_data[] = [
+            "name"=> "HDMI Extender HE01ERK - Full Operation & Tutorial Video",
+            "uploadDate"=> "2023-03-08",
+            "thumbnailUrl"=> "https://www.example.com/daily-workout.jpg",
+            "description"=> "HE01ERK is a compact HDMI Extender that saves both your space and time. Without the hassle of setup, it allows the extension of the HDMI signal to go easily and smoothly.",
+            "embedUrl"=> "https://www.youtube.com/embed/gDMdzj4tsGQ"
+        ];
+
+        // name,uploadDate,thumbnailUrl,description,embedUrl
+        // $this->data['structured_data']['VideoObject'] = $this->website_model->generate_structured_data('VideoObject', $video_data);     
+
+
         // 預設用全域結構化, 再由個別頁面另行改寫
         $this->data['encoded_structured_data'] = $this->website_model->arrange_structured_data($this->data['structured_data']);
-        // muki_printr($this->data['structured_data']);
+        // muki_printr($this->data['structured_data']['VideoObject']);
         // exit;
 
     }

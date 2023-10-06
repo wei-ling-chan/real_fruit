@@ -39,53 +39,76 @@
         </div>
         <div class="wrap-info">
             <div class="copyright text-left">
-                <span class="text">Copyrights © 2022 <?=$connection_info['company_name']?> All Rights Reserved</span>
+                <span class="text">Copyrights © 2022 <?=$connection_info['company_name']?> All Rights Reserved. Designed By <a href="https://ycseo.com.tw/" target="_blank">YCSEO</a></span>
             </div>
         </div>
         <a href="javascript:;" class="goTop"><img src="/assets/images/gotop.png"></a>
     </div>
 
-    <div style="position: fixed;right: 0;top: 30%;background: #dcd9dc;z-index: 2;display: flex;align-items: center;justify-content: center;flex-wrap: wrap;border-radius: 8px 0 0 8px;z-index: 10;font-size: 30px;">
-    
-        <!-- LINE版 -->    
-<!--         <a href="<?=$connection_info['line']?>" target="_blank" style="padding: 10px; width:130px;right: 0px;position: fixed;
-            z-index: 90;
-            bottom: 105px;
-            right: 0px;
-            background: #fff;
-            display: -webkit-box;
-            display: -ms-flexbox;
-            display: flex;
-            -webkit-box-pack: center;
-            -ms-flex-pack: center;
-            justify-content: center;
-            -webkit-box-align: center;
-            -ms-flex-align: center;
-            align-items: center;
-            text-decoration: none;
-            padding: 5px 5px;
-            border-radius: 30px 0 0 30px;
-            color: #555;
-            box-shadow: 1px 1px 5px #aaa;
-            -webkit-box-shadow: 1px 1px 5px #aaa;
-            -moz-box-shadow: 1px 1px 5px #aaa;
-            -o-box-shadow: 1px 1px 5px #aaa;">
-        
-            <img src="/assets/images/line2.png" style="  display: block;
-              margin-left: auto;
-              margin-right: auto;
-              width:50px;">
-             <p  style="font-size:16px;margin-bottom: 0px;"><?= $website_page['footer']['service_line']; ?></p>
-        </a> -->
+    <div class="quicky-link-wrap d-none">
+        <?php if(!empty($connection_info['connection_tel'])) {?>
+        <a href="tel:<?=$connection_info['connection_tel']?>" class="quicky-btn" >
+            <i class="fa fa-phone m-auto" style="  display: block; margin-left: auto; margin-right: auto; "></i>
+        </a>
+        <?php } ?>
 
-        <!-- 電話版 -->
-        <a href="tel:<?=$connection_info['connection_tel']?>" style="position: fixed; bottom: 105px; right: 20px;">
-            <div class="d-flex rounded-circle bg-white shadow-sm" style="width: 44px; height:44px;  box-shadow: 1px 1px 5px #aaa;">
-            <i class="fa fa-phone m-auto"  style="  display: block; margin-left: auto; margin-right: auto; "></i>
+        <?php if(!empty($connection_info['facebook'])) {?>
+        <a href="<?=$connection_info['facebook']?>" class="quicky-btn btn-fb" target="_blank"><img src="/assets/images/q_fb.png"></a>
+        <?php } ?>
+
+        <?php if(!empty($connection_info['line'])) {?>
+        <a href="<?=$connection_info['line']?>" class="quicky-btn btn-line" target="_blank"><img src="/assets/images/q_line.png"></a>
+        <?php } ?>
+
+        <?php if(!empty($connection_info['instagram'])) {?>
+            <a href="<?=$connection_info['instagram']?>" class="quicky-btn btn-line" target="_blank"><img src="/assets/images/q_instagram.png"></a>
+        <?php } ?>
+        <?php if(!empty($connection_info['youtube'])) {?>
+            <a href="<?=$connection_info['youtube']?>" class="quicky-btn btn-line" target="_blank"><img src="/assets/images/q_youtube.png"></a>
+        <?php } ?>
+    </div>
+
+    <div class="quicky-link-wrap-single d-none">
+        <?php if(!empty($connection_info['connection_tel'])) {?>
+        <a href="tel:<?=$connection_info['connection_tel']?>" >
+            <div class="d-flex rounded-circle bg-white shadow-sm link-circle">
+                <i class="fa fa-phone m-auto" style="  display: block; margin-left: auto; margin-right: auto; "></i>
             </div>
         </a>
+        <?php } ?>
 
-    </div>    
+        <?php if(!empty($connection_info['facebook'])) {?>
+        <a href="<?=$connection_info['facebook']?>" >
+            <div class="d-flex rounded-circle bg-white shadow-sm link-circle">
+                <img src="/assets/images/q_fb.png">
+            </div>
+        </a>
+        <?php } ?>
+
+        <?php if(!empty($connection_info['line'])) {?>
+        <a href="<?=$connection_info['line']?>" >
+            <div class="d-flex rounded-circle bg-white shadow-sm link-circle">
+                <img src="/assets/images/q_line.png">
+            </div>
+        </a>
+        <?php } ?>
+
+        <?php if(!empty($connection_info['instagram'])) {?>
+        <a href="<?=$connection_info['instagram']?>" >
+            <div class="d-flex rounded-circle bg-white shadow-sm link-circle">
+                <img src="/assets/images/q_instagram.png">
+            </div>
+        </a>
+        <?php } ?>
+        <?php if(!empty($connection_info['youtube'])) {?>
+        <a href="<?=$connection_info['youtube']?>" >
+            <div class="d-flex rounded-circle bg-white shadow-sm link-circle">
+                <img src="/assets/images/q_youtube.png">
+            </div>
+        </a>
+        <?php } ?>
+    </div>
+       
 </footer>
 
 <div class="footer_privacy-container toast" style="background-color: #898989; text-align: center; width:100%; padding-top: 6px">

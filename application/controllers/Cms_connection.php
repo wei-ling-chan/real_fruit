@@ -755,10 +755,11 @@ class Cms_connection extends CMS_Controller
             $this->data["keyword"] = $_GET['member_name'];
         }
         // 定義資料庫搜尋
-        $sql = "SELECT a.*, c.category_name AS industry_category,
+        $sql = "SELECT a.*, m.id AS member_id, c.category_name AS industry_category,
                 IF(a.`modify_time` != '0000-00-00 00:00:00', a.`modify_time`, a.`create_time`) AS modify_time
                 FROM connection_list AS a
                 LEFT JOIN industry_category AS c ON a.industry_id = c.id
+                LEFT JOIN member_list AS m ON a.contact_person_number = m.member_number
                 WHERE 1 ";
 
         $filter_data = array();
@@ -876,10 +877,11 @@ class Cms_connection extends CMS_Controller
         $this->data['bread_html'] = $this->history_page->getHistoryToBreadHTML();
 
         // 顯示資料
-        $sql                     = "SELECT a.*, c.category_name AS industry_category,
+        $sql                     = "SELECT a.*, m.id AS member_id, c.category_name AS industry_category,
                                     IF(a.`modify_time` != '0000-00-00 00:00:00', a.`modify_time`, a.`create_time`) AS modify_time
                                     FROM connection_list AS a
                                     LEFT JOIN industry_category AS c ON a.industry_id = c.id
+                                    LEFT JOIN member_list AS m ON a.contact_person_number = m.member_number
                                     WHERE a.id = ? ";
         $filter_data             = array($id);
         $result_data             = $this->common->select_edit($sql, $filter_data);

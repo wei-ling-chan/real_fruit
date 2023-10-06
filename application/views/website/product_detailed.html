@@ -6,6 +6,13 @@
     object-position: center;
 }
 
+#section-product .sub-title{
+    font-size: 18px;
+}
+#section-product .navbar .left-nav-item{
+    color: <?= $theme['text']; ?>;
+}
+
 </style>
 <main>
     <section id="ms-header-bn">
@@ -65,7 +72,7 @@
                                 <?php $this->load->view($_csrf);?>
                                 <input type="hidden" name="category_id" id="category_id" />
                                 <input type="hidden" name="own_pages_url" value="<?= $own_pages_url;?>" />
-                                <h2 class="h1 text-secondary font-weight-bold">產品搜尋</h2>
+                                <h2 class="h1  font-weight-bold">產品搜尋</h2>
                                 <div class="form-group mb-1">
                                     <label for="selected_category" class="sr-only">分類列表</label>
                                     <select class="form-control" id="selected_category" onchange="change_category(this.value)" value="0">
@@ -91,7 +98,7 @@
                             </form> -->
                             <?php if(isset($product_category[1])){ ?>
                             <?php foreach($product_category[1] as $categoryData){ ?>
-                            <h3 class="left-nav-item <?= ($categoryData['id']==$category_list['category1'])? 'has-sub active':'' ;?> text-secondary border-bottom border-secondary font-weight-bold">
+                            <h3 class="left-nav-item <?= ($categoryData['id']==$category_list['category1'])? 'has-sub active':'' ;?>  border-bottom border-secondary font-weight-bold">
                                 <a href="/product/list/<?= $categoryData['path_name'] ?>" class="item-link" onclick="closeSubMenu()">
                                     <?= $categoryData['category_name']; ?></a>
                             </h3>
@@ -123,8 +130,8 @@
                 </section>
                 <!-- ./產品搜尋及分類 -->
                 <section class="col-12 col-lg-9 px-1 px-lg-5" id="product_content">
-                    <h1 class="d-sm-flex justify-content-between align-items-center text-secondary font-weight-bold m-0">
-                        <span style="color: #6e6e6e!important"><?= $product_detailed['product_name']; ?></span>
+                    <h1 class="d-sm-flex justify-content-between align-items-center  font-weight-bold m-0">
+                        <span ><?= $product_detailed['product_name']; ?></span>
                             <!-- <button type="button" class="btn btn-primary btn-lg rounded-0 ml-3"> -->
                             <!-- <a href="/website/contact_us" class="title">立即詢問</a><i class="fa-solid fa-phone ml-2"></i> -->
                         <!-- </button> -->
@@ -132,7 +139,7 @@
                     <div class="decorate border-bottom border-secondary"></div>
                     <ul class="list-inline d-flex align-items-center mt-3 mb-5">
                         <li class="list-inline-item d-flex align-items-center">
-                            <span class="title text-secondary font-weight-bold"><?= $website_page['product_detailed']['product_model']; ?>｜</span><span>
+                            <span class="sub-title  font-weight-bold"><?= $website_page['product_detailed']['product_model']; ?>｜</span><span>
                                 <?= $product_detailed['product_model']; ?></span>
                         </li>
                     </ul>

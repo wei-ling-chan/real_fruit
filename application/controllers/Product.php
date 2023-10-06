@@ -108,6 +108,8 @@ class Product extends WEBSITE_Controller {
             $product_list = $this->common->select_pages($sql, $filter_data, $page_variable, 'Website');
             $this->data['product_list'] = $product_list['table_list'];
             // muki_printr($product_list);exit;
+            $this->data['list_num'] = $product_list['total_rows'];
+            $this->data['list_page'] = $product_list['total_page'];
 
             $search_data = array(
                 'level' => 1,
@@ -304,6 +306,17 @@ class Product extends WEBSITE_Controller {
     public function detailed($path_name)
     {        
         $product_id= $this->common->get_data_f1('id','product_list','path_name= ?',rawurldecode($path_name));
+
+        // 如果產品狀態是關閉的則導回列表頁
+        $pro_status= $this->common->get_data_f1('status','product_list','id= ?', $product_id);
+        if($pro_status<1 || $pro_status==''){
+
+            $_SESSION['WEBSITE_MESSAGE'] = '產品連結錯誤, 找不到產品! 如有問題請直接與我們聯繫。';
+            //設定一次性SESSION
+            $this->session->mark_as_flash('WEBSITE_MESSAGE');
+
+            redirect('/product/list');
+        }
 
         /**
          * 定義頁面參數

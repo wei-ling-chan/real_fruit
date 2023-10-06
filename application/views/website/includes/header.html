@@ -34,6 +34,9 @@
     [<?= isset($encoded_structured_data)? $encoded_structured_data: ''; ?>]
     </script>
 
+    <?= isset($pages_seo['analysis_code'])? $pages_seo['analysis_code']: $_seo_data['analysis_code'];?>
+
+
 <!-- Google Ads GCLID點擊代碼追蹤 -->
 <script>
 
@@ -138,9 +141,7 @@
                 left: 10px;
                 top: 30px;                  
             }
-            main .title{
-                font-size: 1.75rem !important;
-            }
+
 
             #header-top .has-sub:hover .sub-nav {
                 transform: translateY(20%);

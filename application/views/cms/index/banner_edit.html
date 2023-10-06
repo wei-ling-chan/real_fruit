@@ -44,7 +44,7 @@
 								<label class="col-3 required">圖片</label>
 								<div class="col-9">
 									<div class="clearfix">
-										<input type="file" name="pic_pc" id="pic_pc" img="<?= $form_list['pic_pc_src']; ?>" accept="image/jpg,image/jpeg,image/png" >
+										<input type="file" name="pic_pc" id="pic_pc" img="<?= $form_list['pic_pc_src']; ?>" accept="image/jpg,image/jpeg,image/png,image/webp" >
 										<label style="color:blue;">建議尺寸：<?php echo $pic_size; ?></label>
 									</div>
 								</div>
@@ -62,7 +62,7 @@
 								<label class="col-3">圖片2: 淡入圖層</label>
 								<div class="col-9">
 									<div class="clearfix">
-										<input type="file" name="pic_pc2" id="pic_pc2" img="<?= $form_list['pic_pc2_src']; ?>" accept="image/jpg,image/jpeg,image/png" >
+										<input type="file" name="pic_pc2" id="pic_pc2" img="<?= $form_list['pic_pc2_src']; ?>" accept="image/jpg,image/jpeg,image/png,image/webp" >
 										<label style="color:blue;">建議尺寸：<?php echo $pic_size; ?></label>
 									</div>
 								</div>
@@ -220,8 +220,8 @@
 					no_icon:'ace-icon fa fa-picture-o',
 					no_file:'',
 					droppable: false,										//拖拉功能
-					allowExt:  ['jpg', 'jpeg', 'png'],						//允許檔案
-	                allowMime: ['image/jpg', 'image/jpeg', 'image/png'], 	//html5 browsers only
+					allowExt:  ['jpg', 'jpeg', 'png', 'webp'],						//允許檔案
+	                allowMime: ['image/jpg', 'image/jpeg', 'image/png', 'image/webp'], 	//html5 browsers only
 	                maxSize: 102400000,										//檔案限制大小
 	                defaultImg:$('#pic_pc').attr("img"),					//預設圖片
 					thumbnail: 'fit',										//縮圖尺寸
@@ -234,8 +234,8 @@
 					no_icon:'ace-icon fa fa-picture-o',
 					no_file:'',
 					droppable: false,										//拖拉功能
-					allowExt:  ['jpg', 'jpeg', 'png'],						//允許檔案
-	                allowMime: ['image/jpg', 'image/jpeg', 'image/png'], 	//html5 browsers only
+					allowExt:  ['jpg', 'jpeg', 'png', 'webp'],						//允許檔案
+	                allowMime: ['image/jpg', 'image/jpeg', 'image/png', 'image/webp'], 	//html5 browsers only
 	                maxSize: 102400000,										//檔案限制大小
 	                defaultImg:$('#pic_pc2').attr("img"),					//預設圖片
 					thumbnail: 'fit',										//縮圖尺寸
@@ -251,8 +251,8 @@
 					no_icon:'ace-icon fa fa-picture-o',
 					no_file:'',
 					droppable: false,										//拖拉功能
-					allowExt:  ['jpg', 'jpeg', 'png'],						//允許檔案
-	                allowMime: ['image/jpg', 'image/jpeg', 'image/png'], 	//html5 browsers only
+					allowExt:  ['jpg', 'jpeg', 'png', 'webp'],						//允許檔案
+	                allowMime: ['image/jpg', 'image/jpeg', 'image/png', 'image/webp'], 	//html5 browsers only
 	                maxSize: 102400000,										//檔案限制大小
 	                defaultImg:$('#pic_mobile').attr("img"),				//預設圖片
 					thumbnail: 'fit',										//縮圖尺寸

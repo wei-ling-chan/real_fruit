@@ -12,7 +12,9 @@
     object-fit: contain;
     object-position: center;
 }
-
+#section-product .navbar .left-nav-item{
+    color: <?= $theme['text']; ?>;
+}
 </style>
 <main>
     <section id="ms-header-bn">
@@ -81,7 +83,7 @@
                         <!-- 展開所選產品分類 -->
                         <!-- <div class="collapse navbar-collapse" id="navbarTogglerDemo01" style="padding-top: 30px;">
                             <?php foreach($product_category[1] as $categoryData){ ?>
-                            <h3 class="left-nav-item <?= ($categoryData['id']==$category_list['category1'])? 'has-sub active':'' ;?> text-secondary border-bottom border-secondary font-weight-bold">
+                            <h3 class="left-nav-item <?= ($categoryData['id']==$category_list['category1'])? 'has-sub active':'' ;?>  border-bottom border-secondary font-weight-bold">
                                 <a href="/product/list/<?= $categoryData['path_name'] ?>" class="item-link" onclick="closeSubMenu()">
                                     <?= $categoryData['category_name']; ?></a>
                             </h3>
@@ -111,7 +113,7 @@
                         <!-- 展開所有產品分類 -->
                         <div class="collapse navbar-collapse" id="navbarTogglerDemo01" style="padding-top: 30px;">
                             <?php foreach($category_all[1] as $categoryData){ ?>
-                            <h3 class="left-nav-item <?= ($categoryData['id']==$category_list['category1'])? 'has-sub active':'' ;?> text-secondary border-bottom border-secondary font-weight-bold">
+                            <h3 class="left-nav-item <?= ($categoryData['id']==$category_list['category1'])? 'has-sub active':'' ;?>  border-bottom border-secondary font-weight-bold">
                                 <a href="/product/list/<?= $categoryData['path_name'] ?>" class="item-link" onclick="closeSubMenu()">
                                     <?= $categoryData['category_name']; ?></a>
                             </h3>

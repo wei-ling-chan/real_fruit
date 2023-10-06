@@ -112,7 +112,7 @@
 									<?php foreach($table_list as $value) : ?>
 									<tr>
 										<td class="nowrap"><?= $value['connection_item']; ?></td>
-										<td class="nowrap"><?= $value['contact_person_name']; ?></td>
+										<td class="nowrap"><a href="/cms_member/member_edit/<?= $value['member_id']; ?>"><?= $value['contact_person_name']; ?></a></td>
 										<td class="nowrap"><?= $value['contact_person_phone']; ?></td>
 										<td class="nowrap"><?= $value['contact_person_email']; ?></td>
 										<td class="nowrap"><?= $value['connection_date']; ?></td>

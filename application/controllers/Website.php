@@ -59,6 +59,13 @@ class Website extends WEBSITE_Controller {
     //     $this->load->view('website/yello_pages.html',$this->data);
     // }
 
+    public function video_seo(){
+
+        
+        $this->load->view('website/video_seo.html',$this->data);
+    }
+
+
 // 首頁-----------------------------------------------------------------------------------------------------------
 
 	public function index()
@@ -166,7 +173,7 @@ class Website extends WEBSITE_Controller {
         $trans_table="product_list_trans";
 
         // 商品資訊
-        $sql = "SELECT pl_trans.*, pl.* FROM {$table_name} AS pl
+        $sql = "SELECT pl_trans.*, pl.*, pl_trans.product_name FROM {$table_name} AS pl
                 LEFT JOIN product_list_trans AS pl_trans ON pl.id= pl_trans.product_id AND pl_trans.language_code = ?
                 WHERE pl.id = ? ";
         $filed_data= array($this->data['_language'] ,$product_id);
