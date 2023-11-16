@@ -2178,7 +2178,7 @@ class Cms_index extends CMS_Controller
                 break;
             default:
                 $pic_size_pc = $this->data['_phrase']['pic_size_list']['default_md_pic'];
-                $pic_size_mobile = '';
+                $pic_size_mobile = $this->data['_phrase']['pic_size_list']['default_sm_pic'];
                 break;                   
         }
 
@@ -2297,12 +2297,12 @@ class Cms_index extends CMS_Controller
         switch ($code) {
             case 'index_banner':
                 $this->data['pic_size_pc'] = $this->data['_phrase']['pic_size_list']['index_banner_pc'];
-                $this->data['pic_size_mobile'] = $this->data['_phrase']['pic_size_list']['index_banner_mobile'];
+                $this->data['pic_size_mobile'] = $this->data['_phrase']['pic_size_list']['default_sm_pic'];
                 break;
 
             default:
                 $this->data['pic_size_pc'] = $this->data['_phrase']['pic_size_list']['default_md_pic'];
-                $this->data['pic_size_mobile'] = $this->data['_phrase']['pic_size_list']['index_banner_mobile'];
+                $this->data['pic_size_mobile'] = $this->data['_phrase']['pic_size_list']['default_sm_pic'];
                 break;
 
         }
@@ -2359,12 +2359,12 @@ class Cms_index extends CMS_Controller
         switch ($code) {
             case 'index_banner':
                 $pic_size_pc = $this->data['_phrase']['pic_size_list']['index_banner_pc'];
-                $pic_size_mobile = $this->data['_phrase']['pic_size_list']['index_banner_mobile'];
+                $pic_size_mobile = $this->data['_phrase']['pic_size_list']['default_sm_pic'];
                 break;
 
             default:
                 $pic_size_pc = $this->data['_phrase']['pic_size_list']['default_md_pic'];
-                $pic_size_mobile = $this->data['_phrase']['pic_size_list']['index_banner_mobile'];
+                $pic_size_mobile = $this->data['_phrase']['pic_size_list']['default_sm_pic'];
                 break;
 
         }

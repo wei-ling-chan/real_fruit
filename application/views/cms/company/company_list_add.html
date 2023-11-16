@@ -13,7 +13,7 @@
 		<!--begin::Container-->
 		<div class="container">
 			<div class="page-content">
-				<form action="<?= $check_pages_url; ?>" method="POST" class="form-horizontal" role="form" id="validation-form">
+				<form action="<?= $check_pages_url; ?>" method="POST" class="form-horizontal" role="form" id="validation-form" enctype="multipart/form-data">
 					<?php $this->load->view($_csrf);?>
 					<div class="card card-custom example example-compact">
 						<div class="card-header">

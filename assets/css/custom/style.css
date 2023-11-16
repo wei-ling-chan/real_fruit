@@ -10155,36 +10155,26 @@ M:	Media box 媒體輪播
 }
 .text-editor-block h1 {
   font-size: 2em;
-  -webkit-margin-before: 0.67em;
   margin-block-start: 0.67em;
-  -webkit-margin-after: 0.67em;
   margin-block-end: 0.67em;
 }
 .text-editor-block h2 {
   font-size: 1.5em;
-  -webkit-margin-before: 0.83em;
   margin-block-start: 0.83em;
-  -webkit-margin-after: 0.83em;
   margin-block-end: 0.83em;
 }
 .text-editor-block h3 {
   font-size: 1.17em;
-  -webkit-margin-before: 1em;
   margin-block-start: 1em;
-  -webkit-margin-after: 1em;
   margin-block-end: 1em;
 }
 .text-editor-block h4 {
-  -webkit-margin-before: 1.33em;
   margin-block-start: 1.33em;
-  -webkit-margin-after: 1.33em;
   margin-block-end: 1.33em;
 }
 .text-editor-block h5 {
   font-size: 0.83em;
-  -webkit-margin-before: 1.67em;
   margin-block-start: 1.67em;
-  -webkit-margin-after: 1.67em;
   margin-block-end: 1.67em;
 }
 .text-editor-block table {
@@ -10193,13 +10183,9 @@ M:	Media box 媒體輪播
 }
 .text-editor-block blockquote {
   display: block;
-  -webkit-margin-before: 1em;
   margin-block-start: 1em;
-  -webkit-margin-after: 1em;
   margin-block-end: 1em;
-  -webkit-margin-start: 40px;
   margin-inline-start: 40px;
-  -webkit-margin-end: 40px;
   margin-inline-end: 40px;
   font-style: italic;
   font-family: Georgia, Times, "Times New Roman", serif;
@@ -10213,13 +10199,9 @@ M:	Media box 媒體輪播
 }
 .text-editor-block blockquote p {
   display: block;
-  -webkit-margin-before: 1em;
   margin-block-start: 1em;
-  -webkit-margin-after: 1em;
   margin-block-end: 1em;
-  -webkit-margin-start: 0px;
   margin-inline-start: 0px;
-  -webkit-margin-end: 0px;
   margin-inline-end: 0px;
 }
 .text-editor-block em {
@@ -12165,6 +12147,10 @@ main .paginations-simple .mk-pagination ol li a.active {
   #header-top .container .logo img {
     max-width: 40vw;
   }
+}
+
+.grecaptcha-badge {
+  z-index: 999;
 }
 
 footer a:hover {

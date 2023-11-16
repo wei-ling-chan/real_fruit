@@ -46,8 +46,23 @@
 								</div>
 							</div>
 
+
 							<!-- #form -->
-					
+							<?php for($i=1; $i<=2; $i++){ ?>
+								<div class="form-group row">
+									<label class="col-3 ">圖片-<?= $i; ?></label>
+									<div class="col-9">
+										<div class="clearfix" style="max-width: 400px;">
+											<input type="file" name="pic<?= $i; ?>" id="pic<?= $i; ?>" img="<?= $form_list['pic'.$i]!=''? '/assets/uploads/ori/'.$form_list['pic'.$i]: ''; ?>"
+												accept="image/jpg,image/jpeg,image/png" />
+											<input type="hidden" name="remove_pic<?= $i; ?>" id="remove_pic<?= $i; ?>" value="0" />
+
+										</div>
+									</div>
+								</div>
+							<?php } ?>
+
+							<!-- #form -->					
 								<div class="form-group row">
 									<label class="col-3">順序</label>
 									<div class="col-9">
@@ -123,6 +138,48 @@
 <script src="/assets/js/ace_backstage/ace/elements.fileinput.js"></script>
 <script>
 	$(function(){
+
+    //pic 1~2圖片上傳
+    for(let i=1; i<=15; i++){
+        $('#pic' + i).ace_file_input({
+            style: 'well',
+            btn_choose: '點擊選擇',
+            btn_change: null,
+            no_icon: 'ace-icon fa fa-picture-o',
+            no_file: '',
+            droppable: false, //拖拉功能
+            allowExt: ['jpg', 'jpeg', 'png', 'gif'], //允許檔案
+            allowMime: ['image/jpg', 'image/jpeg', 'image/png', 'image/gif'], //html5 browsers only
+            maxSize: 102400000, //檔案限制大小
+            defaultImg: $('#pic' + i).attr("img"), //預設圖片
+            thumbnail: 'fit', //small | large | fit                                 //縮圖尺寸
+            //,icon_remove:null//set null, to hide remove/reset button,
+            preview_error: function (filename, error_code) {
+                //name of the file that failed
+                //error_code values
+                //1 = 'FILE_LOAD_FAILED',
+                //2 = 'IMAGE_LOAD_FAILED',
+                //3 = 'THUMBNAIL_FAILED'
+                //alert(error_code);
+            }
+
+        }).on('change', function () {
+            // 清除pic刪除標記
+            $("#remove_pic" + i).val(0);
+
+            console.log($(this).data('ace_input_files'));
+            console.log($(this).data('ace_input_method'));
+        });        
+    };
+
+	    // 寫入inner_pic刪除標記
+	$(".remove").bind("click",function(){
+        let remove= $(this).siblings("input").attr("id");
+        $("#remove_" + remove).val(1);
+
+    });
+
+
 		// 選檔預覽
 		$('#file').change(function (e) {
 			var url = URL.createObjectURL(this.files[0]);

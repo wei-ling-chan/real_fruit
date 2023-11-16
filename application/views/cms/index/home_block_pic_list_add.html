@@ -23,6 +23,16 @@
 							</div>
 						</div>
 						<div class="card-body">
+
+							<div class="form-group row">
+								<label class="col-3">標題</label>
+								<div class="col-9">
+									<div class="clearfix">
+										<input type="text" name="title" class="form-control" >
+									</div>
+								</div>
+							</div>
+
 							<!-- #form -->
 							<div class="form-group row">
 								<label class="col-3">連結</label>
@@ -35,7 +45,7 @@
 							
 							<!-- #form -->
 							<div class="form-group row">
-								<label class="col-3 required">圖片</label>
+								<label class="col-3 required">圖片-主圖</label>
 								<div class="col-9">
 									<div class="clearfix">
 										<input type="file" name="pic_pc" id="pic_pc" accept="image/jpg,image/jpeg,image/png" >
@@ -43,19 +53,19 @@
 									</div>
 								</div>
 							</div>
-							<?php if ($pic_size_mobile != ''): ?>
+
 							<!-- #form -->
 							<div class="form-group row">
-								<label class="col-3">Mobile橫幅</label>
+								<label class="col-3">圖片-小圖/手機圖</label>
 								<div class="col-9">
 									<div class="clearfix">
 										<input type="file" name="pic_mobile" id="pic_mobile" accept="image/jpg,image/jpeg,image/png" >
-										<label style="color:blue;">建議尺寸：<?php echo $pic_size_mobile; ?></label>
+										<!-- <label style="color:blue;">建議尺寸：<?php echo $pic_size_mobile; ?></label> -->
 									</div>
 								</div>
 							</div>
 							<!-- #form -->
-							<?php endif ?>
+
 							<div class="form-group row">
 								<label class="col-3">內容</label>
 								<div class="col-9">
@@ -166,7 +176,6 @@
 			icon_remove:null										//不出現叉叉
 		});
 
-		<?php if($pic_size_mobile != '') : ?>
 		// 圖片上傳
 		$('#pic_mobile').ace_file_input({
 			style: 'well',
@@ -181,7 +190,6 @@
 			thumbnail: 'fit',										//縮圖尺寸
 			icon_remove:null										//不出現叉叉
 		});
-		<?php endif; ?>
 
 		// 表單驗證
 		$('#validation-form').validate({
@@ -190,15 +198,15 @@
 			focusInvalid: true,
 			ignore: '',
 			rules: {
-				url_link: {
-					url: true
-				},
+				// url_link: {
+				// 	url: true
+				// },
 				pic_pc: {
 					required: true
 				},
-				pic_mobile: {
-					required: true
-				},
+				// pic_mobile: {
+				// 	required: true
+				// },
 				sort_value: {
 					required: true,
 					digits : true

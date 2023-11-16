@@ -79,7 +79,7 @@ class MY_Controller extends CI_Controller {
             $servername= implode(".",$servername);
             $this->data['_servername'] = $servername;   
         } else{
-            $this->data['_language']= "tw";   
+            $this->data['_language']= $this->data['_default_lang'];   
 
             $servername= implode(".",$servername);
             $this->data['_servername'] = $servername;  
@@ -302,8 +302,8 @@ class WEBSITE_Controller extends MY_Controller {
         $this->data['keyword'] = $this->website_model->get_keyword_data($search);
 
         //取得所有公司介紹資料
-        $search = array();
-        $this->data['company'] = $this->website_model->get_company_list_data($search,'MULTIPLE',$language);
+        // $search = array();
+        // $this->data['company'] = $this->website_model->get_company_list_data($search,'MULTIPLE',$language);
 
         //取得技術支援
         // if($this->data['_language']== "en"){

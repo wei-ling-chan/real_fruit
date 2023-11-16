@@ -5,6 +5,15 @@
 
 class Support extends WEBSITE_Controller {
 
+    // public function _remap($path_name, $params = array()) {
+    //     // 获取第二层URI段
+    //     $category = $path_name;
+
+    //     muki_printr('123');exit;
+        
+    // }
+
+
 	public function __construct()
 	{
 		parent::__construct();
@@ -67,7 +76,7 @@ class Support extends WEBSITE_Controller {
 
         //取得所有技術支援列表資料
         $search = array();
-        $tech_list = $this->website_model->get_tech_list_data($search);
+        $tech_list = $this->website_model->get_tech_list_data($search,'MULTIPLE','tech_list',$this->data['_language']);
         $this->data['tech_list'] = $tech_list['result_data'];
 
 
@@ -159,7 +168,7 @@ class Support extends WEBSITE_Controller {
 
         //取得所有技術支援列表資料
         $search = array();
-        $tech_list = $this->website_model->get_tech_list_data($search);
+        $tech_list = $this->website_model->get_tech_list_data($search,'MULTIPLE','tech_list',$this->data['_language']);
         $this->data['tech_list'] = $tech_list['result_data'];
 
         //取得所有技術區塊資料
@@ -258,7 +267,7 @@ class Support extends WEBSITE_Controller {
 
         //取得目前技術支援列表資料
         $search = array('id' => $category_id);
-        $tech_list = $this->website_model->get_tech_list_data($search);
+        $tech_list = $this->website_model->get_tech_list_data($search,'MULTIPLE','tech_list',$this->data['_language']);
         $tech_list = $tech_list['result_data'][0];
 
         $banner = $this->website_model->get_banner_list($path_name);
@@ -281,7 +290,7 @@ class Support extends WEBSITE_Controller {
 
         //取得所有技術支援列表資料
         $search = array();
-        $tech_list = $this->website_model->get_tech_list_data($search);
+        $tech_list = $this->website_model->get_tech_list_data($search,'MULTIPLE','tech_list',$this->data['_language']);
         $this->data['tech_list'] = $tech_list['result_data'];
 
         //取得目前技術區塊資料

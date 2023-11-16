@@ -185,6 +185,30 @@ class Cms_company extends CMS_Controller
         $menu_name_list = $this->cms_menu_generate->analysis_data($_SESSION['menu_name_list']);
         $menu_data = $menu_name_list[$_SESSION['left_list_main_class']][$_SESSION['left_list_sub_class']];
 
+
+
+
+        if($_FILES["pic"]["tmp_name"]!=''){
+            // 記錄上傳資料
+            $files_elem_name = 'pic';                           // 上傳元素名稱
+            $files_tmp_name = $_FILES["pic"]["tmp_name"];       // 上傳檔案暫存檔名
+
+            $upload_config = array(
+                'upload_path' => ".{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['ori']}",
+                'file_name' => 'company_list_' . date("YmdHis" . rand(1, 999999)),
+                'allowed_types' => 'jpg|jpeg|png',
+                'max_size' => '102400000'
+            );
+
+            $result_data = muki_files_upload($files_elem_name,$files_tmp_name,$upload_config); 
+
+            // 上傳成功則更新SQL pic欄位
+            if($result_data != '') {
+                $post_data['pic'] = $result_data['file_name'];
+            }
+        }
+
+
         // 資料排序
         $sort_radio = $post_data['sort'];               // 排序類型
         $sort_value = $post_data['sort_value'];         // 排序值
@@ -577,6 +601,32 @@ class Cms_company extends CMS_Controller
         $menu_name_list = $this->cms_menu_generate->analysis_data($_SESSION['menu_name_list']);
         $menu_data = $menu_name_list[$_SESSION['left_list_main_class']][$_SESSION['left_list_sub_class']];
 
+
+        // pic1-2上傳
+        for($i=1; $i<=2; $i++){
+            if($_FILES["pic".$i]["tmp_name"]!=''){
+                // 記錄上傳資料
+                $files_elem_name = 'pic'.$i;                           // 上傳元素名稱
+                $files_tmp_name = $_FILES["pic".$i]["tmp_name"];       // 上傳檔案暫存檔名
+    
+                $upload_config = array(
+                    'upload_path' => ".{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['ori']}",
+                    'file_name' => 'company_history_list_' . date("YmdHis" . rand(1, 999999)),
+                    'allowed_types' => 'jpg|jpeg|png',
+                    'max_size' => '102400000'
+                );
+    
+                $result_data = muki_files_upload($files_elem_name,$files_tmp_name,$upload_config); 
+    
+                // 上傳成功則更新SQL pic欄位
+                if($result_data != '') {
+                    $post_data['pic'.$i] = $result_data['file_name'];
+                }
+            }
+        }
+
+
+
         // 資料排序
         $sort_radio = $post_data['sort'];               // 排序類型
         $sort_value = $post_data['sort_value'];         // 排序值
@@ -656,6 +706,55 @@ class Cms_company extends CMS_Controller
         $menu_data = $menu_name_list[$_SESSION['left_list_main_class']][$_SESSION['left_list_sub_class']];
 
 
+        // 處理pic上傳
+        for($pic_id=1; $pic_id<=2; $pic_id++)
+        {
+
+            // 設定目前的圖片
+            $current_pic = "pic{$pic_id}";
+            $pic_dir[$current_pic] = isset($pic[$current_pic]) ? "assets/uploads/ori/{$pic[$current_pic]}" : '';
+
+
+            // 記錄上傳資料
+            $files_elem_name = "pic{$pic_id}";                          // 上傳元素名稱
+            $files_tmp_name = isset($_FILES[$current_pic]["tmp_name"])? $_FILES[$current_pic]["tmp_name"]: '';      // 上傳檔案暫存檔名   
+
+            if (!empty($files_tmp_name))
+            {
+                /** 定義上傳設定
+                 * upload_path: 上傳路徑
+                 * file_name: 定義檔案名稱
+                 * allowed_types: 允許上傳檔類型
+                 * max_size: 檔案大小限制
+                 *
+                **/
+                $upload_config = array(
+                    'upload_path' => ".{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['ori']}",
+                    'file_name' => 'company_history_list_'.date("YmdHis".rand(1,999999)),
+                    'allowed_types' => 'jpg|jpeg|png',
+                    'max_size' => '102400000'
+                );
+
+                // 處理檔案上傳
+                $result_data =  muki_files_upload($files_elem_name,$files_tmp_name,$upload_config,$pic_dir[$current_pic],'1');  
+
+                // 上傳成功則更新SQL pic欄位
+                if($result_data!= '') {
+                    $post_data[$current_pic] = $result_data['file_name'];            
+                }
+            }
+
+            $remove_flag = "remove_pic{$pic_id}";
+            if(isset($post_data[$remove_flag]) AND $post_data[$remove_flag]==1){
+                //刪除帶有刪除標記的圖片
+                if($pic_dir[$current_pic]!=''){
+                    $file_path= "./".$pic_dir[$current_pic];
+                    unlink($file_path);                    
+                }
+                $post_data['pic'.$pic_id] = "";            
+            }     
+        }
+
         // 資料排序
         $sort_radio = $post_data['sort'];               // 排序類型
         $sort_value = $post_data['sort_value'];         // 排序值
@@ -671,7 +770,7 @@ class Cms_company extends CMS_Controller
             // 'modify_time' => date('Y-m-d H:i:s'),
             // 'modifier' => $_SESSION['admin_info']['account']
         );
-        $unset_data = array('id','sort','old_sort','sort_value');
+        $unset_data = array('id','sort','old_sort','sort_value','remove_pic1','remove_pic2');
         $input_data = muki_data_arrange($post_data,$append_data,$unset_data);
 
         // 修改資料

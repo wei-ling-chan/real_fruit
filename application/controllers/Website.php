@@ -96,7 +96,8 @@ class Website extends WEBSITE_Controller {
 
         //company
         $company_index= $this->website_model->get_company_list_data(array('group_code'=>'INDEX'),"SINGLE",$this->data['_language']);
-        $this->data['company_index']= $company_index['result_data'];
+        $this->data['company_index']= $company_index;
+        // muki_printr($company_index);exit;
 
 
         // $product_index =$this->website_product_model->get_product_data(array('hot'=>1));
@@ -1654,4 +1655,7 @@ class Website extends WEBSITE_Controller {
         $code = $this->captcha->CreateImage();
     }
 
+    public function test_page(){
+        $this->load->view('website/test_page.html',$this->data);
+    }
 }

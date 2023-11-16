@@ -1,25 +1,6 @@
 <?php $this->load->view($_header);?>
 
-<style type="text/css">
-
-@media (max-width: 768px) {
-    iframe {
-        width: 100%;
-    }
-}
-</style>
-
 <main>
-
-    <!-- <div class="row container mx-auto">
-        <div class="col-4" id="player-1"></div>
-        <div class="col-4" id="player-2"></div>
-        <div class="col-4" id="player-3"></div>
-    </div>  -->
-
-
-
-
 
     <section id="ms-header-bn">
         <?php /* ==== 多圖輪播 ==== */ ?>
@@ -102,7 +83,7 @@
     </section>
 </main>
 
-<!-- <script>
+<script>
 
     // 2. This code loads the IFrame Player API code asynchronously.
     var tag = document.createElement('script');
@@ -112,8 +93,6 @@
     firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
 
     // 3. 以foreach分別建立每個影片的播放器實例
-    //    This function creates an <iframe> (and YouTube player)
-    //    after the API code downloads.
     var player;
     var videos = [
         {id: 'gDMdzj4tsGQ', container: 'player-1'},
@@ -127,18 +106,19 @@
                 player = new YT.Player(video.container, {
                 videoId: video.id,
                 events: {
-                'onReady': onPlayerReady,
+                // 'onReady': onPlayerReady,
                 'onStateChange': onPlayerStateChange
                 }
             });
         });
+
     }
 
 
     // 4. The API will call this function when the video player is ready.
-    function onPlayerReady(event) {
-        event.target.playVideo();
-    }
+    // function onPlayerReady(event) {
+    //     event.target.playVideo();
+    // }
 
     // 5. The API calls this function when the player's state changes.
     //    The function indicates that when playing a video (state=1),
@@ -153,7 +133,8 @@
     function stopVideo() {
         player.stopVideo();
     }
-</script> -->
+</script> 
+
 
 <!-- 
 <script>
@@ -176,7 +157,18 @@ function start() {
     document.getElementById('SpanID1').innerText = document.documentElement.clientWidth;
     document.getElementById('SpanID2').innerText = document.documentElement.clientHeight;
 }
-</script> -->
+</script>
+-->
 
 <?php $this->load->view($_footer);?>
 <?php $this->load->view($_footer_js);?>
+
+
+<script>
+    $('.video-pupup-img').click(function() {
+    $('.popupbg').css('display', 'flex').fadeIn();
+});
+$('.popupbg').click(function() {
+    $('.popupbg').fadeOut();
+});
+</script>

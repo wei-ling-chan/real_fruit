@@ -213,7 +213,8 @@ $config['phrase'] = array(
         'tech_pic' => '400x400',                        // 技術支援
         'tech_tag_icon' => '75x75',                 // 技術支援分類圖示
 
-        'default_md_pic' => '600x500'             // 預設md尺寸
+        'default_md_pic' => '600x500',            // 預設md尺寸
+        'default_sm_pic' => '400x400'             // 預設sm尺寸
 
     )
 );

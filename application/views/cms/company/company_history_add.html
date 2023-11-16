@@ -49,6 +49,19 @@
 							</div>
 
 							<!-- #form -->
+							<?php for($i=1; $i<=2; $i++){ ?>
+							<div class="form-group row">
+								<label class="col-3 ">圖片-<?= $i; ?></label>
+								<div class="col-9">
+									<div class="clearfix" style="max-width: 400px;">
+										<input type="file" name="pic<?= $i; ?>" id="pic<?= $i; ?>" img=""
+											accept="image/jpg,image/jpeg,image/png" />
+									</div>
+								</div>
+							</div>
+							<?php } ?>
+
+							<!-- #form -->
 							<div class="form-group row">
 								<label class="col-3">順序</label>
 								<div class="col-9">
@@ -121,46 +134,38 @@
 <?php $this->load->view($_footer_page);?>
 <?php $this->load->view($_footer);?>
 <script src="/plugin/ce1/ce1.js"></script>
-<script src="/assets/js/ace_backstage/ace/elements.fileinput.js"></script>
 <!-- 上傳套件 -->
 <script src="/assets/js/ace_backstage/ace/elements.fileinput.js"></script>
+
 <script>
 	$(function(){
+
+
+
 		// 選檔預覽
-		$('#file').change(function (e) {
-			var url = URL.createObjectURL(this.files[0]);
-			$('#file_preview').attr('src', url)
-			$('#file_name').text(this.files[0].name)
-		})
+		// $('#file').change(function (e) {
+		// 	var url = URL.createObjectURL(this.files[0]);
+		// 	$('#file_preview').attr('src', url)
+		// 	$('#file_name').text(this.files[0].name)
+		// })
 
-		// 圖片上傳
-		$('#pic').ace_file_input({
-			style: 'well',
-			btn_choose: '上傳圖片，建議尺寸<?php echo $pic_size; ?>',
-			btn_change: null,
-			no_icon: 'ace-icon fa fa-picture-o',
-			no_file: '',
-			droppable: false,										//拖拉功能
-			allowExt: ['jpg', 'jpeg', 'png'],						//允許檔案
-			allowMime: ['image/jpg', 'image/jpeg', 'image/png'], 	//html5 browsers only
-			maxSize: 102400000,										//檔案限制大小
-			thumbnail: 'fit',										//縮圖尺寸
-			icon_remove: null										//不出現叉叉
-		});
+		//pic 1~2圖片上傳
+		for(let i=1; i<=2; i++){
+			$('#pic' + i).ace_file_input({
+				style: 'well',
+				btn_choose: '上傳圖片',
+				btn_change: null,
+				no_icon: 'ace-icon fa fa-picture-o',
+				no_file: '',
+				droppable: false, //拖拉功能
+				allowExt: ['jpg', 'jpeg', 'png'],						//允許檔案
+				allowMime: ['image/jpg', 'image/jpeg', 'image/png'], 	//html5 browsers only
+				maxSize: 102400000, //檔案限制大小
+				thumbnail: 'fit', //small | large | fit                                 //縮圖尺寸
+				icon_remove:null//set null, to hide remove/reset button,
+			});       
+		};
 
-		$('#icon').ace_file_input({
-			style: 'well',
-			btn_choose: '上傳圖片，建議尺寸<?php echo $pic_size; ?>',
-			btn_change: null,
-			no_icon: 'ace-icon fa fa-picture-o',
-			no_file: '',
-			droppable: false,										//拖拉功能
-			allowExt: ['jpg', 'jpeg', 'png'],						//允許檔案
-			allowMime: ['image/jpg', 'image/jpeg', 'image/png'], 	//html5 browsers only
-			maxSize: 102400000,										//檔案限制大小
-			thumbnail: 'fit',										//縮圖尺寸
-			icon_remove: null										//不出現叉叉
-		});
 
 		// 表單驗證
 		$('#validation-form').validate({

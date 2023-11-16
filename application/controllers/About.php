@@ -43,10 +43,10 @@ class About extends WEBSITE_Controller {
         $search = array();
         $company_list = $this->website_model->get_company_list_data($search,'MULTIPLE',$this->data['_language']);
 
-        $company_list = $company_list['result_data'];
-        foreach ($company_list as $key => $val) {
-            $this->data['company_list'][$val['group_code']][] = $val;
-        }
+        $this->data['company_list'] = $company_list;
+        // foreach ($company_list as $key => $val) {
+        //     $this->data['company_list'][$val['group_code']][] = $val;
+        // }
 
         $this->data['history'] = $this->website_model-> get_company_list_history($this->data['_language']);
         $this->data['history_count'] = count($this->data['history']);

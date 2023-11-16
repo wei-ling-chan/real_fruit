@@ -3147,7 +3147,7 @@ class Cms_product extends CMS_Controller
 
         // 如果Youtube_url為空值,則清除對應的Youtube_pos
         for($i=1; $i<= $formatting_data['youtube_pos']; $i++){
-            if($post_data['youtube_url'.$i]==''){
+            if(isset($post_data['youtube_url'.$i]) AND $post_data['youtube_url'.$i]==''){
                 $post_data['youtube_pos'.$i]='';
             }
         }
@@ -3435,7 +3435,7 @@ class Cms_product extends CMS_Controller
             $input_data_main = $this->cms_common->unset_unused_postcolumn('product_list',$input_data_all);
 
 
-            if($post_data['lang_code']==$this->data['_default_lang']){
+            if($post_data['lang_code']=='tw'){
                 // 修改資料
          
                 $data = array(
@@ -3463,7 +3463,7 @@ class Cms_product extends CMS_Controller
 
         } 
 
-        if($post_data['lang_code']==$this->data['_default_lang'])
+        if($post_data['lang_code']=='tw')
         {
             $data = array(
                 'filed_data' => array(),

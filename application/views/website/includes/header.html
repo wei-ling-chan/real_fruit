@@ -24,7 +24,7 @@
     </title>
     <!-- ---------------------------------------- -->
     <!-- META -->
-    <meta property="og:title" content="<?= isset($pages_seo['title'])? $pages_seo['title']: $_seo_data['meta_title'];?>" />
+    <meta property="og:title" content="<?= isset($pages_seo['title'])? $pages_seo['title']: $_seo_data['title'];?>" />
     <meta name="description" content="<?= isset($pages_seo['desc'])? $pages_seo['desc']: $_seo_data['desc'];?>" />
     <meta property="og:description" content="<?= isset($pages_seo['desc'])? $pages_seo['desc']: $_seo_data['desc'];?>" />
     <meta name="keywords" content="<?= isset($pages_seo['keyword'])? $pages_seo['keyword']: $_seo_data['keyword'];?>" />
@@ -469,10 +469,12 @@
 
     function selectLanguage(language){
 
-        if(language=='tw'){
-            location.href = 'http://www.' + "<?= $_servername;?>" + "<?= $_uri;?>";
+        var default_lang = "<?= $_default_lang;?>";
+
+        if(language==default_lang){
+            location.href = "http://www." + "<?= $_servername;?>" + "<?= $_uri;?>";
         }else{
-            location.href = 'http://www.' + "<?= $lang; ?>" + "." + "<?= $_servername;?>" + "<?= $_uri;?>";
+            location.href = "http://www." + language + "." + "<?= $_servername;?>" + "<?= $_uri;?>";
         }
     }
 
