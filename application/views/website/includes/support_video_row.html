@@ -1,0 +1,56 @@
+<div class="video-list row">
+    <?php if(isset($tech_detailed['block_data'])){ ?>
+    <?php foreach($tech_detailed['block_data'] as $key => $block){ ?>
+    <div class="col-lg-4 video-content">
+        <div class="video-wrap">
+            <div class="video-item">
+                <?php if($block['pic_pc']!=''){ ?> 
+                    <img src="<?= $block['pic_pc']!=''? '/assets/uploads/ori/'. $block['pic_pc']: '' ; ?>" class="video-img">
+                <?php } else{ ?>
+                    <div class="video-img" style="padding-bottom: 55%;"></div>
+                <?php } ?>
+
+                <iframe class="video-iframe" style="width: 100%; margin: 20px; width: calc(100% - 40px); height: calc(100% - 40px); display: none; 
+                position: absolute; top: 0px; left: 0px;" 
+                    src="https://www.youtube.com/embed/<?= $block['ref_url'];?>&autoplay=0&amp;start=28" 
+                    title="YouTube video player" frameborder="0" 
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen controls>
+                </iframe>
+
+            </div>
+
+            <div class="mask">
+                <img src="/assets/images/icon-play.png" class="play-img" id="play<?= $key+1; ?>">
+            </div>
+        </div>
+        <p><?= $block['title'];?></p>
+    </div>
+    <?php } ?>
+    <?php } ?>
+</div>
+
+<script>
+    let playList = document.querySelectorAll(".play-img");
+
+    playList.forEach(function (playButton) {
+        playButton.addEventListener("click", function() {
+            let parentVideoWrap = this.closest(".video-wrap");
+            let img = parentVideoWrap.querySelector(".video-img");
+            let iframe = parentVideoWrap.querySelector(".video-iframe");
+            let mask = parentVideoWrap.querySelector(".mask");
+
+            if (iframe) {
+                img.style.opacity = 0;
+                iframe.style.display = "block";
+                mask.style.display = "none"; // 隐藏.mask
+
+                // 控制iframe的播放状态
+                if (iframe.src.includes("autoplay=0")) {
+                    iframe.src = iframe.src.replace("autoplay=0", "autoplay=1");
+                } else if (iframe.src.includes("autoplay=1")) {
+                    iframe.src = iframe.src.replace("autoplay=1", "autoplay=0");
+                }
+            }
+        });
+    });
+</script>

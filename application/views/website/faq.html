@@ -1,4 +1,61 @@
 <?php $this->load->view($_header);?>
+<?php $this->load->view($_banner);?>
+
+    <section id="section-tech">
+        <div class="container breadcrumbs-wrap p30">
+            <ul class="breadcrumbs">
+                <li><a href="/" class="breadcrumbs-btn"><?= $website_page['faq']['bread_first']; ?></a></li>
+                <li><a href="javascript:;" class="breadcrumb-item"><?= $website_page['faq']['bread_second']; ?></a></li>
+            </ul>
+        </div>
+        <br>        
+        <div class="container">
+            <header class="wow js-scroll-fade-left">
+                <h2 class="text-wrap-title title"><?= $website_page['faq']['title']; ?><span class="en-title" style="color:#FFFFFF; padding: 8px 15px; margin: 0px 18px;">FAQ</span></h2>
+            </header>        
+    </section>
+
+    <section id="question">
+        <div class="container main-wrap">
+            <div class="right-wrap">
+                <div class="qa-item wow js-scroll-fade-right">
+                    <div id="accordion">
+                        <?php $index=1; ?>
+                        <?php foreach($tech_detailed['block_data'] as $val){ ?>
+                            <div class="faq-title">
+                                <h3 class="accordion-title">
+                                    <span class="num">Q<?= $index; ?>：</span>
+                                    <?= $val['brief_introduction']; ?>
+                                </h3>
+                            </div>
+
+                        
+                        <div class="accordion-main">
+                            <span class="num">A<?= $index; ?>：</span>
+                            <p><?= $val['content']; ?></p>
+                        </div>
+                        <?php $index++; } ?>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+
+<?php $this->load->view($_footer);?>
+<?php $this->load->view($_footer_js);?>
+
+<script src="https://code.jquery.com/ui/1.13.1/jquery-ui.min.js"
+integrity="sha256-eTyxS0rkjpLEo16uXTS0uVCS4815lc40K2iVpWDvdSY=" crossorigin="anonymous"></script>
+
+<script>
+    $(function() {
+        $( "#accordion" ).accordion({
+            heightStyle: "content"
+        });
+    });
+</script>
 
 <style>
 
@@ -61,88 +118,3 @@
         margin: 0px 18px;
     }    
 </style>
-
-
-    <section id="ms-header-bn">
-        <?php /* ==== 多圖輪播 ==== */ ?>
-        <?php if(isset($banner['banner'])){?>
-        <div class="bnSwiper swiper img-wrap" style="" id="bnSwiper-swiper">
-            <div class="swiper-wrapper">
-                <?php foreach($banner['banner'] as $key => $val){ ?>
-                <div class="swiper-slide">
-                    <!-- <a href="<?=$val['url_link'];?>" class="swiper-slide-btn" target="<?=($val['is_open_another']==1)?'_blank':'';?>"> -->
-                    <img src="<?=$banner_src.$val['pic_pc']?>" style="width: 100%;">
-                    <!-- </a> -->
-                </div>
-                <?php } ?>
-            </div>
-        </div>
-        <?php } elseif(isset($default_banner['banner'])){ ?>
-        <div class="bnSwiper swiper" style="" id="bnSwiper-swiper">
-            <div class="swiper-wrapper">
-                <?php foreach($default_banner['banner'] as $key => $val){ ?>
-                <div class="swiper-slide">
-                    <a href="<?=$val['url_link']!=''? $val['url_link']: 'javascript:void(0)';?>" class="swiper-slide-btn" target="<?=($val['is_open_another']==1)?'_blank':'';?>">
-                        <img src="<?=$banner_src.$val['pic_pc']?>" style="width: 100%;">
-                    </a>
-                </div>
-                <?php } ?>
-            </div>
-        </div>
-        <?php } ?>
-    </section>
-    <section id="section-tech">
-        <div class="container breadcrumbs-wrap p30">
-            <ul class="breadcrumbs">
-                <li><a href="/" class="breadcrumbs-btn"><?= $website_page['faq']['bread_first']; ?></a></li>
-                <li><a href="javascript:;" class="breadcrumb-item"><?= $website_page['faq']['bread_second']; ?></a></li>
-            </ul>
-        </div>
-        <br>        
-        <div class="container">
-            <header class="wow js-scroll-fade-left">
-                <h2 class="text-wrap-title title"><?= $website_page['faq']['title']; ?><span class="en-title" style="color:#FFFFFF; padding: 8px 15px; margin: 0px 18px;">FAQ</span></h2>
-            </header>        
-    </section>
-
-    <section id="question">
-        <div class="container main-wrap">
-            <div class="right-wrap">
-                <div class="qa-item wow js-scroll-fade-right">
-                    <div id="accordion">
-                        <?php $index=1; ?>
-                        <?php foreach($tech_detailed['block_data'] as $val){ ?>
-                            <div class="faq-title">
-                                <h3 class="accordion-title">
-                                    <span class="num">Q<?= $index; ?>：</span>
-                                    <?= $val['brief_introduction']; ?>
-                                </h3>
-                            </div>
-
-                        
-                        <div class="accordion-main">
-                            <span class="num">A<?= $index; ?>：</span>
-                            <p><?= $val['content']; ?></p>
-                        </div>
-                        <?php $index++; } ?>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-
-
-<?php $this->load->view($_footer);?>
-<?php $this->load->view($_footer_js);?>
-
-<script src="https://code.jquery.com/ui/1.13.1/jquery-ui.min.js"
-integrity="sha256-eTyxS0rkjpLEo16uXTS0uVCS4815lc40K2iVpWDvdSY=" crossorigin="anonymous"></script>
-
-<script>
-    $(function() {
-        $( "#accordion" ).accordion({
-            heightStyle: "content"
-        });
-    });
-</script>

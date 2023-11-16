@@ -85,7 +85,19 @@ class About extends WEBSITE_Controller {
                 ['position'=> 2,'@id'=> base_url().'about', 'name'=> $this->data['website_page']['about']['bread_second']]
             ) 
         );
+
+        $structured_data['Article'] = array(
+            "headline"=> "關於我們-".$this->data['_seo_data']['title'],
+            "image"=> isset($_SESSION['seo_array']['og_image'])? base_url().'assets/uploads/ori/'.$_SESSION['seo_array']['og_image']: '',
+            "author"=> array(
+                "name"=> $this->data['connection_info']['company_name'],
+                "url"=> base_url()
+            )                
+        );
         $this->data['structured_data']['BreadcrumbList'] = $this->website_model->generate_structured_data('BreadcrumbList',$structured_data);
+        $this->data['structured_data']['Article'] = $this->website_model->generate_structured_data('Article',$structured_data);
+        // muki_printr($this->data['structured_data']['Article']);exit;
+
         $this->data['encoded_structured_data'] = $this->website_model->arrange_structured_data($this->data['structured_data']);
 
         $this->load->view('website/about.html',$this->data);

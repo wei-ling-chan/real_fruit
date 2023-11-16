@@ -1,0 +1,243 @@
+<!-- Google Ads GCLID點擊代碼追蹤 -->
+<script>
+
+    function getParam(p) {
+      var match = RegExp('[?&]' + p + '=([^&]*)').exec(window.location.search);
+      return match && decodeURIComponent(match[1].replace(/\+/g, ' '));
+    }
+  
+    function getExpiryRecord(value) {
+      var expiryPeriod = 90 * 24 * 60 * 60 * 1000; // 90 天到期，以毫秒計
+  
+      var expiryDate = new Date().getTime() + expiryPeriod;
+      return {
+        value: value,
+        expiryDate: expiryDate
+      };
+    }
+  
+    function addGclid() {
+      var gclidParam = getParam('gclid');
+      var gclidFormFields = ['gclid_field']; // 此處為所有可能的 Google 點擊 ID 表單欄位 ID
+      var gclidRecord = null;
+      var currGclidFormField;
+      var test_field;
+  
+      var gclsrcParam = getParam('gclsrc');
+      var isGclsrcValid = !gclsrcParam || gclsrcParam.indexOf('aw') !== -1;
+  
+      gclidFormFields.forEach(function (field) {
+        if (document.getElementsByClassName(field)) {
+          currGclidFormField = document.getElementsByClassName(field);
+        }
+      });
+      if (gclidParam && isGclsrcValid) {
+        gclidRecord = getExpiryRecord(gclidParam);
+        localStorage.setItem('gclid', JSON.stringify(gclidRecord));
+      }
+  
+      var gclid = gclidRecord || JSON.parse(localStorage.getItem('gclid'));
+      var isGclidValid = gclid && new Date().getTime() < gclid.expiryDate;
+
+      if (currGclidFormField && isGclidValid) {
+        // currGclidFormField.value = gclid.value;
+        let n;
+        for (n = 0; n < currGclidFormField.length; ++n) {
+            currGclidFormField[n].value= gclid.value;
+        }
+      }
+    }
+
+    window.addEventListener('load', addGclid);
+
+    
+    // 寫入其他utm參數
+    function setUTMFields() {
+        var fields = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term'];
+        var localStorageKey = 'utm_params';
+
+        // 確認 localStorage 已經有儲存 UTM params
+        var storedParams = JSON.parse(localStorage.getItem(localStorageKey)) || {};
+
+        // Update stored params with any new values from URL
+        fields.forEach(function(field) {
+            var value = getParam(field);
+            if (value) {
+            storedParams[field] = value;
+            }
+        });
+
+        localStorage.setItem(localStorageKey, JSON.stringify(storedParams));
+
+        // 填入隱藏欄位
+        var hiddenFields = document.querySelectorAll('input[type="hidden"]');
+        hiddenFields.forEach(function(field) {
+            if (fields.includes(field.name)) {
+            field.value = storedParams[field.name] || '';
+            }
+        });
+    } 
+    window.addEventListener('load', setUTMFields);
+
+  </script>
+
+
+
+    <style>
+        .item-link{
+            font-size: 18px;
+        }
+        @media only screen and (max-width: 1024px) {
+            #header-top .nav-btn {
+                margin: 20px 0px 10px;
+            }
+
+            #header-top .lang_select_pc {
+                font-size: 20px;
+                height: 40px;
+            }
+        }
+        @media(min-width: 1368px) {
+            #num_rows {
+                left: 10px;
+                top: 30px;                  
+            }
+
+
+            #header-top .has-sub:hover .sub-nav {
+                transform: translateY(20%);
+            }
+            #header-top a.sub-nav-btn {
+                justify-content: center;
+            }
+        }
+
+
+        <?php if(isset($theme['primary'])){ ?> 
+
+            #header-top .nav-btn::after {
+                background: <?= $theme['primary']; ?> !important;
+            }
+            #header-top .nav-icon-btn #num_rows {
+                background: <?= $theme['primary']; ?> !important;
+            }
+            .btn:focus, .btn.focus {
+                outline: 0;
+                box-shadow: 0 0 0 0.2rem <?= $theme['primary']; ?>40 !important;
+            }            
+            .breadcrumbs-btn:hover {
+                color: <?= $theme['primary']; ?> !important;
+            }
+            .news-item:before {
+                background: <?= $theme['primary']; ?> !important;        
+            }
+
+            .btn-primary{
+                background-color: <?= $theme['primary']; ?> !important;
+                border-color: <?= $theme['primary']; ?> !important;
+            }
+            h1 .en-title, h2 .en-title, li .en-title{
+                background-color: <?= $theme['primary']; ?> !important;
+            }
+            .btn-outline{
+                background-color: <?= $theme['primary']; ?> !important;
+            }
+            .swiper-button-prev, .swiper-button-next{
+                background-color: <?= $theme['primary']; ?> !important;
+            }
+            .breadcrumbs li:before {
+                background: <?= $theme['primary']; ?> !important;        
+            }    
+            .swal2-styled.swal2-confirm {
+                background: <?= $theme['primary']; ?> !important;                
+            }
+            .fa{
+                color: <?= $theme['primary']; ?>;                
+            }
+            .fa:hover{
+                color: <?= $theme['primary']; ?>aa;
+
+            }
+            .table-primary{
+                background-color: <?= $theme['primary']; ?> !important;
+            }
+        <?php } ?>
+
+        <?php if(isset($theme['secondary'])){ ?> 
+
+            .btn-secondary{
+                background-color: <?= $theme['secondary']; ?> !important;
+                border-color: <?= $theme['secondary']; ?> !important;
+            }
+            .form-control{
+                border: 2px solid <?= $theme['secondary']; ?>;
+            }
+            .btn-outline-secondary {
+                color: <?= $theme['secondary']; ?>;
+                background-color: transparent;
+                background-image: none;
+                border-color: <?= $theme['secondary']; ?>;
+            }
+            .btn-outline-secondary:hover {
+                color: #fff;
+                background-color: <?= $theme['secondary']; ?>;
+                border-color: <?= $theme['secondary']; ?>;
+            }
+            .border-secondary{
+                border-color: <?= $theme['secondary']; ?> !important;
+            }
+
+        <?php } ?>
+
+        <?php if(isset($theme['info'])){ ?> 
+
+            .tag{
+                background-color: <?= $theme['info']; ?> !important;
+            }
+
+        <?php } ?>
+
+        <?php if(isset($theme['text'])){ ?> 
+
+            .text-secondary ,main .title, header .title{
+                color: <?= $theme['text']; ?> !important;
+            }
+
+        <?php } ?>
+
+        <?php if(isset($theme['text_with_bg'])){ ?> 
+
+            main .en-title {
+                color: <?= $theme['text_with_bg']; ?> !important;
+            }
+
+        <?php } ?>
+
+        <?php if(isset($theme['primary_dark'])){ ?> 
+            .swiper-button-prev, .swiper-button-next{
+                color: <?= $theme['primary_dark']==1 ? '#FFFFFF' : '#000000' ; ?> !important;
+            }
+            .swal2-styled.swal2-confirm {
+                color: <?= $theme['primary_dark']==1 ? '#FFFFFF' : '#000000' ; ?> !important;
+            }    
+            .btn-primary{
+                color: <?= $theme['secondary_dark']==1 ? '#FFFFFF' : '#000000' ; ?> !important;
+            }        
+        <?php } ?>
+
+        <?php if(isset($theme['secondary_dark'])){ ?> 
+            .btn-secondary{
+                color: <?= $theme['secondary_dark']==1 ? '#FFFFFF' : '#000000' ; ?> !important;
+            }    
+            .btn-outline-secondary {
+                <?= $theme['secondary_dark']==1 ? '' : 'color: #000000 !important;' ; ?> 
+            }    
+        <?php } ?>
+
+        <?php if(isset($theme['info_dark'])){ ?> 
+            .tag{
+                color: <?= $theme['info_dark']==1 ? '#FFFFFF' : '#000000' ; ?> !important;
+            }    
+        <?php } ?>
+
+    </style>

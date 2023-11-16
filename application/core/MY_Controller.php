@@ -236,7 +236,9 @@ class WEBSITE_Controller extends MY_Controller {
         $this->load->library('shopping/shopping_cart');
 
         $this->data['_header'] = '/website/includes/header.html';		                         // 定義標頭
-        $this->data['_header'] = '/website/includes/header.html';                                // 定義標頭
+        $this->data['_head_setting'] = '/website/includes/head_setting.html';                    // 定義標頭設定
+
+        $this->data['_banner'] = '/website/includes/banner.html';    
         $this->data['_product_left_menu'] = '/website/includes/product_left_menu.html';          // 定義產品左側選單
         $this->data['_member_left_menu'] = '/website/includes/member_left_menu.html';            // 定義會員左側選單
         $this->data['_cart_step'] = '/website/includes/cart_step.html';                          // 定義購物車步驟

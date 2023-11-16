@@ -5,15 +5,6 @@
 
 class Support extends WEBSITE_Controller {
 
-    // public function _remap($path_name, $params = array()) {
-    //     // 获取第二层URI段
-    //     $category = $path_name;
-
-    //     muki_printr('123');exit;
-        
-    // }
-
-
 	public function __construct()
 	{
 		parent::__construct();
@@ -38,7 +29,15 @@ class Support extends WEBSITE_Controller {
         $this->data['_support_table'] = '/website/includes/support_table.html';
         $this->data['_support_pic_row'] = '/website/includes/support_pic_row.html';
         $this->data['_support_iframe'] = '/website/includes/support_iframe.html';
+        $this->data['_support_video_row'] = '/website/includes/support_video_row.html';
+        $this->data['_support_blog'] = '/website/includes/support_blog.html';
 
+        //取得分類標籤
+        $sql="SELECT tag.*, tag_trans.title, tag_trans.description, tag_trans.icon FROM tech_tag as tag 
+                LEFT JOIN tech_tag_trans as tag_trans ON tag.id = tag_trans.tag_id
+                WHERE tag_trans.language_code = ? ORDER BY tag.sort_id";        
+        $res = $this->common->get_data($sql, array($this->data['_language']),'MULTIPLE');
+        $this->data['tech_tags']= $res['result_data'];
 
         // 取得SEO
         $sql = "SELECT content FROM system_conf
@@ -184,16 +183,20 @@ class Support extends WEBSITE_Controller {
         $search = array('category_id' => $tech_id, 'tag_id' => $tag_id);
         $tech_block = $this->website_model->get_tech_block_data($search,'MULTIPLE','tech_block',$this->data['_language'], $page_variable);
         // muki_printr($tech_block);exit;
+
         //挑出所選資料
         foreach ($this->data['tech_list'] as $key => $val) {
             if ($tech_id == $val['id']) {
                 $this->data['tech_detailed'] = $val;
                 $this->data['tech_detailed']['block_data'] = $tech_block['table_list'];
                 $this->data['tech_detailed']['block_page']['total_rows'] = $tech_block['total_rows'];
-                $this->data['tech_detailed']['block_page']['total_page'] = $tech_block['total_page'];
-
+                $this->data['tech_detailed']['block_page']['total_page'] = $tech_block['total_page'];        
             }
         }
+
+
+
+
 
         // 圖片尺寸
         $this->data['pic_size'] = $this->data['_pic_size_list']['tech_pic'];
@@ -235,6 +238,14 @@ class Support extends WEBSITE_Controller {
                 ['position'=> 2,'@id'=> base_url().'support/resources', 'name'=> $this->data['website_page']['tech']['bread_second']]
             ) 
         );
+        $structured_data['Article'] = array(
+            "headline"=> $this->data['tech_detailed']['title'],
+            "image"=> isset($_SESSION['seo_array']['og_image'])? base_url().'assets/uploads/ori/'.$_SESSION['seo_array']['og_image']: '',
+            "author"=> array(
+                "name"=> $this->data['connection_info']['company_name'],
+                "url"=> base_url()
+            )                
+        );
         $this->data['structured_data']['BreadcrumbList'] = $this->website_model->generate_structured_data('BreadcrumbList',$structured_data);
 
         if($path_name=='faq'){
@@ -269,6 +280,7 @@ class Support extends WEBSITE_Controller {
         $search = array('id' => $category_id);
         $tech_list = $this->website_model->get_tech_list_data($search,'MULTIPLE','tech_list',$this->data['_language']);
         $tech_list = $tech_list['result_data'][0];
+        $this->data['tech_list'] = $tech_list;
 
         $banner = $this->website_model->get_banner_list($path_name);
         $this->data['banner'] = isset($banner['banner'])?$banner:'';
@@ -291,8 +303,9 @@ class Support extends WEBSITE_Controller {
         //取得所有技術支援列表資料
         $search = array();
         $tech_list = $this->website_model->get_tech_list_data($search,'MULTIPLE','tech_list',$this->data['_language']);
-        $this->data['tech_list'] = $tech_list['result_data'];
+        $this->data['tech_list_all'] = $tech_list['result_data'];
 
+        
         //取得目前技術區塊資料
         $search = array('id' => $tech_id);
         $tech_block = $this->website_model->get_tech_block_data($search,'SINGLE','tech_block',$this->data['_language']);
@@ -301,7 +314,19 @@ class Support extends WEBSITE_Controller {
         $this->data['tech_detailed'] = $tech_block['result_data'];
             
         
-        // muki_printr($this->data['tech_detailed']);exit;
+
+
+
+        //取得分類內的所有區塊內容
+        $related_block = $this->db->select('tb_trans.title, tb.path_name')->from('tech_block as tb')
+            ->join('tech_block_trans as tb_trans', 'tb.id = tb_trans.tech_id', 'LEFT')
+            ->where('language_code', $this->data['_language'])
+            ->where('tb.category_id', $category_id)
+            ->get()->result_array();
+        $this->data['related_block'] = $related_block;
+
+        // muki_printr($this->data['tech_list']);exit;
+
 
         // 圖片尺寸
         $this->data['pic_size'] = $this->data['_pic_size_list']['tech_pic'];
@@ -340,10 +365,20 @@ class Support extends WEBSITE_Controller {
                 ['position'=> 3,'@id'=> base_url()."support/detailed/{$tech_id}", 'name'=> $this->data['tech_detailed']['title']]
             ) 
         );
+        $structured_data['Article'] = array(
+            "headline"=> $this->data['tech_detailed']['title'],
+            "image"=> !empty($this->data['tech_detailed']['pic_pc'])? base_url().'assets/uploads/ori/'.$this->data['tech_detailed']['pic_pc']: '',
+            "author"=> array(
+                "name"=> $this->data['connection_info']['company_name'],
+                "url"=> base_url()
+            )                
+        );
         $this->data['structured_data']['BreadcrumbList'] = $this->website_model->generate_structured_data('BreadcrumbList',$structured_data);
+        $this->data['structured_data']['Article'] = $this->website_model->generate_structured_data('Article',$structured_data);
+
         $this->data['encoded_structured_data'] = $this->website_model->arrange_structured_data($this->data['structured_data']);
 
-        // muki_printr($this->data['tech_detailed']);exit;
+        // muki_printr($this->data['structured_data']['Article']);exit;
 
         // 以tech_list的path_name判斷載入的頁面
         if(strtolower($path_name)=='inboxble'){
