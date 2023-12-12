@@ -1,0 +1,312 @@
+<?php $this->load->view($_header);?>
+<!-- #左側選單 -->
+<?php $this->load->view($_menu);?>
+<div class="d-flex flex-column flex-row-fluid wrapper p-logo_set" id="kt_wrapper">
+	<!-- 頁首 -->
+	<?= $bread_html; ?>
+	<!--begin::Entry-->
+	<div class="d-flex flex-column-fluid">
+		<!--begin::Container-->
+		<div class="container">
+			<div class="page-content">
+				<form action="<?= $check_pages_url; ?>" method="POST" enctype="multipart/form-data" class="form-horizontal" role="form" id="validation-form">
+					<?php $this->load->view($_csrf);?>
+					<input type="hidden" name="parent_id" value="<?= $parent_id; ?>" />
+					<input type="hidden" name="level" value="<?= $level; ?>" />
+					<div class="card card-custom example example-compact">
+						<div class="card-header">
+							<div class="card-title">
+								<h3 class="card-label">
+									<?= $own_pages_title; ?>
+								</h3>
+							</div>
+							<div class="card-toolbar">
+							</div>
+						</div>
+						<div class="card-body">
+
+
+							<!-- #form -->
+							<div class="form-group row">
+								<label class="col-3">列表顯示類型</label>
+								<div class="col-9 clearfix d-flex flex-row">
+								<select name="style_type" class="chosen-select form-control">
+									<?php foreach($list_style_type_label as $key => $val){ ?>
+									<option value="<?= $key; ?>"><?= $val; ?></option>
+									<?php } ?>
+								</select>
+								</div>
+							</div>
+							
+
+							<!-- #form -->
+							<div class="form-group row">
+								<label class="col-3 required">分類名稱</label>
+								<div class="col-9">
+									<div class="clearfix">
+										<input type="text" name="category_name" class="form-control" />
+									</div>
+								</div>
+							</div>
+
+							<div class="form-group row">
+								<label class="col-3 required">路徑名稱</label>
+								<div class="col-9">
+									<div class="clearfix">
+										<input type="text" name="path_name" id="path_name" class="form-control" />
+										<span>範例：/website/product_list/### 則填###, </span><br>
+										<span class="text-danger">請勿填入特殊符號(只接受破折號'-'及底線符號'_')</span>
+									</div>
+								</div>
+							</div>
+
+							<!-- #form -->
+							<div class="form-group row">
+								<label class="col-3">分類圖示-電腦版</label>
+								<div class="col-9">
+									<div class="clearfix">
+										<input type="file" name="pic_pc" id="pic_pc" accept="image/jpg,image/jpeg,image/png" />
+										<?php if(isset($pic_size) && $pic_size != '') : ?>
+										<label style="color:blue;">建議尺寸：
+											<?= $pic_size; ?>
+										</label>
+										<?php endif; ?>
+									</div>
+								</div>
+							</div>
+
+							<div class="form-group row">
+								<label class="col-3">分類圖示-手機版</label>
+								<div class="col-9">
+									<div class="clearfix">
+										<input type="file" name="pic_mobile" id="pic_mobile" accept="image/jpg,image/jpeg,image/png" />
+										<?php if(isset($pic_mobile_size) && $pic_mobile_size != '') : ?>
+										<label style="color:blue;">建議尺寸：
+											<?= $pic_mobile_size; ?>
+										</label>
+										<?php endif; ?>
+									</div>
+								</div>
+							</div>
+
+							<!-- #form -->
+							<div class="form-group row">
+								<label class="col-3 ">分類簡述</label>
+								<div class="col-9">
+									<div class="clearfix">
+										<input type="text" name="description" class="form-control" />
+									</div>
+								</div>
+							</div>
+							<!-- #form -->
+							<div class="form-group row">
+								<label class="col-3 ">分類詳述</label>
+								<div class="col-9">
+									<div class="clearfix">
+										<textarea id="content" class="ce1 form-control" name="content" rows="16"></textarea>
+									</div>
+								</div>
+							</div>
+
+							<!-- #form -->
+							<div class="form-group row">
+								<label class="col-3">順序</label>
+								<div class="col-9">
+									<div class="clearfix radio-inline">
+										<label class="radio">
+											<input type="radio" name="sort" value="1" class="ace">
+											<span></span> 第一筆
+										</label>
+										<label class="radio">
+											<input type="radio" name="sort" value="2" class="ace" checked>
+											<span></span> 最後一筆
+										</label>
+										<label class="radio">
+											<input type="radio" name="sort" id="sort_custom" value="3" class="ace">
+											<span></span> 自訂
+										</label>
+										<div class="form-inline">
+											<input type="text" size="3" name="sort_value" id="sort_value" value="<?= $max_sort; ?>"
+												class="form-inine form-control"
+												onfocus="document.getElementById('sort_custom').checked=true;">
+										</div>
+									</div>
+								</div>
+							</div>
+							<!-- #form -->
+							<div class="form-group row">
+								<label class="col-3">啟用狀態</label>
+								<div class="col-9 clearfix d-flex flex-row">
+									<span class="switch switch-outline switch-icon switch-success ">
+										<label>
+											<input name="status" class="ace ace-switch ace-switch-3" type="checkbox" value="1"
+											checked>
+											<span class="lbl"></span>
+										</label>
+									</span>
+								</div>
+							</div>
+						</div>
+						<div class="card-footer">
+							<div class="row">
+								<div class="col-lg-8 ml-lg-auto">
+									<?php if ($_SESSION['go_back_page']['url'] != ''): ?>
+									<a href="<?= $_SESSION['go_back_page']['url']; ?>"
+										title="<?= $_SESSION['go_back_page']['name']; ?>"
+										class="btn btn-light-primary btn-lg font-weight-bolder mr-2"><i
+											class="ki ki-long-arrow-back icon-sm"></i>
+										返回</a>
+									<?php endif ?>
+									<div class="btn-group">
+										<button type="submit" id="send"
+											class="btn btn-primary btn-lg font-weight-bolder btn-kt-form-submit">
+											<i class="ki ki-check icon-sm"></i>
+											送出
+										</button>
+									</div>
+
+								</div>
+							</div>
+						</div>
+					</div>
+				</form>
+			</div>
+			<!--end::Container-->
+		</div>
+		<!--end::Entry-->
+	</div>
+	<!-- 主內容 end -->
+
+</div>
+<?php $this->load->view($_footer_page);?>
+<?php $this->load->view($_footer);?>
+<script src="/plugin/ce1/ce1.js"></script>
+<!-- 上傳套件 -->
+<script src="/assets/js/ace_backstage/ace/elements.fileinput.js"></script>
+<script>
+	$(function(){
+
+		// 圖片上傳
+		$('#pic_pc').ace_file_input({
+			style: 'well',
+			btn_choose: '上傳圖片，建議尺寸<?php echo $pic_size; ?>',
+			btn_change: null,
+			no_icon: 'ace-icon fa fa-picture-o',
+			no_file: '',
+			droppable: false,										//拖拉功能
+			allowExt: ['jpg', 'jpeg', 'png', 'gif', 'webp'],						//允許檔案
+			allowMime: ['image/jpg', 'image/jpeg', 'image/png', 'image/gif', 'image/webp'], 	//html5 browsers only
+			maxSize: 102400000,										//檔案限制大小
+			thumbnail: 'fit',										//縮圖尺寸
+			icon_remove: null										//不出現叉叉
+		});
+
+		// 圖片上傳
+		$('#pic_mobile').ace_file_input({
+			style: 'well',
+			btn_choose: '上傳圖片，建議尺寸<?php echo $pic_mobile_size; ?>',
+			btn_change: null,
+			no_icon: 'ace-icon fa fa-picture-o',
+			no_file: '',
+			droppable: false,										//拖拉功能
+			allowExt: ['jpg', 'jpeg', 'png', 'gif', 'webp'],						//允許檔案
+			allowMime: ['image/jpg', 'image/jpeg', 'image/png', 'image/gif', 'image/webp'], 	//html5 browsers only
+			maxSize: 102400000,										//檔案限制大小
+			thumbnail: 'fit',										//縮圖尺寸
+			icon_remove: null										//不出現叉叉
+		});
+		
+		// 表單驗證
+		$('#validation-form').validate({
+			errorElement: 'div',
+			errorClass: 'help-block',
+			focusInvalid: true,
+			ignore: '',
+			rules: {
+				path_name: {
+					required: true,
+					remote: {
+						url: "/ajax/ajax_common/field_validate", //後台處理程序的url
+						type: "post", //數據發送方式
+						dataType: "html", //接受數據格式
+						data: { //要傳遞的數據
+							table: function () {
+								return "<?php echo $table['category_table']; ?>";
+							},
+							field: function () {
+								return "path_name";
+							},
+							value: function () {
+								const processedValue = $("#path_name").val().replace(/[^\-A-Za-z0-9_]/g,'').toLowerCase();
+                            	$("#path_name").val(processedValue); // 設定處理後的值到 #path_name 的 value
+								return processedValue;
+							},
+							csrf_test_name: function () {
+								return $('.csrf_test_name').val();
+							}
+						},
+						dataFilter: function (data, type) {
+							data = $.parseJSON(data);
+							$('.csrf_test_name').val(data['csrf_data']['hash']);
+							if (data['num_rows'] == 0) {
+								return true;
+							} else {
+								return false;
+							}
+						}
+					}
+				},
+				// content: {
+				// 	required: function () {
+				// 		ce1.instances.content.updateElement();
+				// 	}
+				// },
+				// description: {
+				// 	required: true,
+				// },
+				category_name: {
+					required: true,
+				},
+				sort_value: {
+					required: true,
+					digits : true
+				}
+			},
+			messages: {
+				path_name: {
+					remote: "路徑名稱不得重複"
+				}
+			},
+
+
+			highlight: function (e) {
+				$(e).closest('.form-group').removeClass('has-info').addClass('has-error');
+			},
+
+			success: function (e) {
+				$(e).closest('.form-group').removeClass('has-error');//.addClass('has-info');
+				$(e).remove();
+			},
+
+			errorPlacement: function (error, element) {
+				if(element.is('input[type=checkbox]') || element.is('input[type=radio]')) {
+					var controls = element.closest('div[class*="col-"]');
+					if(controls.find(':checkbox,:radio').length > 1) controls.append(error);
+					else error.insertAfter(element.nextAll('.lbl:eq(0)').eq(0));
+				}
+				else if(element.is('.select2')) {
+					error.insertAfter(element.siblings('[class*="select2-container"]:eq(0)'));
+				}
+				else if(element.is('.chosen-select')) {
+					error.insertAfter(element.siblings('[class*="chosen-container"]:eq(0)'));
+				}
+				else error.insertAfter(element.parent());
+			},
+			submitHandler: function (form)
+			{
+				$('#send').attr('disabled', 'disabled');
+				form.submit();
+			}
+		});
+	});
+</script>

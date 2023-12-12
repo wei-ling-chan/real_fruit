@@ -422,7 +422,7 @@ class Cms_product extends CMS_Controller
         $this->data['bread_html'] = $this->history_page->getHistoryToBreadHTML();
 
 
-        $res = $this->cms_common->get_product_category_map_data($id, $lang_code);
+        $res = $this->cms_common->get_category_map_data($id, $lang_code,"product");
         $this->data['product_category_map_data'] = $res;
         // muki_printr($id);
         // muki_printr($res);exit;
@@ -499,7 +499,7 @@ class Cms_product extends CMS_Controller
         $post_data = muki_data_xssclean($this->input->post(),$not_xss_clean_data);
 
         // ===========================================================
-        $map_data = $this->cms_common->get_product_category_map_data($post_data['id'], $post_data['lang_code']);
+        $map_data = $this->cms_common->get_category_map_data($post_data['id'], $post_data['lang_code'],"product");
         $products_in_category = [];
 
         // 取得修改前原始category_map的串接id及產品id
@@ -2298,7 +2298,7 @@ class Cms_product extends CMS_Controller
 
             // 解析產品所屬分類
             // 產品分類
-            $product_category_map= $this->cms_common->arrange_category_map("product_category", array('product_id'=> $value['product_id'])); 
+            $product_category_map= $this->cms_common->arrange_category_map("product", array('product_id'=> $value['product_id'])); 
             $category_name_map='';
             foreach($product_category_map as $c_node_id => $map_data){
                 $category_label= "<a href='/cms_product/product_category_edit/{$c_node_id}' target='_blank'>{$map_data['category_name_map']}</a>";
@@ -2976,7 +2976,7 @@ class Cms_product extends CMS_Controller
 
 
             // 產品分類
-            $product_category_map= $this->cms_common->arrange_category_map("product_category", array('product_id'=>$this->data['product_id'])); 
+            $product_category_map= $this->cms_common->arrange_category_map("product", array('product_id'=>$this->data['product_id'])); 
 
             $this->data['form_list']['product_category_map'] = $product_category_map;
 

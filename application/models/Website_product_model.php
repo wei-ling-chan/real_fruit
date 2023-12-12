@@ -1418,7 +1418,7 @@ class website_product_model extends CI_Model {
     public function get_product_list($search_data, $page_variable = array(), $language_code='tw')
     {
         $filter_data= [];
-        $sql = "SELECT  pl.id, pl_trans.*, pl.*, pl_trans.product_name, pp.pic 
+        $sql = "SELECT DISTINCT pl.id, pl_trans.*, pl.*, pl_trans.product_name, pp.pic 
                 FROM product_category_map AS pm 
                 LEFT JOIN product_list AS pl ON pl.id = pm.product_id 
                 LEFT JOIN product_list_trans as pl_trans ON pl.id= pl_trans.product_id AND pl_trans.language_code = '{$language_code}'

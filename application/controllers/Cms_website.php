@@ -1274,10 +1274,10 @@ class Cms_website extends CMS_Controller
             //頁面分類
             $this->data['table_list'][$key]['type_name']= $this->data['_phrase']['navbar_type'][$value['type']];
 
-            $this->data['table_list'][$key]['sub_nav_type']= $this->data['_phrase']['sub_nav_type'][$value['sub_nav_type']];
-            $this->data['table_list'][$key]['nav_page_type']= $this->data['_phrase']['nav_page_type'][$value['nav_page_type']];
+            $this->data['table_list'][$key]['sub_nav_type_label']= $this->data['_phrase']['sub_nav_type'][$value['sub_nav_type']];
+            $this->data['table_list'][$key]['nav_page_type_label']= $this->data['_phrase']['nav_page_type'][$value['nav_page_type']];
         }
-
+// muki_printr($this->data['table_list']);exit;
         $this->load->view('/cms/website/navbar_list.html',$this->data);
     }
     public function navbar_add()

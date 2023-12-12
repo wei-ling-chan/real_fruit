@@ -123,7 +123,6 @@ class Cms_common extends CI_Model {
 		// 	exit;
 		// }
 
-
 		if(is_array($table) AND count($table)>1)
 		{ // 多資料表
 			foreach($table as $key=> $table_name)
@@ -148,6 +147,7 @@ class Cms_common extends CI_Model {
 				} elseif(isset($table_cond[$table_name]) AND $table_cond[$table_name]=='escape'){
 					//escape, 移除指定要忽略的欄位
 					foreach($res as $key => $val){
+
 						if(in_array($val['name'],$cond_col[$table_name])){
 							unset($res[$key]);
 						}
@@ -192,12 +192,14 @@ class Cms_common extends CI_Model {
 			}
 		} else{ // 單一資料表
 			//取資料表資料
-			$table_name= $table[0];
+			$table_name= $table;
 			$res =$this->db->select('COLUMN_NAME as name, DATA_TYPE as type, COLUMN_KEY as primary_key, COLUMN_COMMENT as comment, EXTRA')
 				->from('INFORMATION_SCHEMA.COLUMNS')
 				->where('TABLE_SCHEMA',$this->db->database)
 				->where('TABLE_NAME',$table_name)
 				->get()->result_array();
+
+				// muki_printr($res);
 
 
 				if(isset($table_cond) AND $table_cond=='selected'){
@@ -210,6 +212,7 @@ class Cms_common extends CI_Model {
 				} elseif(isset($table_cond) AND $table_cond=='escape'){
 					//escape, 移除指定要忽略的欄位
 					foreach($res as $key => $val){
+
 						if(in_array($val['name'],$cond_col)){
 							unset($res[$key]);
 						}
@@ -940,14 +943,14 @@ class Cms_common extends CI_Model {
  * 
  * @return  array     $exist_category_map         已存在的各層分類資料(id/name)
 */	
-	public function get_product_category_map_data($target_node_id, $lang_code='tw')
+	public function get_category_map_data($target_node_id, $lang_code='tw', $category_type="product")
 	{
-		$table_name='product_category_map';
+		$table_name= $category_type.'_category_map';
 
 		// 取所有分類最大階層的結點
-		$res = $this->db->select("cm.id, cm.product_id, plt.product_name, cm.category_id, cm.parent_id , cm.level, IF(cm.category_id={$target_node_id},'selected','') AS selected")
+		$res = $this->db->select("cm.id, cm.{$category_type}_id, plt.{$category_type}_name, cm.category_id, cm.parent_id , cm.level, IF(cm.category_id={$target_node_id},'selected','') AS selected")
 		->from("{$table_name} AS cm")
-		->join('product_list_trans as plt', 'plt.product_id = cm.product_id')
+		->join("{$category_type}_list_trans as plt", "plt.{$category_type}_id = cm.{$category_type}_id")
 		->where('cm.node_type', 'node')
 		->where('language_code', $lang_code)
 		->order_by("cm.id", "ASC")->get()->result_array();
@@ -959,10 +962,10 @@ class Cms_common extends CI_Model {
 
 		$map_data = [];
 		foreach($res as $key => $item){
-			if($item['selected']!='selected' && isset($map_data[$item['product_id']])){
+			if($item['selected']!='selected' && isset($map_data[$item["{$category_type}_id"]])){
 				continue;
 			} 
-			$map_data[$item['product_id']] = $item;
+			$map_data[$item["{$category_type}_id"]] = $item;
 		}
 
 		// 輪詢所有結點資料, 處理目標結點分類的產品
@@ -984,7 +987,7 @@ class Cms_common extends CI_Model {
 				->join("{$table_name} AS parent_cm", "cm.parent_id = parent_cm.category_id", "LEFT")
 				->where("cm.level", $level)
 				->where("parent_cm.level = cm.level - 1", null, false)
-				->where("cm.product_id",$item['product_id'])
+				->where("cm.{$category_type}_id",$item["{$category_type}_id"])
 				->order_by("distance", "ASC")
 				->LIMIT(1)
 				->get()->result_array();
@@ -1006,15 +1009,15 @@ class Cms_common extends CI_Model {
 		$has_map_product_ids = array_keys($map_data);
 
 		// 補上無分類的產品
-		$temp = $this->db->select("pl.id as product_id, plt.product_name")->from("product_list as pl")
-		->join("product_list_trans AS plt", "pl.id = plt.product_id", "LEFT")
+		$temp = $this->db->select("pl.id as {$category_type}_id, plt.{$category_type}_name")->from("{$category_type}_list as pl")
+		->join("{$category_type}_list_trans AS plt", "pl.id = plt.{$category_type}_id", "LEFT")
 		->where("plt.language_code", $lang_code)
 		->order_by("sort_id", "ASC")
 		->get()->result_array();
 
 		//整理所有產品
 		foreach($temp as $val){
-			$all_products[$val['product_id']]= $val;
+			$all_products[$val["{$category_type}_id"]]= $val;
 		}
 
 		foreach($all_products as $p_id => $val){
@@ -1023,8 +1026,8 @@ class Cms_common extends CI_Model {
 			}
 			$map_data[$p_id] = [
 				'id' => 0,
-				'product_id' => $p_id,
-				'product_name' => $val['product_name'],
+				"{$category_type}_id" => $p_id,
+				"{$category_type}_name" => $val["{$category_type}_name"],
 				'category_id' => 0,
 				'parent_id' => 0,
 				'level' => 1,
@@ -1081,94 +1084,96 @@ class Cms_common extends CI_Model {
 /**
  * 整理已存在SQL資料表的分類MAP
  * @
- * @param   string    $table_name                 分類資料表
+ * @param   string    $type                 分類資料表類別
  * @param   array     $cond                       篩選條件 
  * @return  array     $exist_category_map         已存在的各層分類資料(id/name)
  */
 
-	public function arrange_category_map($table_name, $cond=array(), $lang_code='tw')
+	public function arrange_category_map($type="product", $cond=array(), $lang_code='tw')
 	{
-			$map_table= $table_name."_map";
-			$trans_table= $table_name."_trans";
+		$table_name= $type."_category";
+		$map_table= $type."_category_map";
+		$trans_table= $type."_category_trans";
+		$list_foreign_id= $type."_id";
 
-			if(isset($cond['product_id'])){
-					$max_level= $this->common->get_data_f1('max(level)', $map_table, "product_id= ? ", $cond['product_id']);
-		      // 取得分類MAP
-    			for($level=1; $level<= $max_level; $level++){
+		if(isset($cond[$list_foreign_id])){
+				$max_level= $this->common->get_data_f1('max(level)', $map_table, "{$list_foreign_id}= ? ", $cond[$list_foreign_id]);
+			// 取得分類MAP
+			for($level=1; $level<= $max_level; $level++){
 
-				      $res[$level]= $this->db->select("cm.category_id, {$trans_table}.category_name, c.parent_id")
-				      		->from("{$map_table} as cm")
-				      		->join("{$table_name} as c","cm.category_id = c.id")
-				          ->join($trans_table, "c.id= {$trans_table}.category_id", "LEFT")
-				      		->where("cm.product_id", $cond['product_id'])
-				      		->where("cm.level", $level)
-				      		->where("{$trans_table}.language_code", $lang_code)
-				      		->order_by("cm.level", "ASC")->get()->result_array();
-							foreach($res[$level] as $key => $val){
-							    $exist_category_data[$level][$val['category_id']]= $val;
-							}		
-    			}
-			} else{
-					$max_level= $this->common->get_data_f1('max(level)', $map_table);
-      		// 取得分類MAP
-    			for($level=1; $level<= $max_level; $level++){
-				      $res[$level]= $this->db->select("cm.category_id, {$trans_table}.category_name, c.parent_id")
-				      		->from("{$map_table} as cm")
-				      		->join("{$table_name} as c","cm.category_id = c.id")
-				          ->join($trans_table, "c.id= {$trans_table}.category_id", "LEFT")				      		
-				      		->where("cm.level", $level)
-				      		->where("{$trans_table}.language_code", $lang_code)				      		
-				      		->order_by("cm.level", "ASC")->get()->result_array();  
+					$res[$level]= $this->db->select("cm.category_id, {$trans_table}.category_name, c.parent_id")
+						->from("{$map_table} as cm")
+						->join("{$table_name} as c","cm.category_id = c.id")
+						->join($trans_table, "c.id= {$trans_table}.category_id", "LEFT")
+						->where("cm.{$list_foreign_id}", $cond[$list_foreign_id])
+						->where("cm.level", $level)
+						->where("{$trans_table}.language_code", $lang_code)
+						->order_by("cm.level", "ASC")->get()->result_array();
+						foreach($res[$level] as $key => $val){
+							$exist_category_data[$level][$val['category_id']]= $val;
+						}		
+			}
+		} else{
+				$max_level= $this->common->get_data_f1('max(level)', $map_table);
+		// 取得分類MAP
+			for($level=1; $level<= $max_level; $level++){
+					$res[$level]= $this->db->select("cm.category_id, {$trans_table}.category_name, c.parent_id")
+						->from("{$map_table} as cm")
+						->join("{$table_name} as c","cm.category_id = c.id")
+						->join($trans_table, "c.id= {$trans_table}.category_id", "LEFT")				      		
+						->where("cm.level", $level)
+						->where("{$trans_table}.language_code", $lang_code)				      		
+						->order_by("cm.level", "ASC")->get()->result_array();  
 
-							foreach($res[$level] as $key => $val){
-							    $exist_category_data[$level][$val['category_id']]= $val;
-							}
-    			}
-			}		
-	
+						foreach($res[$level] as $key => $val){
+							$exist_category_data[$level][$val['category_id']]= $val;
+						}
+			}
+		}		
 
-			// 用來排除已存在map的id
-			$exist_id= array();
-      $category_map=array();			
-			for($level= $max_level; $level>0; $level--){
 
-			    foreach($exist_category_data[$level] as $key => $val){
-			    		//最大階層的節點
-			    		$c_id_node= $val['category_id'];			    		
-			        if(!in_array($c_id_node,$exist_id)){
+		// 用來排除已存在map的id
+		$exist_id= array();
+		$category_map=array();			
+		for($level= $max_level; $level>0; $level--){
 
-			            $category_id= $c_id_node; 
-			            $parent_id="";
-			            for($level_now=$level; $level_now>0; $level_now--){
+			foreach($exist_category_data[$level] as $key => $val){
+					//最大階層的節點
+					$c_id_node= $val['category_id'];			    		
+				if(!in_array($c_id_node,$exist_id)){
 
-			                $category_map[$c_id_node][$level_now]['category_id']= $category_id;
-			                $category_map[$c_id_node][$level_now]['category_name']= $exist_category_data[$level_now][$category_id]['category_name'];
+					$category_id= $c_id_node; 
+					$parent_id="";
+					for($level_now=$level; $level_now>0; $level_now--){
 
-			                $parent_id= $exist_category_data[$level_now][$category_id]['parent_id'];
-			                $category_id= $parent_id;
+						$category_map[$c_id_node][$level_now]['category_id']= $category_id;
+						$category_map[$c_id_node][$level_now]['category_name']= $exist_category_data[$level_now][$category_id]['category_name'];
 
-			                if(!in_array($parent_id,$exist_id)){
-			                    array_push($exist_id,$parent_id);
-			                }
-			            }
-			            //列入已建立的陣列
-			            array_push($exist_id,$c_id_node);
+						$parent_id= $exist_category_data[$level_now][$category_id]['parent_id'];
+						$category_id= $parent_id;
 
-                  $category_map[$c_id_node]['category_id_map']="";
-                  $category_map[$c_id_node]['category_name_map']="";
-                  for($level_now=1; $level_now<=$level; $level_now++){
-                  		if($level_now<$level){
-		                      $category_map[$c_id_node]['category_id_map'].= $category_map[$c_id_node][$level_now]['category_id']."||";
-		                      $category_map[$c_id_node]['category_name_map'].= $category_map[$c_id_node][$level_now]['category_name']."-";
-                  		}else{
-		                      $category_map[$c_id_node]['category_id_map'].= $category_map[$c_id_node][$level_now]['category_id'];
-		                      $category_map[$c_id_node]['category_name_map'].= $category_map[$c_id_node][$level_now]['category_name'];
-                  		}
-                  }
-			        }
-			    }
-			} 
-			return $category_map;			
+						if(!in_array($parent_id,$exist_id)){
+							array_push($exist_id,$parent_id);
+						}
+					}
+					//列入已建立的陣列
+					array_push($exist_id,$c_id_node);
+
+				$category_map[$c_id_node]['category_id_map']="";
+				$category_map[$c_id_node]['category_name_map']="";
+				for($level_now=1; $level_now<=$level; $level_now++){
+					if($level_now<$level){
+							$category_map[$c_id_node]['category_id_map'].= $category_map[$c_id_node][$level_now]['category_id']."||";
+							$category_map[$c_id_node]['category_name_map'].= $category_map[$c_id_node][$level_now]['category_name']."-";
+					}else{
+							$category_map[$c_id_node]['category_id_map'].= $category_map[$c_id_node][$level_now]['category_id'];
+							$category_map[$c_id_node]['category_name_map'].= $category_map[$c_id_node][$level_now]['category_name'];
+					}
+				}
+				}
+			}
+		} 
+		return $category_map;			
 	}
 
 
