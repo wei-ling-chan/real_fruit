@@ -8,6 +8,9 @@ class Cms_connection extends CMS_Controller
     {
         parent::__construct();
 
+        $has_agreement = $this->common->get_data_f1('count(*)','menu',"name = ? AND status > 0 ", 'cms_agreement');
+		$_SESSION['left_list_main_class'] = $has_agreement>0? 'cms_agreement': 'cms_connection';
+
         // 驗證是否有登入
         $this->is_login('cms/login');
     }
@@ -16,7 +19,7 @@ class Cms_connection extends CMS_Controller
     public function industry_category($page = 1)
     {
         // 定義選單
-        $_SESSION['left_list_main_class'] = 'cms_connection';
+        // $_SESSION['left_list_main_class'] = 'cms_connection';
         $_SESSION['left_list_sub_class'] = 'industry_category';
 
         //權限判斷
@@ -140,7 +143,7 @@ class Cms_connection extends CMS_Controller
     public function industry_category_add()
     {
         // 定義選單
-        $_SESSION['left_list_main_class'] = 'cms_connection';
+        // $_SESSION['left_list_main_class'] = 'cms_connection';
         $_SESSION['left_list_sub_class'] = 'industry_category';
 
         //權限判斷
@@ -214,7 +217,7 @@ class Cms_connection extends CMS_Controller
     public function industry_category_edit($id)
     {
         // 定義選單
-        $_SESSION['left_list_main_class'] = 'cms_connection';
+        // $_SESSION['left_list_main_class'] = 'cms_connection';
         $_SESSION['left_list_sub_class'] = 'industry_category';
 
         //權限判斷
@@ -353,7 +356,7 @@ class Cms_connection extends CMS_Controller
     public function connection_category($page=1)
     {
         // 定義選單
-        $_SESSION['left_list_main_class'] = 'cms_connection';
+        // $_SESSION['left_list_main_class'] = 'cms_connection';
         $_SESSION['left_list_sub_class'] = 'connection_category';
 
         //權限判斷
@@ -477,7 +480,7 @@ class Cms_connection extends CMS_Controller
     public function connection_category_add()
     {
         // 定義選單
-        $_SESSION['left_list_main_class'] = 'cms_connection';
+        // $_SESSION['left_list_main_class'] = 'cms_connection';
         $_SESSION['left_list_sub_class'] = 'connection_category';
 
         //權限判斷
@@ -551,7 +554,7 @@ class Cms_connection extends CMS_Controller
     public function connection_category_edit($id)
     {
         // 定義選單
-        $_SESSION['left_list_main_class'] = 'cms_connection';
+        // $_SESSION['left_list_main_class'] = 'cms_connection';
         $_SESSION['left_list_sub_class'] = 'connection_category';
 
         //權限判斷
@@ -693,7 +696,7 @@ class Cms_connection extends CMS_Controller
     public function connection_list($page = 1)
     {
         // 定義選單
-        $_SESSION['left_list_main_class'] = 'cms_connection';
+        // $_SESSION['left_list_main_class'] = 'cms_connection';
         $_SESSION['left_list_sub_class']  = 'connection_list';
 
         // 權限判斷
@@ -702,6 +705,10 @@ class Cms_connection extends CMS_Controller
         // 取得選單名稱
         $menu_name_list = $this->cms_menu_generate->analysis_data($_SESSION['menu_name_list']);
         $menu_topic     = $menu_name_list[$_SESSION['left_list_main_class']][$_SESSION['left_list_sub_class']]['topic'];
+
+        // muki_printr($menu_name_list);        
+        // muki_printr($menu_topic);exit;
+
 
         // 取得勾選選項紀錄
         $options_record = $this->options_record->get_options_data($this->data['uri_second']);
@@ -751,9 +758,7 @@ class Cms_connection extends CMS_Controller
         $search_data = array('keyword' => (isset($_GET['member_name']) != '' ? $_GET['member_name'] : ''), 'category_sel'=>'', 'start_date' => '', 'end_date' => '', 'status_sel' => '');
         $this->data  = $this->search_session->initSearch($search_data, $this->data, $post_data);
 
-        if (isset($_GET['member_name'])) {
-            $this->data["keyword"] = $_GET['member_name'];
-        }
+
         // 定義資料庫搜尋
         $sql = "SELECT a.*, m.id AS member_id, c.category_name AS industry_category,
                 IF(a.`modify_time` != '0000-00-00 00:00:00', a.`modify_time`, a.`create_time`) AS modify_time
@@ -763,6 +768,22 @@ class Cms_connection extends CMS_Controller
                 WHERE 1 ";
 
         $filter_data = array();
+
+        if (isset($_GET['member_name'])) {
+            $this->data["keyword"] = $_GET['member_name'];
+        }
+        if (isset($_GET['member_phone'])) {
+            $sql .= "AND a.contact_person_phone = ? ";
+            $filter_data[] = $_GET['member_phone'];
+        }
+        if (isset($_GET['member_email'])) {
+            $sql .= "AND a.contact_person_email = ? ";
+            $filter_data[] = $_GET['member_email'];
+        }
+        if(isset($_GET['date'])){
+            $sql .=" AND DATEDIFF(a.connection_date,NOW())<=0 AND DATEDIFF(a.connection_date,NOW())>- ? ";
+            $filter_data[] = $_GET['date'];            
+        }
 
         // 定義關鍵字搜尋
         if ($this->data["keyword"] != "") {
@@ -835,6 +856,8 @@ class Cms_connection extends CMS_Controller
             $value['block_url'] = "/cms_system/admin_black_add/?email={$value['contact_person_email']}";
             $value['block_list_url'] = "/cms_system/admin_black_list/?email={$value['contact_person_email']}";
 
+            $member_id= $this->common->get_data_f1('id','member_list','member_number= ?', $value['contact_person_number']);
+            $value['agreement_add_url'] = "/cms_agreement_customer/add?member_id={$member_id}";     
 
             $this->data['table_list'][$key] = $value;
         }
@@ -845,7 +868,7 @@ class Cms_connection extends CMS_Controller
     public function connection_list_edit($id)
     {
         // 定義選單
-        $_SESSION['left_list_main_class'] = 'cms_connection';
+        // $_SESSION['left_list_main_class'] = 'cms_connection';
         $_SESSION['left_list_sub_class']  = 'connection_list';
 
         // 權限判斷

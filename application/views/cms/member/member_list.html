@@ -130,7 +130,7 @@
 					                        </td>
 											<td class="nowrap"><?= $value['category_name']; ?></td>
 											<td class="nowrap"><?= $value['name_group']; ?></td>
-											<td class="nowrap"></td>
+											<td class="nowrap"><?= $value['company']; ?></td>
 											<td class="nowrap"><?= $value['phone']; ?></td>
 											<td class="nowrap"><?= $value['email']; ?></td>
 											<td class="text-center">
@@ -150,6 +150,12 @@
                                                     <a href="<?= $value['orders_url']; ?>" class="btn btn-primary no-radius">
                                                         <?= $value['orders_url_title']; ?>
                                                     </a>
+													
+                                                    <a href="<?= $value['agreement_add_url']; ?>" class="btn btn-success no-radius">
+                                                        新增客戶
+                                                    </a>
+
+													
                                                 </div>
                                             </td>
 											<td class="text-center">

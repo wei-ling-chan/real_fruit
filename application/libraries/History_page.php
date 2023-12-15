@@ -92,7 +92,8 @@ class History_page
 
             // 取得選單名稱
             $menu_name_list = $this->CI->cms_menu_generate->analysis_data($_SESSION['menu_name_list']);
-            $menu_name = $menu_name_list[$tmpArr[1]]['title'];
+
+            $menu_name = isset($menu_name_list[$tmpArr[1]]['title'])? $menu_name_list[$tmpArr[1]]['title']: '';
 
             if($menu_name != '') {
                 $return_data['bread_data'][] = array(

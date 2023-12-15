@@ -6,7 +6,10 @@ class Cms_member extends CMS_Controller
 	{
 		parent::__construct();
 
-		// 驗證是否有登入
+        $has_agreement = $this->common->get_data_f1('count(*)','menu',"name = ? AND status > 0 ", 'cms_agreement');
+		$_SESSION['left_list_main_class'] = $has_agreement>0? 'cms_agreement': 'cms_member';
+
+        // 驗證是否有登入
 		$this->is_login('cms/login');
 	}
 
@@ -15,7 +18,7 @@ class Cms_member extends CMS_Controller
     public function member_category($page=1)
     {
         // 定義選單
-        $_SESSION['left_list_main_class'] = 'cms_member';
+        // $_SESSION['left_list_main_class'] = 'cms_member';
         $_SESSION['left_list_sub_class'] = 'member_category';
 
         //權限判斷
@@ -141,7 +144,7 @@ class Cms_member extends CMS_Controller
     public function member_category_add()
     {
         // 定義選單
-        $_SESSION['left_list_main_class'] = 'cms_member';
+        // $_SESSION['left_list_main_class'] = 'cms_member';
         $_SESSION['left_list_sub_class'] = 'member_category';
 
         //權限判斷
@@ -230,7 +233,7 @@ class Cms_member extends CMS_Controller
     public function member_category_edit($id)
     {
         // 定義選單
-        $_SESSION['left_list_main_class'] = 'cms_member';
+        // $_SESSION['left_list_main_class'] = 'cms_member';
         $_SESSION['left_list_sub_class'] = 'member_category';
 
         //權限判斷
@@ -401,7 +404,7 @@ class Cms_member extends CMS_Controller
 	public function member_list($page=1)
 	{
 		// 定義選單
-		$_SESSION['left_list_main_class'] = 'cms_member';
+		// $_SESSION['left_list_main_class'] = 'cms_member';
 		$_SESSION['left_list_sub_class'] = 'member_list';
 
 		// 權限判斷
@@ -430,7 +433,7 @@ class Cms_member extends CMS_Controller
 		 * ajax_table_name : 定義ajax要處理的資料表名稱
 		**/
 		$this->data['own_pages_url'] = "/{$this->data['uri_first']}/{$this->data['uri_second']}";
-		// $this->data['add_pages_url'] = "/{$this->data['uri_first']}/member_add";
+		$this->data['add_pages_url'] = "/{$this->data['uri_first']}/member_add";
 		$this->data['export_pages_url'] = "/{$this->data['uri_first']}/member_export";
 		$this->data['ajax_table_name'] = "member_list";
 
@@ -510,6 +513,11 @@ class Cms_member extends CMS_Controller
 			$filter_data[] = $this->data["status_sel"];
 		}
 
+        if(isset($_GET['date'])){
+            $sql .=" AND DATEDIFF(member_list.create_time,NOW())<=0 AND DATEDIFF(member_list.create_time,NOW())>- ? ";
+            $filter_data[] = $_GET['date'];            
+        }
+
 		$sql.= "GROUP BY member_list.id ORDER BY member_list.create_time DESC ";
 
 		// 定義分頁需要的變數
@@ -531,7 +539,7 @@ class Cms_member extends CMS_Controller
         $system_status = $this->common->get_data_f1('content','system_conf',"code = 'SYSTEM_STATUS'");
         $system_status = json_decode($system_status,TRUE);
 
-		// 整理資料
+        // 整理資料
 		foreach ($this->data['table_list'] as $key => $value) {
 			// 如果有勾選紀錄就將is_check設成1，反之為0
             if (isset($options_record[$value['id']])) {
@@ -558,14 +566,17 @@ class Cms_member extends CMS_Controller
             $value['pic_src'] = ($value['pic'] != '') ? "{$this->data['_upload_path']}/{$this->data['_pic_size_list']['member_pic']}/{$value['pic']}" : '';
 
             // 定義每筆資料的管理連結 & 文字
-            $value['inquire_url'] = "/cms_inquire/inquire_list?member_name={$value['member_name']}";
+            $value['inquire_url'] = "/cms_inquire/inquire_list?member_phone={$value['phone']}&member_email={$value['email']}";
             $value['inquire_url_title'] = "洽詢紀錄({$value['inquire_num']})";
-            $value['orders_url'] = "/cms_connection/connection_list?member_name={$value['member_name']}";
+            $value['orders_url'] = "/cms_connection/connection_list?member_phone={$value['phone']}&member_email={$value['email']}";
             $value['orders_url_title'] = "聯絡紀錄({$value['connection_num']})";
 
 			// 定義每筆資料的操作連結
 			$value['edit_url'] = "/{$this->data['uri_first']}/member_edit/{$value['id']}";
             $value['delete_url'] = "/{$this->data['uri_first']}/member_delete/{$value['id']}";
+
+			$value['agreement_add_url'] = "/cms_agreement_customer/add?member_id={$value['id']}";
+
             $value['block_url'] = "/cms_system/admin_black_add/?email={$value['email']}";
             $value['block_list_url'] = "/cms_system/admin_black_list/?email={$value['email']}";
             
@@ -578,7 +589,7 @@ class Cms_member extends CMS_Controller
 	public function member_add()
 	{
 		// 定義選單
-		$_SESSION['left_list_main_class'] = 'cms_member';
+		// $_SESSION['left_list_main_class'] = 'cms_member';
 		$_SESSION['left_list_sub_class'] = 'member_list';
 
 		// 權限判斷
@@ -690,7 +701,7 @@ class Cms_member extends CMS_Controller
 	public function member_edit($id)
 	{
 		// 定義選單
-		$_SESSION['left_list_main_class'] = 'cms_member';
+		// $_SESSION['left_list_main_class'] = 'cms_member';
 		$_SESSION['left_list_sub_class'] = 'member_list';
 
 		// 權限判斷
@@ -830,7 +841,7 @@ class Cms_member extends CMS_Controller
         $table_name = 'member_list';
 
         // 定義選單
-        $_SESSION['left_list_main_class'] = 'cms_member';
+        // $_SESSION['left_list_main_class'] = 'cms_member';
         $_SESSION['left_list_sub_class'] = 'member_list';
 
         // 權限判斷
@@ -862,7 +873,7 @@ class Cms_member extends CMS_Controller
 	public function member_export()
 	{
 		// 定義選單
-		$_SESSION['left_list_main_class'] = 'cms_member';
+		// $_SESSION['left_list_main_class'] = 'cms_member';
 		$_SESSION['left_list_sub_class'] = 'member_list';
 
 		// 權限判斷
@@ -995,7 +1006,7 @@ class Cms_member extends CMS_Controller
     public function member_coin_logs($member_id,$page=1)
     {
         // 定義選單
-        $_SESSION['left_list_main_class'] = 'cms_member';
+        // $_SESSION['left_list_main_class'] = 'cms_member';
         $_SESSION['left_list_sub_class'] = 'member_list';
 
         //權限判斷
@@ -1133,7 +1144,7 @@ class Cms_member extends CMS_Controller
     public function member_coin_add($member_id)
     {
         // 定義選單
-        $_SESSION['left_list_main_class'] = 'cms_member';
+        // $_SESSION['left_list_main_class'] = 'cms_member';
         $_SESSION['left_list_sub_class'] = 'member_list';
 
         // 權限判斷
@@ -1241,7 +1252,7 @@ class Cms_member extends CMS_Controller
     public function member_chat_logs($member_id, $page=1)
     {
         // 定義選單
-        $_SESSION['left_list_main_class'] = 'cms_member';
+        // $_SESSION['left_list_main_class'] = 'cms_member';
         $_SESSION['left_list_sub_class'] = 'member_list';
 
         // 權限判斷

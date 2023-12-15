@@ -9,6 +9,158 @@ class Cms_website extends CMS_Controller
 		$this->is_login('cms/login');
 	}
 
+//報表設定-----------------------------------------------------------------------------------------------------------
+
+    public function cms_report()
+    {
+        $_SESSION['left_list_main_class'] = 'cms_agreement';
+        $_SESSION['left_list_sub_class'] = 'cms_report';
+
+        // 權限判斷
+        auth_check($_SESSION['left_list_sub_class']);
+
+        // 輸入資料做XSS處理
+        $not_xss_clean_data = array();
+        $post_data = muki_data_xssclean($this->input->post(), $not_xss_clean_data);
+
+        // 取得選單名稱
+        $menu_name_list = $this->cms_menu_generate->analysis_data($_SESSION['menu_name_list']);
+        $menu_topic = $menu_name_list[$_SESSION['left_list_main_class']][$_SESSION['left_list_sub_class']]['topic'];
+
+        /**
+         * 定義頁面參數
+         *
+         * own_pages_title : 定義自身頁面標題
+        **/
+        $this->data['own_pages_title'] = $menu_topic;
+        $this->data['own_pages_url'] = "/{$this->data['uri_first']}/{$this->data['uri_second']}";
+
+        // 定義返回上頁網址
+        $this->history_page->clearHistory();
+        $this->history_page->pushPage('/' . $this->uri->uri_string(), $menu_topic);
+
+        // 取得麵包屑
+        $this->data['bread_html'] = $this->history_page->getHistoryToBreadHTML();
+
+        // 取出業務人員
+
+        // 定義搜尋陣列
+        // $search_data = array('sales_id' => '');
+        // $this->data = $this->search_session->initSearch($search_data,$this->data,$post_data);
+
+        $this->data['form_list']['sales_id']= isset($post_data['sales_id'])? $post_data['sales_id']: '';
+
+        $report_data= array();
+        $report_day= array(7,14,30,90);
+        $report_table= array('inquire_list'=> 'inquire_date',
+        // 'quotations'=> 'order_date',
+        // 'manufactures'=> 'create_time',
+        'member_list' => 'create_time',
+        'connection_list'=> 'connection_date');
+        $filter_data= array();
+        foreach($report_table as $table=> $column)
+        {
+            foreach($report_day as $day)
+            {
+                $sql= "SELECT * FROM {$table} WHERE (DATEDIFF({$column},NOW())<=0 AND DATEDIFF({$column},NOW())>- ?) ";
+                $filter_data = array();                
+                $filter_data[]= $day;
+                // if(isset($post_data['sales_id']) AND $post_data['sales_id']!=''){
+                //     $sql.= " AND sales_id= ?";
+                //     $filter_data[]= $post_data['sales_id'];
+                // }
+
+                $res= $this->common->get_data($sql, $filter_data, "MULTIPLE");
+                $res= $res['result_data'];
+                $report_data[$table][$day]= $res;
+            }
+        }
+        $this->data['report_data']= $report_data;
+        
+        foreach($report_day as $day)
+        {
+            //===================== 取得 詢價處理狀態 ==================================================            
+            $sql= "SELECT inquire_status FROM inquire_list    
+                    WHERE DATEDIFF(inquire_date,NOW())<=0 AND DATEDIFF(inquire_date,NOW())>- ?";
+
+            $filter_data = array();                
+            $filter_data[]= $day;
+            // if(isset($post_data['sales_id']) AND $post_data['sales_id']!=''){
+            //     $sql.= " AND sales_id= ?";
+            //     $filter_data[]= $post_data['sales_id'];
+            // }
+
+            $res= $this->common->get_data($sql, $filter_data, "MULTIPLE");
+            $res= $res['result_data'];
+
+            $product_arr= array();
+
+            $solved= 0; $pending= 0;
+            foreach($res as $val){
+                if($val['inquire_status']==1){
+                    $solved++;
+                }else{
+                    $pending++;
+                }
+            }
+            $this->data['report_detail']['inquire'][$day]['solved']= $solved;
+            $this->data['report_detail']['inquire'][$day]['pending']= $pending;  
+
+            //===================== 取得 詢價單主要產品 ==================================================
+            $sql= "SELECT inq_p.product_id, count(*) as count, product.product_name, SUM(inq_p.amount) as product_amount 
+                    from inquire_product AS inq_p 
+                        LEFT JOIN inquire_list AS inq_l ON inq_l.id= inq_p.inquire_id 
+                        LEFT JOIN product_list AS product ON inq_p.product_id= product.id 
+                    WHERE DATEDIFF(inquire_date,NOW())<=0 AND DATEDIFF(inquire_date,NOW())>- ? ";
+            
+            $filter_data = array();                
+            $filter_data[]= $day; 
+
+            $sql.= " group by inq_p.product_id order by count desc limit 1";
+
+            $res= $this->common->get_data($sql, $filter_data, "SINGLE");
+            $res= $res['result_data'];
+            $this->data['report_detail']['inquire'][$day]['most_product']= isset($res['product_name'])?$res['product_name']:" 尚無詢價 ";
+            $this->data['report_detail']['inquire'][$day]['product_amount']= isset($res['product_amount'])?$res['product_amount']:0;              
+
+            //===================== 取得 聯絡處理狀態 ==================================================            
+            $sql= "SELECT inquire_status, connection_date FROM connection_list 
+                    WHERE DATEDIFF(connection_date,NOW())<=0 AND DATEDIFF(connection_date,NOW())>- ?";
+
+            $filter_data = array();                
+            $filter_data[]= $day; 
+                                
+            $res= $this->common->get_data($sql, $filter_data, "MULTIPLE");
+            $res= $res['result_data'];
+        
+            $solved= 0; $pending= 0; 
+            foreach($res as $val){
+                if($val['inquire_status']==1){
+                    $solved++;
+                }else{
+                    $pending++;
+                }
+                if((!isset($oldest_pending) OR $oldest_pending>$val['connection_date']) AND $val['inquire_status']==0){
+                    $oldest_pending= $val['connection_date'];
+                } 
+
+                if((!isset($latest_pending) OR $latest_pending<$val['connection_date']) AND $val['inquire_status']==0){
+                    $latest_pending= $val['connection_date'];
+                } 
+            }
+            if($pending==0){
+                $oldest_pending= "期間內無未回覆訊息";
+                $latest_pending= "期間內無未回覆訊息";
+            }  
+            $this->data['report_detail']['connection'][$day]['solved']= $solved;
+            $this->data['report_detail']['connection'][$day]['pending']= $pending; 
+            $this->data['report_detail']['connection'][$day]['oldest_pending']= $oldest_pending;
+            $this->data['report_detail']['connection'][$day]['latest_pending']= $latest_pending;         
+        }
+        // exit;
+        $this->load->view("/cms/website/cms_report.html",$this->data);
+    }
+
 //LOGO設定-----------------------------------------------------------------------------------------------------------
 
 	public function logo_set()

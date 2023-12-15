@@ -1,0 +1,337 @@
+<?php $this->load->view($_header);?>
+<!-- #左側選單 -->
+<?php $this->load->view($_menu);?>
+<div class="d-flex flex-column flex-row-fluid wrapper p-logo_set" id="kt_wrapper">
+    <!-- 頁首 -->
+    <?= $bread_html; ?>
+    <!--begin::Entry-->
+    <div class="d-flex flex-column-fluid">
+        <!--begin::Container-->
+        <div class="container">
+            <div class="page-content">
+                <form action="<?= $check_pages_url; ?>" method="POST" class="form-horizontal" role="form" id="validation-form" enctype="multipart/form-data">
+                    <?php $this->load->view($_csrf);?>
+                    <input type="hidden" name="id_edit" value="<?=$data['id'];?>">
+                    <div class="card card-custom example example-compact">
+                        <div class="card-header">
+                            <div class="card-title">
+                                <h3 class="card-label">
+                                    <?= $own_pages_title; ?>
+                                </h3>
+                            </div>
+                            <div class="card-toolbar">
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <!-- #form -->
+                            <div class="form-group row">
+                                <label class="col-3 required">收款編號</label>
+                                <div class="col-9">
+                                    <select id="agreement_payment_id" name="agreement_payment_id" class="chosen-select form-control">
+                                        <option value="">請選擇收款編號
+                                            </option>
+                                        <?php foreach ($agreement_payment_list as $key =>$value){?> 
+                                        <option value="<?=$value['agreement_payment_id'];?> " <?= $value['agreement_payment_id']==$data['agreement_payment_id']?'selected':'';?>>(<?=$value['agreement_payment_id'];?>)
+
+                                          <?=$value['agreement_num'];?><?=$value['name_short'];?>-<?=$value['type_name'];?>-<?=$value['period'];?></option>
+                                        <?php } ?>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-group row ">
+                                <label class="col-3 required">發票編號</label>
+                                <div class="col-9">
+                                    <div class="clearfix">
+                                        <input id="invoice_num" type="text" name="invoice_num" class="form-control" value="<?=$data['invoice_num'];?>" required/>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group row">
+                                <label class="col-3 required">未稅金額</label>
+                                <div class="col-9">
+                                    <div class="clearfix">
+                                        <input  type="number" name="amount_untaxed" min=0 class="form-control" value="<?=$data['amount_untaxed'];?>" required/>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-3 required">稅額</label>
+                                <div class="col-9">
+                                    <div class="clearfix">
+                                        <input type="number" name="amount_tax" min=0 class="form-control" value="<?=$data['amount_tax'];?>" required/>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-3 required">含稅金額</label>
+                                <div class="col-9">
+                                    <div class="clearfix">
+                                        <input type="number" name="amount_tax_included" min=0 class="form-control" value="<?=$data['amount_tax_included'];?>" required/>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group row">
+                                <label class="col-3 ">開立日期</label>
+                                <div class="col-9">
+                                    <input type="date" name="invoice_date" id="invoice_date" class="form-control " autocomplete="off" value="<?=$data['invoice_date'];?>"">
+                                </div>
+                            </div>
+
+                             <div class="form-group row">
+                                <label class="col-3 ">寄出日期</label>
+                                <div class="col-9">
+                                    <input type="date" name="send_date" id="send_date" class="form-control " autocomplete="off" value="<?=$data['send_date'];?>"">
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-3">發票掃描</label>
+                                <div class="col-9">
+                                    <div class="clearfix" style="max-width: 400px;">
+                                        <a target="_blank" href="/assets/uploads/files/<?=$data['pic_invoice'];?>">
+                                            <?=$data['pic_invoice'];?>
+                                        </a>
+                                        <input type="file" name="pic_invoice" id="pic_invoice" img="<?=($data['pic_invoice']!='')?'/assets/uploads/files/'.$data['pic_invoice']:'';?>" />
+                                    </div>
+                                </div>
+                            </div>
+                           
+                            <div class="form-group row">
+                                <label class="col-3">信封掃描</label>
+                                <div class="col-9">
+                                    <div class="clearfix" style="max-width: 400px;">
+                                        <a target="_blank" href="/assets/uploads/files/<?=$data['pic_letter'];?>">
+                                            <?=$data['pic_letter'];?>
+                                        </a>
+
+                                         <input type="file" name="pic_letter" id="pic_letter" img="<?=($data['pic_letter']!='')?'/assets/uploads/files/'.$data['pic_letter']:'';?>" />
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-3">掛號收據掃描</label>
+                                <div class="col-9">
+                                    <div class="clearfix" style="max-width: 400px;">
+                                        <a target="_blank" href="/assets/uploads/files/<?=$data['pic_receipt'];?>">
+                                            <?=$data['pic_receipt'];?>
+                                        </a>
+                                         <input type="file" name="pic_receipt" id="pic_receipt" img="<?=($data['pic_receipt']!='')?'/assets/uploads/files/'.$data['pic_receipt']:'';?>" />
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <!-- #form -->
+                                <div class="form-group row">
+                                    <label class="col-3">啟用狀態</label>
+                                    <div class="col-9 clearfix d-flex flex-row">
+                                        <span class="switch switch-outline switch-icon switch-success ">
+                                            <label>
+                                                <input name="status" class="ace ace-switch ace-switch-3" type="checkbox" value="1" checked>
+                                                <span class="lbl"></span>
+                                            </label>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card-footer">
+                                <div class="row">
+                                    <div class="col-lg-8 ml-lg-auto">
+                                        <?php if ($_SESSION['go_back_page']['url'] != ''): ?>
+                                        <a href="<?= $_SESSION['go_back_page']['url']; ?>" title="<?= $_SESSION['go_back_page']['name']; ?>" class="btn btn-light-primary btn-lg font-weight-bolder mr-2"><i class="ki ki-long-arrow-back icon-sm"></i>
+                                            返回</a>
+                                        <?php endif ?>
+                                        <div class="btn-group">
+                                            <button type="submit" id="send" class="btn btn-primary btn-lg font-weight-bolder btn-kt-form-submit">
+                                                <i class="ki ki-check icon-sm"></i>
+                                                送出
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                </form>
+            </div>
+            <!--end::Container-->
+        </div>
+        <!--end::Entry-->
+    </div>
+    <!-- 主內容 end -->
+</div>
+<?php $this->load->view($_footer_page);?>
+<?php $this->load->view($_footer);?>
+<!-- 雙列表框的 -->
+<script src="/assets/js/ace_backstage/jquery.bootstrap-duallistbox.js"></script>
+<script src="/assets/js/ace_backstage/ace/elements.fileinput.js"></script>
+<script>
+$(function() {
+    $('#pic_invoice').ace_file_input({
+        style: 'well',
+        btn_choose: '點擊選擇',
+        btn_change: null,
+        no_icon: 'ace-icon fa fa-picture-o',
+        no_file: '',
+        droppable: false, //拖拉功能
+        allowExt: ['jpg', 'jpeg', 'png', 'gif'], //允許檔案
+        allowMime: ['image/jpg', 'image/jpeg', 'image/png', 'image/gif'], //html5 browsers only
+        maxSize: 102400000, //檔案限制大小
+        defaultImg: $('#pic_invoice').attr("img"), //預設圖片
+        thumbnail: 'fit', //small | large | fit                                 //縮圖尺寸
+        //,icon_remove:null//set null, to hide remove/reset button,
+        preview_error: function(filename, error_code) {
+            //name of the file that failed
+            //error_code values
+            //1 = 'FILE_LOAD_FAILED',
+            //2 = 'IMAGE_LOAD_FAILED',
+            //3 = 'THUMBNAIL_FAILED'
+            //alert(error_code);
+        }
+
+    }).on('change', function() {
+        console.log($(this).data('ace_input_files'));
+        console.log($(this).data('ace_input_method'));
+    });
+
+    $('#pic_receipt').ace_file_input({
+        style: 'well',
+        btn_choose: '點擊選擇',
+        btn_change: null,
+        no_icon: 'ace-icon fa fa-picture-o',
+        no_file: '',
+        droppable: false, //拖拉功能
+        allowExt: ['jpg', 'jpeg', 'png', 'gif'], //允許檔案
+        allowMime: ['image/jpg', 'image/jpeg', 'image/png', 'image/gif'], //html5 browsers only
+        maxSize: 102400000, //檔案限制大小
+        defaultImg: $('#pic_receipt').attr("img"), //預設圖片
+        thumbnail: 'fit', //small | large | fit                                 //縮圖尺寸
+        //,icon_remove:null//set null, to hide remove/reset button,
+        preview_error: function(filename, error_code) {
+            //name of the file that failed
+            //error_code values
+            //1 = 'FILE_LOAD_FAILED',
+            //2 = 'IMAGE_LOAD_FAILED',
+            //3 = 'THUMBNAIL_FAILED'
+            //alert(error_code);
+        }
+
+    }).on('change', function() {
+        console.log($(this).data('ace_input_files'));
+        console.log($(this).data('ace_input_method'));
+    });
+    $('#pic_letter').ace_file_input({
+        style: 'well',
+        btn_choose: '點擊選擇',
+        btn_change: null,
+        no_icon: 'ace-icon fa fa-picture-o',
+        no_file: '',
+        droppable: false, //拖拉功能
+        allowExt: ['jpg', 'jpeg', 'png', 'gif'], //允許檔案
+        allowMime: ['image/jpg', 'image/jpeg', 'image/png', 'image/gif'], //html5 browsers only
+        maxSize: 102400000, //檔案限制大小
+        defaultImg: $('#pic_letter').attr("img"), //預設圖片
+        thumbnail: 'fit', //small | large | fit                                 //縮圖尺寸
+        //,icon_remove:null//set null, to hide remove/reset button,
+        preview_error: function(filename, error_code) {
+            //name of the file that failed
+            //error_code values
+            //1 = 'FILE_LOAD_FAILED',
+            //2 = 'IMAGE_LOAD_FAILED',
+            //3 = 'THUMBNAIL_FAILED'
+            //alert(error_code);
+        }
+
+    }).on('change', function() {
+        console.log($(this).data('ace_input_files'));
+        console.log($(this).data('ace_input_method'));
+    });
+    //多選移動
+    jQuery(function($) {
+        var demo1 = $('#duallist').bootstrapDualListbox();
+        var container1 = demo1.bootstrapDualListbox('getContainer');
+        container1.find('.btn').addClass('btn-white btn-info btn-bold');
+    });
+
+    // 表單驗證
+    $("#validation-form").validate({
+        errorElement: 'div',
+        errorClass: 'help-block',
+        focusInvalid: true,
+        ignore: "",
+        rules: {
+            username: {
+                required: true
+            },
+            account: {
+                required: true,
+                regex: '^[\\w]{6,20}$',
+                remote: {
+                    url: "/ajax/ajax_common/field_validate", //後台處理程序
+                    type: "post", //數據發送方式
+                    dataType: "json", //接受數據格式
+                    data: { //要傳遞的數據
+                        table: function() { return "admin_user"; },
+                        field: function() { return "account"; },
+                        value: function() { return $("#account").val(); },
+                        csrf_test_name: function() { return $('.csrf_test_name').val(); }
+                    },
+                    dataFilter: function(data, type) {
+                        data = $.parseJSON(data);
+                        $('.csrf_test_name').val(data['csrf_data']['hash']);
+                        if (data['num_rows'] == 0) {
+                            return true;
+                        } else {
+                            return false;
+                        }
+                    }
+                },
+            },
+            password: {
+                required: true,
+                regex: '^[\\w]{6,20}$'
+            },
+            password_chk: {
+                required: true,
+                equalTo: "#password"
+            },
+            "auth[]": {
+                required: true
+            }
+        },
+        messages: {
+            account: {
+                remote: "帳號不得重複",
+                regex: '帳號為 6~20個字元的英文字母、數字、底線混合，但不含空白鍵及特殊符號'
+            },
+            password: {
+                regex: '密碼為 6~20個字元的英文字母、數字、底線混合，但不含空白鍵及特殊符號'
+            }
+        },
+
+        highlight: function(e) {
+            $(e).closest('.form-group').removeClass('has-info').addClass('has-error');
+        },
+
+        success: function(e) {
+            $(e).closest('.form-group').removeClass('has-error'); //.addClass('has-info');
+            $(e).remove();
+        },
+
+        errorPlacement: function(error, element) {
+            if (element.is('input[type=checkbox]') || element.is('input[type=radio]')) {
+                var controls = element.closest('div[class*="col-"]');
+                if (controls.find(':checkbox,:radio').length > 1) controls.append(error);
+                else error.insertAfter(element.nextAll('.lbl:eq(0)').eq(0));
+            } else if (element.is('.select2')) {
+                error.insertAfter(element.siblings('[class*="select2-container"]:eq(0)'));
+            } else if (element.is('.chosen-select')) {
+                error.insertAfter(element.siblings('[class*="chosen-container"]:eq(0)'));
+            } else error.insertAfter(element.parent());
+        },
+        submitHandler: function(form) {
+            $('#send').attr('disabled', 'disabled');
+            form.submit();
+        }
+    });
+});
+</script>

@@ -1,0 +1,700 @@
+<?php $this->load->view($_header);?>
+<!-- #左側選單 -->
+<?php $this->load->view($_menu);?>
+<div class="d-flex flex-column flex-row-fluid wrapper p-logo_set" id="kt_wrapper">
+    <!-- 頁首 -->
+    <?= $bread_html; ?>
+    <!--begin::Entry-->
+    <div class="d-flex flex-column-fluid">
+        <!--begin::Container-->
+        <div class="container">
+            <div class="page-content">
+                <form action="<?= $check_pages_url; ?>" method="POST" class="form-horizontal" role="form" id="validation-form" enctype="multipart/form-data">
+                    <!-- <input type="hidden" name="id_edit" value="<?=$id_edit;?>"> -->
+                    <?php $this->load->view($_csrf);?>
+                    <!-- <input type="hidden" name="id" id="id" class="form-control" value="<?=$data['id'];?>" /> -->
+                    <!-- <input type="hidden" name="agreement_customer_id" id="agreement_customer_id" class="form-control" value="<?=$data['agreement_customer_id'];?>" /> -->
+                    <input type="hidden" name="agreement_id" id="agreement_id" class="form-control" value="<?=$data['agreement_id'];?>" />
+                    <div class="card card-custom example example-compact">
+                        <div class="card-header">
+                            <div class="card-title">
+                                <h3 class="card-label">
+                                    <?= $own_pages_title; ?>
+                                </h3>
+                            </div>
+                            <div class="card-toolbar">
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <?php if(array_key_exists('agreement_customer_id',$diff)): ?>
+                            <div class="form-group row">
+                                <label class="col-3 required">客戶名稱全名<br><a href="/cms_agreement_customer/add">新增客戶</a></label>
+                                <div class="col-9">
+                                    <div class="clearfix">
+                                        <div class="row">
+                                            <select id="1" name="agreement_customer_id" id="agreement_customer_id" class="col-5 chosen-select form-control" disabled>
+                                                <option value="">
+                                                    請選擇</option>
+                                                <?php foreach ($agreement_customer_list as $key => $value) : ?>
+                                                <option value="<?=$value['agreement_customer_id'];?>" <?=$data_old['agreement_customer_id']==$value['agreement_customer_id']?'selected':'';?> >
+                                                    <?= $value['name'];?>
+                                                </option>
+                                                <?php endforeach; ?>
+                                            </select>
+                                            <div class="col-1 d-flex align-items-center justify-content-center">
+                                                <i class="ace-icon fa fa-arrow-right" style="color:red"></i>
+                                            </div>
+                                            <select id="1" name="agreement_customer_id" id="agreement_customer_id" class="col-5 chosen-select form-control" style="color:red" disabled>
+                                                <option value="">
+                                                    請選擇</option>
+                                                <?php foreach ($agreement_customer_list as $key => $value) : ?>
+                                                <option value="<?=$value['agreement_customer_id'];?>" <?=$data['agreement_customer_id']==$value['agreement_customer_id']?'selected':'';?> >
+                                                    <?= $value['name'];?>
+                                                </option>
+                                                <?php endforeach; ?>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <?php endif;  ?>
+                            <?php if(array_key_exists('process',$diff)): ?>
+                            <div class="form-group row">
+                                <label class="col-3 required">合約進度<br><a href="/cms_agreement_customer/add">新增客戶</a></label>
+                                <div class="col-9">
+                                    <div class="clearfix">
+                                        <div class="row">
+                                            <select id="process" name="process" class="col-5 chosen-select form-control" disabled>
+                                                <?php foreach ($agreement_process_list as $key => $value) : ?>
+                                                <option value="<?=$key;?>" <?=$data_old['process']==$key?'selected':'';?> >
+                                                    <?= $value;?>
+                                                </option>
+                                                <?php endforeach; ?>
+                                            </select>
+                                            <div class="col-1 d-flex align-items-center justify-content-center">
+                                                <i class="ace-icon fa fa-arrow-right" style="color:red"></i>
+                                            </div>
+                                            <select id="process" name="process" class="col-5 chosen-select form-control" style="color:red" disabled>
+                                                <?php foreach ($agreement_process_list as $key => $value) : ?>
+                                                <option value="<?=$key;?>" <?=$data['process']==$key?'selected':'';?> >
+                                                    <?= $value;?>
+                                                </option>
+                                                <?php endforeach; ?>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <?php endif;  ?>
+                            <?php if(array_key_exists('type',$diff)): ?>
+                            <div class="form-group row">
+                                <label class="col-3 required">合約種類</label>
+                                <div class="col-9">
+                                    <div class="clearfix">
+                                        <div class="row">
+                                            <select id="type" name="type" class="col-5 chosen-select form-control" disabled>
+                                                <?php foreach ($agreement_type_list as $key => $value) : ?>
+                                                <option value="<?=$key;?>" <?=$data_old['type']==$key?'selected':'';?> >
+                                                    <?= $value;?>
+                                                </option>
+                                                <?php endforeach; ?>
+                                            </select>
+                                            <div class="col-1 d-flex align-items-center justify-content-center">
+                                                <i class="ace-icon fa fa-arrow-right" style="color:red"></i>
+                                            </div>
+                                            <select id="type" name="type" class="col-5 chosen-select form-control" style="color:red" disabled>
+                                                <?php foreach ($agreement_type_list as $key => $value) : ?>
+                                                <option value="<?=$key;?>" <?=$data['type']==$key?'selected':'';?> >
+                                                    <?= $value;?>
+                                                </option>
+                                                <?php endforeach; ?>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <?php endif;  ?>
+                            <?php if(array_key_exists('agreement_num',$diff)): ?>
+                            <div class="form-group row">
+                                <label class="col-3">紙本合約編號</label>
+                                <div class="col-9">
+                                    <div class="clearfix">
+                                        <div class="row">
+                                            <input type="text" name="agreement_num" id="agreement_num" class="form-control col-5" value="<?=$data_old['agreement_num'];?>" disabled="disabled" />
+                                            <div class="col-1 d-flex align-items-center justify-content-center">
+                                                <i class="ace-icon fa fa-arrow-right" style="color:red"></i>
+                                            </div>
+                                            <input type="text" name="agreement_num" id="agreement_num" class="form-control col-6" value="<?=$data['agreement_num'];?>" disabled="disabled" style="color: red;" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <?php endif;  ?>
+                            <?php if(array_key_exists('agreement_note',$diff)): ?>
+                            <div class="form-group row">
+                                <label class="col-3">合約備註</label>
+                                <div class="col-9">
+                                    <div class="clearfix">
+                                        <div class="row">
+                                            <input type="text" name="agreement_note" id="agreement_note" class="form-control col-5" value="<?=$data_old['agreement_note'];?>" disabled="disabled" />
+                                            <div class="col-1 d-flex align-items-center justify-content-center">
+                                                <i class="ace-icon fa fa-arrow-right" style="color:red"></i>
+                                            </div>
+                                            <input type="text" name="agreement_note" id="agreement_note" class="form-control col-6" value="<?=$data['agreement_note'];?>" disabled="disabled" style="color: red;" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <?php endif;  ?>
+                            <?php if(array_key_exists('amount_untaxed',$diff)): ?>
+                            <div class="form-group row">
+                                <label class="col-3">未稅金額</label>
+                                <div class="col-9">
+                                    <div class="clearfix">
+                                        <div class="row">
+                                            <input type="text" name="amount_untaxed" id="amount_untaxed" class="form-control col-5" value="<?=$data_old['amount_untaxed'];?>" disabled="disabled" />
+                                            <div class="col-1 d-flex align-items-center justify-content-center">
+                                                <i class="ace-icon fa fa-arrow-right" style="color:red"></i>
+                                            </div>
+                                            <input type="text" name="amount_untaxed" id="amount_untaxed" class="form-control col-6" value="<?=$data['amount_untaxed'];?>" disabled="disabled" style="color: red;" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <?php endif;  ?>
+                            <?php if(array_key_exists('sign_date',$diff)): ?>
+                            <div class="form-group row">
+                                <label class="col-3">簽約日</label>
+                                <div class="col-9">
+                                    <div class="clearfix">
+                                        <div class="row">
+                                            <input type="date" name="sign_date" id="sign_date" class="form-control col-5" value="<?=$data_old['sign_date'];?>" disabled="disabled" />
+                                            <div class="col-1 d-flex align-items-center justify-content-center">
+                                                <i class="ace-icon fa fa-arrow-right" style="color:red"></i>
+                                            </div>
+                                            <input type="date" name="sign_date" id="sign_date" class="form-control col-6" value="<?=$data['sign_date'];?>" disabled="disabled" style="color: red;" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <?php endif;  ?>
+                            <?php if(array_key_exists('delivery_date',$diff)): ?>
+                            <!-- #form -->
+                            <div class="form-group row">
+                                <label class="col-3 ">上線日</label>
+                                <div class="col-9">
+                                    <div class="clearfix">
+                                        <div class="row">
+                                            <input type="date" name="delivery_date" id="delivery_date" class="form-control col-5" value="<?=$data_old['delivery_date'];?>" disabled="disabled" />
+                                            <div class="col-1 d-flex align-items-center justify-content-center">
+                                                <i class="ace-icon fa fa-arrow-right" style="color:red"></i>
+                                            </div>
+                                            <input type="date" name="delivery_date" id="delivery_date" class="form-control col-6" value="<?=$data['delivery_date'];?>" disabled="disabled" style="color: red;" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <?php endif;  ?>
+                            <?php if(array_key_exists('expiry_date',$diff)): ?>
+                            <div class=" form-group row">
+                                <label class="col-3 ">到期日</label>
+                                <div class="col-9">
+                                    <div class="clearfix">
+                                        <div class="row">
+                                            <input type="date" name="expiry_date" id="expiry_date" class="form-control col-5" value="<?=$data_old['expiry_date'];?>" disabled="disabled" />
+                                            <div class="col-1 d-flex align-items-center justify-content-center">
+                                                <i class="ace-icon fa fa-arrow-right" style="color:red"></i>
+                                            </div>
+                                            <input type="date" name="expiry_date" id="expiry_date" class="form-control col-6" value="<?=$data['expiry_date'];?>" disabled="disabled" style="color: red;" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <?php endif;  ?>
+                            <?php if(array_key_exists('scan_file',$diff)): ?>
+                            <div class=" form-group row">
+                                <label class="col-3">合約掃描</label>
+                                <div class="col-9">
+                                    <div class="clearfix">
+                                        <div class="row">
+                                            <a class="form-control col-5" target="_blank" href="/assets/uploads/files/<?=$data_old['scan_file'];?>">
+                                                <?=$data_old['scan_file'];?>
+                                            </a>
+                                            <div class="col-1 d-flex align-items-center justify-content-center">
+                                                <i class="ace-icon fa fa-arrow-right" style="color:red"></i>
+                                            </div>
+                                            <a class="form-control col-5" target="_blank" href="/assets/uploads/files/<?=$data['scan_file'];?>" style="color: red;">
+                                                <?=$data['scan_file'];?>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <?php endif;  ?>
+                            <?php if(array_key_exists('tag',$diff)): ?>
+                            <div class="form-group row">
+                                <label class="col-3">標籤</label>
+                                <!-- <label class="col-3">備註：</label> -->
+                                <div class="col-9">
+                                    <div class="row">
+                                        <input type="text" name="tag" id="tag" class="form-control col-5" value="<?=$data_old['tag'];?>" disabled="disabled" />
+                                        <div class="col-1 d-flex align-items-center justify-content-center">
+                                            <i class="ace-icon fa fa-arrow-right" style="color:red"></i>
+                                        </div>
+                                        <input type="text" name="tag" id="tag" class="form-control col-6" value="<?=$data['tag'];?>" disabled="disabled" style="color: red;" />
+                                    </div>
+                                </div>
+                            </div>
+                            <?php endif;  ?>
+                            <?php if(array_key_exists('product',$diff)): ?>
+                            <div class="form-group row">
+                                <label class="col-3 required">主約內容</label>
+                                <div class="col-9">
+                                    <div class="row">
+                                        <input type="text" name="product" id="product" class="form-control col-5" value="<?=$data_old['product'];?>" disabled="disabled" />
+                                        <div class="col-1 d-flex align-items-center justify-content-center">
+                                            <i class="ace-icon fa fa-arrow-right" style="color:red"></i>
+                                        </div>
+                                        <input type="text" name="product" id="product" class="form-control col-6" value="<?=$data['product'];?>" disabled="disabled" style="color: red;" />
+                                    </div>
+                                </div>
+                            </div>
+                            <?php endif;  ?>
+                            <?php if(array_key_exists('plus',$diff)): ?>
+                            <hr>
+                            <div class="form-group row">
+                                <label class="col-3">已加購項目:</label>
+                                <div class="col-9">
+                                    <div class="row">
+                                        <input type="text" name="plus" id="plus" class="form-control col-5" value="<?=$data_old['plus'];?>" disabled="disabled" />
+                                        <div class="col-1 d-flex align-items-center justify-content-center">
+                                            <i class="ace-icon fa fa-arrow-right" style="color:red"></i>
+                                        </div>
+                                        <input type="text" name="plus" id="plus" class="form-control col-6" value="<?=$data['plus'];?>" disabled="disabled" style="color: red;" />
+                                    </div>
+                    
+                                </div>
+                            </div>
+                            <?php endif;  ?>
+                            <?php if(array_key_exists('product_cost',$diff)): ?>
+                            <hr>
+                            <div class="form-group row">
+                                <label class="col-3">主約金額:</label>
+                                <div class="col-9">
+                                    <div class="row">
+                                        <input type="text" name="product_cost" id="product_cost" class="form-control col-5" value="<?=number_format($data_old['product_cost']);?>" disabled="disabled" />
+                                        <div class="col-1 d-flex align-items-center justify-content-center">
+                                            <i class="ace-icon fa fa-arrow-right" style="color:red"></i>
+                                        </div>
+                                        <input type="text" name="product_cost" id="product_cost" class="form-control col-6" value="<?=number_format($data['product_cost']);?>" disabled="disabled" style="color: red;" />
+                                    </div>
+                    
+                                </div>
+                                
+                            </div>
+                            <?php endif;  ?>
+                            <?php if(array_key_exists('product_plus_cost',$diff)): ?>
+                            <div class="form-group row">
+                                <label class="col-3">加簽金額:</label>
+                                <div class="col-9">
+                                    <div class="row">
+                                        <input type="text" name="product_plus_cost" id="product_plus_cost" class="form-control col-5" value="<?=number_format($data_old['product_plus_cost']);?>" disabled="disabled" />
+                                        <div class="col-1 d-flex align-items-center justify-content-center">
+                                            <i class="ace-icon fa fa-arrow-right" style="color:red"></i>
+                                        </div>
+                                        <input type="text" name="product_plus_cost" id="product_plus_cost" class="form-control col-6" value="<?=number_format($data['product_plus_cost']);?>" disabled="disabled" style="color: red;" />
+                                    </div>
+                                </div>
+                            </div>
+                            <?php endif;  ?>
+                            <?php if(array_key_exists('total_cost',$diff)): ?>
+                            <div class="form-group row">
+                                <label class="col-3">總執行金額:</label>
+                                <div class="col-9">
+                                    <div class="row">
+                                        <input type="text" name="total_cost" id="total_cost" class="form-control col-5" value="<?=number_format($data_old['total_cost']);?>" disabled="disabled" />
+                                        <div class="col-1 d-flex align-items-center justify-content-center">
+                                            <i class="ace-icon fa fa-arrow-right" style="color:red"></i>
+                                        </div>
+                                        <input type="text" name="total_cost" id="total_cost" class="form-control col-6" value="<?=number_format($data['total_cost']);?>" disabled="disabled" style="color: red;" />
+                                    </div>
+                                </div>
+                            </div>
+                            <?php endif;  ?>
+                            <?php if(array_key_exists('extra',$diff)): ?>
+                            <hr>
+                            <div class="form-group row">
+                                <label class="col-3">高簽金額:</label>
+                                <div class="col-9">
+                                    <div class="row">
+                                        <input type="text" name="extra" id="extra" class="form-control col-5" value="<?=number_format($data_old['extra']);?>" disabled="disabled" />
+                                        <div class="col-1 d-flex align-items-center justify-content-center">
+                                            <i class="ace-icon fa fa-arrow-right" style="color:red"></i>
+                                        </div>
+                                        <input type="text" name="extra" id="extra" class="form-control col-6" value="<?=number_format($data['extra']);?>" disabled="disabled" style="color: red;" />
+                                    </div>
+                                </div>
+                                <!-- 新增區域 -->
+                            </div>
+                            <?php endif;  ?>
+
+                            <?php if(array_key_exists('is_finish',$diff)): ?>
+                            <hr>
+                            <div class="form-group row">
+                                <label class="col-3">是否結束:</label>
+                                <div class="col-9">
+                                    <div class="row">
+                                        <input type="text"  class="form-control col-5" value="<?=number_format($data_old['is_finish']);?>" disabled="disabled" />
+                                        <div class="col-1 d-flex align-items-center justify-content-center">
+                                            <i class="ace-icon fa fa-arrow-right" style="color:red"></i>
+                                        </div>
+                                        <input type="text"  class="form-control col-6" value="<?=number_format($data['is_finish']);?>" disabled="disabled" style="color: red;" />
+                                    </div>
+                                </div>
+                                <!-- 新增區域 -->
+                            </div>
+                            <?php endif;  ?>
+
+                            <!-- 狀態開關 -->
+                            <?php if($admin_info['account']=='admin'): ?>
+                            <div class="form-group row">
+                                <label class="col-3 ">審核狀態</label>
+                                <div class="col-9">
+                                    <div class="row">
+                                        <span class="switch switch-outline switch-icon switch-success">
+                                            <label>
+                                                <input name="status" class="ace ace-switch ace-switch-3" type="checkbox" value="1" <?php if($data['status']=="1" ) { echo "checked" ; } ?> onclick="ajax_database_data_update('<?= $ajax_table_name; ?>', 'status', this,
+                                                <?= $data['id'];?>);">
+                                                <span class="lbl"></span>
+                                            </label>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                            <?php endif;  ?>
+                       
+                        </div>
+                        <div class="card-footer">
+                            <div class="row">
+                                <div class="col-lg-8 ml-lg-auto">
+                                    <?php if ($_SESSION['go_back_page']['url'] != ''): ?>
+                                    <a href="<?= $_SESSION['go_back_page']['url']; ?>" title="<?= $_SESSION['go_back_page']['name']; ?>" class="btn btn-light-primary btn-lg font-weight-bolder mr-2"><i class="ki ki-long-arrow-back icon-sm"></i>
+                                        返回</a>
+                                    <?php endif ?>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <!--end::Container-->
+        </div>
+        <!--end::Entry-->
+    </div>
+    <!-- 主內容 end -->
+</div>
+<?php $this->load->view($_footer_page);?>
+<?php $this->load->view($_footer);?>
+<!-- 雙列表框的 -->
+<script src="/assets/js/ace_backstage/jquery.bootstrap-duallistbox.js"></script>
+<script src="/assets/js/ace_backstage/date-time/bootstrap-datepicker.js"></script>
+<script src="/assets/js/ace_backstage/ace/elements.fileinput.js"></script>
+<script>
+function addOneYear(date) {
+    date.setFullYear(date.getFullYear() + 1);
+    return date;
+}
+$(function() {
+    var today = new Date();
+
+    //多選移動
+    jQuery(function($) {
+        var demo1 = $('#duallist').bootstrapDualListbox();
+        var container1 = demo1.bootstrapDualListbox('getContainer');
+        container1.find('.btn').addClass('btn-white btn-info btn-bold');
+    });
+
+    jQuery(function($) {
+        var agreement_tag_duallist = $('#agreement_tag_duallist').bootstrapDualListbox();
+        var container1 = agreement_tag_duallist.bootstrapDualListbox('getContainer');
+        container1.find('.btn').addClass('btn-white btn-info btn-bold');
+    });
+
+    //點選全部搬移主約
+    $(document).on("click", ".moveall", function() {
+
+        changeProduct();
+    });
+
+
+
+    //點選全部搬移主約
+    $(document).on("click", ".removeall", function() {
+
+        changeProduct();
+    });
+
+
+    // 表單驗證
+    $("#validation-form").validate({
+        errorElement: 'div',
+        errorClass: 'help-block',
+        focusInvalid: true,
+        ignore: "",
+        rules: {
+            customer_id: {
+                required: true
+            },
+            "products[]": {
+                required: true
+            }
+        },
+        messages: {
+            customer_id: {
+                remote: "必填",
+
+            }
+        },
+        highlight: function(e) {
+            $(e).closest('.form-group').removeClass('has-info').addClass('has-error');
+
+        },
+
+        success: function(e) {
+            $(e).closest('.form-group').removeClass('has-error'); //.addClass('has-info');
+            $(e).remove();
+        },
+
+        errorPlacement: function(error, element) {
+            if (element.is('input[type=checkbox]') || element.is('input[type=radio]')) {
+                var controls = element.closest('div[class*="col-"]');
+                if (controls.find(':checkbox,:radio').length > 1) controls.append(error);
+                else error.insertAfter(element.nextAll('.lbl:eq(0)').eq(0));
+            } else if (element.is('.select2')) {
+                error.insertAfter(element.siblings('[class*="select2-container"]:eq(0)'));
+            } else if (element.is('.chosen-select')) {
+                error.insertAfter(element.siblings('[class*="chosen-container"]:eq(0)'));
+            } else error.insertAfter(element.parent());
+
+
+        },
+        submitHandler: function(form) {
+            $('#send').attr('disabled', 'disabled');
+            form.submit();
+        }
+    });
+
+
+});
+
+// 新增主約
+function changeProduct() {
+    var productArray = $('#duallist').val();
+
+    var product_cost = 0;
+
+    if (productArray != null && productArray.length > 0) {
+        for (var i = 0; i < productArray.length; i++) {
+
+            var value = productArray[i];
+            var detailArray = value.split('%&&');
+            var id = detailArray[0];
+            var name = detailArray[1];
+            var cost = parseInt(detailArray[2]);
+            product_cost = product_cost + cost;
+        }
+    }
+    $('#product_cost').val(getComma(product_cost));
+
+    setTotal();
+}
+
+
+
+// 變更選購項目
+function changeQty(qty) {
+    var perCost = parseInt($('#perCost').val());
+    var amount = qty * perCost;
+
+    var amount_string = amount.toString();
+
+    $('#amount').val(amount);
+    $('#amountComma').val(getComma(amount));
+}
+
+function changeProduct_plus(value) {
+    if (value == 'other') {
+        $('#qty').val(1);
+        $('#perCost').val(1);
+        $('#amount').prop('disabled', false);
+        $('#amount').val(1);
+        $('#amountComma').val(1);
+    } else {
+        var array = value.split('%&&');
+        var id = array[0];
+        var perCost = parseInt(array[1]);
+
+
+        var amountComma = getComma(perCost);
+
+        // perCost.replace(/\B(?<!\.\d*)(?=(\d{3})+(?!\d))/g, ",");
+
+
+        $('#qty').val(1);
+        $('#perCost').val(perCost);
+        $('#amount').val(perCost);
+        $('#amountComma').val(amountComma);
+
+        $('#amountComma').prop('disabled', true);
+    }
+    $('#note').val("");
+
+}
+
+//高簽金額計算
+function getExtra() {
+    var amount_untaxed = parseInt(getNoComma($('#amount_untaxed').val()));
+    var total_cost = parseInt(getNoComma($('#total_cost').val()));
+
+    var extra = amount_untaxed - total_cost;
+
+    $('#extra').val(getComma(extra));
+
+
+}
+
+
+
+//新增加購
+function addProduct_plus() {
+    let num = parseInt($('#product_plusNum').val());
+    let content = '';
+    let product_plusDetail = $('#product_plus').val();
+    let product_plusArray = product_plusDetail.split('%&&');
+
+
+    var product_plusId = '0';
+    var perCost = 1;
+    var product_plusName = '其他';
+    var qty = $('#qty').val();
+    var note = $('#note').val();
+    var amount = $('#amount').val();
+    var amount_int = parseInt(amount);
+
+    //不是其他
+    if (product_plusDetail != 'other') {
+        product_plusId = product_plusArray[0];
+        perCost = parseInt(product_plusArray[1]);
+        product_plusName = product_plusArray[2];
+        qty = $('#qty').val();
+        note = $('#note').val();
+        amount = $('#amount').val();
+    }
+
+    content = '<div class="row" id="product_plus_' + num + '"  style="padding-bottom:5px">';
+    content += '<div class="col-2">';
+    content += '<button class="btn btn-danger" type="button" id="delete_product_plus' + num + '" onClick="deleteProduct_plus(' + num + ')">';
+
+    content += '刪除</button>';
+    content += '</div>';
+    content += '<div class="col-10">';
+    content += '<input type="hidden" id="product_plus_map' + num + '"   class="form-control" type="" name="product_plus_map[]" value="' + product_plusId + '%&&' + qty + '%&&' + product_plusName + '%&&' + perCost + '%&&' + amount + '%&&' + note + '" >';
+    content += '<textarea   class="form-control" type="text" disabled="disabled">  ' + product_plusName + '$' + getComma(perCost) + '，數量：' + qty + '，小計：$' + getComma(amount_int) + '，備註：' + note + ' </textarea>';
+
+
+    content += '</div>';
+
+    content += '</div';
+
+    num++;
+    $('#product_plusNum').val(num);
+
+    $("#product_category_list").append(content);
+
+    var product_plus_cost = parseInt(getNoComma($('#product_plus_cost').val()));
+
+
+    var new_product_plus_cost = product_plus_cost + amount_int;
+    $('#product_plus_cost').val(getComma(new_product_plus_cost));
+
+
+    // 加購id
+    var product_plusNum_new = num + 1;
+    $('#product_plusNum').val(getComma(product_plusNum_new));
+
+    //計算總金額
+    setTotal();
+
+}
+
+//刪除指定加購
+function deleteProduct_plus(num) {
+
+
+
+    // productPlusnum
+    let productPlusnum = parseInt($('#product_plusNum').val());
+
+
+    var product_plus_map_value = $('#product_plus_map' + num).val();
+    // alert(product_plus_map_value);
+    var product_plus_map_value_array = product_plus_map_value.split("%&&");
+
+    //小計
+    var amount = product_plus_map_value_array[4];
+    $('#product_plus_' + num).remove();
+
+
+
+    var product_plus_cost = parseInt(getNoComma($('#product_plus_cost').val()));
+
+    var new_product_plus_cost = product_plus_cost - parseInt(amount);
+
+
+    $('#product_plus_cost').val(getComma(new_product_plus_cost));
+
+    // // 主約
+    // var product_cost = parseInt(getNoComma($('#product_cost').val()));
+
+    // // 總金額
+    // var total_cost = product_cost + new_product_plus_cost;
+
+    // $('#total_cost').val(getComma(total_cost));
+
+    setTotal();
+
+
+
+}
+
+function changeAmountUntaxed() {
+    var amount_untaxed = parseInt($('#amount_untaxed').val());
+
+
+    setTotal();
+
+}
+
+//總金額
+function setTotal() {
+    var product_plus_cost = parseInt(getNoComma($('#product_plus_cost').val()));
+    // 主約
+    var product_cost = parseInt(getNoComma($('#product_cost').val()));
+    // 總金額
+    var total_cost = product_cost + product_plus_cost;
+
+    $('#total_cost').val(getComma(total_cost));
+    getExtra();
+}
+
+//移除千位數並轉為Float
+function getNoComma(num_with_comma) {
+    return parseFloat(num_with_comma.replace(/,/g, ""));
+}
+
+//int新增千位數
+function getComma(num_with_no_comma) {
+    // return num_with_no_comma.replace(/\B(?<!\.\d*)(?=(\d{3})+(?!\d))/g, ",");
+    return num_with_no_comma.toLocaleString();
+}
+</script>

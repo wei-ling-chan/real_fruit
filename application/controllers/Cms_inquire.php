@@ -8,6 +8,9 @@ class Cms_inquire extends CMS_Controller
     {
         parent::__construct();
 
+        $has_agreement = $this->common->get_data_f1('count(*)','menu',"name = ? AND status > 0 ", 'cms_agreement');
+		$_SESSION['left_list_main_class'] = $has_agreement>0? 'cms_agreement': 'cms_inquire';
+
         // 驗證是否有登入
         $this->is_login('cms/login');
     }
@@ -16,7 +19,7 @@ class Cms_inquire extends CMS_Controller
     public function trade_category($page = 1)
     {
         // 定義選單
-        $_SESSION['left_list_main_class'] = 'cms_inquire';
+        // $_SESSION['left_list_main_class'] = 'cms_inquire';
         $_SESSION['left_list_sub_class'] = 'trade_category';
 
         //權限判斷
@@ -140,7 +143,7 @@ class Cms_inquire extends CMS_Controller
     public function trade_category_add()
     {
         // 定義選單
-        $_SESSION['left_list_main_class'] = 'cms_inquire';
+        // $_SESSION['left_list_main_class'] = 'cms_inquire';
         $_SESSION['left_list_sub_class'] = 'trade_category';
 
         //權限判斷
@@ -214,7 +217,7 @@ class Cms_inquire extends CMS_Controller
     public function trade_category_edit($id)
     {
         // 定義選單
-        $_SESSION['left_list_main_class'] = 'cms_inquire';
+        // $_SESSION['left_list_main_class'] = 'cms_inquire';
         $_SESSION['left_list_sub_class'] = 'trade_category';
 
         //權限判斷
@@ -353,7 +356,7 @@ class Cms_inquire extends CMS_Controller
     public function inquire_category($page=1)
     {
         // 定義選單
-        $_SESSION['left_list_main_class'] = 'cms_inquire';
+        // $_SESSION['left_list_main_class'] = 'cms_inquire';
         $_SESSION['left_list_sub_class'] = 'inquire_category';
 
         //權限判斷
@@ -477,7 +480,7 @@ class Cms_inquire extends CMS_Controller
     public function inquire_category_add()
     {
         // 定義選單
-        $_SESSION['left_list_main_class'] = 'cms_inquire';
+        // $_SESSION['left_list_main_class'] = 'cms_inquire';
         $_SESSION['left_list_sub_class'] = 'inquire_category';
 
         //權限判斷
@@ -551,7 +554,7 @@ class Cms_inquire extends CMS_Controller
     public function inquire_category_edit($id)
     {
         // 定義選單
-        $_SESSION['left_list_main_class'] = 'cms_inquire';
+        // $_SESSION['left_list_main_class'] = 'cms_inquire';
         $_SESSION['left_list_sub_class'] = 'inquire_category';
 
         //權限判斷
@@ -693,7 +696,7 @@ class Cms_inquire extends CMS_Controller
     public function inquire_list($page = 1)
     {
         // 定義選單
-        $_SESSION['left_list_main_class'] = 'cms_inquire';
+        // $_SESSION['left_list_main_class'] = 'cms_inquire';
         $_SESSION['left_list_sub_class']  = 'inquire_list';
 
         // 權限判斷
@@ -751,9 +754,6 @@ class Cms_inquire extends CMS_Controller
         $search_data = array('keyword' => (isset($_GET['member_name'])!=''? $_GET['member_name']:''), 'category_sel'=>'', 'start_date' => '', 'end_date' => '', 'status_sel' => '');
         $this->data  = $this->search_session->initSearch($search_data, $this->data, $post_data);
 
-        if(isset($_GET['member_name'])){
-            $this->data["keyword"]= $_GET['member_name'];
-        }
         // 定義資料庫搜尋
         $sql = "SELECT a.*, c.category_name AS trade_category,
                 IF(a.`modify_time` != '0000-00-00 00:00:00', a.`modify_time`, a.`create_time`) AS modify_time
@@ -763,6 +763,22 @@ class Cms_inquire extends CMS_Controller
 
         $filter_data = array();
 
+        if(isset($_GET['member_name'])){
+            $this->data["keyword"]= $_GET['member_name'];
+        }
+        if (isset($_GET['member_phone'])) {
+            $sql .= "AND a.contact_person_phone = ? ";
+            $filter_data[] = $_GET['member_phone'];
+        }
+        if (isset($_GET['member_email'])) {
+            $sql .= "AND a.contact_person_email = ? ";
+            $filter_data[] = $_GET['member_email'];
+        }
+        if(isset($_GET['date'])){
+            $sql .=" AND DATEDIFF(a.inquire_date,NOW())<=0 AND DATEDIFF(a.inquire_date,NOW())>- ? ";
+            $filter_data[] = $_GET['date'];            
+        }
+        
         // 定義關鍵字搜尋
         if ($this->data["keyword"] != "") {
             $sql .= "AND ((a.contact_person_name like ?) || (a.contact_person_email like ?) || (a.contact_person_phone like ?)) ";
@@ -837,6 +853,9 @@ class Cms_inquire extends CMS_Controller
             $value['block_list_url'] = "/cms_system/admin_black_list/?email={$value['contact_person_email']}";
 
 
+            $member_id= $this->common->get_data_f1('id','member_list','member_number= ?', $value['contact_person_number']);
+            $value['agreement_add_url'] = "/cms_agreement_customer/add?member_id={$member_id}";            
+
             $this->data['table_list'][$key] = $value;
         }
         // echo $this->db->last_query();exit;
@@ -846,7 +865,7 @@ class Cms_inquire extends CMS_Controller
     public function inquire_list_edit($id)
     {
         // 定義選單
-        $_SESSION['left_list_main_class'] = 'cms_inquire';
+        // $_SESSION['left_list_main_class'] = 'cms_inquire';
         $_SESSION['left_list_sub_class']  = 'inquire_list';
 
         // 權限判斷

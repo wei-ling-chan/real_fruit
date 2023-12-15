@@ -105,7 +105,9 @@
 										<th class="">聯絡人信箱</th>
 										<th class="">聯絡時間</th>
 										<th class="">回覆狀態</th>
-										<th class="">管理</th
+
+										<th class="">管理</th>
+										<th class="">操作</th>
 									</tr>
 								</thead>
 								<tbody>
@@ -118,6 +120,15 @@
 										<td class="nowrap"><?= $value['connection_date']; ?></td>
 										<td>
 											<span class="label label-inline label-lg <?= $value['status_class']; ?>"><?= $value['status']; ?></span>
+										</td>
+										<td>
+											<div class="clearfix">
+
+												<a href="<?= $value['agreement_add_url']; ?>" class="btn btn-success no-radius">
+													新增客戶
+												</a>
+												
+											</div>
 										</td>
 										<td>
 											<div class="btn-group">
