@@ -1,5 +1,10 @@
 <?php $this->load->view($_header);?>
 <!-- #左側選單 -->
+
+<script src="/ckeditor5/ckeditor.js"></script>
+<script src="/ckeditor5/translations/zh-tw.js"></script>
+<script src="/ckfinder/ckfinder.js"></script>
+
 <?php $this->load->view($_menu);?>
 <div class="d-flex flex-column flex-row-fluid wrapper p-logo_set" id="kt_wrapper">
     <!-- 頁首 -->
@@ -151,12 +156,19 @@
 								<label class="col-3">頁面圖示-電腦版</label>
 								<div class="col-9">
 									<div class="clearfix">
-										<input type="file" name="pic_pc" id="pic_pc" img="<?= $form_list['pic_src']; ?>"
+										<!-- <input type="file" name="pic_pc" id="pic_pc" img="<?= $form_list['pic_src']; ?>"
 											accept="image/jpg,image/jpeg,image/png">
                                         <input type="hidden" name="remove_pic_pc" id="remove_pic_pc" value="0" />
 										<label style="color:blue;">建議尺寸：
 											<?php echo $pic_size; ?>
-										</label>
+										</label> -->
+
+                                        <?php $this->load->view( '/cms/includes/ckfinder_pic_with_js.html', [
+                                            'ele_name' => 'pic_pc',
+                                            'pic_size' => $pic_size,
+                                            'data' => $form_list['pic_pc']
+                                        ]);?>
+
 									</div>
 								</div>
 							</div>
@@ -165,12 +177,22 @@
 								<label class="col-3">頁面圖示-手機版</label>
 								<div class="col-9">
 									<div class="clearfix">
-										<input type="file" name="pic_mobile" id="pic_mobile" img="<?= $form_list['pic_mobile_src']; ?>"
+										<!-- <input type="file" name="pic_mobile" id="pic_mobile" img="<?= $form_list['pic_mobile_src']; ?>"
 											accept="image/jpg,image/jpeg,image/png">
                                         <input type="hidden" name="remove_pic_mobile" id="remove_pic_mobile" value="0" />
 										<label style="color:blue;">建議尺寸：
 											<?php echo $pic_mobile_size; ?>
-										</label>
+										</label> -->
+
+                                        <!-- <input id="ckfinder-input-2" name="pic_mobile" type="text" value="<?= $form_list['pic_mobile']; ?>" style="width:60%;display:inline" class="form-control" placeholder="建議尺寸<?php echo $pic_size; ?>">
+										<a id="ckfinder-popup-2" class="btn btn-light-primary btn-lg font-weight-bolder mr-2">選擇或上傳圖片</a> -->
+
+                                        <?php $this->load->view( '/cms/includes/ckfinder_pic_with_js.html', [
+                                            'ele_name' => 'pic_mobile',
+                                            'pic_size' => $pic_mobile_size,
+                                            'data' => $form_list['pic_mobile']
+                                        ]);?>
+
 									</div>
 								</div>
 							</div>
@@ -180,18 +202,29 @@
                             <div class="form-group row">
                                 <label class="col-3 ">文章簡述</label>
                                 <div class="col-9">
-                                    <div class="clearfix">
+                                    <!-- <div class="clearfix">
                                         <textarea name="brief_introduction" class="form-control" rows="4"><?= $form_list['brief_introduction']; ?></textarea>
-                                    </div>
+                                    </div> -->
+
+                                    <?php $this->load->view( '/cms/includes/ckeditor_with_js.html', [
+                                        'ele_name' => 'brief_introduction',
+                                        'data' => $form_list['brief_introduction']
+                                    ]);?>
+
+
                                 </div>
                             </div>
                             <div class="form-group row">
                                 <label class="col-3 ">文章敘述</label>
                                 <div class="col-9">
                                     <div class="clearfix">
-                                        <textarea class="ce1 form-control" name="content" rows="8">
-                                                <?= $form_list['content']; ?>                                  
-                                            </textarea>
+                                        
+                                        <?php $this->load->view( '/cms/includes/ckeditor_with_js.html', [
+                                            'ele_name' => 'content',
+                                            'data' => $form_list['content']
+                                        ]);?>
+
+
                                     </div>
                                 </div>
                             </div>
@@ -286,8 +319,6 @@
 <?php $this->load->view($_footer_page);?>
 <?php $this->load->view($_footer);?>
 
-
-
 <!-- 雙列表框的 -->
 <script src="/assets/js/ace_backstage/jquery.bootstrap-duallistbox.js"></script>
 <!-- 上傳套件 -->
@@ -295,7 +326,6 @@
 
 <!-- 日期選擇器JS -->
 <script src="/assets/js/ace_backstage/date-time/bootstrap-datepicker.js"></script>
-<script src="/plugin/ce1/ce1.js"></script>
 
 
 <style>
@@ -544,6 +574,33 @@ $(function() {
 
 });
 </script>
+
+<!-- <script>
+    var button1 = document.getElementById( 'ckfinder-popup-1' );
+	button1.onclick = function() {
+		selectFileWithCKFinder( 'ckfinder-input-1' );
+	};
+
+	function selectFileWithCKFinder( elementId ) {
+		CKFinder.popup( {
+			chooseFiles: true,
+			width: 800,
+			height: 600,
+			onInit: function( finder ) {
+				finder.on( 'files:choose', function( evt ) {
+					var file = evt.data.files.first();
+					var output = document.getElementById( elementId );
+					output.value = file.getUrl();
+				} );
+
+				finder.on( 'file:choose:resizedImage', function( evt ) {
+					var output = document.getElementById( elementId );
+					output.value = evt.data.resizedUrl;
+				} );
+			}
+		} );
+	}
+</script> -->
 
 <style>
     .ace-file-input.ace-file-multiple {

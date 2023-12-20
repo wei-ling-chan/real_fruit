@@ -1,0 +1,142 @@
+<!-- CKEditor HTML 區塊 -->
+<div id="<?= $ele_name; ?>" class="ckeditor"><?= $data; ?></div>
+<input type="hidden" name="<?= $ele_name; ?>" id="<?= $ele_name; ?>_input">
+
+
+
+
+
+
+<!-- CKEditor 初始化函數 -->
+<script>
+    function initializeCKEditor(eleName) {
+        ClassicEditor.create(document.querySelector('#' + eleName), {
+            link: {
+                // https://ckeditor.com/docs/ckeditor5/latest/features/link.html
+                // addTargetToExternalLinks: true,
+                decorators: {
+                    addTargetToExternalLinks: {
+                        mode: 'automatic',
+                        callback: url => url.includes('https://'),
+                        attributes: {
+                            target: '_blank',
+                            // rel: 'noopener noreferrer'
+                        }
+                    }
+                }
+            },
+            toolbar: {
+                items: [
+                    'sourceEditing',
+                    '|', 'insertImage', 'cKFinder',
+                    '|', 'FontSize', 'FontColor', 'FontFamily', 'FontBackgroundColor', 'bold',
+                    '|', 'alignment', 'outdent', 'indent',
+                    '|', 'insertTable', 'mediaEmbed', 'removeformat', 'link',
+                    '|', 'heading', 'numberedList', 'bulletedList', 'todoList', 'horizontalLine', 'code', 'highlight',
+                    'italic', 'underline', 'strikethrough', 'subscript', 'superscript', 'blockQuote', 'specialCharacters',
+                    'pageBreak', 'findAndReplace', 'undo', 'redo',
+                ],
+                shouldNotGroupWhenFull: true
+            },
+            ckfinder: {
+                uploadUrl: '/ckfinder/core/connector/php/connector.php?command=QuickUpload&type=Files&responseType=json'
+            },
+            fontFamily: {
+                options: [
+                    'default',
+                    'Blackoak Std',
+                    '宋體,SimSun',
+                    '新宋體,NSimSun',
+                    '微軟雅黑,Microsoft YaHei',
+                    '楷體_GB2312,KaiTi_GB2312',
+                    '隸書,LiSu',
+                    '幼園,YouYuan',
+                    '華文細黑,STXihei',
+                ]
+            },
+            image: {
+                styles: [
+                    'full', 'alignLeft', 'alignCenter', 'alignRight'
+                ],
+                resizeOptions: [
+                    {
+                        name: 'resizeImage:原尺寸',
+                        label: '原尺寸',
+                        value: null
+                    },
+                    {
+                        name: 'resizeImage:25',
+                        label: '25%',
+                        value: '25'
+                    },
+                    {
+                        name: 'resizeImage:50',
+                        label: '50%',
+                        value: '50'
+                    },
+                    {
+                        name: 'resizeImage:75',
+                        label: '75%',
+                        value: '75'
+                    }
+                ],
+                toolbar: [
+                    'imageStyle:alignLeft',
+                    'imageStyle:alignCenter',
+                    'imageStyle:alignRight',
+                    '|',
+                    'resizeImage',
+                    '|',
+                    'toggleImageCaption',
+                    'imageTextAlternative',
+                    'linkImage'
+                ],
+            },
+       
+            table: {
+                contentToolbar: [
+                    'tableColumn',
+                    'tableRow',
+                    'mergeTableCells',
+                    'tableCellProperties',
+                    'tableProperties'
+                ]
+            },
+            language: 'zh-tw'
+        })
+        .then(editor => {
+            // 將編輯器對象賦值給全局變數
+            window[eleName] = editor;
+
+
+        })
+        .catch(error => {
+            console.error('There was a problem initializing the editor.', error);
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        // 遍歷所有具有 class="ckeditor" 的元素，進行初始化
+        initializeCKEditor("<?= $ele_name; ?>");
+
+        // 在表單提交時同步編輯器的內容到對應的<input>中
+        $("form").submit(function () {
+            synchronizeAllEditors();
+        });
+    });
+
+    // 同步所有編輯器的內容到對應的<input>中
+    function synchronizeAllEditors() {
+        // 遍歷所有具有 class="ckeditor" 的元素，進行同步
+        $(".ckeditor").each(function () {
+            const eleName = $(this).attr("id");
+            const editor = window[eleName]; // 使用全局變數獲取編輯器對象
+            const newHtml = editor.getData();
+            $("#" + eleName + "_input").val(newHtml);
+        });
+    }
+</script>
+
+
+
+

@@ -982,32 +982,32 @@ class Cms_article extends CMS_Controller
         $menu_name_list = $this->cms_menu_generate->analysis_data($_SESSION['menu_name_list']);
         $menu_data = $menu_name_list[$_SESSION['left_list_main_class']][$_SESSION['left_list_sub_class']];
 
-        // 取得舊圖檔, 沒有則設為空值
-        $old_file_pic_pc= $this->common->get_data_f1("ifnull(pic_pc,'')",$this->list_trans_table,"{$this->list_foreign_id} = ? ",$post_data[$this->list_foreign_id]);
-        $old_file_pic_mobile= $this->common->get_data_f1("ifnull(pic_mobile,'')",$this->list_trans_table,"{$this->list_foreign_id} = ? ",$post_data[$this->list_foreign_id]);
+        // // 取得舊圖檔, 沒有則設為空值
+        // $old_file_pic_pc= $this->common->get_data_f1("ifnull(pic_pc,'')",$this->list_trans_table,"{$this->list_foreign_id} = ? ",$post_data[$this->list_foreign_id]);
+        // $old_file_pic_mobile= $this->common->get_data_f1("ifnull(pic_mobile,'')",$this->list_trans_table,"{$this->list_foreign_id} = ? ",$post_data[$this->list_foreign_id]);
 
-        $upload_files['pic_pc'] = [
-            'files_elem_name' => 'pic_pc',
-            'files_tmp_name' => $_FILES["pic_pc"]["tmp_name"],
-            'pic_size' => isset($this->data['_pic_size_list']["{$this->category_table}_pic"])? $this->data['_pic_size_list']["{$this->category_table}_pic_pc"] : $this->data['_pic_size_list']["default_md_pic"],
-            'upload_folder' => $this->function_folder,
-            'filename_prefix' => $this->list_table,
-            'ori_file' => $old_file_pic_pc
-        ]; 
-        $upload_files['pic_mobile'] = [
-            'files_elem_name' => 'pic_mobile',
-            'files_tmp_name' => $_FILES["pic_mobile"]["tmp_name"],
-            'pic_size' => isset($this->data['_pic_size_list']["{$this->category_table}_pic_mobile"])? $this->data['_pic_size_list']["{$this->category_table}_pic_pc"] : $this->data['_pic_size_list']["default_sm_pic"],
-            'upload_folder' => $this->function_folder,
-            'filename_prefix' => $this->list_table,
-            'ori_file' => $old_file_pic_mobile
-        ]; 
+        // $upload_files['pic_pc'] = [
+        //     'files_elem_name' => 'pic_pc',
+        //     'files_tmp_name' => $_FILES["pic_pc"]["tmp_name"],
+        //     'pic_size' => isset($this->data['_pic_size_list']["{$this->category_table}_pic"])? $this->data['_pic_size_list']["{$this->category_table}_pic_pc"] : $this->data['_pic_size_list']["default_md_pic"],
+        //     'upload_folder' => $this->function_folder,
+        //     'filename_prefix' => $this->list_table,
+        //     'ori_file' => $old_file_pic_pc
+        // ]; 
+        // $upload_files['pic_mobile'] = [
+        //     'files_elem_name' => 'pic_mobile',
+        //     'files_tmp_name' => $_FILES["pic_mobile"]["tmp_name"],
+        //     'pic_size' => isset($this->data['_pic_size_list']["{$this->category_table}_pic_mobile"])? $this->data['_pic_size_list']["{$this->category_table}_pic_pc"] : $this->data['_pic_size_list']["default_sm_pic"],
+        //     'upload_folder' => $this->function_folder,
+        //     'filename_prefix' => $this->list_table,
+        //     'ori_file' => $old_file_pic_mobile
+        // ]; 
 
-        // 圖檔上傳
-        $res= $this->_upload_file_process($upload_files);
-        if(!empty($res)){
-            $post_data = array_merge($post_data, $res);
-        }
+        // // 圖檔上傳
+        // $res= $this->_upload_file_process($upload_files);
+        // if(!empty($res)){
+        //     $post_data = array_merge($post_data, $res);
+        // }
             
         if($post_data[$this->list_foreign_id]==''){ // 新增
 
@@ -1271,15 +1271,17 @@ class Cms_article extends CMS_Controller
 
 
         // 定義資料庫搜尋
-        $sql = "SELECT {$this->block_table}.*
+        $sql = "SELECT block_trans.*, {$this->block_table}.id, {$this->block_table}.style_type, {$this->block_table}.style_type, 
+                {$this->block_table}.sort_id, {$this->block_table}.`status`
                 FROM {$this->block_table} 
-                    LEFT JOIN {$this->list_table} as list ON list.id= {$this->block_table}.{$this->list_foreign_id} AND language_code='{$lang_code}'
+                    LEFT JOIN {$this->list_table} as list ON list.id= {$this->block_table}.{$this->list_foreign_id} 
+                    LEFT JOIN {$this->block_trans_table} as block_trans ON {$this->block_table}.id= block_trans.{$this->block_table}_id AND block_trans.language_code = '{$lang_code}'
                 WHERE 1=1 ";
 
         $filter_data=[];
         // 定義關鍵字搜尋
         if($this->data["keyword"] != "") {
-            $sql.= " AND ({$this->block_table}.title LIKE ? ) ";
+            $sql.= " AND ({$this->block_trans_table}.title LIKE ? ) ";
             $filter_data[] = "%{$this->data["keyword"]}%";
         }
 
@@ -1348,6 +1350,11 @@ class Cms_article extends CMS_Controller
         // 取得最大排序
         $this->data['max_sort'] = $this->common->get_data_f1('ifnull(count(id),0) + 1',$this->block_table, ' `status` > -2 ');
 
+        $this->data['upload_check_pages_url'] = "/cms/{$this->function_folder}/{$this->block_table}_picture";
+
+        
+
+
         if($id==''){ // 新增
             // 定義頁面參數
             $this->data['own_pages_title'] = "新增{$menu_topic}區塊";                                                               //定義自身頁面標題
@@ -1357,17 +1364,24 @@ class Cms_article extends CMS_Controller
             $this->history_page->pushPage('/' . $this->uri->uri_string(), $this->data['own_pages_title']);
 
             // 設定預設欄位值
-            $fields= $this->cms_common->get_DB_field($this->block_table,'escape', array('id'));
+
+            // 設定預設欄位值
+            $this->data['form_list']= [
+                // $this->list_foreign_id => $
+                'style_type'=> '',
+                'status'=> 1,
+                'sort_id'=> '',
+                'pic_src'=>'',
+                'pic_mobile_src'=>'',
+            ];
+
+            // 取得多語系資料表欄位
+            $fields= $this->cms_common->get_DB_field($this->block_trans_table);
             foreach($fields as $val){
                 $this->data['form_list'][$val['name']]= '';
             }
             $this->data['form_list'][$this->list_foreign_id] = isset($_GET[$this->list_foreign_id])? $_GET[$this->list_foreign_id]: '';
             $this->data['form_list']['language_code'] = $lang_code;
-
-            $this->data['form_list']['pic_src'] = '';
-            $this->data['form_list']['pic_mobile_src'] = '';
-
-
 
         } else{ //編輯
 
@@ -1378,12 +1392,12 @@ class Cms_article extends CMS_Controller
             // 定義返回上頁網址
             $this->history_page->pushPage('/' . $this->uri->uri_string(), $this->data['own_pages_title']);
 
-            $sql = "SELECT list_trans.*, list.path_name, list.status, list.status, list.sort_id, list.style_type, list.topic_tags, 
-                        IF(list_trans.pic_pc IS NOT NULL, CONCAT('{$this->data['_upload_path']}/{$this->function_folder}/', list_trans.pic_pc), '') AS pic_src, 
-                        IF(list_trans.pic_mobile IS NOT NULL, CONCAT('{$this->data['_upload_path']}/{$this->function_folder}/', list_trans.pic_mobile), '') AS pic_mobile_src 
-
-                        FROM {$this->block_table} AS list 
-                        LEFT JOIN {$this->list_trans_table} as list_trans ON list.id= list_trans.{$this->list_foreign_id} AND language_code= ? WHERE list.id = ?  ";
+            $sql = "SELECT block_trans.*, block_tb.{$this->list_foreign_id}, block_tb.style_type, block_tb.sort_id, block_tb.status,
+                        IF(block_trans.pic_pc IS NOT NULL, CONCAT('{$this->data['_upload_path']}/{$this->function_folder}/', block_trans.pic_pc), '') AS pic_src, 
+                        IF(block_trans.pic_mobile IS NOT NULL, CONCAT('{$this->data['_upload_path']}/{$this->function_folder}/', block_trans.pic_mobile), '') AS pic_mobile_src 
+                        FROM {$this->block_table} AS block_tb 
+                        LEFT JOIN {$this->block_trans_table} as block_trans ON block_tb.id= block_trans.{$this->block_table}_id AND language_code= ? 
+                        WHERE block_tb.id = ?  ";
 
             $filter_data = array($lang_code, $id);
             $result_data = $this->common->select_edit($sql,$filter_data);
@@ -1416,19 +1430,22 @@ class Cms_article extends CMS_Controller
             }
             $this->data['form_list'] = $result_data;
 
+            muki_printr($this->data['form_list']);exit;
+            exit;
 
             $this->data['form_list']['pic_src']      = ($this->data['form_list']['pic_pc'] != '') ? "{$this->data['_upload_path']}/{$this->function_folder}/{$this->data['form_list']['pic_pc']}" : '';
             $this->data['form_list']['pic_mobile_src']      = ($this->data['form_list']['pic_mobile'] != '') ? "{$this->data['_upload_path']}/{$this->function_folder}/{$this->data['form_list']['pic_mobile']}" : '';
     
 
-
-            $this->data['form_list']['topic_tags_array'] = json_decode($result_data['topic_tags'],TRUE);
-
-
-            $res= $this->cms_common->arrange_category_map($this->function_folder, array($this->list_foreign_id=> $id)); 
-            $this->data['form_list']['category_map'] = $res;
-
         }
+
+        // $send_data =array(
+        //     'article_block_id' => $id,
+        //     'lang_code' => $lang_code
+        // );
+
+        // $this->article_block_picture($send_data);
+
         $this->load->view("/cms/{$this->function_folder}/{$this->block_table}_info.html",$this->data);
     }
 
@@ -1450,8 +1467,8 @@ class Cms_article extends CMS_Controller
         $menu_data = $menu_name_list[$_SESSION['left_list_main_class']][$_SESSION['left_list_sub_class']];
 
         // 取得舊圖檔, 沒有則設為空值
-        $old_file_pic_pc= $this->common->get_data_f1("ifnull(pic_pc,'')",$this->list_trans_table,"{$this->list_foreign_id} = ? ",$post_data[$this->list_foreign_id]);
-        $old_file_pic_mobile= $this->common->get_data_f1("ifnull(pic_mobile,'')",$this->list_trans_table,"{$this->list_foreign_id} = ? ",$post_data[$this->list_foreign_id]);
+        $old_file_pic_pc= $this->common->get_data_f1("ifnull(pic_pc,'')",$this->block_trans_table,"{$this->block_table}_id = ? ",$post_data['id']);
+        $old_file_pic_mobile= $this->common->get_data_f1("ifnull(pic_mobile,'')",$this->block_trans_table,"{$this->block_table}_id = ? ",$post_data['id']);
 
         $upload_files['pic_pc'] = [
             'files_elem_name' => 'pic_pc',
@@ -1476,7 +1493,7 @@ class Cms_article extends CMS_Controller
             $post_data = array_merge($post_data, $res);
         }
             
-        if($post_data[$this->list_foreign_id]==''){ // 新增
+        if($post_data['id']==''){ // 新增
 
             // 資料排序
             $sort_radio = $post_data['sort'];               // 排序類型
@@ -1485,8 +1502,6 @@ class Cms_article extends CMS_Controller
 
             // 整理輸入資料
             $append_data = array(
-                'topic_tags' => json_encode($post_data['topic_tags'],JSON_UNESCAPED_UNICODE),
-                'path_name' => $post_data['path_name']!=''? $post_data['path_name'] :$this->common->get_data_f1('ifnull(max(id),0) + 1',$this->block_table),
                 'sort_id' => $sort_id,
                 'status' => isset($post_data['status']) ? $post_data['status'] : 0,
                 'create_time' => date('Y-m-d H:i:s'),
@@ -1507,10 +1522,10 @@ class Cms_article extends CMS_Controller
 
             $res = $this->common->command('insert',$this->block_table,$data,'cms_insert_after',array("{$menu_data['short_name']}_CATEGORY_ADD","新增{$menu_data['short_topic']}分類"));
 
-            $list_id = $res['value'];
-            $input_data_all[$this->list_foreign_id]= $list_id;
+            $block_id = $res['value'];
+            $input_data_all[$this->block_table.'_id']= $block_id;
 
-            $input_data_trans= $this->cms_common->unset_unused_postcolumn($this->list_trans_table, $input_data_all);
+            $input_data_trans= $this->cms_common->unset_unused_postcolumn($this->block_trans_table, $input_data_all);
 
             foreach($language_code as $code){
 
@@ -1520,7 +1535,7 @@ class Cms_article extends CMS_Controller
                     'filed_data' => $input_data_trans,
                     'cond' => array()
                 );
-                $this->common->command('insert',$this->list_trans_table,$data);
+                $this->common->command('insert',$this->block_trans_table,$data);
             }
 
             //整理順序
@@ -1530,14 +1545,13 @@ class Cms_article extends CMS_Controller
 
             // 顯示順序處理
             $sort_radio = $post_data['sort'];
-            $old_sort = $post_data['old_sort'];
+            $old_sort = isset($post_data['old_sort'])? $post_data['old_sort']: 0;
             $new_sort = intval($post_data['sort_value']);
             $sort_id = $this->sort->sort_edit_command($this->block_table, ' `status` > -2 ',$sort_radio,$old_sort,$new_sort);
 
             $list_id = $post_data[$this->list_foreign_id];
 
             $append_data = array(
-                'topic_tags' => json_encode($post_data['topic_tags'],JSON_UNESCAPED_UNICODE),            
                 'sort_id' => $sort_id,
                 'status' => isset($post_data['status']) ? $post_data['status'] : 0,
                 'create_time' => date('Y-m-d H:i:s'),
@@ -1545,9 +1559,7 @@ class Cms_article extends CMS_Controller
             );
 
             $unset_data = array($this->list_foreign_id,'sort', 'old_sort' ,'sort_value','lang_code','path_edit','category_map');
-            if($post_data['path_name']==''){
-                array_push($unset_data,'path_name');
-            }
+
             $input_data_all = muki_data_arrange($post_data,$append_data,$unset_data);
 
             //更新排序
@@ -1565,57 +1577,19 @@ class Cms_article extends CMS_Controller
                 $res = $this->common->command('update',$this->block_table,$data,'cms_update_after',array("{$menu_data['short_name']}_INFO_EDIT","修改{$menu_data['short_topic']} - ID: ({$post_data[$this->list_foreign_id]})"));
             }
 
-
             $input_data_trans = $this->cms_common->unset_unused_postcolumn($this->list_trans_table,$input_data_all);
 
             // 修改資料
             $data = array(
                 'filed_data' => $input_data_trans,
-                'cond' => array($this->list_foreign_id => $post_data[$this->list_foreign_id], 'language_code' => $post_data['lang_code'])
+                'cond' => array($this->block_table.'_id' => $post_data['id'], 'language_code' => $post_data['lang_code'])
             );
-            $res = $this->common->command('update',$this->list_trans_table,$data);
+            $res = $this->common->command('update',$this->block_trans_table,$data);
+
 
         }
-
-        if($post_data['lang_code']=='tw'){
-            $data = array(
-                'filed_data' => array(),
-                'cond' => array($this->list_foreign_id=> $list_id)
-            );
-            $res = $this->common->command('delete', $this->category_map_table, $data);
-            if(isset($post_data['category_map']) AND !empty($post_data['category_map'][0])){
-
-                foreach($post_data['category_map'] as $key => $category_data)
-                {
-                    // 切分出各層id
-                    $res = explode('||', $category_data);
-                    $category_map=array();
-                    foreach($res as $key => $val){
-                        $category_map[$key+1] = $val;
-                    }
-                    for($level=1; $level<=count($category_map); $level++){
-
-                        // 第N層分類
-                        $data = array(
-                            'filed_data' => array(
-                                $this->list_foreign_id=> $list_id,
-                                'node_type' => $level<count($category_map)? 'folder': 'node',
-                                'parent_id' => $level==1? 0: $category_map[$level-1],
-                                'category_id' => $category_map[$level], //$post_data['article_category_1']
-                                'level' => $level,
-                                'sort_id' => 1
-                            ),
-                            'cond' => array()
-                        );
-                        $res = $this->common->command('insert', $this->category_map_table, $data);
-
-                    }
-
-                }
-
-            } 
-        }
-
+muki_printr($input_data_trans);exit;
+exit;
         redirect($_SESSION['go_back_page']['url']);
     }
 
@@ -2068,6 +2042,204 @@ class Cms_article extends CMS_Controller
 
         redirect($_SESSION['go_back_page']['url']);
     }
+
+
+
+
+
+    // 圖片上傳-----------------------------------------------------------------------------------------------------------
+    private function article_block_picture($send_data)
+    {
+        $this->data['article_id'] = $send_data['article_id'];
+        $this->data['lang_code'] = $send_data['lang_code'];
+
+        /**
+         * 定義頁面參數
+         *
+         * upload_check_pages_url : 定義上傳處理頁面連結
+         * picture_check_pages_url : 定義處理頁面連結
+         * ajax_table_name : 定義ajax要處理的資料表名稱
+         * ajax_table_name : 定義ajax要處理的資料表名稱
+        **/
+        $this->data['upload_check_pages_url'] = "/{$this->data['uri_first']}/article_picture_upload";
+        $this->data['ajax_table_name'] = "article_picture";
+        $this->data['ajax_sort_cond'] = "article_id = {$this->data['article_id']} ";
+
+        // 取得產品圖片
+        $sql = "SELECT article_picture.id, article_picture.article_id, article_picture.pic, article_picture.list_show,
+                    article_picture.sort_id, article_picture.status
+                FROM article_list AS article_list
+                    INNER JOIN article_picture AS article_picture ON article_list.id = article_picture.article_id
+                WHERE article_list.id = ? 
+                ORDER BY article_picture.sort_id ";
+        $filter_data = array($this->data['article_id']);
+        $res = $this->common->get_data($sql, $filter_data);
+        $this->data['picture_num'] = $res['num_rows'];
+        $this->data['picture_data'] = $res['result_data'];
+
+        // 整理資料
+        foreach ($this->data['picture_data'] as $key => $value) {
+            // 定義圖片路徑
+            $value['pic_src'] = "{$this->data['_upload_path']}/album/{$value['pic']}";
+
+            // 定義每筆資料的操作連結
+            $value['set_list_show_url'] = "/{$this->data['uri_first']}/article_picture_set_list_show/{$value['article_id']}/{$value['id']}";
+            $value['del_url'] = "/{$this->data['uri_first']}/article_picture_del/{$value['id']}";
+
+            $this->data['picture_data'][$key] = $value;
+        }
+
+        return;
+    }
+
+    // 產品圖片上傳
+    public function article_picture_upload()
+    {
+        $table_name = 'article_picture';
+        // 輸入資料做XSS處理
+        $not_xss_clean_data = array();
+        $post_data = muki_data_xssclean($this->input->post(), $not_xss_clean_data);
+
+        // 取得選單資料
+        $menu_name_list = $this->cms_menu_generate->analysis_data($_SESSION['menu_name_list']);
+        $menu_data = $menu_name_list[$_SESSION['left_list_main_class']][$_SESSION['left_list_sub_class']];
+
+        // 取得產品圖片數量
+        $filter_data = array($post_data['article_id']);
+        $picture_num = $this->common->get_data_f1('COUNT(id)', $table_name, 'article_id = ?', $filter_data);
+
+        // 記錄上傳資料
+        $files_elem_name = 'pic';							//上傳元素名稱
+        $files_tmp_name = $_FILES["pic"]["tmp_name"];		//上傳檔案暫存檔名
+
+        /** 定義上傳設定
+         * upload_path: 上傳路徑
+         * file_name: 定義檔案名稱
+         * allowed_types: 允許上傳檔類型
+         * max_size: 檔案大小限制
+         * multi: 多檔上傳設定
+         *		=> all : 僅在上傳所有文件時才上傳
+        *		=> halt : 第一次遇到錯誤後暫停上傳
+        *		=> ignore : 忽略錯誤並繼續上傳剩餘的文件
+        *
+        **/
+        $upload_config = array(
+            'upload_path' => ".{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['ori']}",
+            'file_name' => 'article_picture_'.date("YmdHis".rand(1,999999)),
+            'allowed_types' => '*',
+            'max_size' => '102400000',
+            'multi' => 'all'
+        );
+
+        $result_data =  muki_files_upload($files_elem_name,$files_tmp_name,$upload_config);
+
+        // 資料排序，放最後一筆
+        $sort_id = $this->sort->sort_add_cond($table_name,'article_id',$post_data['article_id'], 2, 1);
+
+        foreach ($result_data as $key => $value) {
+            // 取得圖片寬高設定
+            $size_name = $this->data['_phrase']['pic_size_list']['article_pic'];
+            $pic_data = muki_getPicSize($size_name);
+
+            // 定議原檔路徑
+            $ori_path = ".{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['ori']}";
+
+            // 定義存檔路徑
+            $save_path = ".{$this->data['_upload_path']}/album";
+
+            // 判斷資料夾是否存在，不存在就建立
+            $this->load->helper('file');
+            muki_produced_dir($save_path);
+
+            // 做縮圖
+            // webp無法壓縮寬高則使用預設寬高
+            if($_FILES["pic"]['type']=='image/webp'){
+                $upload_config['upload_path'] = ".{$this->data['_upload_path']}/album";
+                muki_files_upload($files_elem_name, $files_tmp_name, $upload_config);
+
+            } else{
+                muki_ImageResize("{$ori_path}/{$value['file_name']}", "{$save_path}/{$value['file_name']}", $pic_data['width'], $pic_data['height'], 80);
+            }
+
+            // 產品圖片為0，且是上傳的第一張產品圖片，預設其為列表圖片
+            if($picture_num == 0 AND $key == 0) {
+                $list_show = 1;
+            } else {
+                $list_show = 0;
+            }
+
+            // 整理輸入資料
+            $append_data = array(
+                'pic' => $value['file_name'],
+                'list_show' => $list_show,
+                'sort_id' => $sort_id++,
+                'status' => 1,
+                'create_time' => date('Y-m-d H:i:s'),
+                'modifier' => $_SESSION['admin_info']['account']
+            );
+            $unset_data = array();
+            $input_data[] = muki_data_arrange($post_data,$append_data,$unset_data);
+        }
+
+
+        // 新增資料
+        $data = array(
+            'filed_data' => $input_data,
+            'cond' => array()
+        );
+        $this->common->command('insert_batch',$table_name,$data,'cms_insert_batch_after');
+        
+
+
+    }
+
+
+    // 產品圖片刪除
+    public function article_picture_del($id)
+    {
+        // 定義資料表名稱
+        $table_name = 'article_picture';
+
+        if($id == ''){
+            redirect($_SERVER['HTTP_REFERER']);
+        }
+
+        // 不是陣列就轉為陣列
+        if(!is_array($id)) {
+            $id = array($id);
+        }
+
+        // 取得選單資料
+        $menu_name_list = $this->cms_menu_generate->analysis_data($_SESSION['menu_name_list']);
+        $menu_data = $menu_name_list[$_SESSION['left_list_main_class']][$_SESSION['left_list_sub_class']];
+
+        // 取得要刪除的檔案
+        $sql = "SELECT id, article_id, pic FROM {$table_name} WHERE id IN ? ";
+        $filter_data = array($id);
+        $res = $this->common->get_data($sql,$filter_data);
+
+        foreach ($res['result_data'] as $key => $value) {
+            $data = array(
+                'filed_data' => array(),
+                'cond' => array('id' => $value['id'])
+            );
+
+            // 定義刪除檔案路徑
+            $del_file_path = array(
+                ".{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['ori']}/{$value['pic']}",
+                ".{$this->data['_upload_path']}/{$this->data['_pic_size_list']['article_picture_pic']}/{$value['pic']}"
+            );
+
+            // 資料刪除
+            $send_value = array("{$menu_data['short_name']}_PICTURE_DEL","刪除{$menu_data['short_topic']}{$article_step_topic} 產品ID: ({$value['article_id']}) 圖片ID: ({$value['id']})",'resort_cond',array($table_name,'article_id',$value['article_id']),$del_file_path);
+            $this->common->command('delete',$table_name,$data,'cms_delete_after',$send_value);
+        }
+
+        redirect($_SERVER['HTTP_REFERER']);
+    }
+
+
+
 
 
 /** ============================= 共用方法 ========================================== */

@@ -1,6 +1,18 @@
 <?php $this->load->view($_header);?>
 <?php $this->load->view($_banner);?>
 
+<style>
+    .noaithrough{
+        opacity: 0;
+        position: absolute;
+        top: 0;
+        left: 0;
+        height: 0;
+        width: 0;
+        z-index: -1;
+    }
+</style>
+
 
     <section id="section-about" class="pt-0">
         <div class="container breadcrumbs-wrap p30">
@@ -54,6 +66,23 @@
                             </div>
                             <?php } ?>
 
+
+
+
+
+                            <div>
+                                <label class="noaithrough" for="customer-name"></label>
+                                <input class="noaithrough" autocomplete="off" type="text" id="customer-name" name="customer-name" placeholder="Your name here" value="123">
+                            </div>
+                            <div>
+                                <label class="noaithrough" for="customer-email"></label>
+                                <input class="noaithrough" autocomplete="off" type="email" id="customer-email" name="customer-email" placeholder="Your e-mail here">
+                            </div>
+
+
+
+
+
                         </div>
                         <div class="sect-btn text-center">
                             <!-- <button type="submit" class="btn btn-primary">確定送出</button> -->
@@ -72,7 +101,41 @@
         </div>
     </section>    
 
+    <script>        
+    const submit_forms = document.querySelectorAll("form");
 
+    for (const form of submit_forms) {
+        form.addEventListener("submit", function (event) {
+            // 防止表單正常提交
+            event.preventDefault();
+
+            // 檢查是否所有的 honeypot 都是空值
+            if (isHoneypotValid(this)) {
+                this.submit();
+            } else {
+                alert("機器人禁止通行.");
+            }
+        });
+    }
+
+    function isHoneypotValid(form) {
+        // 獲取所有的 input 元素，類名為 "noaithrough" 的是 honeypot 欄位
+        const honeypotFields = form.querySelectorAll('input.noaithrough');
+
+        // 檢查每個 honeypot 欄位是否為空值
+        for (const field of honeypotFields) {
+            console.log(field)
+            if (field.value.trim() !== '') {
+                return false; // 如果有任何一個 honeypot 欄位不是空值，返回 false
+            }
+        }
+
+        return true; // 所有的 honeypot 欄位都是空值，返回 true
+    }
+    </script>
+
+
+    
 
 <!-- ------------------------------------------------------------------------ -->
 <?php $this->load->view($_footer);?>
@@ -101,8 +164,15 @@ function onSubmitcallback(token) {
     // verifyCallback(token);
     // alert(token);
     $('#recaptcha_token').val(token);
-    $('#data_validation').submit();
+    const currentPath = window.location.pathname;
 
+    const submit_forms = document.getElementById("data_validation");
+
+    if (isHoneypotValid(submit_forms)) {
+        // $('#data_validation').submit();
+    } else {
+        alert("機器人禁止通行.");
+    }
 }
 
 $(function() {

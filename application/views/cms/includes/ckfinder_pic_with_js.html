@@ -1,0 +1,61 @@
+<!-- CKFinder HTML 區塊 -->
+<a id="ckfinder-popup-<?= $ele_name; ?>" class="btn btn-light-primary btn-lg font-weight-bolder mr-2" onclick="openCkfinder('<?= $ele_name; ?>')">選擇或上傳圖片</a>
+<div style="display: inline-block;">
+    <label class="form-label" id="input-label-<?= $ele_name; ?>">
+        <?php if($data != ''): ?>
+            <div class="d-flex flex-column">
+                <div class="text-info">
+                    圖檔網址: <a href="<?= rtrim(base_url(), '/').$data; ?>" target="_blank"><?= rtrim(base_url(), '/').$data; ?></a>
+                </div>
+                <img src="<?= $data;?>" alt="" style="max-width: 400px; max-height:400px; object-fit: contain;">
+            </div>
+
+        <?php else: ?>
+            建議尺寸: <?= $pic_size; ?>
+        <?php endif; ?>
+    </label>
+
+    <input id="ckfinder-input-<?= $ele_name; ?>" name="<?= $ele_name; ?>" type="hidden" value="<?= $data; ?>" 
+         class="form-control" onchange="handleCkfinderInputChange('<?= $ele_name; ?>')">
+</div>
+
+<!-- CKFinder 初始化函數 -->
+<script>
+
+    function openCkfinder(elementId) {
+        let ckfinderButton = document.getElementById('ckfinder-popup-' + elementId);
+        ckfinderButton.onclick = function() {
+            selectFileWithCKFinder(elementId);
+        };
+    }
+
+    function selectFileWithCKFinder(elementId) {
+    const outputId = `ckfinder-input-${elementId}`;
+    let inputLabel = document.getElementById(`input-label-${elementId}`);
+    const baseUrl = `${window.location.protocol}//${window.location.hostname}`;
+
+    CKFinder.popup({
+        chooseFiles: true,
+        width: 800,
+        height: 600,
+        onInit: function(finder) {
+            finder.on('files:choose', handleFileChoose);
+            finder.on('file:choose:resizedImage', handleFileChoose);
+            
+            function handleFileChoose(evt) {
+                let file = evt.data.files.first();
+                let output = document.getElementById(outputId);
+                output.value = file.getUrl();
+                let fullUrl = `${baseUrl}${file.getUrl()}`;
+                inputLabel.innerHTML = `
+                    <div class="d-flex flex-column">
+                        <div class="text-info">
+                            圖檔網址: <a href="${fullUrl}" target="_blank">${fullUrl}</a>
+                        </div>
+                        <img src="${fullUrl}" alt="" style="max-width: 400px; max-height:400px; object-fit: contain;">
+                    </div>`;
+            }
+        }
+    });
+}
+</script>

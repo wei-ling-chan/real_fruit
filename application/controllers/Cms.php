@@ -353,6 +353,8 @@ class Cms extends CMS_Controller
 
                     $_SESSION['SYSTEM_CODE'] = '1';
 					$_SESSION['SYSTEM_MESSAGE'] = '登入成功';
+					//增加登陸後的COOKIE供ckfinder後台使用驗證，防止非權限上傳。
+					$this->input->set_cookie("admin_name",$admin_data['name'],86500);
 
 					//設定一次性SESSION
 					$this->session->mark_as_flash('SYSTEM_MESSAGE');
