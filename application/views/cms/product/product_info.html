@@ -144,7 +144,13 @@
                                 <label class="col-3 ">產品簡述</label>
                                 <div class="col-9">
                                     <div class="clearfix">
-                                        <textarea name="brief_description" class="form-control" rows="4"><?= $form_list['brief_description']; ?></textarea>
+                                        <!-- <textarea name="brief_description" class="form-control" rows="4"><?= $form_list['brief_description']; ?></textarea> -->
+                                        <?php $this->load->view( '/cms/includes/ckeditor_with_js.html', 
+                                            [
+                                            'ele_name' => 'brief_description',
+                                            'data' => $form_list['brief_description']
+                                            ]
+                                        );?>
                                     </div>
                                 </div>
                             </div>
@@ -152,9 +158,15 @@
                                 <label class="col-3 ">產品敘述</label>
                                 <div class="col-9">
                                     <div class="clearfix">
-                                        <textarea class="ce1 form-control" name="des1" rows="8">
+                                        <!-- <textarea class="ce1 form-control" name="des1" rows="8">
                                                 <?= $form_list['des1']; ?>                                  
-                                            </textarea>
+                                            </textarea> -->
+                                        <?php $this->load->view( '/cms/includes/ckeditor_with_js.html', 
+                                            [
+                                            'ele_name' => 'des1',
+                                            'data' => $form_list['des1']
+                                            ]
+                                        );?>
                                     </div>
                                 </div>
                             </div>
@@ -228,9 +240,15 @@
                                 <label class="col-3 ">規格</label>
                                 <div class="col-9">
                                     <div class="clearfix">
-                                        <textarea class="ce1 form-control" name="des2" rows="8">
+                                        <!-- <textarea class="ce1 form-control" name="des2" rows="8">
                                                 <?= $form_list['des2']; ?>                                  
-                                            </textarea>
+                                            </textarea> -->
+                                        <?php $this->load->view( '/cms/includes/ckeditor_with_js.html', 
+                                            [
+                                            'ele_name' => 'des2',
+                                            'data' => $form_list['des2']
+                                            ]
+                                        );?>
                                     </div>
                                 </div>
                             </div>
@@ -253,9 +271,15 @@
                                 <label class="col-3 ">特色</label>
                                 <div class="col-9">
                                     <div class="clearfix">
-                                        <textarea class="ce1 form-control" name="des3" rows="8">
+                                        <!-- <textarea class="ce1 form-control" name="des3" rows="8">
                                                 <?= $form_list['des3']; ?>                                    
-                                            </textarea>
+                                            </textarea> -->
+                                        <?php $this->load->view( '/cms/includes/ckeditor_with_js.html', 
+                                            [
+                                            'ele_name' => 'des3',
+                                            'data' => $form_list['des3']
+                                            ]
+                                        );?>
                                     </div>
                                 </div>
                             </div>
@@ -263,9 +287,15 @@
                                 <label class="col-3 ">注意事項</label>
                                 <div class="col-9">
                                     <div class="clearfix">
-                                        <textarea class="ce1 form-control" name="des4" rows="8">
+                                        <!-- <textarea class="ce1 form-control" name="des4" rows="8">
                                                 <?= $form_list['des4']; ?>                                 
-                                            </textarea>
+                                            </textarea> -->
+                                        <?php $this->load->view( '/cms/includes/ckeditor_with_js.html', 
+                                            [
+                                            'ele_name' => 'des4',
+                                            'data' => $form_list['des4']
+                                            ]
+                                        );?>
                                     </div>
                                 </div>
                             </div>
@@ -667,7 +697,7 @@
 
 <!-- 日期選擇器JS -->
 <script src="/assets/js/ace_backstage/date-time/bootstrap-datepicker.js"></script>
-<script src="/plugin/ce1/ce1.js"></script>
+<!-- <script src="/plugin/ce1/ce1.js"></script> -->
 <script>
 // $(document).ready(function() {
     //還要再加上條件

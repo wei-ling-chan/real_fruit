@@ -6,7 +6,7 @@
         <div class="about-block d-flex flex-column flex-column-reverse flex-lg-row">
             <?php foreach($block_list['INTRO'] as $val){ ?> 
             <?php if($val['code']=='intro-pic'){ ?>
-                <div class="image-wrap"><img src="/assets/uploads/ori/<?= $val['pic']; ?>"></div>
+                <div class="image-wrap"><img src="<?= $val['pic']; ?>"></div>
             <?php } ?>
 
             <div class="text-wrap" style="background: linear-gradient(120deg, #acb6e5, #74ebd5 );">
@@ -38,7 +38,7 @@
                 <div class="col-md-4 article-item">
                     <a href="/about">
                         <div class="card border-0 text-center">
-                            <img src="/assets/uploads/ori/<?= $val['pic']; ?>" class="card-img-top rounded-circle" alt="圓形圖片">
+                            <img src="<?= $val['pic']; ?>" class="card-img-top rounded-circle" alt="圓形圖片">
                             <div class="card-body">
                                 <h4 class="card-title"><?= $val['title']; ?></h4>
                             </div>

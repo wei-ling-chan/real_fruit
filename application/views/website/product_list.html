@@ -85,7 +85,8 @@
                         </div> -->
 
                         <!-- 展開所有產品分類 -->
-                        <div class="collapse navbar-collapse" id="navbarTogglerDemo01" style="padding-top: 30px;">
+                        <?php if(isset($category_all[1])){ ?>
+                        <div class="collapse navbar-collapse" id="navbarTogglerDemo01" style="padding-top: 30px;">                            
                             <?php foreach($category_all[1] as $categoryData){ ?>
                             <h2 class="left-nav-item <?= ($categoryData['id']==$category_list['category1'])? 'has-sub active':'' ;?>  border-bottom border-secondary font-weight-bold">
                                 <a href="/product/list/<?= $categoryData['path_name'] ?>" class="item-link" onclick="closeSubMenu()">
@@ -124,7 +125,7 @@
                             <?php } ?>
                             <?php } ?>
                         </div>
-
+                        <?php } ?>
 
                     </nav>
                 </section>

@@ -73,7 +73,7 @@
 							</div>
 							<!-- #form -->
 							<div class="form-group row">
-								<label class="col-3 required">圖片</label>
+								<label class="col-3">圖片</label>
 								<div class="col-9">
 									<div class="clearfix">
 										<input type="file" name="pic" id="pic"  accept="image/jpg,image/jpeg,image/png" />
@@ -90,7 +90,7 @@
 									<div class="clearfix radio-inline">
 										<?php foreach($gender_label as $key => $value) : ?>
 										<label class="radio">
-											<input type="radio" name="sort" value="1" class="ace" value="<?= $key; ?>" <?php if($key == 0) { echo 'checked'; } ?>>
+											<input type="radio" name="gender" value="1" class="ace" value="<?= $key; ?>" <?php if($key == 0) { echo 'checked'; } ?>>
 											<span></span> <?= $value; ?>
 										</label>
 										<?php endforeach; ?>
@@ -99,7 +99,7 @@
 							</div>
 							<!-- #form -->
 							<div class="form-group row">
-								<label class="col-3 required">生日</label>
+								<label class="col-3">生日</label>
 								<div class="col-9">
 									<div class="clearfix">
 										<div class="input-group">
@@ -140,7 +140,7 @@
 							</div>
 							<!-- #form -->
 							<div class="form-group row">
-								<label class="col-3 required">地址</label>
+								<label class="col-3">地址</label>
 								<div class="col-9">
 									<div class="clearfix flex">
 										<div id="twzipcode">
@@ -286,15 +286,15 @@
 					required: true,
 					equalTo: "#password"
 				},
-				pic: {
-					required: true
-				},
+				// pic: {
+				// 	required: true
+				// },
 				member_name: {
 					required: true
 				},
-				birthday: {
-					required: true
-				},
+				// birthday: {
+				// 	required: true
+				// },
 				phone: {
 					phoneCheck: true
 				},
@@ -302,21 +302,21 @@
 					mobileTaiwan: true
 				},
 				email: {
-					required: true,
+					// required: true,
 					email: true
 				},
-				zip_code: {
-					required: true
-				},
-				city_name: {
-					required: true
-				},
-				area_name: {
-					required: true
-				},
-				address: {
-					required: true
-				}
+				// zip_code: {
+				// 	required: true
+				// },
+				// city_name: {
+				// 	required: true
+				// },
+				// area_name: {
+				// 	required: true
+				// },
+				// address: {
+				// 	required: true
+				// }
 			},
 			messages: {
 				account: {

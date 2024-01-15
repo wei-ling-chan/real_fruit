@@ -5,9 +5,10 @@
         <?php if($data != ''): ?>
             <div class="d-flex flex-column">
                 <div class="text-info">
+                    <span>建議尺寸: <?= $pic_size!=''? $pic_size: '未指定, 建議小於1920x1080 px'; ?>, </span>
                     圖檔網址: <a href="<?= rtrim(base_url(), '/').$data; ?>" target="_blank"><?= rtrim(base_url(), '/').$data; ?></a>
                 </div>
-                <img src="<?= $data;?>" alt="" style="max-width: 400px; max-height:400px; object-fit: contain;">
+                <img src="<?= $data;?>" alt="" style="max-width: 400px; max-height:400px; object-fit: contain; width: fit-content;">
             </div>
 
         <?php else: ?>
@@ -30,32 +31,32 @@
     }
 
     function selectFileWithCKFinder(elementId) {
-    const outputId = `ckfinder-input-${elementId}`;
-    let inputLabel = document.getElementById(`input-label-${elementId}`);
-    const baseUrl = `${window.location.protocol}//${window.location.hostname}`;
+        const outputId = `ckfinder-input-${elementId}`;
+        let inputLabel = document.getElementById(`input-label-${elementId}`);
+        const baseUrl = `${window.location.protocol}//${window.location.hostname}`;
 
-    CKFinder.popup({
-        chooseFiles: true,
-        width: 800,
-        height: 600,
-        onInit: function(finder) {
-            finder.on('files:choose', handleFileChoose);
-            finder.on('file:choose:resizedImage', handleFileChoose);
-            
-            function handleFileChoose(evt) {
-                let file = evt.data.files.first();
-                let output = document.getElementById(outputId);
-                output.value = file.getUrl();
-                let fullUrl = `${baseUrl}${file.getUrl()}`;
-                inputLabel.innerHTML = `
-                    <div class="d-flex flex-column">
-                        <div class="text-info">
-                            圖檔網址: <a href="${fullUrl}" target="_blank">${fullUrl}</a>
-                        </div>
-                        <img src="${fullUrl}" alt="" style="max-width: 400px; max-height:400px; object-fit: contain;">
-                    </div>`;
+        CKFinder.popup({
+            chooseFiles: true,
+            width: 800,
+            height: 600,
+            onInit: function(finder) {
+                finder.on('files:choose', handleFileChoose);
+                finder.on('file:choose:resizedImage', handleFileChoose);
+                
+                function handleFileChoose(evt) {
+                    let file = evt.data.files.first();
+                    let output = document.getElementById(outputId);
+                    output.value = file.getUrl();
+                    let fullUrl = `${baseUrl}${file.getUrl()}`;
+                    inputLabel.innerHTML = `
+                        <div class="d-flex flex-column">
+                            <div class="text-info">
+                                圖檔網址: <a href="${fullUrl}" target="_blank">${fullUrl}</a>
+                            </div>
+                            <img src="${fullUrl}" alt="" style="max-width: 400px; max-height:400px; object-fit: contain;">
+                        </div>`;
+                }
             }
-        }
-    });
-}
+        });
+    }
 </script>

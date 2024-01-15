@@ -91,12 +91,18 @@
                 <label class="col-3">內容</label>
                 <div class="col-9">
                   <div class="clearfix">
-                    <textarea
+                    <!-- <textarea
                       id="content"
                       class="ce1 form-control"
                       name="content"
                       rows="16"
-                    ></textarea>
+                    ></textarea> -->
+                    <?php $this->load->view( '/cms/includes/ckeditor_with_js.html', 
+                        [
+                        'ele_name' => 'content',
+                        'data' => ''
+                        ]
+                    );?>
                   </div>
                 </div>
               </div>
@@ -162,7 +168,7 @@
                   <div class="clearfix">
                     <textarea
                       id="head"
-                      class="ce1 form-control"
+                      class=" form-control"
                       name="head"
                       rows="16"
                     ></textarea>

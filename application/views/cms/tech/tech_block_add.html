@@ -73,7 +73,13 @@
                                 <label class="col-3 required">內容</label>
                                 <div class="col-9">
                                     <div class="clearfix">
-                                        <textarea id="content" class="ce1 form-control" name="content" rows="16"></textarea>
+                                        <!-- <textarea id="content" class="ce1 form-control" name="content" rows="16"></textarea> -->
+                                        <?php $this->load->view( '/cms/includes/ckeditor_with_js.html', 
+                                            [
+                                            'ele_name' => 'content',
+                                            'data' => ''
+                                            ]
+                                        );?>
                                     </div>
                                 </div>
                             </div>
@@ -165,7 +171,7 @@
                                 <label class="col-3">Head 代碼區塊</label>
                                 <div class="col-9">
                                     <div class="clearfix">
-                                        <textarea id="head" class="ce1 form-control" name="head" rows="16"></textarea>
+                                        <textarea id="head" class="form-control" name="head" rows="16"></textarea>
                                     </div>
                                 </div>
                             </div>
@@ -232,7 +238,7 @@
 <?php $this->load->view($_footer_page);?>
 <?php $this->load->view($_footer);?>
 <!-- 編輯器 -->
-<script src="/plugin/ce1/ce1.js"></script>
+<!-- <script src="/plugin/ce1/ce1.js"></script> -->
 <script>
 $(function() {
     // 表單驗證

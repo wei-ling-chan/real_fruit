@@ -28,7 +28,14 @@
 								<label class="col-3 required">logo</label>
 								<div class="col-9">
 									<div class="clearfix" style="max-width: 400px;">
-										<input type="file" name="logo" id="logo" img="<?= $logo; ?>" />
+										<!-- <input type="file" name="logo" id="logo" img="<?= $logo; ?>" /> -->
+										<?php $this->load->view( '/cms/includes/ckfinder_pic_with_js.html', 
+											[
+												'ele_name' => 'logo',
+												'pic_size' => '',
+												'data' => $logo
+											]
+										);?>
 									</div>
 								</div>
 							</div>

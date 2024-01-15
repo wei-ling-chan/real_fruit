@@ -108,7 +108,13 @@
 								<label class="col-3 ">分類詳述</label>
 								<div class="col-9">
 									<div class="clearfix">
-										<textarea id="content" class="ce1 form-control" name="content" rows="16"><?= $form_list['content']; ?></textarea>
+										<!-- <textarea id="content" class="ce1 form-control" name="content" rows="16"><?= $form_list['content']; ?></textarea> -->
+										<?php $this->load->view( '/cms/includes/ckeditor_with_js.html', 
+											[
+											'ele_name' => 'content',
+											'data' => $form_list['content']
+											]
+										);?>
 									</div>
 								</div>
 							</div>
@@ -239,7 +245,7 @@
 </div>
 <?php $this->load->view($_footer_page);?>
 <?php $this->load->view($_footer);?>
-<script src="/plugin/ce1/ce1.js"></script>
+<!-- <script src="/plugin/ce1/ce1.js"></script> -->
 <!-- 雙列表框的 -->
 <script src="/assets/js/ace_backstage/jquery.bootstrap-duallistbox.js"></script>
 

@@ -8,7 +8,7 @@ ul li {
 </style>
 <!-- ------------------------------------------------------------------------ -->
 
-    <section id="section-new" style="">
+    <section id="section-news-detailed" style="">
         <div class="container breadcrumbs-wrap p30">
             <ul class="breadcrumbs">
                 <li style="border-bottom: 0px;"><a href="/" class="breadcrumbs-btn"><?= $website_page['news_detailed']['bread_first']; ?></a></li>
@@ -31,13 +31,13 @@ ul li {
                     </div>
                 </div>                        
                 <div class="col-sm-6 wow js-scroll-fade">
-                    <div class="info">
+                    <div class="info text-editor-block">
                         <p><?=$news_detailed['content'];?></p>
                     </div>
                 </div>
                 <?php } else{ ?>
-                <div class="wow js-scroll-fade">
-                    <div class="info">
+                <div class="wow js-scroll-fade col-12">
+                    <div class="info text-editor-block">
                         <p><?=$news_detailed['content'];?></p>
                     </div>
                 </div>

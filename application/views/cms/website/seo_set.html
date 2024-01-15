@@ -49,9 +49,16 @@
                             </div>
                             <div class="form-group row">
                                 <label class="col-3">社群分享圖</label>
-                                <div class="col-3">
+                                <div class="col-9">
                                     <div class="clearfix" style="max-width: 400px;">
-                                        <input type="file" name="og_image" id="og_image" img="<?= $form_data['og_image_url']; ?>" />
+                                        <!-- <input type="file" name="og_image" id="og_image" img="<?= $form_data['og_image_url']; ?>" /> -->
+
+                                        <?php $this->load->view( '/cms/includes/ckfinder_pic_with_js.html', [
+                                            'ele_name' => 'og_image',
+                                            'pic_size' => '1200x630',
+                                            'data' => $form_data['og_image']
+                                        ]);?>
+
                                     </div>
                                 </div>
                             </div>

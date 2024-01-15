@@ -89,11 +89,16 @@
 							<label class="col-3 ">圖片</label>
 							<div class="col-9">
 								<div class="clearfix" style="max-width: 400px;">
-									<input type="file" name="pic" id="pic" img="<?= $form_list['pic']; ?>"
+									<!-- <input type="file" name="pic" id="pic" img="<?= $form_list['pic']; ?>"
 										accept="image/jpg,image/jpeg,image/png" />
 									<?php if($pic_size != '') : ?>
 									<label style="color:blue;">建議尺寸：<?= $pic_size; ?></label>
-									<?php endif; ?>
+									<?php endif; ?> -->
+									<?php $this->load->view( '/cms/includes/ckfinder_pic_with_js.html', [
+										'ele_name' => 'pic',
+										'pic_size' => $pic_size,
+										'data' => $form_list['pic']
+									]);?>
 								</div>
 							</div>
 						</div>

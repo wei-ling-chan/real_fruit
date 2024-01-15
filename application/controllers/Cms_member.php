@@ -677,7 +677,7 @@ class Cms_member extends CMS_Controller
 
 		// 整理輸入資料
         $append_data = array(
-        	'pic' => $result_data['file_name'],
+        	'pic' => isset($result_data['file_name'])? $result_data['file_name']: '',
         	'password' => md5($post_data['password']),
             'status' => isset($post_data['status']) ? $post_data['status'] : 0,
             'create_time' => date('Y-m-d H:i:s'),

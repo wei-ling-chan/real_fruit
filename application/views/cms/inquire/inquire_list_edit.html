@@ -307,8 +307,13 @@
 								<label class="col-3 required">洽詢備註</label>
 								<div class="col-9">
 									<div class="clearfix">
-										<textarea id="inquire" class="ce1 form-control" name="inquire"
-											rows="16"><?= $form_list['inquire']; ?></textarea>
+										<!-- <textarea id="inquire" class="ce1 form-control" name="inquire"
+											rows="16"><?= $form_list['inquire']; ?></textarea> -->
+										<?php $this->load->view( '/cms/includes/ckeditor_with_js.html', [
+                                            'ele_name' => 'inquire',
+                                            'data' => $form_list['inquire']
+                                        ]);?>
+
 									</div>
 								</div>
 							</div>
@@ -348,7 +353,7 @@
 </div>
 <?php $this->load->view($_footer_page);?>
 <?php $this->load->view($_footer);?>
-<script src="/plugin/ce1/ce1.js"></script>
+<!-- <script src="/plugin/ce1/ce1.js"></script> -->
 <!-- 日期時間選擇器JS -->
 <script src="/assets/js/ace_backstage/date-time/bootstrap-datetimepicker.js"></script>
 

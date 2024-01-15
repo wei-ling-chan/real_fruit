@@ -6350,7 +6350,7 @@ button.close {
 .modal-dialog-centered {
   display: flex;
   align-items: center;
-  min-height: calc(100% - (0.5rem * 2));
+  min-height: calc(100% - 0.5rem * 2);
 }
 
 .modal-content {
@@ -6435,7 +6435,7 @@ button.close {
     margin: 1.75rem auto;
   }
   .modal-dialog-centered {
-    min-height: calc(100% - (1.75rem * 2));
+    min-height: calc(100% - 1.75rem * 2);
   }
   .modal-sm {
     max-width: 300px;
@@ -12246,6 +12246,16 @@ footer .link-circle {
   content: "\f105";
 }
 
+main .text-editor-block td {
+  vertical-align: middle;
+}
+main .text-editor-block ul li {
+  list-style-type: disc;
+}
+main .text-editor-block .table {
+  margin-left: auto;
+  margin-right: auto;
+}
 main header .title {
   font-size: 18px;
 }
