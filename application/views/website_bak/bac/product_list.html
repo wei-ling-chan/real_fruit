@@ -1,0 +1,221 @@
+<?php $this->load->view($_header);?>
+<style>
+.breadcrumbs {
+    padding-left: 0 !important;
+}
+
+/*.page_title {
+    color: #3c2867;
+    font-size: 2.291vmax;
+    font-weight: 900;
+    margin-bottom: 30px;
+
+}
+
+.page_title_en {
+    font-size: 1.093vmax;
+    background-color: #f8b856;
+    font-weight: 500;
+    letter-spacing: 1px;
+    padding: 8px 15px;
+    margin: 0px 18px;
+    vertical-align: middle !important;
+
+}*/
+
+@media (min-width: 1000px) {
+    #product_content {
+        padding-left: 48px;
+
+    }
+}
+
+.img-min-h {
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    margin: auto;
+    max-width: 100%;
+    max-height: 100%;
+    position: absolute;
+    width: auto;
+    height: auto;
+}
+
+.pro-img-box {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    height: 0;
+    padding-bottom: 100%;
+}
+
+#section-hot .hot-item .hot-pro .img-min-h {
+     height: auto; 
+}
+</style>
+<main>
+    <section id="ms-header-bn">
+        <?php /* ==== 多圖輪播 ==== */ ?>
+        <?php if(isset($banner['banner'])){?>
+        
+        <div class="bnSwiper swiper img-wrap" style="" id="bnSwiper-swiper">
+            <div class="swiper-wrapper">
+                <?php foreach($banner['banner'] as $key => $val){ ?>
+                <div class="swiper-slide">
+                    <!-- <a href="<?=$val['url_link'];?>" class="swiper-slide-btn" target="<?=($val['is_open_another']==1)?'_blank':'';?>"> -->
+                        <img src="<?=$banner_src.$val['pic_pc']?>" style="width: 100%;">
+
+
+                    <!-- </a> -->
+                </div>
+                <?php } ?>
+            </div>
+        </div>
+        <?php } else{ ?>
+        <div class="bnSwiper swiper" style="" id="bnSwiper-swiper">
+            <div class="swiper-wrapper">
+
+                <?php foreach($default_banner['banner'] as $key => $val){ ?>
+                <div class="swiper-slide">
+                    <a href="<?=$val['url_link']!=''? $val['url_link']: 'javascript:void(0)';?>" class="swiper-slide-btn" target="<?=($val['is_open_another']==1)?'_blank':'';?>">
+                        <img src="<?=$banner_src.$val['pic_pc']?>" style="width: 100%;">
+                    </a>
+                </div>
+                <?php } ?>
+
+            </div>
+        </div>
+        <?php } ?>
+    </section>
+
+
+
+    <section id="section-product" style="">
+        <div class="container breadcrumbs-wrap p30">
+            <ul class="breadcrumbs">
+                <li><a href="/" class="breadcrumbs-btn">首頁</a></li>
+                <li><a href="/website/product_list/" class="breadcrumb-item">產品列表</a></li>
+                <?php if(isset($category_list['category1']) && $category_list['category1']!='') {?>
+                <li>
+                    <a href="/website/product_list/<?=$category_list['category_path1'];?>" class="breadcrumb-item">
+                        <?=$category_list['category_name1'];?></a></li>
+                <?php }?>
+                <?php if(isset($category_list['category2']) && $category_list['category2']!='') {?>
+                <li>
+                    <a href="/website/product_list/<?=$category_list['category_path2'];?>" class="breadcrumb-item">
+                        <?=$category_list['category_name2'];?></a></li>
+                <?php }?>
+                <?php if(isset($category_list['category3']) && $category_list['category3']!='') {?>
+                <li aria-current="page">
+                    <a href="/website/product_list/<?=$category_list['category_path3'];?>" class="breadcrumb-item">
+                        <?=$category_list['category_name3'];?></a></li>
+                <?php }?>
+            </ul>
+        </div>
+        <br>
+
+        <div class="container">
+            <header class="wow js-scroll-fade-left">
+                <h2 class="text-wrap-title title">產品列表<span class="en-title">Product List</span></h2>
+            </header>
+
+            <div class="row no-gutters">
+                <section class="col-12 col-lg-3 pb-0" id="product_sort">
+                    <nav class="navbar navbar-expand-lg navbar-light bg-white px-0">
+                        <!--                     <button class="navbar-toggler w-100" type="button" data-toggle="collapse" data-target="#navbarTogglerDemo01" aria-controls="navbarTogglerDemo01" aria-expanded="false" aria-label="Toggle navigation">
+                            產品搜尋及分類<i class="fa-solid fa-caret-down ml-3"></i>
+                        </button> -->
+
+                        <div class="collapse navbar-collapse" id="navbarTogglerDemo01"  >    
+                            <?php foreach($product_category[1] as $categoryData){ ?>
+                            <h3 class="left-nav-item <?= ($categoryData['id']==$category_list['category1'])? 'has-sub active':'' ;?> text-secondary border-bottom border-secondary font-weight-bold">
+                                <a href="/website/product_list/<?= $categoryData['path_name'] ?>" class="item-link" onclick="closeSubMenu()">
+                                    <?= $categoryData['category_name']; ?></a>
+                            </h3>
+                                <?php if(isset($product_category[2]) AND $categoryData['id']==$category_list['category1']){ ?>
+                                <ul class="sub-nav">
+                                    <?php foreach($product_category[2] as $categoryData2){ ?>
+                                    <li class="left-nav-item <?= ($categoryData2['id']==$category_list['category2'])? 'has-sub active':'' ;?>">
+                                        <a href="/website/product_list/<?= $categoryData2['path_name'] ?>" class="item-link" onclick="closeSubMenu()">
+                                            <?= $categoryData2['category_name']; ?></a>
+                                        <?php if(isset($product_category[3]) AND $categoryData2['id']==$category_list['category2']){ ?>
+                                        <ul class="sub-nav">
+                                            <?php foreach($product_category[3] as $categoryData3){ ?>
+                                            <li class="left-nav-item <?= ($categoryData3['id']==$category_list['category3'])? 'active':'' ;?>">
+                                                <a href="/website/product_list/<?= $categoryData3['path_name'] ?>" class="item-link" onclick="closeSubMenu()">
+                                                    <?= $categoryData3['category_name'] ?></a>
+                                            </li>
+                                            <?php } ?>
+                                        </ul>
+                                        <?php } ?>
+                                    </li>
+                                    <?php } ?>
+                                </ul>
+                                <?php } ?>
+                            <?php } ?>
+                        </div>
+
+                    </nav>
+                </section>
+                <!-- ./產品搜尋及分類 -->
+                <section class="col-12 col-lg-9" id="product_content">
+                    <br>
+                    <section id="section-hot">
+                        <div class="container" style="margin:0;padding:0;width: 100%;">
+                            <header class="wow js-scroll-fade">
+                                <!-- <h2 class="title">熱門產品<span class="en-title">Popular Product</span></h2> -->
+                            </header>
+                            <div class="hot-list row no-gutters">
+                                <?php foreach($product_list as $key => $val){ ?>
+                                <div class="hot-item col-12 col-lg-4 wow js-scroll-fade">
+                                    <a href="/website/product_detailed/<?= $val['path_name']?>" class="hot-pro shadow-sm">
+                                        <div class="pro-img-box">
+                                            <img src="<?= $product_picture_src; ?><?= $product_list[$key]['pic']; ?>" alt="" class="img-cover img-min-h">
+                                        </div>
+                                        <span class="tag">詳細商品</span>
+                                        <div class="info">
+                                            <div class="title" style="border-bottom:0px"> <?=$val['product_name'];?></div>
+                                            <!-- <div class="info-text info-type">
+                                                <?=$val['varchar1'];?>
+                                            </div>
+                                            <div class="info-text info-pro">
+                                                <?=$val['varchar2'];?>
+                                            </div> -->
+                                        </div>
+                                    </a>
+                                </div>
+                                <?php } ?>
+                                <?php if(!isset($product_list[0])){ ?>
+                                    <div class="hot-item col-12 col-lg-4 wow js-scroll-fade">
+                                        <a href="/website/product_detailed" class="hot-pro shadow-sm">
+                                            <div class="pro-img-box">
+                                                <img src="/assets/images/no_product.png" alt="" class="img-cover img-min-h">
+                                            </div>
+                                            <span class="tag">即將上架</span>
+                                            <div class="info">
+                                                <div class="title" style="border-bottom:0px"> 目前此分類尚無產品</div>
+                                                <div class="info-text info-type">
+                                                </div>
+                                                <div class="info-text info-pro">
+                                                </div>
+                                            </div>
+                                        </a>
+                                    </div>
+                                <?php } ?>
+                            </div>
+                        </div>
+                    </section>
+            </div>
+            </aside>
+            <!-- ./相關產品 -->
+            </section>
+            <!-- ./產品內容 -->
+        </div>
+        </div>
+    </section>
+</main>
+<?php $this->load->view($_footer);?>
+<?php $this->load->view($_footer_js);?>

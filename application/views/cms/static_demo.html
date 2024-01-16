@@ -1,0 +1,18 @@
+<html>
+	<head>
+		<!-- 保留最基本的引入 -->
+		<link rel="stylesheet" href="/assets/icomoon/style.css" />
+		<link rel="stylesheet" href="/assets/css/custom/style.css?version=<?= filemtime('assets/css/custom/style.css') ?>" />
+		<!-- fontawesome -->
+		<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+	
+	</head>
+	<body>
+		<div class="container">
+			<?php $this->load->view('/website/static/'.$file_name);?>
+
+		</div>
+	</body>
+	<?php $this->load->view('/website/includes/footer_js.html');?>
+
+</html>

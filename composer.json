@@ -1,0 +1,11 @@
+{
+    "require": {
+        "google/apiclient": "2.14.0"
+    },
+    "replace": {
+        "google/apiclient-services": "*"
+    },
+    "conflict": {
+        "google/apiclient-services": "*"
+    }
+}

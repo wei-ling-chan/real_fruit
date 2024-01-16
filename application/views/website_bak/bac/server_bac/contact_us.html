@@ -1,0 +1,238 @@
+
+<style>
+
+    <?php if(isset($theme['primary'])){ ?> 
+    #section-history .timeline-marker:after{
+        background: <?= $theme['primary']; ?> !important;
+    }
+<?php } ?>
+
+<?php if(isset($theme['secondary'])){ ?> 
+    #section-history .timeline-marker:before{
+        background-color: <?= $theme['secondary']; ?> !important;
+    }
+<?php } ?>
+/*@media (max-width: 768px)
+ .title {
+    font-size: 22px;
+}
+
+.title {
+    color: #3c2867;
+    font-size: 2.291vmax;
+    font-weight: 900;
+    margin-bottom: 30px;
+}*/
+.breadcrumbs {
+    padding-left: 0 !important;
+}
+
+.page_title {
+    color: #3c2867;    
+    font-size: 2.291vmax;
+    font-weight: 900;
+    margin-bottom: 30px;
+}
+
+.page_title_en {
+    font-size: 1.093vmax;
+    background-color: #f8b856;
+    font-weight: 500;
+    letter-spacing: 1px;
+    padding: 8px 15px;
+    margin: 0px 18px;
+    vertical-align: middle !important;
+
+}
+
+@media (max-width: 1024px) {
+    #section-breadcrumbs {
+        margin-top: 80px;
+        padding-bottom: 10px
+    }
+}
+</style>
+<?php $this->load->view($_header);?>
+
+<!-- <section id="main-header-bn">
+    <div class="swiper-slide-btn" style="background-image: url(/assets/images/bn_about.jpg);">
+        <h2 class="wow">聯絡我們</h2>
+    </div>
+</section> -->
+<section id="section-banner">
+    <?php if(isset($banner[0])){ ?>
+    <div class="img-wrap">
+        <?php foreach($banner as $value){ ?>
+            <img src="<?= $banner_src;?>/<?= $value['pic_pc']?>">
+        <?php } ?>
+    </div>
+    <?php } ?>   
+</section>
+
+
+<main>
+
+
+
+<section id="section-about" class="pt-0">
+    <div class="container breadcrumbs-wrap p30">
+        <ul class="breadcrumbs">
+            <li><a href="javascript:;" class="breadcrumbs-btn">首頁</a></li>
+            <li><a href="javascript:;" class="breadcrumbs-btn">聯絡我們</a></li>
+        </ul>
+    </div>    
+    <div class="container">
+        <div class="wrap-main flex">
+            <div class="text-editor-block">
+                <!-- <h2 class="text-wrap-title title">聯絡我們</h2> -->
+                        <header class="wow js-scroll-fade-left">
+            <h2 class="text-wrap-title page_title title">聯絡我們
+
+                <span class="en-title page_title_en">Contact Us</span></h2>
+        </header>
+                <p>
+                    若您有任何問題或意見反應，請填寫以下資料與我們聯絡，我們會盡速為您回覆，謝謝
+            </div>
+            </p>
+            <form method="POST" action="/website/contact_us_check" id="data_validation">
+                <?php $this->load->view($_csrf);?>
+                <input type="hidden" name="recaptcha_token" id="recaptcha_token" value="">                
+                <div class="sect-content">
+                    <div class="form-row">
+                        <div class="form-group col-md-12">
+                            <label for="username">*姓名</label>
+                            <input type="text" class="form-control" id="username" name="username" placeholder="請輸入會員姓名">
+                        </div>
+                        <div class="form-group col-md-12">
+                            <label for="email">*電子信箱</label>
+                            <input type="text" class="form-control " id="email" name="email" placeholder="請輸入電子信箱">
+                        </div>
+                        <div class="form-group col-md-12">
+                            <label for="email">*公司名稱</label>
+                            <input type="text" class="form-control " id="company" name="company" placeholder="請輸入公司名稱">
+                        </div>
+                        <div class="form-group col-md-12">
+                            <label for="tel">*聯絡電話</label>
+                            <input type="text" class="form-control " id="tel" name="tel" placeholder="請輸入聯絡電話">
+                        </div>
+                        <div class="form-group col-md-12">
+                            <label for="subject">*主旨</label>
+                            <input type="text" class="form-control " id="subject" name="subject" placeholder="請輸入主旨">
+                        </div>
+                        <div class="form-group col-md-12">
+                            <label for="content">*內容</label>
+                            <textarea class="form-control" name="content" id="content" rows="5" placeholder="請輸入意見內容"></textarea>
+                        </div>
+                    </div>
+                    <div class="sect-btn text-center">
+                        <!-- <button type="submit" class="btn btn-primary">確定送出</button> -->
+                        <button class="g-recaptcha  btn btn-primary page-form-confirm" type="button" data-sitekey="<?= $captcha_v3_code; ?>" data-action="verify" data-callback="onSubmitcallback">確定送出</button>                        
+                    </div>
+            </form>
+        </div>
+    </div>
+</section>
+<!-- ------------------------------------------------------------------------ -->
+<?php $this->load->view($_footer);?>
+<?php $this->load->view($_footer_js);?>
+<!-- ------------------------------------------------------------------------ -->
+<style>
+.error {
+    /* 當格式錯誤時，則新增此類別 */
+    border-color: red !important;
+    color: red;
+
+}
+</style>
+<script src='/assets/js/ace_backstage/jquery.js'></script>
+<script src="/assets/js/ace_backstage/jquery.validate.js"></script>
+<script src="/assets/js/common/jquery.validate.custom.js"></script>
+<script src="https://ajax.aspnetcdn.com/ajax/jquery.validate/1.11.1/jquery.validate.min.js"></script>
+
+<!-- 使用Google ReCAPCHA3 JS API -->
+<script src="https://www.google.com/recaptcha/api.js"></script>
+<script src="https://www.google.com/recaptcha/api.js?render=<?= $captcha_v3_code; ?>"></script>
+<script src="https://www.google.com/recaptcha/api.js" async defer></script>
+<script>
+
+function onSubmitcallback(token) {
+    // verifyCallback(token);
+    // alert(token);
+    $('#recaptcha_token').val(token);
+    $('#data_validation').submit();
+
+}
+
+$(function() {
+
+    //表單驗證
+    $('#data_validation').validate({
+
+        rules: {
+            username: {
+                required: true
+            },
+            email: {
+                required: true,
+                email: true
+            },
+            tel: {
+                required: true,
+                minlength: 8,
+                number: true
+            },
+            company: {
+                required: true
+            },
+            subject: {
+                required: true
+            },
+            content: {
+                required: true
+            }
+        },
+        messages: {
+            username: {
+                required: '必填'
+            },
+            email: {
+                required: '必填',
+                email: '請輸入正確的email'
+            },
+            company: {
+                required: '必填'
+            },
+            tel: {
+                required: '必填',
+                minlength: '請輸入至少8個數字',
+                number: '請輸入數字'
+            },
+            subject: {
+                required: '必填'
+            },
+            content: {
+                required: '必填'
+            },
+
+        },
+        submitHandler: function(form) {
+            $('.page-form-confirm').css('disabled')
+            form.submit();
+        }
+    });
+
+    function selectAll(el, selectTo) {
+        var selectAll = $(el).prop('checked');
+        $(selectTo).prop('checked', selectAll);
+    }
+
+    function selectItemCheck(el, selectTo) {
+        if ($(selectTo).length > $(selectTo + ':checked').length) {
+            $(el).prop('checked', false);
+        } else {
+            $(el).prop('checked', true);
+        }
+    }
+
+})
+</script>
