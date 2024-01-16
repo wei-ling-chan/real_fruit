@@ -28,7 +28,7 @@
     <meta name="description" content="<?= isset($pages_seo['desc'])? $pages_seo['desc']: $_seo_data['desc'];?>" />
     <meta property="og:description" content="<?= isset($pages_seo['desc'])? $pages_seo['desc']: $_seo_data['desc'];?>" />
     <meta name="keywords" content="<?= isset($pages_seo['keyword'])? $pages_seo['keyword']: $_seo_data['keyword'];?>" />
-    <meta property="og:image" content="<?= $_base_url; ?>assets/uploads/ori/<?= isset($pages_seo['og_image'])? $pages_seo['og_image']: $_SESSION['seo_array']['og_image'];?>" />
+    <meta property="og:image" content="<?= rtrim(base_url(), '/'); ?><?= isset($pages_seo['og_image'])? $pages_seo['og_image']: $_SESSION['seo_array']['og_image'];?>" />
     <!-- 結構化 -->
     <script type="application/ld+json">
     [<?= isset($encoded_structured_data)? $encoded_structured_data: ''; ?>]

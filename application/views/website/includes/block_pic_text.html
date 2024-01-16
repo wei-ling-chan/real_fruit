@@ -1,0 +1,14 @@
+<div class="pic-row" >
+    <h3 class="section-title wow js-scroll-fade" style="visibility: visible;"><?= $data['title'] ?></h3> 
+    <h4 class="section-subtitle wow js-scroll-fade" style="visibility: visible;"><?= $data['sub_title'] ?></h4> 
+
+    <div class="pic-text row <?= $data['style_type']=='pic_text_row_2'? 'flex-row-reverse': ''?>">
+
+        <div class="mb-2 <?= $data['style_type']=='pic_text_row_3'? 'col-12': 'col-md-6'?> ">
+            <img class="w-100 h-100" src="<?= $data['pic_pc']?>" class="my-auto" style="object-fit: cover;">
+        </div>
+        <div class="<?= $data['style_type']=='pic_text_row_3'? 'col-12': 'col-md-6'?> ">
+            <?= $data['content']?>
+        </div>
+    </div>
+</div>

@@ -2,6 +2,7 @@
 
 class Cms extends CMS_Controller
 {
+
 	public function index()
 	{
 		// 驗證是否有登入
@@ -32,6 +33,7 @@ class Cms extends CMS_Controller
 
 	public function login()
 	{
+
 		$this->load->library('captcha_input_show');
 
 		// 初始化驗證碼紀錄值
@@ -61,6 +63,7 @@ class Cms extends CMS_Controller
 		// 取得CSRF資訊
 		$this->data['csrf'] = muki_get_csrf();
 		$this->load->view('/cms/login.html',$this->data);
+
 	}
 
 	public function get_email_captcha(){
@@ -220,6 +223,9 @@ class Cms extends CMS_Controller
 	}
 
 
+	
+
+
 	public function login_check()
 	{
 		// 輸入資料做XSS處理
@@ -328,7 +334,14 @@ class Cms extends CMS_Controller
 			$this->session->set_flashdata('SYSTEM_MESSAGE', '驗證碼錯誤');
 			redirect('cms/login');
 		} else {
-			if($post_data['account'] != ''){
+			// 非透過帳號或google oauth驗證的就導回錯誤
+			if((isset($post_data['account']) && $post_data['account']=='' ) && !isset($_SESSION['google_oauth']) ){
+
+				$this->session->set_flashdata('SYSTEM_MESSAGE', '登入驗證失敗');
+				redirect('cms/login');
+			}
+
+			if(isset($post_data['account']) && $post_data['account'] != ''){
 				// 帳號驗證
 				$account = $post_data['account'];
 				$password = md5($post_data['password']);
@@ -338,70 +351,113 @@ class Cms extends CMS_Controller
 				$filter_data = array($account,$password);
 				$res = $this->common->get_data($sql,$filter_data,'single');
 				$num_rows = $res['num_rows'];
-				$data = $res['result_data'];
+			} else if(isset($_SESSION['google_oauth'])){
+				// google oauth驗證
+				$google_oauth = json_decode($_SESSION['google_oauth'],TRUE);
 
-				if($res['num_rows'] == 1) {
-					$admin_data = $res['result_data'];
+				$sql = "SELECT user.*, email_list.id as list_id ,email_list.email FROM admin_user as user 
+						LEFT JOIN admin_white_list as email_list ON user.id = email_list.admin_user_id
+						WHERE email_list.email = ? AND (email_list.oauth_id IS NULL OR email_list.oauth_id = ? ) AND user.status = '1'";
+				$filter_data = array($google_oauth['email'],$google_oauth['user_id']);
+				$res = $this->common->get_data($sql,$filter_data,'single');
 
-					$_SESSION['admin_info'] = array(
-						'id' => $admin_data['id'],
-						'name' => $admin_data['name'],
-						'account' => $admin_data['account'],
-						'competence' => $admin_data['competence'],
-						'is_company' => $admin_data['is_company']
+				// 更新登入資訊
+				if($res['num_rows'] == 1){
+					$data = array(
+						'filed_data' => array(
+							'ip' => $_SERVER['REMOTE_ADDR'],
+							'token' => $google_oauth['token'],
+							'oauth_id' => $google_oauth['user_id'],
+							'latest_record_time' => date('Y-m-d H:i:s'),
+							'modifier' => "front_end"
+						),
+						'cond' => array('id'=>$res['result_data']['list_id'])
 					);
-
-                    $_SESSION['SYSTEM_CODE'] = '1';
-					$_SESSION['SYSTEM_MESSAGE'] = '登入成功';
-					//增加登陸後的COOKIE供ckfinder後台使用驗證，防止非權限上傳。
-					$this->input->set_cookie("admin_name",$admin_data['name'],86500);
-
-					//設定一次性SESSION
-					$this->session->mark_as_flash('SYSTEM_MESSAGE');
-
-					// 寫入驗證碼顯示紀錄值(初始化)
-					$this->captcha_input_show->write_record_value('cms_login_captcha_input_num','initial');
-
-					// 選單生成
-			        $this->cms_menu_generate->get_menu_data($_SESSION['admin_info']['id']);
-			       	$menu_list = $this->cms_menu_generate->analysis_data($_SESSION['menu_list']);
-
-					if(count($menu_list) == 0) {
-						$_SESSION['SYSTEM_CODE'] = '1';
-						$_SESSION['SYSTEM_MESSAGE'] = '該帳號尚未設定權限，登入失敗!';
-						$this->session->mark_as_flash(array('SYSTEM_CODE','SYSTEM_MESSAGE'));		//設定一次性SESSION
-
-						// 寫後台logs
-						muki_logs('admin_logs',0,'LOGIN_ERROR',"登入失敗! ({$account})");
-
-						if(isset($_SESSION['admin_info'])) {
-							//定義要刪除的SESSION
-							$unset_session_item = array('admin_info','past_page');
-
-							//一次刪除多個SESSION
-							$this->session->unset_userdata($unset_session_item);
-						}
-
-						redirect('cms/login');
-					}
-
-					// 寫後台logs
-					muki_logs('admin_logs',$_SESSION['admin_info']['id'],'LOGIN_SUCCESS',"登入成功! ({$account})");
-
-					redirect('/cms/index');
-				} else {
-					// 寫入驗證碼顯示紀錄值(寫入錯誤次數)
-					$this->captcha_input_show->write_record_value('cms_login_captcha_input_num');
-
-					$_SESSION['CMS_MESSAGE'] = '帳號或密碼錯誤!';
+					$this->common->command('update','admin_white_list',$data);
+				} else{
+					$_SESSION['CMS_MESSAGE'] = '該帳號尚未設定權限，登入失敗!<br>請聯繫管理員。';
 
 					//設定一次性SESSION
 					$this->session->mark_as_flash('CMS_MESSAGE');
+					redirect('cms/login');
+				}
 
+			}
+
+
+			
+
+			if($res['num_rows'] == 1) {
+				$admin_data = $res['result_data'];
+
+				$_SESSION['admin_info'] = array(
+					'id' => $admin_data['id'],
+					'name' => $admin_data['name'],
+					'account' => $admin_data['account'],
+					'competence' => $admin_data['competence'],
+					'is_company' => $admin_data['is_company']
+				);
+
+				$_SESSION['SYSTEM_CODE'] = '1';
+				$_SESSION['SYSTEM_MESSAGE'] = '登入成功';
+				//增加登陸後的COOKIE供ckfinder後台使用驗證，防止非權限上傳。
+				$this->input->set_cookie("admin_name",$admin_data['name'],86500);
+
+				//設定一次性SESSION
+				$this->session->mark_as_flash('SYSTEM_MESSAGE');
+
+				// 寫入驗證碼顯示紀錄值(初始化)
+				$this->captcha_input_show->write_record_value('cms_login_captcha_input_num','initial');
+
+				// 選單生成
+				$this->cms_menu_generate->get_menu_data($_SESSION['admin_info']['id']);
+				$menu_list = $this->cms_menu_generate->analysis_data($_SESSION['menu_list']);
+
+				if(count($menu_list) == 0) {
+					$_SESSION['SYSTEM_CODE'] = '1';
+					$_SESSION['SYSTEM_MESSAGE'] = '該帳號尚未設定權限，登入失敗!';
+					$this->session->mark_as_flash(array('SYSTEM_CODE','SYSTEM_MESSAGE'));		//設定一次性SESSION
+
+					// 寫後台logs
+					muki_logs('admin_logs',0,'LOGIN_ERROR',"登入失敗! ({$account})");
+
+					if(isset($_SESSION['admin_info'])) {
+						//定義要刪除的SESSION
+						$unset_session_item = array('admin_info','past_page');
+
+						//一次刪除多個SESSION
+						$this->session->unset_userdata($unset_session_item);
+					}
 
 					redirect('cms/login');
 				}
+
+				// 寫後台logs
+				muki_logs('admin_logs',$_SESSION['admin_info']['id'],'LOGIN_SUCCESS',"登入成功! ({$account})");
+
+				redirect('/cms/index');
+			} else {
+				// 寫入驗證碼顯示紀錄值(寫入錯誤次數)
+				$this->captcha_input_show->write_record_value('cms_login_captcha_input_num');
+
+				$_SESSION['CMS_MESSAGE'] = '帳號或密碼錯誤!';
+
+				//設定一次性SESSION
+				$this->session->mark_as_flash('CMS_MESSAGE');
+
+
+				redirect('cms/login');
 			}
+
+
+
+
+
+
+
+
+
+			
 		}
 	}
 
@@ -412,6 +468,10 @@ class Cms extends CMS_Controller
 		if(isset($_SESSION['admin_info'])) {
 			//定義要刪除的SESSION
 			$unset_session_item = array('admin_info','search_data');
+
+			if(isset($_SESSION['google_oauth'])){
+				$unset_session_item[] = 'google_oauth';
+			}
 
 			//一次刪除多個SESSION
 			$this->session->unset_userdata($unset_session_item);

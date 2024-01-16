@@ -42,8 +42,10 @@
         margin-bottom: 20px;
     }    
 
-    .related-list{
+    ul.related-list{
         list-style-type: disc;
+        padding-left: 20px;
+
     }
     .category-list{
         list-style-type: none;
@@ -53,9 +55,14 @@
         font-size: 1rem;
         padding-bottom: 0.5rem;
     }
+    .menu-item.active{
+        font-weight: 900;
+    }
+
 
     .category-item{
-        text-indent: -15px;
+        padding-left: 4px;
+        /* text-indent: -15px; */
     }
     .category-item::before{
         content: "\f054";
@@ -88,11 +95,11 @@
 <div class="full-list">
     
     <div class="main-wrap">
-        <?php foreach($tech_detailed['block_data'] as $key => $block){ ?>
+        <?php foreach($data['list_data'] as $key => $block){ ?>
         <div class="blog-item d-flex flex-column">
             <div class="img-block">
                 <?php if($block['pic_pc']!=""){ ?>
-                    <img src="<?= $tech_detailed['pic_pc_src'] ?>/<?= $block['pic_pc']?>" class="my-auto w-100">
+                    <img src="<?= $block['pic_pc']?>" class="my-auto w-100">
                 <?php } else{ ?>
                     <img src="/assets/images/no_product.png" class="my-auto w-100">
                 <?php } ?>   
@@ -104,7 +111,7 @@
                 <p class="blog-text">
                     <?= $block['brief_introduction']; ?>
                 </p>
-                <a href="/support/detailed/<?= $block['path_name']; ?>" class="btn more btn-primary">
+                <a href="<?= $block['page_url']; ?>" class="btn more btn-primary">
                     <?= $website_page['tech']['button_more']; ?>
                 </a> 
             </div>
@@ -113,25 +120,79 @@
     </div>
     <div class="aside-menu">
         <div class="related">
-            <h3 class="menu-title">近期文章</h3>
+            <h3 class="menu-title">近期發布</h3>
             <ul class="menu-list related-list">
     
-            <?php $idx=0; foreach($tech_detailed['block_data'] as $key => $block){ ?>
-                <h4><li class="menu-item"><a href="/support/detailed/<?= $block['path_name']; ?>"><?= $block['title']; ?></a></li></h4>
+            <?php $idx=0; foreach($data['list_data'] as $key => $block){ ?>
+                <h4><li class="menu-item"><a href="<?= $block['page_url']; ?>"><?= $block['title']; ?></a></li></h4>
             <?php $idx++; if($idx>2){ break; } } ?>             
             </ul>
         </div>
+
+        <?php if(isset($category_list) && !empty($category_list)){?> 
         <div class="category">
             <h3 class="menu-title">分類</h3>
 
+            <?php if(!isset($category_map) || empty($category_map)){ ?>
+                <ul class="menu-list category-list">
+                    <h4><li class="menu-item category-item"><a href="<?= $data['category_url']; ?>">總分類</a></li></h4>
+                    <?php foreach($category_list as $item){ ?>
+                    <h4><li class="menu-item category-item"><a href="<?= $data['category_url']; ?>/<?= $item['id']?>"><?= $item['title']; ?></a></li></h4>
+                    <?php } ?>             
+                </ul>
+            <?php }else{ ?>
+                
+                <?php if(isset($category_map[1])){ ?>
+                    <ul class="menu-list category-list" >                            
+                        <?php foreach($category_map[1] as $categoryData){ ?>
+                        <h4><li class="category-item">
+                            <a href="<?= $categoryData['category_url'] ?>" class="menu-item <?= ($categoryData['id']==$data['category_map']['category1'])? 'active':'' ;?>">
+                            <?= $categoryData['category_name']; ?></a>
+                            <?php if(isset($category_map[2])){ ?>
+                                <ul class="pl-3">
+                                    <?php foreach($category_map[2] as $categoryData2){ ?>
+                                    <?php if($categoryData['id']== $categoryData2['parent_id']){ ?>
+                                    <li class="category-item">
+                                        <a href="<?= $categoryData2['category_url'] ?>" class="menu-item <?= ($categoryData2['id']==$data['category_map']['category2'])? 'active':'' ;?>">
+                                            <?= $categoryData2['category_name']; ?></a>
+                                            <?php if(isset($category_map[3])){ ?>
+                                                <ul class="pl-3">
+                                                <?php foreach($category_map[3] as $categoryData3){ ?>
+                                                <?php if($categoryData2['id']== $categoryData3['parent_id']){ ?>
+                                                <li class="category-item">
+                                                    <a href="<?= $categoryData3['category_url'] ?>" class="menu-item <?= ($categoryData3['id']==$data['category_map']['category3'])? 'active':'' ;?>">
+                                                        <?= $categoryData3['category_name'] ?></a>
+                                                </li>
+                                                <?php } ?>                                        
+                                                <?php } ?>
+                                            </ul>
+                                            <?php } ?>                
+
+                                                    
+                                    </li>
+                                    <?php } ?>                                
+                                    <?php } ?>
+                                </ul>
+                            <?php } ?>
+                        </li></h4>                        
+                        <?php } ?>
+                    </ul>
+                <?php } ?>
+            <?php } ?>             
+
+        </div>
+        <?php } ?>
+
+
+        <div class="tags">
+            <h3 class="menu-title">主題分類</h3>
             <ul class="menu-list category-list">
-                <h4><li class="menu-item category-item"><a href="/support/resources/<?= $tech_detailed['path_name']; ?>">總分類</a></li></h4>
-                <?php $idx=0; foreach($tech_tags as $item){ ?>
-                <h4><li class="menu-item category-item"><a href="/support/resources/<?= $tech_detailed['path_name']; ?>/1/<?= $item['id']?>"><?= $item['title']; ?></a></li></h4>
+                <h4><li class="menu-item category-item"><a href="<?= $data['category_url']; ?>">總分類</a></li></h4>
+                <?php foreach($category_tags as $item){ ?>
+                <h4><li class="menu-item category-item"><a href="<?= $data['category_url']; ?>/<?= $item['id']?>"><?= $item['title']; ?></a></li></h4>
                 <?php } ?>             
             </ul>
         </div>
-
 
     </div>
 

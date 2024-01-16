@@ -9,6 +9,7 @@
     <div class="d-flex flex-column-fluid">
         <!--begin::Container-->
         <div class="container">
+
             <div class="page-content">
 
                 <form action="<?= $check_pages_url; ?>" method="POST" class="form-horizontal" enctype="multipart/form-data" role="form" id="validation-form">
@@ -48,13 +49,13 @@
 
                             <?php } ?>
 
-                            <div class="form-group row <?= $form_list['style_type']!='static_page'? 'd-none': ''; ?>"  id="source_page_row">
+                            <div class="form-group row <?= $form_list['style_type']!='static_page'? 'd-none': ''; ?>"  id="page_source_row">
                                 <label class="col-3">選擇靜態頁</label>
                                 <div class="col-9 clearfix d-flex flex-row">
                                     <?php if(isset($static_files) && !empty($static_files)){ ?>
-                                    <select name="source_page" class="chosen-select form-control" id="source_page">
+                                    <select name="page_source" class="chosen-select form-control" id="page_source">
                                     <?php foreach($static_files as $key => $val){ ?>
-                                        <option value="$val['page_source']" <?= $val['page_source']==$form_list['page_source']? 'selected':''; ?> ><?= $val['file_name']; ?></option>
+                                        <option value="<?= $val['page_source'];?>" <?= $val['page_source']==$form_list['page_source']? 'selected':''; ?> ><?= $val['file_name']; ?></option>
                                     <?php } ?>                                    
                                     </select>   
                                     <?php } else{ ?>                                    
@@ -64,9 +65,11 @@
                                 </div>
                                 <?php if(isset($static_files) && !empty($static_files)){ ?>
                                 <div class="col-md-9 offset-md-3">
-                                    <div class="d-flex align-items-center mb-3">
-                                        <!-- <button class="btn btn-success mr-3" type="button">預覽</button> -->
+                                    <div class="d-flex flex-column  mb-3">
+                                        
                                         <span class="text-danger">※因<u>資安考量不支援上傳及修改</u>, 若須新增或修改請聯繫工程人員協助更新。</span>
+                                        <span class="">※您可<a href="/cms_article/static/TEST.html" class="text-primary" target="_blank">預覽</a>靜態頁。</span>
+
                                     </div>
                                 </div>
                                 <?php } ?>                                    
@@ -93,6 +96,27 @@
                                     </div>
                                 </div>
                             </div>
+
+                            <!-- #form -->
+                            <div class="form-group row">
+                                <label class="col-3 required">列表顯示標題</label>
+                                <div class="col-9">
+                                    <div class="clearfix">
+                                        <input type="text" name="title" value="<?= $form_list['title']; ?>" class="form-control" />
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- #form -->
+                            <div class="form-group row">
+                                <label class="col-3 ">列表顯示子標題</label>
+                                <div class="col-9">
+                                    <div class="clearfix">
+                                        <input type="text" name="sub_title" value="<?= $form_list['sub_title']; ?>" class="form-control" />
+                                    </div>
+                                </div>
+                            </div>
+
+
                             <!-- #form -->
                             <?php if($lang_code==$_default_lang){ ?>
                                 
@@ -246,6 +270,16 @@
                                 </div>
                             </div>
 
+                            <div class="form-group row">
+                                <label class="col-3 ">內嵌框架程式碼</label>
+                                <div class="col-9">
+                                    <div class="clearfix">
+                                        <textarea id="iframe_code" class="form-control" name="iframe_code" rows="8"><?= $form_list['iframe_code']; ?></textarea>
+                                    </div>
+                                </div>
+                            </div>
+
+
                             <!-- #form -->
                             <div class="form-group row">
                                 <label class="col-3">順序</label>
@@ -312,8 +346,12 @@
 <!-- 主內容 end -->
 </div>
 
+
+
+
 <?php $this->load->view($_footer_page);?>
 <?php $this->load->view($_footer);?>
+
 
 <!-- 雙列表框的 -->
 <script src="/assets/js/ace_backstage/jquery.bootstrap-duallistbox.js"></script>
@@ -333,6 +371,7 @@
 
 
 <script>
+
         // 頁面類型選擇 page_style_type
     function SelectPageStyle(){
         let style_type = document.getElementById('style_type').value;
@@ -342,15 +381,19 @@
 
         // 如果選擇的是 "dynamic_block"，顯示按鈕；否則隱藏按鈕
         if (style_type === 'static_page') {
-            $("#source_page_row").removeClass("d-none");        
+            $("#page_source_row").removeClass("d-none");        
             $("#dynamic_block_row").addClass("d-none");
 
             
 
 
         } else if(style_type === 'dynamic_block') {
-            $("#source_page_row").addClass("d-none");
+            $("#page_source_row").addClass("d-none");
             $("#dynamic_block_row").removeClass("d-none");        
+
+        } else{
+            $("#page_source_row").addClass("d-none");
+            $("#dynamic_block_row").addClass("d-none");
 
         }
     }
@@ -367,7 +410,7 @@
         cancelButtonText: '返回'
         }).then((result) => {
         if (result.isConfirmed) {
-            window.location.href = "/cms_article/article_block_list/" + article_id;
+            window.location.href = "/cms_article/article_block/" + article_id;
         } 
         });
     }

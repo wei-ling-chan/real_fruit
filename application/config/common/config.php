@@ -23,6 +23,10 @@ $config['charset'] = 'utf-8';							//字元集 (utf-8，iso-8859-1，等.)
 $config['newline'] = "\r\n";							//換行符號
 $config['sender_name'] = '後台管理系統';			// 發送者名稱
 
+// Google oauth資訊--------------------------------------------------------------------------------
+$config['oauthClientID'] = '921773598826-rekd5aas36on6q6b6qr5ej55c01pob09.apps.googleusercontent.com';			// 用戶端編號
+$config['oauthClientSecret'] = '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';			                                // 用戶端密鑰
+
 // 網頁資訊--------------------------------------------------------------------------------
 
 $config['sys_name']	= '後台管理系統';

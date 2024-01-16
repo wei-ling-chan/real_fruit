@@ -177,8 +177,8 @@ class CMS_Controller extends MY_Controller {
         $this->data['_footer'] = '/cms/includes/footer.html';			    // 定義頁尾
         $this->data['_footer_page'] = '/cms/includes/footer_page.html';     // 定義頁尾
         $this->data['_sys_name'] = $this->config->item('sys_name');		    // 定義系統名稱
-        $this->data['logo'] = '/assets/uploads/logo/'.$this->common->get_data_f1('content','system_conf',"code = 'LOGO'");
-        $this->data['mobile_logo'] = '/assets/uploads/logo/'.$this->common->get_data_f1('pic','index_block',"code = 'mobile_logo'");
+        $this->data['logo'] = $this->common->get_data_f1('content','system_conf',"code = 'LOGO'");
+        $this->data['mobile_logo'] = $this->common->get_data_f1('pic','index_block',"code = 'mobile_logo'");
 
         // 讀取共用model
         $this->load->model('common/website_common');
@@ -248,8 +248,8 @@ class WEBSITE_Controller extends MY_Controller {
         $this->data['_seo_data'] = $this->get_seo_info();				                         // 取得SEO資料
         $this->data['_chat'] = '/includes/chat.html';           // 定義聊聊
         $this->data['_question'] = '/website/includes/question.html';           // 定義問卷
-        $this->data['footer_logo'] = '/assets/uploads/logo/'.$this->common->get_data_f1('pic','index_block',"code = 'footer_logo'");
-        $this->data['mobile_logo'] = '/assets/uploads/logo/'.$this->common->get_data_f1('content','system_conf',"code = 'MOBILE_LOGO'");
+        $this->data['footer_logo'] = $this->common->get_data_f1('pic','index_block',"code = 'footer_logo'");
+        $this->data['mobile_logo'] = $this->common->get_data_f1('content','system_conf',"code = 'MOBILE_LOGO'");
 
         //讀取website model
         $this->load->model('website_model');
@@ -344,16 +344,16 @@ class WEBSITE_Controller extends MY_Controller {
 
         $this->data['_header_select_type_jp'] = (isset($get_index_block_res['result_data']['select_type_jp']['content'])) ? "{$get_index_block_res['result_data']['select_type_jp']['content']}" : '';
         // 定義logo資料
-        $this->data['_logo'] = (isset($get_index_block_res['result_data']['web_logo']['pic'])) ? "{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['logo']}/{$get_index_block_res['result_data']['web_logo']['pic']}" : '';
+        $this->data['_logo'] = (isset($get_index_block_res['result_data']['web_logo']['pic'])) ? $get_index_block_res['result_data']['web_logo']['pic'] : '';
 
         // 定義網址列小icon資料
-        $this->data['_favicon'] = (isset($get_index_block_res['result_data']['favicon']['pic'])) ?  "{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['logo']}/{$get_index_block_res['result_data']['favicon']['pic']}" : '';
+        $this->data['_favicon'] = (isset($get_index_block_res['result_data']['favicon']['pic'])) ?  $get_index_block_res['result_data']['favicon']['pic'] : '';
 
         // 取得頁尾內容
         $this->data['_footer_content'] = (isset($get_index_block_res['result_data']['footer']['content'])) ?  $get_index_block_res['result_data']['footer']['content'] : '';
-        $this->data['_footer_logo'] = (isset($get_index_block_res['result_data']['footer_logo']['pic'])) ? "{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['logo']}/{$get_index_block_res['result_data']['footer_logo']['pic']}" : '';
+        $this->data['_footer_logo'] = (isset($get_index_block_res['result_data']['footer_logo']['pic'])) ? $get_index_block_res['result_data']['footer_logo']['pic'] : '';
         
-        // $this->data['_footer_logo'] = (isset($get_index_block_res['result_data']['footer_logo']['pic'])) ? "{$get_index_block_res['result_data']['footer_logo']['pic']}" : '';
+        // $this->data['_footer_logo'] = (isset($get_index_block_res['result_data']['footer_logo']['pic'])) ? "{$get_index_block_res['result_data']['footer_logo']['pic'] : '';
 
 
         // 取得購物車產品
@@ -375,13 +375,13 @@ class WEBSITE_Controller extends MY_Controller {
             $this->load->library('google_map_reviews');
             $_SESSION['google_reviews'] = $this->google_map_reviews->get_reviews();
         }
-
+        
         // 取得結構化資料
         $structured_data['LocalBusiness'] = array(
             'address' => isset($this->data['connection_info']['address'])? $this->data['connection_info']['address']: '',
             'name' => isset($this->data['connection_info']['company_name'])? $this->data['connection_info']['company_name']: '',
             "legalName"=> isset($this->data['connection_info']['company_name'])? $this->data['connection_info']['company_name']: '',
-            'image'=> isset($this->data['_seo_data']['og_image'])? base_url().'assets/uploads/ori/'.$this->data['_seo_data']['og_image']: '',
+            'image'=> isset($this->data['_seo_data']['og_image'])? substr(base_url(),0,-1).$this->data['_seo_data']['og_image']: '',
             "description"=> isset($this->data['_seo_data']['desc'])? $this->data['_seo_data']['desc']: '',
             "telephone"=> isset($this->data['connection_info']['connection_tel'])? $this->data['connection_info']['connection_tel']: '',
             "faxNumber"=> isset($this->data['connection_info']['fax'])? $this->data['connection_info']['fax']: '',
@@ -420,7 +420,7 @@ class WEBSITE_Controller extends MY_Controller {
 
         // 預設用全域結構化, 再由個別頁面另行改寫
         $this->data['encoded_structured_data'] = $this->website_model->arrange_structured_data($this->data['structured_data']);
-        // muki_printr($this->data['structured_data']['VideoObject']);
+        // muki_printr(phpinfo());
         // exit;
 
     }
@@ -553,6 +553,9 @@ class WEBSITE_Controller extends MY_Controller {
                         case 'support':
                             $pos2_name = isset($page_phrase['tech']['bread_second']) ? $page_phrase['tech']['bread_second'] : '支援';
                             break;
+                        case 'article':
+                            $pos2_name = isset($page_phrase['article']['bread_second']) ? $page_phrase['article']['bread_second'] : '文章';
+                            break;                            
                         case 'news':
                             //不論第2層uri是list或detial,第2層都是列表頁
                             $has_index = false;

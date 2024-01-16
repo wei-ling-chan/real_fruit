@@ -88,7 +88,7 @@ class About extends WEBSITE_Controller {
 
         $structured_data['Article'] = array(
             "headline"=> "關於我們-".$this->data['_seo_data']['title'],
-            "image"=> isset($_SESSION['seo_array']['og_image'])? base_url().'assets/uploads/ori/'.$_SESSION['seo_array']['og_image']: '',
+            "image"=> isset($_SESSION['seo_array']['og_image'])? substr(base_url(),0,-1).$_SESSION['seo_array']['og_image']: '',
             "author"=> array(
                 "name"=> $this->data['connection_info']['company_name'],
                 "url"=> base_url()

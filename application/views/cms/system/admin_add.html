@@ -89,6 +89,56 @@
 								</div>
 							</div>
 						</div>
+
+						<div class="form-group row">
+							<label class="col-3">Google 帳戶登入</label>
+							<div class="col-9">
+
+								<div class="table-responsive" style="white-space: nowrap; height: 100%; padding: 2rem 2.25rem;">
+									<table class="table table-hover">
+										<thead>
+											<tr>
+												<th>Email帳號</th>
+												<th>用戶名稱</th>
+												<th>IP</th>
+												<th>上次登入</th>
+												<th class="d-flex align-items-end justify-content-around">
+													<span>管理</span>
+													<button class="btn btn-info add-segment mx-2" type="button">
+														<i class="ace-icon fa fa-pencil bigger-110"></i>新增
+													</button>	
+												</th>
+											</tr>
+										</thead>
+										<tbody id="maillist_segment">
+											<tr id="init_segment">
+												<td>
+													<input type="hidden" name="email_list_id[]" value="" />
+													<input type="text" class="form-control f-num" name="email_list_email[]" value=""  />
+												</td>
+												<td>
+													<input type="text" class="form-control f-num" name="email_list_name[]" value=""  />
+												</td>
+												<td>
+													<input type="text" class="form-control f-num" name="email_list_ip[]" disabled />
+												</td>
+												<td>
+													<input type="text" class="form-control f-num" value="" disabled />
+												</td>
+												<td>
+													<div class="btn-group">
+														<button class="btn btn-danger delete-segment" type="button">
+															<i class="ace-icon fa fa-pencil bigger-110"></i>刪除
+														</button>
+													</div>
+												</td>                                                        
+											</tr>											
+										</tbody>
+									</table>
+								</div>
+							</div>
+						</div> 
+
 						<div class="card-footer">
 							<div class="row">
 								<div class="col-lg-8 ml-lg-auto">
@@ -122,6 +172,23 @@
 </div>
 <?php $this->load->view($_footer_page);?>
 <?php $this->load->view($_footer);?>
+
+<script>
+
+	$(document).on("click", ".add-segment", function() {
+        var tableBody = $("#maillist_segment");
+        var newRow = tableBody.find("tr:last").clone();
+        newRow.find("input").val('');
+        tableBody.append(newRow);
+    });
+	
+	$(document).on("click", ".delete-segment", function() {
+		var rowToDelete = $(this).closest("tr");
+		rowToDelete.remove();
+	});
+		
+</script>
+
 <!-- 雙列表框的 -->
 <script src="/assets/js/ace_backstage/jquery.bootstrap-duallistbox.js"></script>
 		<script>

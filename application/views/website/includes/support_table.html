@@ -8,11 +8,11 @@
             </tr>
         </thead>
         <tbody>
-            <?php foreach($tech_detailed['block_data'] as $key => $block){ ?>
+            <?php foreach($data['list_data'] as $key => $block){ ?>
             <tr>
                 <th><?= $block['create_time']; ?></th>
                 <td scope="row"> 
-                    <a href="<?= $tech_detailed['content_status']>0? '/support/detailed/'.$block['path_name']: 'javascript:;' ?>"><?= $block['title']; ?></a> 
+                    <a href="<?= $block['page_url'] ?>"><?= $block['title']; ?></a> 
                 </td>
                 <td><?= $block['brief_introduction']; ?></td>
             </tr>

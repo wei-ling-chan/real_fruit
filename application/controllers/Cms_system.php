@@ -962,6 +962,9 @@ class Cms_system extends CMS_Controller
         $unset_data = array('password_chk','auth', 'ci_csrf_token');
         $input_data = muki_data_arrange($post_data,$append_data,$unset_data);
 
+        // 移除未用到的欄位
+        $input_data = $this->cms_common->unset_unused_postcolumn('admin_user', $input_data);
+
         // 新增資料
         $data = array(
             'filed_data' => $input_data,
@@ -969,6 +972,7 @@ class Cms_system extends CMS_Controller
         );
 
         $res = $this->common->command('insert','admin_user',$data,'cms_insert_after',array("{$menu_data['short_name']}_ADD","新增{$menu_data['short_topic']}"));
+        $admin_user_id = $res['value'];
 
         // 新增管理員權限資料
         if($res['result']) {
@@ -981,6 +985,24 @@ class Cms_system extends CMS_Controller
                 }
                 $this->common->command('insert_batch','admin_auth',$auth_data);
             }
+        }
+
+        // 新增會員登入信箱白名單
+        foreach($post_data['email_list_id'] as $key => $val){
+            $data = array(
+                'filed_data' => array(
+                    'admin_user_id' => $admin_user_id,
+                    'email' => $post_data['email_list_email'][$key],
+                    'name' => $post_data['email_list_name'][$key],
+                    'status' => 1,
+                    'modifier' =>  $_SESSION['admin_info']['account'],
+                    'create_time' => date('Y-m-d H:i:s'),
+                    'modify_time' => date('Y-m-d H:i:s')
+                ),
+                'cond' => array()
+            );
+    
+            $res = $this->common->command('insert','admin_white_list',$data,'cms_insert_after',array("white_add_ADD","新增白名單"));
         }
 
         redirect($_SESSION['go_back_page']['url']);
@@ -1049,6 +1071,17 @@ class Cms_system extends CMS_Controller
         $this->data['num_rows'] = $result_data['num_rows'];
         $this->data['menu_list'] = $result_data['result_data'];
 
+
+
+        $sql = "SELECT * FROM admin_white_list
+                WHERE admin_user_id = ? AND status > 0
+                ORDER BY modify_time ";
+        $filter_data = array($id);
+        $result_data = $this->common->get_data($sql,$filter_data);
+
+        $this->data['email_list'] = $result_data['result_data'];
+
+
         $this->load->view('/cms/system/admin_edit.html',$this->data);
     }
 
@@ -1088,6 +1121,8 @@ class Cms_system extends CMS_Controller
         } else {
             unset($input_data['password']);
         }
+        // 移除未用到的欄位
+        $input_data = $this->cms_common->unset_unused_postcolumn('admin_user', $input_data);
 
         // 修改資料
         $data = array(
@@ -1138,6 +1173,57 @@ class Cms_system extends CMS_Controller
                         $this->common->command('insert_batch','admin_auth',$auth_data);
                     }
                 }
+            }
+        }
+
+        // 登入email管理
+        $sql = "SELECT id FROM admin_white_list WHERE admin_user_id = ? ";
+        $filter_data = array($id);
+        $res = $this->common->get_data($sql,$filter_data);
+
+        foreach($res['result_data'] as $key => $val){
+            // 已存在的資料庫的資料未被提交則註銷/移除 該筆資料
+            if(!isset($post_data['email_list_id']) || !in_array($val['id'],$post_data['email_list_id'])){
+                $data = array(
+                    'filed_data' => array('status' => -2),
+                    'cond' => array('id' => $val['id'])
+                );
+                $this->common->command('update', 'admin_white_list', $data);
+            }
+
+            $exist_email_id[] = $val['id'];
+        }
+
+        foreach($post_data['email_list_id'] as $key => $email_id){
+            if(isset($exist_email_id) && in_array($email_id, $exist_email_id)){
+                // 有存在就用更新的
+                $data = array(
+                    'filed_data' => array(
+                        'email' => $post_data['email_list_email'][$key],
+                        'name' => $post_data['email_list_name'][$key],
+                        'modify_time' => date('Y-m-d H:i:s')
+                    ),
+                    'cond' => array('id' => $email_id)
+                );
+                $this->common->command('update', 'admin_white_list', $data,'cms_insert_after',array("white_edit","更新白名單"));
+
+            } else{
+                // 不存在就用新增的
+                $data = array(
+                    'filed_data' => array(
+                        'admin_user_id' => $id,
+                        'email' => $post_data['email_list_email'][$key],
+                        'name' => $post_data['email_list_name'][$key],
+                        'status' => 1,
+                        'modifier' =>  $_SESSION['admin_info']['account'],
+                        'create_time' => date('Y-m-d H:i:s'),
+                        'modify_time' => date('Y-m-d H:i:s')
+                    ),
+                    'cond' => array()
+                );
+        
+                $res = $this->common->command('insert','admin_white_list',$data,'cms_insert_after',array("white_add_ADD","新增白名單"));
+
             }
         }
 
@@ -1345,7 +1431,7 @@ class Cms_system extends CMS_Controller
 
         // 整理輸入資料
         $append_data = array(
-            'specify_account' => isset($post_data['specify_account'])?$post_data['specify_account']:'',//指定帳號(保留功能)
+            'admin_user_id' => isset($post_data['admin_user_id'])?$post_data['admin_user_id']:'',//指定帳號(保留功能)
             'create_time' => date('Y-m-d H:i:s'),
             'modify_time' => date('Y-m-d H:i:s'),            
             'modifier' => $_SESSION['admin_info']['account']
@@ -1559,7 +1645,7 @@ class Cms_system extends CMS_Controller
 
             // 整理輸入資料
             $append_data = array(
-                'specify_account' => isset($post_data['specify_account'])?$post_data['specify_account']:'',//指定帳號(保留功能)
+                'admin_user_id' => isset($post_data['admin_user_id'])?$post_data['admin_user_id']:'',//指定帳號(保留功能)
                 'create_time' => date('Y-m-d H:i:s'),
                 'modify_time' => date('Y-m-d H:i:s'),            
                 'modifier' => $_SESSION['admin_info']['account']
@@ -1588,7 +1674,7 @@ class Cms_system extends CMS_Controller
             // 整理輸入資料
             $append_data = array(
                 'status' => 1,
-                'specify_account' => isset($post_data['specify_account'])?$post_data['specify_account']:'',//指定帳號(保留功能)
+                'admin_user_id' => isset($post_data['admin_user_id'])?$post_data['admin_user_id']:'',//指定帳號(保留功能)
                 'create_time' => date('Y-m-d H:i:s'),
                 'modify_time' => date('Y-m-d H:i:s'),            
                 'modifier' => $_SESSION['admin_info']['account']

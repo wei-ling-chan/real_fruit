@@ -19,18 +19,31 @@
                 <?= $tech_detailed['content']; ?>
             </div>
 
+
             <?php if($tech_detailed['block_status']==2){ 
-                    $this->load->view($_support_pic_row);
+                    $this->load->view($_support_pic_row,[
+                        'data' => $tech_detailed
+                    ]);
                 } elseif($tech_detailed['block_status']==3){
-                    $this->load->view($_support_card);
+                    $this->load->view($_support_card,[
+                        'data' => $tech_detailed
+                    ]);
                 } elseif($tech_detailed['block_status']==4){
-                    $this->load->view($_support_table);
+                    $this->load->view($_support_table,[
+                        'data' => $tech_detailed
+                    ]);
                 } elseif($tech_detailed['block_status']==5 || $tech_detailed['block_status']==6){
-                    $this->load->view($_support_iframe);
+                    $this->load->view($_support_iframe,[
+                        'data' => $tech_detailed
+                    ]);
                 } elseif($tech_detailed['block_status']==7){
-                    $this->load->view($_support_video_row);
+                    $this->load->view($_support_video_row,[
+                        'data' => $tech_detailed
+                    ]);
                 } elseif($tech_detailed['block_status']==8){
-                    $this->load->view($_support_blog);
+                    $this->load->view($_support_blog,[
+                        'data' => $tech_detailed
+                    ]);
                 }
             ?>
 

@@ -1,6 +1,6 @@
-<?php if($tech_detailed['block_status']==5){?>
+<?php if($data['style_type']==5){?>
 <div class="iframe-card-row row">
-    <?php $row=0; foreach($tech_detailed['block_data'] as $key => $block){ ?>
+    <?php $row=0; foreach($data['list_data'] as $key => $block){ ?>
         <?php if($block['iframe_code']!=""){ ?>        
         <div class=" col-xl-6 col-md-12 my-3" style="border-left: 1em; border-right: 1em;">
             <center>
@@ -11,9 +11,9 @@
     <?php } ?>             
 </div>
 <?php } ?>             
-<?php if($tech_detailed['block_status']==6){?>
+<?php if($data['style_type']==6){?>
 <div class="iframe-full">
-    <?php $row=0; foreach($tech_detailed['block_data'] as $key => $block){ ?>
+    <?php $row=0; foreach($data['list_data'] as $key => $block){ ?>
     <div class=" col-12 my-3" style="border-left: 1em; border-right: 1em;">
         <center>
             <?php echo html_entity_decode($block["iframe_code"]); ?>

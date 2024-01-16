@@ -5,7 +5,57 @@ class Ajax_cms extends AJAX_Controller {
 	public function __construct()
 	{
 		parent::__construct();
+
+
+
+
 	}
+
+    // google第三方登入驗證
+	public function login_google_oauth() {
+		
+		// create Client Request to access Google API
+		require_once APPPATH . 'third_party/google_api/autoload.php';
+
+
+        $this->oauthClientID = '921773598826-rekd5aas36on6q6b6qr5ej55c01pob09.apps.googleusercontent.com';
+		$this->oauthClientSecret = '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';
+		$this->redirectUrl = 'https://demo-website.ycseo.tw/cms/login';
+
+        $client = new Google_Client(['client_id' => $this->oauthClientID]);  // Specify the CLIENT_ID of the app that accesses the backend
+        $payload = $client->verifyIdToken($this->data['input_data']['token']);
+        if ($payload) {
+            $userid = $payload['sub'];
+
+            $google_oauth= [
+                'email' => $payload['email'],
+                'name' => $payload['name'],
+                'user_id' => $payload['sub'],
+                'client_id' => $payload['aud'],
+                'token' => $this->data['input_data']['token']
+            ];
+
+            $_SESSION['google_oauth'] = json_encode($google_oauth,TRUE);
+
+            $this->data['response_data']['result'] = 1;
+            $this->data['response_data']['title'] = '成功登入';
+            $this->data['response_data']['content'] = '';
+            $this->data['response_data']['data'] = $payload;
+
+
+        } else {
+            // Invalid ID token
+            $this->data['response_data']['result'] = 0;
+            $this->data['response_data']['title'] = '驗證失敗';
+            $this->data['response_data']['content'] = '系統驗證失敗, 請聯繫管理員或以其他方式登入, 謝謝';
+            $this->data['response_data']['data'] = '';
+
+
+        }
+        echo json_encode($this->data['response_data']);
+	}
+
+
 
 //驗證碼驗證-----------------------------------------------------------------------------------------------------------
 

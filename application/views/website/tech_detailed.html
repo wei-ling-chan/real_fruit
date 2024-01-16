@@ -57,8 +57,10 @@ ul li {
     .menu-title{
         margin-bottom: 20px;
     }    
-
-    .related-list{
+    ul.related-list{
+        padding-left: 20px;
+    }
+    ul.related-list li{
         list-style-type: disc;
     }
     .category-list{
@@ -71,7 +73,8 @@ ul li {
     }
 
     .category-item{
-        text-indent: -15px;
+        padding-left: 4px;
+        /* text-indent: -15px; */
     }
     .category-item::before{
         content: "\f054";
@@ -98,6 +101,7 @@ ul li {
         display: none;
     }
 }
+
 
 </style>
 
@@ -139,12 +143,13 @@ ul li {
                         <?php $idx++; if($idx>2){ break; } } ?>             
                         </ul>
                     </div>
+                    
                     <div class="category">
                         <h3 class="menu-title">分類</h3>
             
                         <ul class="menu-list category-list">
                             <h4><li class="menu-item category-item"><a href="/support/resources/<?= $tech_list['path_name']; ?>">總分類</a></li></h4>
-                            <?php $idx=0; foreach($tech_tags as $item){ ?>
+                            <?php $idx=0; foreach($category_tags as $item){ ?>
                             <h4><li class="menu-item category-item"><a href="/support/resources/<?= $tech_list['path_name']; ?>/1/<?= $item['id']?>"><?= $item['title']; ?></a></li></h4>
                             <?php } ?>             
                         </ul>

@@ -50,7 +50,7 @@
 							</div>
 
 							<div class="form-group row">
-								<label class="col-3 required">路徑名稱</label>
+								<label class="col-3 ">路徑名稱</label>
 								<div class="col-9">
 									<div class="clearfix">
 										<input type="text" name="path_name" id="path_name" class="form-control" />
@@ -184,6 +184,16 @@
 <!-- 上傳套件 -->
 <script src="/assets/js/ace_backstage/ace/elements.fileinput.js"></script>
 <script>
+
+	const selectElement = document.getElementById('style_type');
+
+	selectElement.addEventListener('change', function() {
+	const selectedOption = this.value;
+	if (selectedOption === '1') {
+		Swal.fire({type:'warning',text:'選擇自訂需與技術人員尋求協助,確認已完成自訂頁面設計後才能顯示自訂頁面'});
+	}
+	});
+
 	$(function(){
 
 		// 圖片上傳
@@ -224,7 +234,7 @@
 			ignore: '',
 			rules: {
 				path_name: {
-					required: true,
+					// required: true,
 					remote: {
 						url: "/ajax/ajax_common/field_validate", //後台處理程序的url
 						type: "post", //數據發送方式

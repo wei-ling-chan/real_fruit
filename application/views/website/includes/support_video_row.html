@@ -1,18 +1,18 @@
 <div class="video-list row">
-    <?php if(isset($tech_detailed['block_data'])){ ?>
-    <?php foreach($tech_detailed['block_data'] as $key => $block){ ?>
+    <?php if(isset($data['list_data'])){ ?>
+    <?php foreach($data['list_data'] as $key => $block){ ?>
     <div class="col-lg-4 video-content">
         <div class="video-wrap">
             <div class="video-item">
                 <?php if($block['pic_pc']!=''){ ?> 
-                    <img src="<?= $block['pic_pc']!=''? '/assets/uploads/ori/'. $block['pic_pc']: '' ; ?>" class="video-img">
+                    <img src="<?= $block['pic_pc']; ?>" class="video-img">
                 <?php } else{ ?>
                     <div class="video-img" style="padding-bottom: 55%;"></div>
                 <?php } ?>
 
                 <iframe class="video-iframe" style="width: 100%; margin: 20px; width: calc(100% - 40px); height: calc(100% - 40px); display: none; 
                 position: absolute; top: 0px; left: 0px;" 
-                    src="https://www.youtube.com/embed/<?= $block['ref_url'];?>&autoplay=0&amp;start=28" 
+                    src="https://www.youtube.com/embed/<?= $block['ref_url'];?>" 
                     title="YouTube video player" frameborder="0" 
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen controls>
                 </iframe>

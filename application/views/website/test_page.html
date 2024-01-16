@@ -1,225 +1,57 @@
-<?php $this->load->view($_header);?>
+<!DOCTYPE html>
+<html>
+<head>
 
-<main>
+</head>
 
+<body>
 
-
-<style>
-
-    .video-container{
-        position: relative;
-        padding-bottom: 56.25%; 
-    }
-    .video-full {
-        width: 100%;
-    }
-    .video-container > iframe{
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-    }
-
-    .modal-backdrop.show {
-        background-color: rgba(0, 0, 0, 0.9); 
-    }
-
-</style>
-
-    <div class="d-flex container mx-auto flex-column">
-        <!-- <div class="w-embed">
-            <div class="video-container video-full">
-                <div class="video" id="player-{id}" 
-                    data-video-id="{youtube-video-id}"></div>
-            </div>
-        </div> 
-        <div class="w-embed">
-            <div class="video-container video-full">
-                <div class="video" id="player-2"></div>
-            </div>
-        </div>  -->
-        <div class="w-embed">
-
-            <!-- <img src="/assets/uploads/ori/website_block20230324101710724412.jpg" alt="" data-toggle="modal" data-target="#player-1-modal"> -->
-
-
-
-<style>
-    .popup {
-    display: block;
-    z-index: 99;
-    margin: auto;
-    width: 80%; 
-    height: auto; 
-    background: #f9f9f9;
-    box-shadow: #333 0px 0px 8px -2px;
-}
-.popupbg {
-    display: none;
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    width: 100%;
-    height: 100%;
-    background: rgba(0,0,0,0.9);
-    z-index: 98;
-}
-</style>
-
-                <div class="popupbg">
-                    <div class="popup">
-                        <div class="video-container video-full ratio ratio-16x9">
-                            <div class="video" id="player-1"></div>
-                        </div>
-                    </div>
-                </div>
-                <!-- <p>clickme</p> -->
-                <img src="/assets/uploads/ori/website_block20230324101710724412.jpg" alt="" class="video-pupup-img">
-
-
-
-
-
-
-
-              <div class="modal fade" id="player-1-modal" tabindex="-1" role="dialog" aria-labelledby="player-1-modalTitle" aria-hidden="true">
-                <button type="button ml-0" class="close" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true" style="font-size: 2.5rem; opacity: 0.8; color: #fff; text-shadow:0px">&times;</span>
-                </button>
-                <div class="modal-dialog modal-dialog-centered modal-lg" role="document" style="max-width: 80vw;">
-                  <div class="modal-content">
-                    <!-- <div class="modal-header">
-                      <button type="button ml-0" class="close" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
-                      </button>
-                    </div> -->
-
-
-                    <div class="video-container video-full ratio ratio-16x9">
-                        <div class="video" id="player-1"></div>
-                    </div>
-
-
-                  </div>
-
-
-
-                </div>
-              </div>
-
-
-
-            <div class="video-container video-full">
-                <div class="video" id="player-3"></div>
-            </div>
-
-            <div class="video-container video-full">
-                <div class="video" id="player-2"></div>
-            </div>
-
-        </div> 
-    </div>  
-
-
-
-
-
-
-
-
-
-
-</main>
+<audio id="myAudio" controls>
+	<source src="http://61.220.55.228/A1501_20171127" type="audio/mpeg">
+</audio>
 
 <script>
+  // 獲取 audio 元素
+  var audio = document.getElementById("myAudio");
 
-    // 2. This code loads the IFrame Player API code asynchronously.
-    var tag = document.createElement('script');
+  function showEventName (e) {
+    console.log (e.type);
+  }
 
-    tag.src = "https://www.youtube.com/iframe_api";
-    var firstScriptTag = document.getElementsByTagName('script')[0];
-    firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+  var events = ["abort", "canplay", "canplaythrough", "durationchange", "emptied", "encrypted", "ended", "error", "interruptbegin", "interruptend", "loadeddata", "loadedmetadata", "loadstart", "mozaudioavailable", "pause", "play", "playing", "progress", "ratechange", "seeked", "seeking", "stalled", "suspend", "timeupdate", "volumechange", "waiting"];
 
-    // 3. 以foreach分別建立每個影片的播放器實例
-    var player;
-    var videos = [
-        {id: 'gDMdzj4tsGQ', container: 'player-1'},
-        {id: 'jBOgIxUUCqk', container: 'player-2'},
-        {id: '3XlkakR5aws', container: 'player-3'}
-        // 添加更多的影片，每個影片都需要指定videoId和容器的ID
-    ];
+  for (var i = 0; i < events.length; i++) {
+    audio.addEventListener (events[i], showEventName);
+  }
 
-    function onYouTubeIframeAPIReady() {
-        videos.forEach(function(video) {
-                player = new YT.Player(video.container, {
-                videoId: video.id,
-                events: {
-                // 'onReady': onPlayerReady,
-                'onStateChange': onPlayerStateChange
-                }
-            });
-        });
+  audio.addEventListener("ended", function() {
+    audio.play() ;
+  });
 
-    }
+  // 監聽 networkState 屬性的變化
+  audio.addEventListener("loadedmetadata", function() {
+    console.log("networkState: " + audio.networkState);
+  });
 
+  // 監聽 error 屬性的變化
+  audio.addEventListener("error", function() {
+    console.log("error: " + audio.error.code + " - " + audio.error.message);
+  });
 
-    // 4. The API will call this function when the video player is ready.
-    // function onPlayerReady(event) {
-    //     event.target.playVideo();
-    // }
+  // 監聽 online 和 offline 事件
+  window.addEventListener("online", function() {
+    console.log("net ok");
+	audio.load() ;
+    audio.play() ;
+  });
 
-    // 5. The API calls this function when the player's state changes.
-    //    The function indicates that when playing a video (state=1),
-    //    the player should play for six seconds and then stop.
-    var done = false;
-    function onPlayerStateChange(event) {
-        if (event.data == YT.PlayerState.PLAYING && !done) {
-            setTimeout(stopVideo, 6000);
-            done = true;
-        }
-    }
-    function stopVideo() {
-        player.stopVideo();
-    }
-</script> 
-
-
-<!-- 
-<script>
-// Get the browser window size
-var windowWidth = window.innerWidth;
-var windowHeight = window.innerHeight;
-
-console.log(windowWidth);
-console.log(windowHeight);
-
-
-var y = document.getElementById("window");
-y.innerHTML = "Browser Window: width: " + windowWidth + ", height: " + windowHeight + ".";
-
-
-
-window.addEventListener('resize', start);
-
-function start() {
-    document.getElementById('SpanID1').innerText = document.documentElement.clientWidth;
-    document.getElementById('SpanID2').innerText = document.documentElement.clientHeight;
-}
+  window.addEventListener("offline", function() {
+    console.log("net error");
+    audio.pause() ;
+  });
 </script>
--->
-
-<?php $this->load->view($_footer);?>
-<?php $this->load->view($_footer_js);?>
 
 
-<script>
-    $('.video-pupup-img').click(function() {
-    $('.popupbg').css('display', 'flex').fadeIn();
-});
-$('.popupbg').click(function() {
-    $('.popupbg').fadeOut();
-});
-</script>
+</body>
+
+</html>

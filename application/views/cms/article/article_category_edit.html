@@ -230,6 +230,16 @@
 
 <script src="/assets/js/ace_backstage/ace/elements.fileinput.js"></script>
 <script>
+
+	const selectElement = document.getElementById('style_type');
+
+	selectElement.addEventListener('change', function() {
+	const selectedOption = this.value;
+	if (selectedOption === '1') {
+		Swal.fire({type:'warning',text:'選擇自訂需與技術人員尋求協助,確認已完成自訂頁面設計後才能顯示自訂頁面'});
+	}
+	});
+
 	$(function(){
 
 		//多選移動

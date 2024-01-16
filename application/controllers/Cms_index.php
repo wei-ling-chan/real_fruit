@@ -346,74 +346,74 @@ class Cms_index extends CMS_Controller
         $filter_data = array($id);
         $this->data['code'] = $this->common->get_data_f1('code','index_block','id = ?',$filter_data);
 
-        // 定義舊上傳資料
-        $old_file = $this->common->get_data_f1('pic',$table_name,"id = '{$id}'");
-        $old_upload = ($old_file != '') ? "./assets/uploads/logo/".$old_file : '';
+        // // 定義舊上傳資料
+        // $old_file = $this->common->get_data_f1('pic',$table_name,"id = '{$id}'");
+        // $old_upload = ($old_file != '') ? "./assets/uploads/logo/".$old_file : '';
 
-        // 記錄上傳資料
-        $files_elem_name = 'pic';         					// 上傳元素名稱
-        $files_tmp_name = $_FILES["pic"]["tmp_name"];       // 上傳檔案暫存檔名
+        // // 記錄上傳資料
+        // $files_elem_name = 'pic';         					// 上傳元素名稱
+        // $files_tmp_name = $_FILES["pic"]["tmp_name"];       // 上傳檔案暫存檔名
 
-        /** 定義上傳設定
-		 * upload_path: 上傳路徑
-		 * file_name: 定義檔案名稱
-		 * allowed_types: 允許上傳檔類型
-		 * max_size: 檔案大小限制
-		 *
-		**/
-        switch ($this->data['code']) {
-            case 'logo':
-                $upload_config = array(
-                    'upload_path' => ".{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['logo']}",
-                    'file_name' => 'website_logo_'.date("YmdHis".rand(1,999999)),
-                    'allowed_types' => 'jpg|jpeg|png',
-                    'max_size' => '102400000'
-                );
-                break;
+        // /** 定義上傳設定
+		//  * upload_path: 上傳路徑
+		//  * file_name: 定義檔案名稱
+		//  * allowed_types: 允許上傳檔類型
+		//  * max_size: 檔案大小限制
+		//  *
+		// **/
+        // switch ($this->data['code']) {
+        //     case 'logo':
+        //         $upload_config = array(
+        //             'upload_path' => ".{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['logo']}",
+        //             'file_name' => 'website_logo_'.date("YmdHis".rand(1,999999)),
+        //             'allowed_types' => 'jpg|jpeg|png',
+        //             'max_size' => '102400000'
+        //         );
+        //         break;
 
-            case 'favicon':
-                $upload_config = array(
-                    'upload_path' => ".{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['logo']}",
-                    'file_name' => 'website_favicon_'.date("YmdHis".rand(1,999999)),
-                    'allowed_types' => 'jpg|jpeg|png',
-                    'max_size' => '102400000'
-                );
-                break;
+        //     case 'favicon':
+        //         $upload_config = array(
+        //             'upload_path' => ".{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['logo']}",
+        //             'file_name' => 'website_favicon_'.date("YmdHis".rand(1,999999)),
+        //             'allowed_types' => 'jpg|jpeg|png',
+        //             'max_size' => '102400000'
+        //         );
+        //         break;
 
-            case 'mobile_logo':
-                $upload_config = array(
-                    'upload_path' => ".{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['logo']}",
-                    'file_name' => 'website_mobile_logo_' . date("YmdHis" . rand(1, 999999)),
-                    'allowed_types' => 'jpg|jpeg|png',
-                    'max_size' => '102400000'
-                );
-                break;
+        //     case 'mobile_logo':
+        //         $upload_config = array(
+        //             'upload_path' => ".{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['logo']}",
+        //             'file_name' => 'website_mobile_logo_' . date("YmdHis" . rand(1, 999999)),
+        //             'allowed_types' => 'jpg|jpeg|png',
+        //             'max_size' => '102400000'
+        //         );
+        //         break;
 
-            case 'web_logo':
-                $upload_config = array(
-                    'upload_path' => ".{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['logo']}",
-                    'file_name' => 'website_web_logo_' . date("YmdHis" . rand(1, 999999)),
-                    'allowed_types' => 'jpg|jpeg|png',
-                    'max_size' => '102400000'
-                );
-                break;
-            case 'footer_logo':
-                $upload_config = array(
-                    'upload_path' => ".{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['logo']}",
-                    'file_name' => 'website_footer_logo_' . date("YmdHis" . rand(1, 999999)),
-                    'allowed_types' => 'jpg|jpeg|png',
-                    'max_size' => '102400000'
-                );
-                break;
+        //     case 'web_logo':
+        //         $upload_config = array(
+        //             'upload_path' => ".{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['logo']}",
+        //             'file_name' => 'website_web_logo_' . date("YmdHis" . rand(1, 999999)),
+        //             'allowed_types' => 'jpg|jpeg|png',
+        //             'max_size' => '102400000'
+        //         );
+        //         break;
+        //     case 'footer_logo':
+        //         $upload_config = array(
+        //             'upload_path' => ".{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['logo']}",
+        //             'file_name' => 'website_footer_logo_' . date("YmdHis" . rand(1, 999999)),
+        //             'allowed_types' => 'jpg|jpeg|png',
+        //             'max_size' => '102400000'
+        //         );
+        //         break;
 
 
-        }
+        // }
 
-        $result_data = muki_files_upload($files_elem_name,$files_tmp_name,$upload_config,$old_upload,'1');
+        // $result_data = muki_files_upload($files_elem_name,$files_tmp_name,$upload_config,$old_upload,'1');
 
-        if($result_data != '') {
-            $input_data['pic'] = $result_data['file_name'];
-        }
+        // if($result_data != '') {
+        //     $input_data['pic'] = $result_data['file_name'];
+        // }
 
         // 修改資料
         $data = array(

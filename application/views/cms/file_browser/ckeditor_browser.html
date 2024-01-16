@@ -1,0 +1,32 @@
+<?php $this->load->view($_header);?>
+<!-- #左側選單 -->
+<?php $this->load->view($_menu);?>
+<div class="d-flex flex-column flex-row-fluid wrapper" id="kt_wrapper">
+	<!--begin::Entry-->
+
+
+
+	<div class="d-flex flex-column-fluid">
+		<!--begin::Container-->
+		<div class="container">
+
+			<iframe src="/ckfinder/ckfinder.html" width="100%" height="100%" frameborder="0"></iframe>
+
+		</div>
+		<!--end::Container-->
+	</div>
+	<!--end::Entry-->
+</div>
+<!-- 主內容 end -->
+
+
+
+<?php $this->load->view($_footer_page);?>
+<?php $this->load->view($_footer);?>
+
+<style>
+	.header-fixed.subheader-fixed.subheader-enabled .wrapper{
+		padding-top: 30px;
+		padding-bottom: 30px;
+	}
+</style>

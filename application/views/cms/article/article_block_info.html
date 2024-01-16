@@ -1,0 +1,541 @@
+<?php $this->load->view($_header);?>
+<!-- #左側選單 -->
+<?php $this->load->view($_menu);?>
+<div class="d-flex flex-column flex-row-fluid wrapper p-logo_set" id="kt_wrapper">
+    <!-- 頁首 -->
+    <?= $bread_html; ?>
+    <!--begin::Entry-->
+    <div class="d-flex flex-column-fluid">
+        <!--begin::Container-->
+        <div class="container">
+            <div class="page-content">
+
+                <form action="<?= $check_pages_url; ?>" method="POST" class="form-horizontal" enctype="multipart/form-data" role="form" id="validation-form">
+                    <?php $this->load->view($_csrf);?>
+                    <input type="hidden" name="id" value="<?= $form_list['id']; ?>" />
+                    <input type="hidden" name="article_id" value="<?= $form_list['article_id']; ?>" />
+
+                    <input type="hidden" name="lang_code" value="<?= $lang_code; ?>" />                    
+                    <?php if($lang_code==$_default_lang && $form_list['sort_id']!=''): ?>                                                                                        
+                    <input type="hidden" name="old_sort" id="old_sort" value="<?= $form_list['sort_id']; ?>" />
+                    <?php endif ?>
+
+                    <div class="card card-custom example example-compact">
+                        <div class="card-header">
+                            <div class="card-title">
+                                <h3 class="card-label">
+                                    <?= $own_pages_title; ?>
+                                </h3>
+                            </div>
+                            <div class="card-toolbar">
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            
+                            <!-- #form -->
+                            <div class="form-group row">
+                                <label class="col-3">區塊樣式類別</label>
+                                <div class="col-9 clearfix d-flex flex-row">
+                                    <select name="style_type" class="chosen-select form-control" id="style_type" onchange="SelectBlockStyle()">
+                                    <?php foreach($block_style_type_label as $key => $val){ ?>
+                                        <option value="<?= $key; ?>" <?= $key==$form_list['style_type']? 'selected':''; ?> ><?= $val; ?></option>
+                                    <?php } ?>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-group row">
+                                <label class="col-3">區塊標題</label>
+                                <div class="col-9">
+                                    <div class="clearfix">
+                                        <input type="text" name="title" value="<?= $form_list['title']; ?>" class="form-control" />
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-3 ">區塊子標題</label>
+                                <div class="col-9">
+                                    <div class="clearfix">
+                                        <input type="text" name="sub_title" value="<?= $form_list['sub_title']; ?>" class="form-control" />
+                                    </div>
+                                </div>
+                            </div>
+                        
+							<div class="form-group row single-pic-row">
+								<label class="col-3">區塊圖示-電腦版</label>
+								<div class="col-9">
+									<div class="clearfix">
+										<!-- <input type="file" name="pic_pc" id="pic_pc" img="<?= $form_list['pic_src']; ?>"
+											accept="image/jpg,image/jpeg,image/png">
+                                        <input type="hidden" name="remove_pic_pc" id="remove_pic_pc" value="0" />
+										<label style="color:blue;">建議尺寸：
+											<?php echo $pic_size; ?>
+										</label> -->
+                                        <?php $this->load->view( '/cms/includes/ckfinder_pic_with_js.html', [
+                                            'ele_name' => 'pic_pc',
+                                            'pic_size' => $pic_size,
+                                            'data' => $form_list['pic_pc']
+                                        ]);?>
+									</div>
+								</div>
+							</div>
+
+							<div class="form-group row single-pic-row">
+								<label class="col-3">區塊圖示-手機版</label>
+								<div class="col-9">
+									<div class="clearfix">
+										<!-- <input type="file" name="pic_mobile" id="pic_mobile" img="<?= $form_list['pic_mobile_src']; ?>"
+											accept="image/jpg,image/jpeg,image/png">
+                                        <input type="hidden" name="remove_pic_mobile" id="remove_pic_mobile" value="0" />
+										<label style="color:blue;">建議尺寸：
+											<?php echo $pic_mobile_size; ?>
+										</label> -->
+
+                                        <?php $this->load->view( '/cms/includes/ckfinder_pic_with_js.html', [
+                                            'ele_name' => 'pic_mobile',
+                                            'pic_size' => $pic_mobile_size,
+                                            'data' => $form_list['pic_mobile']
+                                        ]);?>
+
+									</div>
+								</div>
+							</div>
+
+                                                                    
+                            <div class="form-group row single-text-row">
+                                <label class="col-3 ">區塊內容</label>
+                                <div class="col-9">
+                                    <!-- <div class="clearfix">
+                                        <textarea class="ce1 form-control" name="content" rows="8"><?= $form_list['content']; ?></textarea>
+                                    </div> -->
+                                    <?php $this->load->view( '/cms/includes/ckeditor_with_js.html', [
+                                        'ele_name' => 'content',
+                                        'data' => $form_list['content']
+                                    ]);?>
+                                </div>
+                            </div>
+
+                            <div class="form-group row iframe-row">
+                                <label class="col-3 ">內嵌iframe代碼內容</label>
+                                <div class="col-9">
+                                    <div class="clearfix">
+                                        <textarea class=" form-control" name="iframe_code" rows="8"><?= $form_list['iframe_code']; ?></textarea>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group row single-text-row">
+                                <label class="col-3 ">區塊連結</label>
+                                <div class="col-9">
+                                    <div class="clearfix">
+                                        <input type="text" name="ref_url" value="<?= $form_list['ref_url']; ?>" class="form-control" />
+                                    </div>
+                                </div>
+                            </div>
+                                                        
+                            <div class="form-group row multi-group-row">
+                                <label class="col-3">單列資料</label>
+
+                                <div class="col-md-9">
+                                    <p>※ 沒有標題的資料系統將會自動排除</p>
+
+                                    <div class="table-responsive" style="white-space: nowrap; height: 100%; padding: 2rem 2.25rem;">
+                                        <table class="table table-hover" id="sortable">
+                                            <thead>
+                                                <tr>
+                                                    <th>排序</th>
+                                                    <th>內容</th>
+                                                    <th>管理</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>                                        
+                                                <?php for($index=0; $index<($form_list['group_length']); $index++){ ?>
+                                                    <tr id="accordion">
+                                                        <td >
+                                                            <i class="fa fa-bars" aria-hidden="true"></i>
+                                                        </td>
+                                                        <td>
+                                                            <div class="row">
+    
+                                                                <label class="col-2 required">標題/子標題</label>
+                                                                <div class="col-5">
+                                                                    <div class="clearfix">
+                                                                        <input type="text" name="group_title[]" value="<?= $form_list['group_block'][$index]['group_title']; ?>" class="form-control" />
+                                                                    </div>
+                                                                </div>
+                                                                <div class="col-5">
+                                                                    <div class="clearfix">
+                                                                        <input type="text" name="group_sub_title[]" value="<?= $form_list['group_block'][$index]['group_sub_title']; ?>" class="form-control" />
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <div class="collapse-data <?= $form_list['group_block'][$index]['group_title']!=''? 'data-show': 'data-hide'; ?>" id="collapse-data<?= $index?>">
+                                                                <div class="row" >
+                                                                    <label class="col-3 pic-group-row">圖示-電腦版</label>
+                                                                    <div class="col-9 pic-group-row">
+                                                                        <div class="clearfix">
+                                                                            <?php $this->load->view( '/cms/includes/ckfinder_pic_with_js.html', [
+                                                                                'ele_name' => 'pic_pc_group_'.$index,
+                                                                                'pic_size' => $pic_size,
+                                                                                'data' => isset($form_list['group_block'][$index]['pic_pc_group_'.$index])? $form_list['group_block'][$index]['pic_pc_group_'.$index]: ''
+                                                                            ]);?>
+                                                                        </div>
+                                                                    </div>
+                                    
+                                                                    <label class="col-3 pic-group-row">圖示-手機版</label>
+                                                                    <div class="col-9 pic-group-row">
+                                                                        <div class="clearfix">
+                                                                            <?php $this->load->view( '/cms/includes/ckfinder_pic_with_js.html', [
+                                                                                'ele_name' => 'pic_mobile_group_'.$index,
+                                                                                'pic_size' => $pic_mobile_size,
+                                                                                'data' => isset($form_list['group_block'][$index]['pic_mobile_group_'.$index])? $form_list['group_block'][$index]['pic_mobile_group_'.$index]: ''
+                                                                            ]);?>
+                                    
+                                                                        </div>
+                                                                    </div>
+                                    
+                                                                                                        
+                                                                    <label class="col-3 content-group-row">內容</label>
+                                                                    <div class="col-9 content-group-row">
+                                                                        <textarea class=" form-control" name="group_content[]" rows="2"><?= $form_list['group_block'][$index]['group_content']; ?></textarea>
+                                                                    </div>
+                                    
+                                                                    <label class="col-3 iframe-group-row">內嵌iframe代碼內容</label>
+                                                                    <div class="col-9 iframe-group-row">
+                                                                        <div class="clearfix">
+                                                                            <textarea class=" form-control" name="group_iframe_code[]" rows="2"><?= $form_list['group_block'][$index]['group_iframe_code']; ?></textarea>
+                                                                        </div>
+                                                                    </div>
+                                    
+                                                                    <label class="col-3">連結</label>
+                                                                    <div class="col-9">
+                                                                        <div class="clearfix">
+                                                                            <input type="text" name="group_ref_url[]" value="<?= $form_list['group_block'][$index]['group_ref_url']; ?>" class="form-control" />
+                                                                        </div>
+                                                                    </div>                                                                
+                                                                </div>
+                                                            </div>
+                                                        
+                                                            
+
+                                                            
+                                                        </td>
+                                                        <td>
+                                                            <div class="btn-group">
+
+                                                                <button class="btn btn-danger clear-data" type="button">
+                                                                    <i class="ace-icon fa fa-pencil bigger-110"></i>清空資料
+                                                                </button>
+                                                                <button class="btn btn-success toggle-button" type="button" data-target="collapse-data<?= $index ?>">
+                                                                    <i class="fa <?= $form_list['group_block'][$index]['group_title']!=''? 'fa-chevron-up': 'fa-chevron-down'; ?> bigger-110" aria-hidden="true"></i>
+                                                                </button>
+                                                                
+                                                            </div>
+                                                        </td>                                                        
+                                                    </tr>
+                                                <?php } ?>
+                                            </tbody>
+                                        </table>
+                                    </div>
+
+                                </div>
+                            </div>
+
+
+
+                            <?php if($lang_code==$_default_lang){ ?>     
+                                                                
+                            <!-- #form -->
+                            <div class="form-group row">
+                                <label class="col-3">順序</label>
+                                <div class="col-9">
+                                    <div class="clearfix radio-inline">
+                                        <label class="radio">
+                                            <input type="radio" name="sort" value="1" class="ace">
+                                            <span></span> 第一筆
+                                        </label>
+                                        <label class="radio">
+                                            <input type="radio" name="sort" value="2" class="ace">
+                                            <span></span> 最後一筆
+                                        </label>
+                                        <label class="radio">
+                                            <input type="radio" name="sort" id="sort_custom" value="3" class="ace" checked>
+                                            <span></span> 自訂
+                                        </label>
+                                        <div class="form-inline">
+                                            <input type="text" size="3" name="sort_value" class="form-inine form-control" id="sort_value" 
+                                            value="<?= $form_list['id']==''? $max_sort: $form_list['sort_id'] ?>" 
+                                            onfocus="document.getElementById('sort_custom').checked=true;" onfocus="document.getElementById('sort_custom').checked=true;">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- #form -->
+                            <div class="form-group row">
+                                <label class="col-3 required">啟用狀態</label>
+                                <div class="col-9 clearfix d-flex flex-row">
+                                    <span class="switch switch-outline switch-icon switch-success ">
+                                        <label>
+                                            <input name="status" class="ace ace-switch ace-switch-3" type="checkbox" value="1" <?php if ($form_list['status']==1){ echo 'checked' ;} ?>>
+                                            <span class="lbl"></span>
+                                        </label>
+                                    </span>
+                                </div>
+                            </div>
+                            <?php } ?> 
+
+                        </div>                                               
+                        <div class="card-footer">
+                            <div class="row">
+                                <div class="col-lg-8 ml-lg-auto">
+                                    <?php if ($_SESSION['go_back_page']['url'] != ''): ?>
+                                    <a href="<?= $_SESSION['go_back_page']['url']; ?>" title="<?= $_SESSION['go_back_page']['name']; ?>" class="btn btn-light-primary btn-lg font-weight-bolder mr-2"><i class="ki ki-long-arrow-back icon-sm"></i>
+                                        返回</a>
+                                    <?php endif ?>
+                                    <div class="btn-group">
+                                        <button type="submit" id="send" class="btn btn-primary btn-lg font-weight-bolder btn-kt-form-submit">
+                                            儲存
+                                            <i class="ki ki-long-arrow-next icon-sm"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </form>
+            </div>
+        <!--end::Container-->
+        </div>
+    <!--end::Entry-->
+    </div>
+<!-- 主內容 end -->
+</div>
+
+<?php $this->load->view($_footer_page);?>
+<?php $this->load->view($_footer);?>
+
+
+<!-- 上傳套件 -->
+<script src="/assets/js/ace_backstage/ace/elements.fileinput.js"></script>
+
+<!-- <script src="/plugin/ce1/ce1.js"></script> -->
+
+
+<style>
+    .swal2-popup .swal2-icon{
+        margin: 0 auto;
+    }
+</style>
+<style>
+/* 預設收合的樣式 */
+.collapse-data.data-hide {
+    display: none;
+}
+
+/* 預設展開的樣式 */
+.collapse-data.data-show {
+    display: block;
+}
+</style>
+<script>
+    $(function() {
+        $("#sortable tbody").sortable({
+            items: "tr",// :not(:first) 排除header(看自己需要決定)
+            cursor: "move",
+            placeholder: "sortable-placeholder",
+            helper: function(e, tr)
+            {
+                var $originals = tr.children();
+                var $helper = tr.clone();
+                $helper.children().each(function(index)
+            {
+            // Set helper cell sizes to match the original sizes
+            $(this).width($originals.eq(index).width());
+            });
+            return $helper;
+            }
+        }).disableSelection();
+    });
+
+    $(document).ready(function () {
+        SelectBlockStyle();
+        $(".toggle-button").on("click", function () {
+            // 獲取按鈕的 data-target 屬性值，即對應的 Collapse 元素的 ID
+            var targetId = $(this).data("target");
+
+            // 使用 jQuery 判斷 Collapse 元素的顯示狀態
+            if ($("#" + targetId).hasClass("data-show")) {
+                // 如果有 data-show ，隐藏
+                $("#" + targetId).removeClass("data-show").addClass("data-hide");
+                $(this).find("i").removeClass("fa-chevron-up").addClass("fa-chevron-down");
+
+            } else {
+                // 如果有 data-hide ，顯示
+                $("#" + targetId).removeClass("data-hide").addClass("data-show");
+                $(this).find("i").removeClass("fa-chevron-down").addClass("fa-chevron-up");
+
+            }
+        });
+    });
+
+
+</script>
+
+<script>
+    // 頁面類型選擇 page_style_type
+    function SelectBlockStyle(){
+        let style_type = document.getElementById('style_type').value;
+
+        /*
+        .single-pic-row
+        .single-text-row
+        .iframe-row 
+
+        'text_block' => '文字編輯器', 'pic_text_row_1' => '圖文並列(左圖右文)', 'pic_text_row_2' => '圖文並列(右圖左文)', 
+        'pic_text_row_3' => '圖文並列(上圖下文)', 'iframe_full' => '內嵌iframe滿版')
+        'pic_row' => '單列圖片', 'card_row'=>'單列卡片', 'iframe_card'=> '單列內嵌iframe卡片'
+        */
+
+        // 如果選擇的是 文字編輯器，只顯示文字編輯器
+
+        // 分類資料類型是單筆資料(false)或是多筆整併為一列(true)
+        let is_row_data = false;
+        if(style_type === 'pic_row' || style_type === 'card_row' || style_type === 'iframe_card'){
+            is_row_data = true;
+        }
+        
+        if(is_row_data){
+            $(".single-text-row").addClass("d-none");        
+            $(".single-pic-row").addClass("d-none");
+            $(".iframe-row ").addClass("d-none");
+
+            $(".multi-group-row").removeClass("d-none");        
+
+            if(style_type === 'pic_row') {
+                $(".pic-group-row").removeClass("d-none");        
+                $(".content-group-row").addClass("d-none");
+                $(".iframe-group-row").addClass("d-none");
+            } else if(style_type === 'card_row') {
+                $(".pic-group-row").addClass("d-none");        
+                $(".content-group-row").removeClass("d-none");
+                $(".iframe-group-row").removeClass("d-none");
+            } else if(style_type === 'iframe_card') {
+                $(".pic-group-row").removeClass("d-none");        
+                $(".content-group-row").removeClass("d-none");
+                $(".iframe-group-row").addClass("d-none");
+            }
+
+        } else{
+
+            $(".multi-group-row").addClass("d-none");        
+
+            if (style_type === 'text_block') {
+                $(".single-text-row").removeClass("d-none");        
+                $(".single-pic-row").addClass("d-none");
+                $(".iframe-row ").addClass("d-none");
+
+            } else if(style_type === 'pic_text_row_1' || style_type === 'pic_text_row_2' || style_type === 'pic_text_row_3') {
+                $(".single-text-row").removeClass("d-none");        
+                $(".single-pic-row").removeClass("d-none");
+                $(".iframe-row ").addClass("d-none");
+
+            } else if(style_type === 'iframe_full') {
+                $(".single-text-row").addClass("d-none");        
+                $(".single-pic-row").addClass("d-none");
+                $(".iframe-row ").removeClass("d-none");
+            } 
+        }
+    }
+
+    $(document).on("click", ".clear-data", function() {
+
+        var currentRow = $(this).closest("tr");
+        // 清空所有的 <input> 和 <textarea> 的值
+        currentRow.find('input, textarea').val('');
+        // 清空所有的 <img> 的 src 屬性
+        currentRow.find('img').attr('src', '');
+    });
+
+    
+
+
+
+</script>
+
+<script>
+
+$(function() {
+
+
+
+    // 表單驗證
+    $('#validation-form').validate({
+        errorElement: 'div',
+        errorClass: 'help-block',
+        focusInvalid: true,
+        ignore: '',
+        rules: {
+
+            
+        },
+
+        messages: {
+
+        },          
+
+        groups: {
+            date_group: 'start_date end_date'
+        },
+
+        highlight: function(e) {
+            $(e).closest('.form-group').removeClass('has-info').addClass('has-error');
+        },
+
+        success: function(e) {
+            $(e).closest('.form-group').removeClass('has-error'); //.addClass('has-info');
+            $(e).remove();
+        },
+
+        errorPlacement: function(error, element) {
+            var elementName = element.attr("name");
+            var lastInGroup = $.map(this.groups, function(fields, name) {
+                var fieldsArr;
+                if (fields.indexOf(elementName) >= 0) {
+                    fieldsArr = fields.split(" ");
+                    return fieldsArr[fieldsArr.length - 1];
+                } else {
+                    return null;
+                }
+            })[0];
+
+            if (element.is('input[type=checkbox]') || element.is('input[type=radio]')) {
+                var controls = element.closest('div[class*="col-"]');
+                if (controls.find(':checkbox,:radio').length > 1) controls.append(error);
+                else error.insertAfter(element.nextAll('.lbl:eq(0)').eq(0));
+            } else if (element.is('.select2')) {
+                error.insertAfter(element.siblings('[class*="select2-container"]:eq(0)'));
+            } else if (element.is('.chosen-select')) {
+                error.insertAfter(element.siblings('[class*="chosen-container"]:eq(0)'));
+            } else if (lastInGroup == 'end_date') {
+                if (elementName == 'start_date' || elementName == 'end_date') {
+                    error.insertAfter('#date_area');
+                } else {
+                    error.insertAfter(element);
+                }
+            } else error.insertAfter(element.parent());
+        },
+        submitHandler: function(form) {
+            $('#send').attr('disabled', 'disabled');
+            form.submit();
+        }
+    });
+
+});
+</script>
+
+<style>
+    .ace-file-input.ace-file-multiple {
+        width: 100%;
+    }
+</style>

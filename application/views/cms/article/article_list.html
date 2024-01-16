@@ -162,9 +162,9 @@
                                         </th>
                                         <th style="width:100px">圖片</th>
                                         <th>分類</th>
-                                        <th>產品名稱</th>
-                                        <!-- <th>售價</th>
-                                        <th>庫存</th> -->
+                                        <th>文章名稱</th>
+                                        <th>標題</th>
+                                        <th>子標題</th> 
                                         <th class="text-center">順序</th>
                                         <th class="text-center">啟用狀態</th>
                                         <th>操作</th>
@@ -179,16 +179,16 @@
                                             <td>
                                                 <div class="checkbox">
                                                     <label>
-                                                        <input type="checkbox" name="check_col[]" value="<?= $value['id']; ?>" class="ace" <?php if
-                                                            ($value['is_check']==1) echo 'checked' ; ?> onchange="save_check_list('
-                                                        <?= $uri_second; ?>',this.value,$(this).is(':checked'));">
+                                                        <input type="checkbox" name="check_col[]" value="<?= $value['id']; ?>" class="ace" 
+                                                            <?php if($value['is_check']==1) echo 'checked' ; ?> 
+                                                            onchange="save_check_list('<?= $uri_second; ?>',this.value,$(this).is(':checked'));">
                                                         <span class="lbl"></span>
                                                     </label>
                                                 </div>
                                             </td>
 											<td>
-                                                <img class="pro-img" src="<?= $value['pic_src']; ?>" alt="" width="150px"
-                                                data-img-url="<?= $value['pic_src']; ?>" class="img-thumbnail" data-toggle="modal" data-target="#imageModal">
+                                                <img class="pro-img" src="<?= $value['pic_pc']; ?>" alt="" width="150px"
+                                                data-img-url="<?= $value['pic_pc']; ?>" class="img-thumbnail" data-toggle="modal" data-target="#imageModal">
 
 
 
@@ -208,10 +208,10 @@
                                             </td> -->
                                             <td class="nowrap"><?= $value['category_name_map']; ?></td>
 											<td class="nowrap">
-                                                <a href="/article/detailed/<?=$value['path_name'];?>" target='_blank'><p><?= $value['article_name']; ?></p></a>
+                                                <a href="/article/pages/<?=$value['path_name'];?>" target='_blank'><p><?= $value['article_name']; ?></p></a>
                                             </td>
-                                            <!-- <td><?= $value['price']; ?></td>
-                                            <td><?= $value['stock']; ?></td> -->
+                                            <td><?= $value['title']; ?></td>
+                                            <td><?= $value['sub_title']; ?></td> 
                                             <td class="nowrap text-center sort-wrap">
                                                 <a href="javascript:;" class="sort-btn"
                                                     onclick="ajax_sort('up', '<?= $ajax_table_name; ?>', <?= $value['id']; ?>, '')">↑</a>
@@ -233,11 +233,11 @@
 														<i class="ace-icon fa fa-pencil-square-o bigger-100"></i>修改
 													</a>												
 
-                                                    <!-- <?php if($value['style_type']=='dynamic_block'){ ?> 
+                                                    <?php if($value['style_type']=='dynamic_block'){ ?> 
                                                     <a href="<?= $value['block_url']; ?>" class="btn btn-warning no-radius">
                                                         <i class="ace-icon fa fa-pencil-square-o bigger-100"></i>區塊列表
                                                     </a>	
-                                                    <?php } ?> -->
+                                                    <?php } ?>
 
                                                     <a href="<?= $value['del_url']; ?>" class="btn btn-danger no-radius" onClick="confirm_custom('確定要刪除資料嗎？',this);">
                                                         <i class="ace-icon fa fa-trash-o bigger-100"></i>刪除
