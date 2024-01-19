@@ -25,10 +25,20 @@
 						</div>
 						<div class="card-body">
 
+							<div class="form-group row">
+								<label class="col-3">列表顯示類型</label>
+								<div class="col-9 clearfix d-flex flex-row">
+								<select name="show_type" class="chosen-select form-control">
+									<?php foreach($list_show_type_label as $key => $val){ ?>
+									<option value="<?= $key; ?>"><?= $val; ?></option>
+									<?php } ?>
+								</select>
+								</div>
+							</div>		
 
 							<!-- #form -->
 							<div class="form-group row">
-								<label class="col-3">列表顯示類型</label>
+								<label class="col-3">列表樣式類型</label>
 								<div class="col-9 clearfix d-flex flex-row">
 								<select name="style_type" class="chosen-select form-control">
 									<?php foreach($list_style_type_label as $key => $val){ ?>
@@ -36,8 +46,7 @@
 									<?php } ?>
 								</select>
 								</div>
-							</div>
-							
+							</div>											
 
 							<!-- #form -->
 							<div class="form-group row">
@@ -65,12 +74,17 @@
 								<label class="col-3">分類圖示-電腦版</label>
 								<div class="col-9">
 									<div class="clearfix">
-										<input type="file" name="pic_pc" id="pic_pc" accept="image/jpg,image/jpeg,image/png" />
+										<!-- <input type="file" name="pic_pc" id="pic_pc" accept="image/jpg,image/jpeg,image/png" />
 										<?php if(isset($pic_size) && $pic_size != '') : ?>
 										<label style="color:blue;">建議尺寸：
 											<?= $pic_size; ?>
 										</label>
-										<?php endif; ?>
+										<?php endif; ?> -->
+										<?php $this->load->view( '/cms/includes/ckfinder_pic_with_js.html', [
+											'ele_name' => 'pic_pc',
+											'pic_size' => $pic_size,
+											'data' => ''
+										]);?>
 									</div>
 								</div>
 							</div>
@@ -79,12 +93,17 @@
 								<label class="col-3">分類圖示-手機版</label>
 								<div class="col-9">
 									<div class="clearfix">
-										<input type="file" name="pic_mobile" id="pic_mobile" accept="image/jpg,image/jpeg,image/png" />
+										<!-- <input type="file" name="pic_mobile" id="pic_mobile" accept="image/jpg,image/jpeg,image/png" />
 										<?php if(isset($pic_mobile_size) && $pic_mobile_size != '') : ?>
 										<label style="color:blue;">建議尺寸：
 											<?= $pic_mobile_size; ?>
 										</label>
-										<?php endif; ?>
+										<?php endif; ?> -->
+										<?php $this->load->view( '/cms/includes/ckfinder_pic_with_js.html', [
+											'ele_name' => 'pic_mobile',
+											'pic_size' => $pic_mobile_size,
+											'data' => ''
+										]);?>
 									</div>
 								</div>
 							</div>

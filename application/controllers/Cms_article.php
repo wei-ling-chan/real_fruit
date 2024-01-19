@@ -41,7 +41,9 @@ class Cms_article extends CMS_Controller
         $_SESSION['left_list_main_class'] = 'cms_article';
 
         // 定義列表頁類型
+        $this->data['list_show_type_label'] = $this->data['_phrase']['list_show_type'];
         $this->data['list_style_type_label'] = $this->data['_phrase']['block_status_type'];
+        
         // 定義單一頁面類型
         $this->data['page_style_type_label'] = $this->data['_phrase']['page_style_type'];
         // 定義單一區塊類型
@@ -305,26 +307,26 @@ class Cms_article extends CMS_Controller
         $input_data_all = muki_data_arrange($post_data,$append_data,$unset_data);
 
 
-        $upload_files['pic_pc'] = [
-            'files_elem_name' => 'pic_pc',
-            'files_tmp_name' => $_FILES["pic_pc"]["tmp_name"],
-            'pic_size' => isset($this->data['_pic_size_list']["{$this->category_table}_pic"])? $this->data['_pic_size_list']["{$this->category_table}_pic_pc"] : $this->data['_pic_size_list']["default_md_pic"],
-            'upload_folder' => $this->function_folder,
-            'ori_file_path' =>''
-        ]; 
-        $upload_files['pic_mobile'] = [
-            'files_elem_name' => 'pic_mobile',
-            'files_tmp_name' => $_FILES["pic_mobile"]["tmp_name"],
-            'pic_size' => isset($this->data['_pic_size_list']["{$this->category_table}_pic_mobile"])? $this->data['_pic_size_list']["{$this->category_table}_pic_pc"] : $this->data['_pic_size_list']["default_sm_pic"],
-            'upload_folder' => $this->function_folder,
-            'ori_file_path' =>''
-        ]; 
+        // $upload_files['pic_pc'] = [
+        //     'files_elem_name' => 'pic_pc',
+        //     'files_tmp_name' => $_FILES["pic_pc"]["tmp_name"],
+        //     'pic_size' => isset($this->data['_pic_size_list']["{$this->category_table}_pic"])? $this->data['_pic_size_list']["{$this->category_table}_pic_pc"] : $this->data['_pic_size_list']["default_md_pic"],
+        //     'upload_folder' => $this->function_folder,
+        //     'ori_file_path' =>''
+        // ]; 
+        // $upload_files['pic_mobile'] = [
+        //     'files_elem_name' => 'pic_mobile',
+        //     'files_tmp_name' => $_FILES["pic_mobile"]["tmp_name"],
+        //     'pic_size' => isset($this->data['_pic_size_list']["{$this->category_table}_pic_mobile"])? $this->data['_pic_size_list']["{$this->category_table}_pic_pc"] : $this->data['_pic_size_list']["default_sm_pic"],
+        //     'upload_folder' => $this->function_folder,
+        //     'ori_file_path' =>''
+        // ]; 
 
-        // 圖檔上傳
-        $res= $this->_upload_file_process($upload_files);
-        if(!empty($res)){
-            $input_data_all = array_merge($input_data_all, $res);
-        }
+        // // 圖檔上傳
+        // $res= $this->_upload_file_process($upload_files);
+        // if(!empty($res)){
+        //     $input_data_all = array_merge($input_data_all, $res);
+        // }
 
         // 取category_table欄位資料新增
         $input_data_main= $this->cms_common->unset_unused_postcolumn($this->category_table, $input_data_all);
@@ -370,27 +372,6 @@ class Cms_article extends CMS_Controller
         $menu_name_list = $this->cms_menu_generate->analysis_data($_SESSION['menu_name_list']);
         $menu_topic = $menu_name_list[$_SESSION['left_list_main_class']][$_SESSION['left_list_sub_class']]['short_topic'];
 
-
-
-        $file_path = "./application/views/website/static/";
-
-        foreach (scandir($file_path) as $key => $item) {
-            if (is_dir($item) OR $item=='.ftpquota') {
-                continue;//是目錄就跳過
-            } else {
-
-                $full_path= "./application/views/website/static/".$item;
-                $edit_time= filemtime($full_path);
-                $io_time= filemtime($full_path);
-
-                $files[] = $item;
-
-
-            }
-        }
-        // muki_printr($files);exit;
-
-
 		// 定義頁面參數
 		$this->data['own_pages_title'] = "修改{$menu_topic}";
 		$this->data['check_pages_url'] = '/'.$this->data['uri_first']."/{$this->category_table}_edit_check";
@@ -404,7 +385,6 @@ class Cms_article extends CMS_Controller
 
         $res = $this->cms_common->get_category_map_data($id, $lang_code,$this->function_folder);
         $this->data['category_map_data'] = $res;
-        // muki_printr($id);
         // muki_printr($res);exit;
 
 		// 顯示資料
@@ -415,8 +395,6 @@ class Cms_article extends CMS_Controller
 		$filter_data[] = $id;
 
 		$result_data = $this->common->select_edit($sql,$filter_data);
-
-
 
         $result_data['has_child']= $this->common->get_data_f1('count(id)', $this->category_table, "parent_id = ? ", $result_data['id']);        
         $this->data['form_list'] = $result_data;
@@ -433,16 +411,14 @@ class Cms_article extends CMS_Controller
         }
         $this->data['form_list']['concat_category_map'] = $concat_category_map;
 
-
         $this->data['form_list']['lang_code'] = $lang_code;
 
 
         $this->data['pic_size']          = isset($this->data['_pic_size_list']["{$this->category_table}_pic"])? $this->data['_pic_size_list']["{$this->category_table}_pic_pc"] : $this->data['_pic_size_list']["default_md_pic"] ;
         $this->data['pic_mobile_size']   = isset($this->data['_pic_size_list']["{$this->category_table}_pic"])? $this->data['_pic_size_list']["{$this->category_table}_pic_mobile"] : $this->data['_pic_size_list']["default_sm_pic"] ;
 
-        $this->data['form_list']['pic_src']      = ($this->data['form_list']['pic_pc'] != '') ? "{$this->data['_upload_path']}/{$this->function_folder}/{$this->data['form_list']['pic_pc']}" : '';
-        $this->data['form_list']['pic_mobile_src']      = ($this->data['form_list']['pic_mobile'] != '') ? "{$this->data['_upload_path']}/{$this->function_folder}/{$this->data['form_list']['pic_mobile']}" : '';
-
+        // $this->data['form_list']['pic_src']      = ($this->data['form_list']['pic_pc'] != '') ? "{$this->data['_upload_path']}/{$this->function_folder}/{$this->data['form_list']['pic_pc']}" : '';
+        // $this->data['form_list']['pic_mobile_src']      = ($this->data['form_list']['pic_mobile'] != '') ? "{$this->data['_upload_path']}/{$this->function_folder}/{$this->data['form_list']['pic_mobile']}" : '';
 
 		// 產品分類初始化處理
 		$this->_category_initialize($this->data['form_list']['parent_id'], 'edit');
@@ -1440,13 +1416,6 @@ class Cms_article extends CMS_Controller
 
         }
 
-        // $send_data =array(
-        //     'article_block_id' => $id,
-        //     'lang_code' => $lang_code
-        // );
-
-        // $this->article_block_picture($send_data);
-
         $this->load->view("/cms/{$this->function_folder}/{$this->block_table}_info.html",$this->data);
     }
 
@@ -1671,9 +1640,6 @@ class Cms_article extends CMS_Controller
 
         redirect($_SESSION['go_back_page']['url']);
     }
-
-
-
 
 
 //分類標籤-----------------------------------------------------------------------------------------------------------
@@ -2068,207 +2034,10 @@ class Cms_article extends CMS_Controller
         redirect($_SESSION['go_back_page']['url']);
     }
 
-
-
-
-
-    // 圖片上傳-----------------------------------------------------------------------------------------------------------
-    private function article_block_picture($send_data)
-    {
-        $this->data['article_id'] = $send_data['article_id'];
-        $this->data['lang_code'] = $send_data['lang_code'];
-
-        /**
-         * 定義頁面參數
-         *
-         * upload_check_pages_url : 定義上傳處理頁面連結
-         * picture_check_pages_url : 定義處理頁面連結
-         * ajax_table_name : 定義ajax要處理的資料表名稱
-         * ajax_table_name : 定義ajax要處理的資料表名稱
-        **/
-        $this->data['upload_check_pages_url'] = "/{$this->data['uri_first']}/article_picture_upload";
-        $this->data['ajax_table_name'] = "article_picture";
-        $this->data['ajax_sort_cond'] = "article_id = {$this->data['article_id']} ";
-
-        // 取得產品圖片
-        $sql = "SELECT article_picture.id, article_picture.article_id, article_picture.pic, article_picture.list_show,
-                    article_picture.sort_id, article_picture.status
-                FROM article_list AS article_list
-                    INNER JOIN article_picture AS article_picture ON article_list.id = article_picture.article_id
-                WHERE article_list.id = ? 
-                ORDER BY article_picture.sort_id ";
-        $filter_data = array($this->data['article_id']);
-        $res = $this->common->get_data($sql, $filter_data);
-        $this->data['picture_num'] = $res['num_rows'];
-        $this->data['picture_data'] = $res['result_data'];
-
-        // 整理資料
-        foreach ($this->data['picture_data'] as $key => $value) {
-            // 定義圖片路徑
-            $value['pic_src'] = "{$this->data['_upload_path']}/album/{$value['pic']}";
-
-            // 定義每筆資料的操作連結
-            $value['set_list_show_url'] = "/{$this->data['uri_first']}/article_picture_set_list_show/{$value['article_id']}/{$value['id']}";
-            $value['del_url'] = "/{$this->data['uri_first']}/article_picture_del/{$value['id']}";
-
-            $this->data['picture_data'][$key] = $value;
-        }
-
-        return;
-    }
-
-    // 產品圖片上傳
-    public function article_picture_upload()
-    {
-        $table_name = 'article_picture';
-        // 輸入資料做XSS處理
-        $not_xss_clean_data = array();
-        $post_data = muki_data_xssclean($this->input->post(), $not_xss_clean_data);
-
-        // 取得選單資料
-        $menu_name_list = $this->cms_menu_generate->analysis_data($_SESSION['menu_name_list']);
-        $menu_data = $menu_name_list[$_SESSION['left_list_main_class']][$_SESSION['left_list_sub_class']];
-
-        // 取得產品圖片數量
-        $filter_data = array($post_data['article_id']);
-        $picture_num = $this->common->get_data_f1('COUNT(id)', $table_name, 'article_id = ?', $filter_data);
-
-        // 記錄上傳資料
-        $files_elem_name = 'pic';							//上傳元素名稱
-        $files_tmp_name = $_FILES["pic"]["tmp_name"];		//上傳檔案暫存檔名
-
-        /** 定義上傳設定
-         * upload_path: 上傳路徑
-         * file_name: 定義檔案名稱
-         * allowed_types: 允許上傳檔類型
-         * max_size: 檔案大小限制
-         * multi: 多檔上傳設定
-         *		=> all : 僅在上傳所有文件時才上傳
-        *		=> halt : 第一次遇到錯誤後暫停上傳
-        *		=> ignore : 忽略錯誤並繼續上傳剩餘的文件
-        *
-        **/
-        $upload_config = array(
-            'upload_path' => ".{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['ori']}",
-            'file_name' => 'article_picture_'.date("YmdHis".rand(1,999999)),
-            'allowed_types' => '*',
-            'max_size' => '102400000',
-            'multi' => 'all'
-        );
-
-        $result_data =  muki_files_upload($files_elem_name,$files_tmp_name,$upload_config);
-
-        // 資料排序，放最後一筆
-        $sort_id = $this->sort->sort_add_cond($table_name,'article_id',$post_data['article_id'], 2, 1);
-
-        foreach ($result_data as $key => $value) {
-            // 取得圖片寬高設定
-            $size_name = $this->data['_phrase']['pic_size_list']['article_pic'];
-            $pic_data = muki_getPicSize($size_name);
-
-            // 定議原檔路徑
-            $ori_path = ".{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['ori']}";
-
-            // 定義存檔路徑
-            $save_path = ".{$this->data['_upload_path']}/album";
-
-            // 判斷資料夾是否存在，不存在就建立
-            $this->load->helper('file');
-            muki_produced_dir($save_path);
-
-            // 做縮圖
-            // webp無法壓縮寬高則使用預設寬高
-            if($_FILES["pic"]['type']=='image/webp'){
-                $upload_config['upload_path'] = ".{$this->data['_upload_path']}/album";
-                muki_files_upload($files_elem_name, $files_tmp_name, $upload_config);
-
-            } else{
-                muki_ImageResize("{$ori_path}/{$value['file_name']}", "{$save_path}/{$value['file_name']}", $pic_data['width'], $pic_data['height'], 80);
-            }
-
-            // 產品圖片為0，且是上傳的第一張產品圖片，預設其為列表圖片
-            if($picture_num == 0 AND $key == 0) {
-                $list_show = 1;
-            } else {
-                $list_show = 0;
-            }
-
-            // 整理輸入資料
-            $append_data = array(
-                'pic' => $value['file_name'],
-                'list_show' => $list_show,
-                'sort_id' => $sort_id++,
-                'status' => 1,
-                'create_time' => date('Y-m-d H:i:s'),
-                'modifier' => $_SESSION['admin_info']['account']
-            );
-            $unset_data = array();
-            $input_data[] = muki_data_arrange($post_data,$append_data,$unset_data);
-        }
-
-
-        // 新增資料
-        $data = array(
-            'filed_data' => $input_data,
-            'cond' => array()
-        );
-        $this->common->command('insert_batch',$table_name,$data,'cms_insert_batch_after');
-        
-
-
-    }
-
-
-    // 產品圖片刪除
-    public function article_picture_del($id)
-    {
-        // 定義資料表名稱
-        $table_name = 'article_picture';
-
-        if($id == ''){
-            redirect($_SERVER['HTTP_REFERER']);
-        }
-
-        // 不是陣列就轉為陣列
-        if(!is_array($id)) {
-            $id = array($id);
-        }
-
-        // 取得選單資料
-        $menu_name_list = $this->cms_menu_generate->analysis_data($_SESSION['menu_name_list']);
-        $menu_data = $menu_name_list[$_SESSION['left_list_main_class']][$_SESSION['left_list_sub_class']];
-
-        // 取得要刪除的檔案
-        $sql = "SELECT id, article_id, pic FROM {$table_name} WHERE id IN ? ";
-        $filter_data = array($id);
-        $res = $this->common->get_data($sql,$filter_data);
-
-        foreach ($res['result_data'] as $key => $value) {
-            $data = array(
-                'filed_data' => array(),
-                'cond' => array('id' => $value['id'])
-            );
-
-            // 定義刪除檔案路徑
-            $del_file_path = array(
-                ".{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['ori']}/{$value['pic']}",
-                ".{$this->data['_upload_path']}/{$this->data['_pic_size_list']['article_picture_pic']}/{$value['pic']}"
-            );
-
-            // 資料刪除
-            $send_value = array("{$menu_data['short_name']}_PICTURE_DEL","刪除{$menu_data['short_topic']}{$article_step_topic} 產品ID: ({$value['article_id']}) 圖片ID: ({$value['id']})",'resort_cond',array($table_name,'article_id',$value['article_id']),$del_file_path);
-            $this->common->command('delete',$table_name,$data,'cms_delete_after',$send_value);
-        }
-
-        redirect($_SERVER['HTTP_REFERER']);
-    }
-
     public function static($file_name=''){
         $this->data['file_name'] = $file_name;
         $this->load->view("/cms/static_demo.html",$this->data);
     }
-
-
 
 /** ============================= 共用方法 ========================================== */
 

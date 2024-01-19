@@ -11,6 +11,36 @@ class Cms_website extends CMS_Controller
 
 //報表設定-----------------------------------------------------------------------------------------------------------
 
+    public function cms_google_report()
+    {
+        $_SESSION['left_list_main_class'] = 'cms_agreement';
+        $_SESSION['left_list_sub_class'] = 'cms_google_report';
+
+        // 權限判斷
+        auth_check($_SESSION['left_list_sub_class']);
+
+        // 取得選單名稱
+        $menu_name_list = $this->cms_menu_generate->analysis_data($_SESSION['menu_name_list']);
+        $menu_topic = $menu_name_list[$_SESSION['left_list_main_class']][$_SESSION['left_list_sub_class']]['topic'];
+
+        /**
+         * 定義頁面參數
+         *
+         * own_pages_title : 定義自身頁面標題
+        **/
+        $this->data['own_pages_title'] = $menu_topic;
+        $this->data['own_pages_url'] = "/{$this->data['uri_first']}/{$this->data['uri_second']}";
+
+        // 定義返回上頁網址
+        $this->history_page->clearHistory();
+        $this->history_page->pushPage('/' . $this->uri->uri_string(), $menu_topic);
+
+        // 取得麵包屑
+        $this->data['bread_html'] = $this->history_page->getHistoryToBreadHTML();
+
+        $this->load->view("/cms/website/cms_google_report.html",$this->data);
+    }
+
     public function cms_report()
     {
         $_SESSION['left_list_main_class'] = 'cms_agreement';
