@@ -851,8 +851,6 @@ class Website_model extends CI_Model {
 
         return $result_data;
     }
-
-
     
     public function get_product_navbar_list($language_code='tw')
     {
@@ -912,6 +910,33 @@ class Website_model extends CI_Model {
 
         return $product_navbar_list;
     }
+
+
+    public function get_navbar_menu_items($parent_id = 0, $language_code='tw') {
+        $this->db->select('c.id, ct.title, c.level, c.position, c.is_open_another, c.page_url');
+        $this->db->from('navbar_category as c');
+        $this->db->join('navbar_category_trans as ct', 'c.id = ct.category_id', 'left');
+        $this->db->where('c.parent_id', $parent_id);
+        $this->db->where('ct.language_code', $language_code);
+        $this->db->where('c.status > 0');
+        $this->db->order_by('c.sort_id', 'ASC');
+        $query = $this->db->get();
+
+        $menu_items = $query->result_array();
+
+        foreach ($menu_items as &$item) {
+            $this->db->from('navbar_category');
+            $this->db->where('parent_id', $item['id']);
+            $this->db->where('status > 0');
+            $sub_query = $this->db->get();
+    
+            $item['has_child'] = $sub_query->num_rows() > 0;
+        }
+    
+        return $menu_items;
+    }
+
+
 
 //首頁推薦---------------------------------------------------------------------------------------------------
     //首頁推薦

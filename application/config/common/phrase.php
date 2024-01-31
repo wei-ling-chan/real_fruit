@@ -52,8 +52,9 @@ $config['phrase'] = array(
     //navbar選單列表
     'navbar_type'=>array('default'=>'固定預設','user_defined'=>'自定義'),
     'sub_nav_type'=>array('0'=>'無/自訂 子選單','1'=>'單層子選單','9'=>'多層全部顯示'),
-    'nav_page_type'=>array('user_defined'=>'自定義','about'=>'關於我們','news_category'=>'消息列表','news'=>'消息頁','product_category'=>'產品列表','product'=>'產品頁',
-        'tech_list'=>'其他/支援 列表', 'tech_block'=>'其他/支援頁','contact'=>'聯絡我們'),
+    'nav_page_type'=>array('user_defined'=>'自定義','about'=>'關於我們','news_category'=>'消息列表','news'=>'消息-單頁','product_category'=>'產品列表',
+        'product'=>'產品-單頁','tech_list'=>'其他/支援 列表', 'tech_block'=>'其他/支援-單頁','contact'=>'聯絡我們','article_category'=>'文章列表',
+        'article'=>'文章-單頁'),
 
     // 產品資訊相關資料===============================================================================
     'product_category_level' => array(1 => '一層', 2 => '二層', 3 => '三層'),

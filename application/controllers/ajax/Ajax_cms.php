@@ -275,11 +275,11 @@ class Ajax_cms extends AJAX_Controller {
                     WHERE nct.language_code = ? AND nc.status > 0 ";
             $res = $this->common->get_data($sql, $filter_data);
 
-        } elseif($nav_page_type=='product_category'){
+        } elseif($nav_page_type=='article_category'){
 
-            $sql = "SELECT pc.id, pc.path_name , pc.level, pct.category_name FROM product_category as pc
-                    LEFT JOIN product_category_trans as pct ON pc.id= pct.category_id
-                    WHERE pct.language_code = ? AND pc.status > 0 ORDER BY level";
+            $sql = "SELECT ac.id, ac.path_name , ac.level, act.category_name FROM article_category as ac
+                    LEFT JOIN article_category_trans as act ON ac.id= act.category_id
+                    WHERE act.language_code = ? AND ac.status > 0 ORDER BY level";
             $res = $this->common->get_data($sql, $filter_data);
 
             foreach($res['result_data'] as $key => $val){
@@ -292,6 +292,17 @@ class Ajax_cms extends AJAX_Controller {
                     LEFT JOIN tech_list_trans as tlt ON tl.id= tlt.category_id
                     WHERE tlt.language_code = ? AND tl.status > 0 ";
             $res = $this->common->get_data($sql, $filter_data);
+
+        } elseif($nav_page_type=='product_category'){
+
+            $sql = "SELECT pc.id, pc.path_name , pc.level, pct.category_name FROM product_category as pc
+                    LEFT JOIN product_category_trans as pct ON pc.id= pct.category_id
+                    WHERE pct.language_code = ? AND pc.status > 0 ORDER BY level";
+            $res = $this->common->get_data($sql, $filter_data);
+
+            foreach($res['result_data'] as $key => $val){
+                $res['result_data'][$key]['category_name'] = '階層'.$val['level'].': '.$val['category_name'];
+            }
 
         } elseif($nav_page_type=='news'){
 
@@ -306,6 +317,14 @@ class Ajax_cms extends AJAX_Controller {
                     LEFT JOIN product_list_trans as plt ON pl.id= plt.product_id
                     WHERE plt.language_code = ? AND pl.status > 0 ";
             $res = $this->common->get_data($sql, $filter_data);
+
+        } elseif($nav_page_type=='article'){
+
+            $sql = "SELECT al.id, CONCAT('/article/pages/', al.path_name) as path_name, alt.article_name as page_name FROM article_list as al
+                    LEFT JOIN article_list_trans as alt ON al.id= alt.article_id
+                    WHERE alt.language_code = ? AND al.status > 0 ";
+            $res = $this->common->get_data($sql, $filter_data);
+
 
         } elseif($nav_page_type=='tech_block'){
          

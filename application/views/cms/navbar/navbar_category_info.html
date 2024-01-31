@@ -1,0 +1,600 @@
+<?php $this->load->view($_header);?>
+<!-- #左側選單 -->
+<?php $this->load->view($_menu);?>
+<div class="d-flex flex-column flex-row-fluid wrapper p-logo_set" id="kt_wrapper">
+	<!-- 頁首 -->
+	<?= $bread_html; ?>
+	<!--begin::Entry-->
+	<div class="d-flex flex-column-fluid">
+		<!--begin::Container-->
+		<div class="container">
+			<div class="page-content">
+				<form action="<?= $check_pages_url; ?>" method="POST" enctype="multipart/form-data" class="form-horizontal" role="form" id="validation-form">
+					<?php $this->load->view($_csrf);?>
+					<input type="hidden" name="id"  id="id" value="<?= $form_list['id']; ?>" />
+					<input type="hidden" name="lang_code"  id="lang_code" value="<?= $form_list['lang_code']; ?>" />
+
+					<input type="hidden" name="parent_id" value="<?= $form_list['parent_id']; ?>" />
+					<input type="hidden" name="old_sort" id="old_sort" value="<?= $form_list['sort_id']; ?>" />
+					<input type="hidden" name="level" value="<?= $form_list['level']; ?>" />
+
+					<div class="card card-custom example example-compact">
+						<div class="card-header">
+							<div class="card-title">
+								<h3 class="card-label">
+									<?= $own_pages_title; ?>
+								</h3>
+							</div>
+							<div class="card-toolbar">
+							</div>
+						</div>
+						<div class="card-body">
+
+							<!-- #form -->
+							<?php if ($form_list['parent_id']==0) { ?>
+							<div class="form-group row">
+								<label class="col-3 required">類別</label>
+								<div class="col-9">
+									<div class="clearfix">
+										<select name="type" class="form-control" disabled> 
+											<?php foreach ($navbar_type as $key => $value): ?>
+                        					<option value="<?= $key; ?>" <?= $form_list['type']==$key?'selected':''; ?> > <?= $value; ?> </option>
+											<?php endforeach ?>
+										</select>
+									</div>
+								</div>
+							</div>
+							<!-- #form -->
+							<div class="form-group row nav_page_type">
+								<label class="col-3 required">選單頁面類型</label>
+								<div class="col-9">
+									<div class="clearfix">
+										<select name="nav_page_type" class="form-control" <?= $form_list['parent_id']!=0?'disabled':''; ?>> 
+											<?php foreach ($nav_page_type as $key => $value): ?>
+											<option value="<?= $key; ?>" <?= $form_list['nav_page_type']==$key?'selected':''; ?>> <?= $value; ?></option>
+											<?php endforeach ?>
+										</select>
+									</div>
+								</div>
+							</div>	
+							<?php } ?>
+
+
+
+
+
+							<?php if (isset($form_list['child_group'])) { ?>
+
+								<div class="form-group row">
+									<input type="hidden" name="nav_page_list_type" value="<?= $form_list['nav_page_list_type']; ?>" />
+
+									<label class="col-3">批次新增選單</label>
+									<div class="col-9">
+										<div class="row">
+											<!-- #section:plugins/input.duallist -->
+											<label class="dual_list_label_left control-label col-6">未加入</label>
+											<label class="dual_list_label_right control-label col-6">已加入</label>
+											<select multiple="multiple" size="10" name="child_group[]" id="duallist">
+	
+												<?php foreach ($form_list['child_group'] as $key => $value){ ?>
+													<option value="<?= $value['id']; ?>||CONCAT||<?= $value['path_name']; ?>" <?= $value['selected']=='selected'? "selected='selected'": ''?>>
+													<?= $value['title']; ?></option>
+												<?php } ?>
+	
+											</select>
+											<!-- /section:plugins/input.duallist -->
+											<div class="hr hr-16 hr-dotted"></div>
+										</div>
+									</div>
+								</div>
+							<?php } else{ ?>
+								<!-- #form -->
+								<div class="form-group row">
+									<label class="col-3">選單標題</label>
+									<div class="col-9">
+										<div class="clearfix">
+											<input type="text" name="title" class="form-control" value="<?= $form_list['title']; ?>">
+										</div>
+									</div>
+								</div>
+								<div class="form-group row">
+									<label class="col-3">選單子標題</label>
+									<div class="col-9">
+										<div class="clearfix">
+											<input type="text" name="sub_title" class="form-control" value="<?= $form_list['sub_title']; ?>">
+										</div>
+									</div>
+								</div>
+
+								<!-- #form -->
+						
+								<div class="form-group row url_link">
+									<label class="col-3">外部連結</label>
+									<div class="col-3">
+										<div class="clearfix">
+											<input type="text" name="url_link" id="url_link" class="form-control" 
+												placeholder="https://xxx" disabled>
+										</div>
+									</div>
+									<label class="col-3">改為網站內部連結</label>
+									<div class="col-3 clearfix d-flex flex-row">
+										<span class="switch switch-outline switch-icon switch-success ">
+											<label>
+												<input id="use_internal_link" name="source_type" class="ace ace-switch ace-switch-3" type="checkbox" 
+												value="1" <?= $form_list['source_type']=='internal'? 'checked': ''?> >
+												<span class="lbl"></span>
+											</label>
+										</span>
+									</div>
+								</div>
+								<!-- #form -->
+								<div class="form-group row">
+									<label class="col-3">內部連結</label>
+									<div class="col-9">
+										<div class="clearfix">
+											<input type="text" name="internal_link" id="internal_link" class="form-control" >
+											<label>範例： /website/about/, 設定完成後請至前台檢查是否成功跳轉</label>											
+										</div>
+									</div>
+								</div>
+
+								<div class="form-group row">
+									<label class="col-3">順序</label>
+									<div class="col-9">
+										<div class="clearfix radio-inline">
+											<label class="radio">
+												<input type="radio" name="sort" value="1" class="ace">
+												<span></span> 第一筆
+											</label>
+											<label class="radio">
+												<input type="radio" name="sort" value="2" class="ace" checked>
+												<span></span> 最後一筆
+											</label>
+											<label class="radio">
+												<input type="radio" name="sort" id="sort_custom" value="3" class="ace" >
+												<span></span> 自訂
+											</label>
+											<div class="form-inline">
+												<input type="text" size="3" name="sort_value" class="form-inine form-control" id="sort_value" value="<?= $form_list['sort_id']; ?>" onfocus="document.getElementById('sort_custom').checked=true;" onfocus="document.getElementById('sort_custom').checked=true;">
+											</div>
+										</div>
+									</div>
+								</div>
+								<!-- #form -->
+								<div class="form-group row">
+									<label class="col-3">是否另開視窗</label>
+									<div class="col-9 clearfix d-flex flex-row">
+										<span class="switch switch-outline switch-icon switch-success ">
+											<label>
+												<input name="is_open_another" id="is_open_another" class="ace ace-switch ace-switch-3" type="checkbox" value="1"
+												<?php if($form_list['is_open_another'] == "1") { echo "checked"; } ?>>
+												<span class="lbl"></span>
+											</label>
+										</span>
+									</div>
+								</div>
+	
+								<!-- #form -->
+								<div class="form-group row align-items-center">
+									<label class="col-3">啟用狀態</label>
+									<div class="col-9 clearfix d-flex flex-row">
+										<span class="switch switch-outline switch-icon switch-success ">
+											<label>
+												<input name="status" class="ace ace-switch ace-switch-3" type="checkbox" value="1" checked>
+												<span class="lbl"></span>
+											</label>
+										</span>
+									</div>
+								</div>
+
+							<?php } ?>
+
+
+
+
+
+
+						</div>
+						<div class="card-footer">
+							<div class="row">
+								<div class="col-lg-8 ml-lg-auto">
+									<?php if ($_SESSION['go_back_page']['url'] != ''): ?>
+									<a href="<?= $_SESSION['go_back_page']['url']; ?>"
+										title="<?= $_SESSION['go_back_page']['name']; ?>"
+										class="btn btn-light-primary btn-lg font-weight-bolder mr-2"><i
+											class="ki ki-long-arrow-back icon-sm"></i>
+										返回</a>
+									<?php endif ?>
+									<div class="btn-group">
+										<button type="submit" id="send"
+											class="btn btn-primary btn-lg font-weight-bolder btn-kt-form-submit">
+											<i class="ki ki-check icon-sm"></i>
+											送出
+										</button>
+									</div>
+
+								</div>
+							</div>
+						</div>
+					</div>
+				</form>
+			</div>
+			<!--end::Container-->
+		</div>
+		<!--end::Entry-->
+	</div>
+	<!-- 主內容 end -->
+
+</div>
+<?php $this->load->view($_footer_page);?>
+<?php $this->load->view($_footer);?>
+
+<!-- 雙列表框的 -->
+<script src="/assets/js/ace_backstage/jquery.bootstrap-duallistbox.js"></script>
+
+
+
+<script>
+
+
+	//頁面選擇的預設uri
+	var nav_page_obj = {
+		'user_defined': '',
+		'about': '/about',
+		'article_category': '/article/list/',
+		'article': '/article/pages/',
+		'news_category': '/news/list/',
+		'news': '/news/detailed/',
+		'product_category': '/product/list/',
+		'product': '/product/detailed/',
+		'tech_list': '/support/resources/', 
+		'tech_block': '/support/detailed/',
+		'contact': '/contact'
+	};
+
+	$(document).ready(function() {
+		ajax_select_navlist();
+	});
+
+	$('select[name="nav_page_type"]').change(function() {
+		ajax_select_navlist();
+	});
+
+	function set_nav_page_uri(nav_page_type){
+
+		let path_name = '';
+		let full_uri = '';
+		let selectedOption;
+
+		let page_url = "<?php echo $form_list['page_url']?>";
+
+		// 取得選取選項的對應path_name
+		if(nav_page_type=='news_category' || nav_page_type=='product_category' || nav_page_type=='tech_list' || nav_page_type=='article_category'){
+
+			selectedOption = $('select[name="root_category_id"] option:selected');
+			if (selectedOption.length === 0) {
+				path_name = $('select[name="root_category_id"] option').first().data('path-name');
+			} else{
+				path_name = $('select[name="root_category_id"] option:selected').data('path-name');
+			}
+
+			full_uri = nav_page_obj[nav_page_type] + path_name;
+
+		} else if(nav_page_type=='news' || nav_page_type=='product' || nav_page_type=='tech_block' || nav_page_type=='article'){
+
+			selectedOption = $('select.selected_page option:selected');
+			if (selectedOption.length === 0) {
+				full_uri = $('select.selected_page option').first().data('path-name');
+			} else{
+				full_uri = $('select.selected_page option:selected').data('path-name');
+			}
+
+		} else{
+			if(page_url===''){
+				full_uri = nav_page_obj[nav_page_type];
+
+			} else{
+				full_uri = page_url;
+			}
+			
+		}
+
+		$('#internal_link').val(full_uri);
+
+	}
+
+	function ajax_select_navlist()
+	{
+		let nav_page_type = $('select[name="nav_page_type"]').val();
+		let default_lang = "<?php echo $_default_lang?>";
+		let root_category_id = "<?php echo $form_list['root_category_id'];?>";
+		let full_uri = $('#internal_link').val();
+
+		var csrf_test_name = $('.csrf_test_name').val();
+
+		if(nav_page_type!='user_defined' && typeof nav_page_type !== 'undefined'){
+			$('#internal_link').prop('readonly', true);
+			$('.url_link').addClass('d-none');
+		} else{
+			$('#internal_link').prop('readonly', false);
+			$('.url_link').removeClass('d-none');
+		}
+
+		$('.rendered-content').remove();
+
+		// 只有列表頁可以選擇子選單
+		if(nav_page_type!='news_category' && nav_page_type!='product_category' && nav_page_type!='tech_list' && nav_page_type!='article_category' ){
+
+			// 提供詳細頁選單
+			if(nav_page_type=='news' || nav_page_type=='product' || nav_page_type=='tech_block' || nav_page_type=='article'){
+
+				$.post("/ajax/ajax_cms/ajax_select_navlist",{'nav_page_type': nav_page_type, 'default_lang': default_lang, 'csrf_test_name':csrf_test_name },function(res) {
+					$('.csrf_test_name').val(res['csrf_data']['hash']);
+
+					let render_str = `<div class="form-group row rendered-content"><label class="col-3 required">選取指定頁面</label>
+										<div class="col-9"><div class="clearfix">
+										<select class="form-control selected_page" onchange="set_nav_page_uri('${nav_page_type}')">`;
+																														
+					var resultData = res['result_data'];
+
+					resultData.forEach(function(page) {
+						if(page.path_name == full_uri){
+							render_str += `<option data-path-name="${page.path_name}" selected>${page.page_name}</option>`;
+						} else{
+							render_str += `<option data-path-name="${page.path_name}">${page.page_name}</option>`;
+						}
+					});
+
+					render_str +=`</select></div><p>以選擇的分類的下一個階層產生子選單, 如果已是最大階層則以內頁產生子選單</p></div></div>`
+
+					// 找到指定位置的元素
+					var formGroupRow = document.querySelector('.form-group.row.nav_page_type');
+
+					// 在指定位置之后插入 render_str 的内容
+					formGroupRow.insertAdjacentHTML('afterend', render_str);
+
+					// 設定所選的
+					set_nav_page_uri(nav_page_type);
+
+				},'json').fail(function(res){console.log(res);});		
+
+			} else{
+				set_nav_page_uri(nav_page_type);
+			}
+
+
+			return;
+		} else{
+
+		}
+
+		$.post("/ajax/ajax_cms/ajax_select_navlist",{'nav_page_type': nav_page_type, 'default_lang': default_lang, 'csrf_test_name':csrf_test_name },function(res) {
+			$('.csrf_test_name').val(res['csrf_data']['hash']);
+
+			let render_str = `<div class="form-group row rendered-content"><label class="col-3 required">選單最上層分類</label>
+								<div class="col-9"><div class="clearfix">
+								<select name="root_category_id" id="root_category_id" class="form-control" onchange="set_nav_page_uri('${nav_page_type}')" >`;
+					
+			// 其他分類並無總分類列表頁, 跳過
+			if(nav_page_type!='tech_list'){
+				render_str += `<option value="0" data-path-name="">總分類</option>`;
+			}
+																			
+			var resultData = res['result_data'];
+
+			resultData.forEach(function(category) {
+				if(category.id == root_category_id){
+					render_str += `<option value="${category.id}" data-path-name="${category.path_name}" selected>${category.category_name}</option>`;
+				} else{
+					render_str += `<option value="${category.id}" data-path-name="${category.path_name}">${category.category_name}</option>`;
+				}
+			});
+
+			render_str +=`</select></div><p>以選擇的分類的下一個階層產生子選單, 如果已是最大階層則以內頁產生子選單</p></div></div>`
+
+			// 找到指定位置的元素
+			var formGroupRow = document.querySelector('.form-group.row.nav_page_type');
+
+			// 在指定位置之后插入 render_str 的内容
+			formGroupRow.insertAdjacentHTML('afterend', render_str);
+
+
+			let nav_id = "<?php echo $form_list['id'];?>"; //選單的id
+
+			let root_category_id_element = document.getElementById('root_category_id'); 
+			if (root_category_id && nav_id !== '') {
+				root_category_id_element.setAttribute('disabled', true);
+			}
+
+			set_nav_page_uri(nav_page_type);
+
+		},'json').fail(function(res){console.log(res);});		
+		
+	}
+
+
+
+
+
+	$(function() {
+		
+		jQuery(function ($) {
+			var demo1 = $('#duallist').bootstrapDualListbox();
+			var container1 = demo1.bootstrapDualListbox('getContainer');
+			container1.find('.btn').addClass('btn-white btn-info btn-bold');
+		});
+
+
+
+
+		$('input[id="use_internal_link"]').change(function(e){
+			let internal_link= document.getElementById("internal_link");
+			let url_link= document.getElementById("url_link");
+			let is_open_another= document.getElementById("is_open_another");
+
+			if(this.checked) {
+				internal_link.removeAttribute('disabled');
+				url_link.setAttribute('disabled', true);
+				$('#internal_link').val("");
+				$('#url_link').val("");
+				$('#is_open_another').val(0);	
+				is_open_another.removeAttribute('checked');
+
+			}else{
+				$('#internal_link').val("");
+				$('#url_link').val("");	
+				$('#is_open_another').val(1);	
+				is_open_another.setAttribute('checked','true');
+										
+				internal_link.setAttribute('disabled','true');
+				url_link.removeAttribute('disabled');				     		
+			}
+		});	
+
+		   // 表單驗證
+		  $('#validation-form').validate({
+			  errorElement: 'div',
+			errorClass: 'help-block',
+			focusInvalid: true,
+			ignore: '',
+			rules: {
+				url_link: {
+					url: true
+				},
+				sort_value: {
+					required: true,
+					digits : true
+				}
+			},
+
+			highlight: function (e) {
+				$(e).closest('.form-group').removeClass('has-info').addClass('has-error');
+			},
+
+			success: function (e) {
+				$(e).closest('.form-group').removeClass('has-error');//.addClass('has-info');
+				$(e).remove();
+			},
+
+			errorPlacement: function (error, element) {
+				if(element.is('input[type=checkbox]') || element.is('input[type=radio]')) {
+					var controls = element.closest('div[class*="col-"]');
+					if(controls.find(':checkbox,:radio').length > 1) controls.append(error);
+					else error.insertAfter(element.nextAll('.lbl:eq(0)').eq(0));
+				}
+				else if(element.is('.select2')) {
+					error.insertAfter(element.siblings('[class*="select2-container"]:eq(0)'));
+				}
+				else if(element.is('.chosen-select')) {
+					error.insertAfter(element.siblings('[class*="chosen-container"]:eq(0)'));
+				}
+				else error.insertAfter(element.parent());
+			},
+			submitHandler: function (form)
+			{
+			  $('#send').attr('disabled', 'disabled');
+			  form.submit();
+			}
+		  });
+	});
+</script>
+
+<script>
+
+	$(function(){
+
+
+		// 表單驗證
+		$('#validation-form').validate({
+			errorElement: 'div',
+			errorClass: 'help-block',
+			focusInvalid: true,
+			ignore: '',
+			rules: {
+				path_name: {
+					// required: true,
+					remote: {
+						url: "/ajax/ajax_common/field_validate", //後台處理程序的url
+						type: "post", //數據發送方式
+						dataType: "html", //接受數據格式
+						data: { //要傳遞的數據
+							table: function () {
+								return "<?php echo $table['category_table']; ?>";
+							},
+							field: function () {
+								return "path_name";
+							},
+							value: function () {
+								const processedValue = $("#path_name").val().replace(/[^\-A-Za-z0-9_]/g,'').toLowerCase();
+                            	$("#path_name").val(processedValue); // 設定處理後的值到 #path_name 的 value
+								return processedValue;
+							},
+							csrf_test_name: function () {
+								return $('.csrf_test_name').val();
+							}
+						},
+						dataFilter: function (data, type) {
+							data = $.parseJSON(data);
+							$('.csrf_test_name').val(data['csrf_data']['hash']);
+							if (data['num_rows'] == 0) {
+								return true;
+							} else {
+								return false;
+							}
+						}
+					}
+				},
+				// content: {
+				// 	required: function () {
+				// 		ce1.instances.content.updateElement();
+				// 	}
+				// },
+				// description: {
+				// 	required: true,
+				// },
+				category_name: {
+					required: true,
+				},
+				sort_value: {
+					required: true,
+					digits : true
+				}
+			},
+			messages: {
+				path_name: {
+					remote: "路徑名稱不得重複"
+				}
+			},
+
+
+			highlight: function (e) {
+				$(e).closest('.form-group').removeClass('has-info').addClass('has-error');
+			},
+
+			success: function (e) {
+				$(e).closest('.form-group').removeClass('has-error');//.addClass('has-info');
+				$(e).remove();
+			},
+
+			errorPlacement: function (error, element) {
+				if(element.is('input[type=checkbox]') || element.is('input[type=radio]')) {
+					var controls = element.closest('div[class*="col-"]');
+					if(controls.find(':checkbox,:radio').length > 1) controls.append(error);
+					else error.insertAfter(element.nextAll('.lbl:eq(0)').eq(0));
+				}
+				else if(element.is('.select2')) {
+					error.insertAfter(element.siblings('[class*="select2-container"]:eq(0)'));
+				}
+				else if(element.is('.chosen-select')) {
+					error.insertAfter(element.siblings('[class*="chosen-container"]:eq(0)'));
+				}
+				else error.insertAfter(element.parent());
+			},
+			submitHandler: function (form)
+			{
+				$('#send').attr('disabled', 'disabled');
+				form.submit();
+			}
+		});
+	});
+</script>

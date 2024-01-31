@@ -237,6 +237,10 @@ class WEBSITE_Controller extends MY_Controller {
 
         $this->data['_header'] = '/website/includes/header.html';		                         // 定義標頭
         $this->data['_head_setting'] = '/website/includes/head_setting.html';                    // 定義標頭設定
+        $this->data['navbar_menu'] = '/website/includes/navbar_menu.html';                      // 選單
+
+        
+
 
         $this->data['_banner'] = '/website/includes/banner.html';    
         $this->data['_product_left_menu'] = '/website/includes/product_left_menu.html';          // 定義產品左側選單
@@ -296,6 +300,15 @@ class WEBSITE_Controller extends MY_Controller {
         
         //取得上/下方選單導覽列
         $this->data['navbar_list'] = $this->website_model->get_navbar_list($language);
+
+
+        //新版 上/下方選單導覽列
+        $navbar_menu_data = $this->generate_navbar_menu(0, $this->data['_language']);
+        $nav_data['menu'] = $navbar_menu_data;
+
+        // 傳到view
+        $this->load->vars($nav_data);
+
 
         // muki_printr($this->data['navbar_list']);exit;
 
@@ -567,7 +580,7 @@ class WEBSITE_Controller extends MY_Controller {
                     $result_data['itemListElement'][] = array(
                         'position'=> 2,
                         '@id'=> $pos2_uri, 
-                        'name'=> $pos2_name
+                        'name'=> isset($pos2_name)? $pos2_name: ''
                     );   
                 }            
             } elseif($i==2){
@@ -801,6 +814,19 @@ class WEBSITE_Controller extends MY_Controller {
         return $result_data;
     }
     
+    private function generate_navbar_menu($parent_id, $language_code='tw') {
+        $menu_items = $this->website_model->get_navbar_menu_items($parent_id, $language_code);
+
+        $menu_data = array();
+
+        foreach ($menu_items as $item) {
+            $item['submenu'] = $this->generate_navbar_menu($item['id'], $language_code);
+            $menu_data[] = $item;
+        }
+
+        return $menu_data;
+    }
+
 }
 //手機板
 class MOBILE_Controller extends MY_Controller {
