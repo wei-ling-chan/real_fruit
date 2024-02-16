@@ -171,6 +171,9 @@ $lang['website_page'] = array(
     'bread_second' => '技術支援',
     'bread_third' => '內容',
   ),
+  'video' => array(
+    'default_title' => '影片'
+  ),
   'privacy_policy' => array(
     'bread_first' => '首頁',
     'bread_second' => '隱私權聲明',    

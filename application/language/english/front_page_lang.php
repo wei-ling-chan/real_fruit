@@ -171,6 +171,9 @@ $lang['website_page'] = array(
     'bread_second' => 'Support List',
     'bread_third' => 'Detailed',
   ),
+  'video' => array(
+    'default_title' => 'Video'
+  ),
   'privacy_policy' => array(
     'bread_first' => 'Home',
     'bread_second' => 'Privacy Policy',    

@@ -1,0 +1,68 @@
+<?php $this->load->view($_header);?>
+<?php $this->load->view($_banner);?>
+
+<section id="section-video">
+    <div class="container breadcrumbs-wrap">
+        <ul class="breadcrumbs">
+            <li><a href="/" class="breadcrumbs-btn"><?= $website_page['index']['bread_first']; ?></a></li>
+            <li><a href="javascript:;" class="breadcrumb-item"><?= $selected_category['title'] ?></a></li>
+        </ul>
+    </div>
+    <br>
+    <div class="container">
+
+        <header class="wow js-scroll-fade-left">
+            <h1 class="text-wrap-title title"><?= $selected_category['title'] ?></h1>
+        </header>
+
+        <?php 
+            $this->load->view($_support_video_row,[
+                'data' => $selected_category
+            ]);        
+        ?>
+
+        <div class="paginations-simple">
+            <nav class="pagination mk-pagination">
+                <ol>
+
+                    <?php if($this->pagination->create_links()!=''){ ?>
+                            <?= $this->pagination->create_links(); ?>
+                    <?php } ?>
+
+                </ol>
+            </nav>
+        </div>
+
+    </div>
+
+</section>
+
+
+<?php $this->load->view($_footer);?>
+<?php $this->load->view($_footer_js);?>
+
+<script>
+    let playList = document.querySelectorAll(".play-img");
+
+    playList.forEach(function (playButton) {
+        playButton.addEventListener("click", function() {
+            let parentVideoWrap = this.closest(".video-wrap");
+            let img = parentVideoWrap.querySelector(".video-img");
+            let iframe = parentVideoWrap.querySelector(".video-iframe");
+            let mask = parentVideoWrap.querySelector(".mask");
+
+            if (iframe) {
+                img.style.opacity = 0;
+                iframe.style.display = "block";
+                mask.style.display = "none"; // 隐藏.mask
+
+                // 控制iframe的播放状态
+                if (iframe.src.includes("autoplay=0")) {
+                    iframe.src = iframe.src.replace("autoplay=0", "autoplay=1");
+                } else if (iframe.src.includes("autoplay=1")) {
+                    iframe.src = iframe.src.replace("autoplay=1", "autoplay=0");
+                }
+            }
+        });
+    });
+</script>

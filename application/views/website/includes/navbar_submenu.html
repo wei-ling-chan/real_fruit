@@ -3,10 +3,10 @@
 <ul class="sub-item sub-item-<?= $current_level; ?>">
     <?php foreach ($menu as $submenu_item): ?>
         <li class="<?= $submenu_item['has_child'] ? 'has-sub-item' : ''; ?> nav-btn-sub">
-            <a class="btn nav-btn-sub no-arrow pc-nav-btn" href="<?= $submenu_item['page_url']; ?>" title="<?= $submenu_item['title'] ?>">
+            <a class="nav-btn-sub no-arrow pc-nav-btn" href="<?= $submenu_item['page_url']; ?>" title="<?= $submenu_item['title'] ?>">
                 <span><?= $submenu_item['title']; ?></span>
             </a>
-            <a class="btn nav-btn-sub no-arrow mobile-nav-btn" href="<?= $submenu_item['page_url']; ?>" title="<?= $submenu_item['title'] ?>">
+            <a class="nav-btn-sub no-arrow mobile-nav-btn" href="<?= $submenu_item['page_url']; ?>" title="<?= $submenu_item['title'] ?>">
                 <span><?= $submenu_item['title']; ?></span>
             </a>
             <?php if (!empty($submenu_item['submenu'])): ?>

@@ -205,8 +205,6 @@ class Cms_article extends CMS_Controller
             } else {
                 $value['is_check'] = 0;
             }
-            // 定義圖片位置
-            $value['pic_src'] = ($value['pic_pc'] != '') ? "{$this->data['_upload_path']}/{$this->function_folder}/{$value['pic_pc']}" : '';
 
 			// 定義每筆資料的管理連結 & 文字
 			$value['sub_url'] = "/{$this->data['uri_first']}/{$this->category_table}/{$value['id']}";
@@ -296,7 +294,7 @@ class Cms_article extends CMS_Controller
 
 		// 整理輸入資料
         $append_data = array(
-            'path_name' => !empty($post_data['path_name'])? $post_data['path_name']: $this->common->get_data_f1('max(id) + 1', $this->category_table),
+            'path_name' => !empty($post_data['path_name'])? $post_data['path_name']: $this->common->get_data_f1('ifnull(max(id),0) + 1', $this->category_table),
             'sort_id' => $sort_id,
             'status' => isset($post_data['status']) ? $post_data['status'] : 0,
             'create_time' => date('Y-m-d H:i:s'),
@@ -1308,7 +1306,7 @@ class Cms_article extends CMS_Controller
 
         // 取得選單名稱
         $menu_name_list = $this->cms_menu_generate->analysis_data($_SESSION['menu_name_list']);
-        $menu_topic = $this->common->get_data_f1('title','article_block_trans',"{$this->block_table}_id={$id}");//$menu_name_list[$_SESSION['left_list_main_class']][$_SESSION['left_list_sub_class']]['short_topic'];
+        $menu_topic = $id!=''? $this->common->get_data_f1('title','article_block_trans',"{$this->block_table}_id={$id}"): '';
 
         $this->data['lang_code'] = $lang_code;
 

@@ -3,6 +3,9 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 //英文
 
 $lang['website_alert'] = array(
+  'list' => array(
+    'no_data' => 'Unable to find information. Please contact us directly. We apologize for any inconvenience caused!',
+  ),
   'login_check' => array(
     'no_captcha' => 'The verification code you entered does not exist, please enter again!',
     'incorrect_captcha' => 'Incorrect verification code, please enter again!',

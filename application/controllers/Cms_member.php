@@ -482,7 +482,7 @@ class Cms_member extends CMS_Controller
                     LEFT JOIN member_category AS member_category ON member_category.id = member_list.category_id
                     LEFT JOIN inquire_list AS il ON member_list.phone = il.contact_person_phone AND member_list.email = il.contact_person_email
                     LEFT JOIN connection_list AS cl ON member_list.phone = cl.contact_person_phone AND member_list.email = cl.contact_person_email
-				WHERE 1 ";
+				WHERE member_list.status>0 ";
 
 		$filter_data = array();
 

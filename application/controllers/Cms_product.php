@@ -3602,7 +3602,7 @@ class Cms_product extends CMS_Controller
 		$upload_config = array(
 			'upload_path' => ".{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['ori']}",
 			'file_name' => 'product_picture_'.date("YmdHis".rand(1,999999)),
-			'allowed_types' => 'jpg|jpeg|png',
+			'allowed_types' => '*',
 			'max_size' => '102400000',
 			'multi' => 'all'
 		);
@@ -3629,6 +3629,23 @@ class Cms_product extends CMS_Controller
 
 	        // 做縮圖
 	        muki_ImageResize("{$ori_path}/{$value['file_name']}", "{$save_path}/{$value['file_name']}", $pic_data['width'], $pic_data['height'], 80);
+
+
+            // 排除不能壓縮的圖檔類型
+            $parts = explode('.', $value['file_name']);
+            $file_type = end($parts);
+
+            // 由於GIF縮圖會有問題, 直接轉存原檔
+            if($file_type=='gif' || $file_type=='webp'){
+                $upload_config['upload_path'] = $save_path;
+
+                muki_files_upload($files_elem_name, $files_tmp_name, $upload_config);
+            } else {
+                muki_ImageResize("{$ori_path}/{$value['file_name']}", "{$save_path}/{$value['file_name']}", $pic_data['width'], $pic_data['height'], 80);
+            }
+
+
+
 
         	// 產品圖片為0，且是上傳的第一張產品圖片，預設其為列表圖片
         	if($picture_num == 0 AND $key == 0) {

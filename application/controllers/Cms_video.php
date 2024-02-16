@@ -403,12 +403,12 @@ class Cms_video extends CMS_Controller
                 'filed_data' => array('status'=>-2),
                 'cond' => array('category_id' => $value['id'])
             );
-            $this->common->command('update','news',$delete_data);
+            $this->common->command('update',$this->list_table,$delete_data);
         }
 
         //整理順序
         $this->sort->resort_command($table_name, ' `status` >-2');
-        $this->sort->resort_command('news', ' `status` >-2');
+        $this->sort->resort_command($this->list_table, ' `status` >-2');
         redirect($_SESSION['go_back_page']['url']);
     }
 
@@ -600,7 +600,8 @@ class Cms_video extends CMS_Controller
         // 取得分類資料
         $sql = "SELECT category_id, category_name 
                 FROM {$this->category_trans_table}
-                WHERE language_code = 'tw'";
+                LEFT JOIN {$this->category_table} ON {$this->category_table}.id = {$this->category_trans_table}.{$this->category_foreign_id}
+                WHERE language_code = 'tw' AND {$this->category_table}.status>0 ";
         $res = $this->common->get_data($sql);
         $this->data['category_data'] = $res['result_data'];
         
@@ -786,8 +787,8 @@ class Cms_video extends CMS_Controller
 
     public function video_list_del($id)
     {
-        $table_name = 'news';
-        $trans_table = 'news_trans';
+        $table_name = $this->list_table;
+        $trans_table = $this->list_trans_table;
 
         if ($id == '') {
             redirect($_SESSION['go_back_page']['url']);
@@ -803,8 +804,8 @@ class Cms_video extends CMS_Controller
         $menu_data      = $menu_name_list[$_SESSION['left_list_main_class']][$_SESSION['left_list_sub_class']];
 
         // 取得要刪除的檔案
-        $sql         = "SELECT {$table_name}.id, {$trans_table}.pic FROM {$table_name} 
-                        LEFT JOIN {$trans_table} ON {$table_name}.id = {$trans_table}.news_id 
+        $sql         = "SELECT {$table_name}.id, {$trans_table}.file_name FROM {$table_name} 
+                        LEFT JOIN {$trans_table} ON {$table_name}.id = {$trans_table}.video_id 
                         WHERE {$table_name}.id IN ? ";        $filter_data = array($id);
         $res         = $this->common->get_data($sql, $filter_data);
 
@@ -816,8 +817,7 @@ class Cms_video extends CMS_Controller
 
             // 定義刪除檔案路徑
             $del_file_path = array(
-                ".{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['ori']}/{$value['pic']}",
-                ".{$this->data['_upload_path']}/{$this->data['_pic_size_list']['news_pic']}/{$value['pic']}",
+                ".{$this->data['_upload_path']}/{$this->function_folder}/{$value['file_name']}"
             );
 
             // 資料刪除

@@ -12134,6 +12134,24 @@ main .paginations-simple .mk-pagination ol li a.active {
 
 /* 由既有版型做調整 */
 /* 由既有版型做調整 */
+#header-top .nav {
+  margin-bottom: 0px;
+}
+#header-top .nav-btn {
+  padding-bottom: 0px;
+  padding: 0.375rem 0.75rem;
+}
+#header-top .inquiry-gorup {
+  position: relative;
+}
+#header-top .inquiry-gorup #num_rows {
+  position: absolute;
+  left: 0px;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
 #header-top .logo img {
   max-width: 20vw;
 }
@@ -12141,6 +12159,7 @@ main .paginations-simple .mk-pagination ol li a.active {
   #header-top .logo img {
     padding-left: 2vw;
     max-width: 30vw;
+    max-height: 80px;
   }
 }
 @media (max-width: 575.98px) {
@@ -12331,24 +12350,22 @@ main #section-bn .banner-text .banner-btn-group .btn:hover {
 }
 main #section-about .about-block {
   position: relative;
-  padding-bottom: 30%;
+  padding-bottom: 3vmax;
   justify-content: flex-end;
+  align-items: center;
 }
 main #section-about .about-block .image-wrap {
-  position: absolute;
+  position: relative;
   z-index: 2;
-  top: 50%;
-  left: 13%;
-  transform: translateY(-50%);
   width: 50%;
 }
 main #section-about .about-block .image-wrap img {
+  margin-left: 25%;
   width: 85%;
   border-radius: 10px 0 0 0;
   box-shadow: 2px 2px 10px rgba(67, 67, 67, 0.3);
 }
 main #section-about .about-block .text-wrap {
-  position: absolute;
   z-index: 1;
   background-repeat: no-repeat;
   width: 50%;
@@ -12356,47 +12373,50 @@ main #section-about .about-block .text-wrap {
 }
 main #section-about .about-block .text-wrap .text-block {
   height: 100%;
-  padding-left: 20%;
+  padding: 24px 5% 24px 15%;
   justify-content: center;
 }
 main #section-about .about-block .text-wrap .text-block .about-title {
-  color: #233a62;
+  color: #FFF;
   font-size: 2.5rem;
   font-weight: 700;
 }
 main #section-about .about-block .text-wrap .text-block .about-subtitle {
-  color: #717885;
+  color: #FFF;
   font-size: 1.5rem;
   font-weight: 700;
   margin-bottom: 2rem;
 }
 main #section-about .about-block .text-wrap .text-block .about-content {
+  color: #FFF;
   font-size: 1.2rem;
 }
 main #section-about .about-block .text-wrap .text-block .more-btn {
-  border: 1px #737373 solid;
+  border: 1px #E33223 solid;
   border-radius: 0;
   padding: 10px 40px;
-  color: #737373;
+  color: #FFF;
   transition: color 0.5s;
 }
 main #section-about .about-block .text-wrap .text-block .more-btn:hover {
-  background-color: #737373;
+  background-color: #E33223;
   color: #fff;
 }
 @media (max-width: 992px) {
-  main #section-about .about-block {
-    padding-bottom: 85%;
-  }
   main #section-about .about-block .image-wrap {
     text-align: center;
-    top: 25%;
-    left: 50%;
-    transform: translate(-50%, -50%);
+    transform: translateY(5vw);
     width: 100%;
   }
+  main #section-about .about-block .image-wrap img {
+    margin: auto;
+    top: auto;
+    left: auto;
+    right: auto;
+    transform: translate(0);
+  }
   main #section-about .about-block .text-wrap {
-    bottom: 0;
+    padding-top: 6vw;
     width: 100%;
     height: 60%;
   }
@@ -12410,7 +12430,7 @@ main #section-about .about-block .text-wrap .text-block .more-btn:hover {
 }
 @media (max-width: 576px) {
   main #section-about .about-block {
-    padding-bottom: 95%;
+    padding-bottom: 3vmax;
   }
   main #section-about .about-block .image-wrap {
     top: 20%;
@@ -12429,15 +12449,13 @@ main #section-about .about-block .text-wrap .text-block .more-btn:hover {
   }
 }
 main #section-article .article-item .card-img-top {
-  width: 250px;
-  height: 250px;
   -o-object-fit: cover;
      object-fit: cover;
   margin: 1rem auto 0;
 }
 main #section-article .article-item .card-title {
   padding: 1rem 0 2rem;
-  color: #233a62;
+  color: #3a3a3a;
   font-weight: 600;
   text-align: center;
   transition: color 0.5s;
@@ -12515,7 +12533,7 @@ main #section-service .service-list .service-item {
     background-color: transparent;
   }
   main #section-service .service-list .service-item:nth-child(1) .item-title-ch, main #section-service .service-list .service-item:nth-child(4) .item-title-ch, main #section-service .service-list .service-item:nth-child(5) .item-title-ch, main #section-service .service-list .service-item:nth-child(8) .item-title-ch, main #section-service .service-list .service-item:nth-child(9) .item-title-ch {
-    color: #ababab;
+    color: #f8b856;
   }
 }
 main #section-service .service-item img {
@@ -12547,6 +12565,23 @@ main #section-service .info .item-title-ch {
   font-size: 2vw;
   font-weight: 900;
   color: #fff;
+}
+main #section-service .info:hover .item-title-ch,
+main #section-service .info:hover .item-title-en {
+  color: #f8b856;
+}
+main #section-service .info .item-border {
+  border: 1px solid;
+  border-color: #FFF;
+}
+main #section-service .info:hover .item-border {
+  border-color: #f8b856;
+}
+main #section-service .info .img-cover {
+  transition: 0.3s all;
+}
+main #section-service .info:hover .img-cover {
+  transform: scale(1.08);
 }
 @media (max-width: 768px) {
   main #section-service .info .item-title-ch {
@@ -12612,7 +12647,8 @@ main #section-new .swiper-slide .card-date {
   position: absolute;
   left: 0;
   top: 100%;
-  width: 100%;
+  width: -moz-fit-content;
+  width: fit-content;
   background-color: #fff;
   box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.2); /* 加上陰影 */
 }
@@ -12651,6 +12687,8 @@ main #section-new .swiper-slide .card-date {
   transform: translateY(-50%);
 }
 #header-top .nav .nav-btn-sub {
+  padding: 0.375rem 0.75rem;
+  white-space: nowrap;
   display: block;
   width: 100%;
   font-size: 16px;
@@ -12660,6 +12698,9 @@ main #section-new .swiper-slide .card-date {
 }
 #header-top .nav .mobile-nav-btn {
   display: none;
+}
+#header-top .nav .nav-icon-btn {
+  margin: 0px;
 }
 @media (max-width: 1368px) {
   #header-top .nav .list-item {
@@ -12706,4 +12747,28 @@ main #section-new .swiper-slide .card-date {
   #header-top .nav .sub-item {
     background-color: transparent;
   }
+}
+
+#product_content .text-block ol li {
+  list-style-type: decimal;
+}
+
+figure.table {
+  /* 添加 table-responsive 類別 */
+  display: block;
+  overflow-x: auto;
+  overflow-y: hidden;
+  width: 100%;
+  -webkit-overflow-scrolling: touch; /* 支援 iOS 滾動效果 */
+}
+figure.table table {
+  width: 100%; /* 讓表格寬度充滿其父層 */
+  margin-bottom: 0; /* 清除表格底部的 margin */
+}
+figure.table th, figure.table td {
+  vertical-align: middle;
+}
+figure.table p, figure.table span {
+  margin-bottom: 0px;
+  padding: 12px 6px;
 }/*# sourceMappingURL=style.css.map */

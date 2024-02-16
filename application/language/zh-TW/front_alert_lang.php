@@ -3,6 +3,9 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 //中文
 
 $lang['website_alert'] = array(
+  'list' => array(
+    'no_data' => '找不到資料, 請直接與我們聯繫, 抱歉造成您的不便!',
+  ),
   'login_check' => array(
     'no_captcha' => '驗證碼不存在，請再次輸入!',
     'incorrect_captcha' => '驗證碼錯誤，請再次輸入!',

@@ -254,6 +254,7 @@
 				let path_name = '';
 				let full_uri = '';
 				let selectedOption;
+				let internal_link = "<?php echo $form_list['internal_link']?>";
 
 				// 取得選取選項的對應path_name
 				if(nav_page_type=='news_category' || nav_page_type=='product_category' || nav_page_type=='tech_list' ){
@@ -278,7 +279,12 @@
 
 				} else{
 					full_uri = nav_page_obj[nav_page_type];
+					if(internal_link===''){
+						full_uri = nav_page_obj[nav_page_type];
 
+					} else{
+						full_uri = internal_link;
+					}
 				}
 
 				$('#internal_link').val(full_uri);

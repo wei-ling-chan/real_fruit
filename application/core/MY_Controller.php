@@ -273,6 +273,16 @@ class WEBSITE_Controller extends MY_Controller {
                 $this->config->set_item('language', 'zh-TW');
                 $this->load->language(array('front_page','front_alert'),'zh-TW',true);            
                 break;
+                
+            case "zh-cn":
+                $this->config->set_item('language', 'zh-CN');
+                $this->load->language(array('front_page','front_alert'),'zh-CN',true);            
+                break;
+
+            case "jp":
+                $this->config->set_item('language', 'ja-JP');
+                $this->load->language(array('front_page','front_alert'),'ja-JP',true);            
+                break;
 
             default:
                 $this->config->set_item('language', 'zh-TW');

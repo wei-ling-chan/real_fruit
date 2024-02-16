@@ -94,14 +94,20 @@
                             </a>                            
                         </li>
                         <li class="nav-icon-btn">
-                            <a title="cart_list" href="/website/cart_list" class="btn nav-btn no-arrow " data-txt="詢價">
-                                <img alt="inquiry" src="/assets/images/icons/inquiry.png" class="icon" style="max-width: 100%;"> 
-                                <?php if(isset($_SESSION['buy_array'])){ ?>
-                                <span id="num_rows" class="my-auto">
-                                    <?= count($_SESSION['buy_array'])?></span>
-                                <?php }else{ ?>
-                                <span id="num_rows" class="my-auto">0</span>
-                                <?php } ?>         
+                            <a title="cart_list" href="/website/cart_list" class="nav-btn no-arrow " data-txt="詢價">
+                                <div class="inquiry-gorup">
+                                    <img alt="inquiry" src="/assets/images/icons/inquiry.png" class="icon" style="max-width: 100%;"> 
+                                    <?php if(isset($_SESSION['buy_array'])){ ?>
+                                    <span id="num_rows">
+                                        <?= count($_SESSION['buy_array'])?></span>
+                                    <?php }else{ ?>
+                                    <span id="num_rows">0</span>
+                                    <?php } ?>      
+                                </div>
+   
+
+
+
                                 <span style="padding-left: 5px;"><?= $website_page['header']['nav_inquiry']; ?></span>       
                             </a>    
                         </li>

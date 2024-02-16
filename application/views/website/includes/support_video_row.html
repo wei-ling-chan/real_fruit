@@ -2,17 +2,22 @@
     <?php if(isset($data['list_data'])){ ?>
     <?php foreach($data['list_data'] as $key => $block){ ?>
     <div class="col-lg-4 video-content">
+
+        <?php if($block['source_type']=='code'){ ?>
         <div class="video-wrap">
             <div class="video-item">
+
                 <?php if($block['pic_pc']!=''){ ?> 
-                    <img src="<?= $block['pic_pc']; ?>" class="video-img">
+                    <img src="<?= $block['pic_pc']; ?>" class="video-img" loading="lazy">
                 <?php } else{ ?>
-                    <div class="video-img" style="padding-bottom: 55%;"></div>
+                    <div class="video-img" style="padding-bottom: 55%; background-size: cover;background-position: center; 
+                        background-image: url('https://img.youtube.com/vi/<?= strpos($block['source_code'], '?si=')!== false? strstr($block['source_code'], '?si=',true): $block['source_code'];?>/hqdefault.jpg');"></div>
                 <?php } ?>
+
 
                 <iframe class="video-iframe" style="width: 100%; margin: 20px; width: calc(100% - 40px); height: calc(100% - 40px); display: none; 
                 position: absolute; top: 0px; left: 0px;" 
-                    src="https://www.youtube.com/embed/<?= $block['ref_url'];?>" 
+                    src="https://www.youtube.com/embed/<?= $block['source_code'].'?autoplay=0';?>" 
                     title="YouTube video player" frameborder="0" 
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen controls>
                 </iframe>
@@ -23,7 +28,19 @@
                 <img src="/assets/images/icon-play.png" class="play-img" id="play<?= $key+1; ?>">
             </div>
         </div>
+        <?php } else if($block['source_type']=='file'){ ?>
+
+            <video class="video-file" width="100%" controls>
+                <source src="/assets/uploads/video/<?= $block['file_name']?>" type="video/mp4">
+            </video>
+
+        <?php } ?>
+
+
         <p><?= $block['title'];?></p>
+        <center> <a href="/video/detailed/<?= $block['path_name']; ?>" class="btn btn-primary">
+            <?= $website_page['tech']['button_more']; ?></a> 
+        </center>   
     </div>
     <?php } ?>
     <?php } ?>
@@ -54,3 +71,56 @@
         });
     });
 </script>
+
+<style>
+    .video-wrap {
+        position: relative;
+        height: auto;
+        padding-bottom: 0;
+        transform: translateY(0%); 
+
+    }
+    .video-item, .video-file {
+        padding: 20px;
+    }
+    .video-item .video-img {
+        width: 100%;
+    }
+
+    .mask {
+        position: absolute;
+        top: 20px;
+        left: 20px;
+        background-color: rgba(0, 0, 0, 0.3);
+        width: calc((100% - 40px));
+        height: calc((100% - 40px));
+        z-index: 2;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+    .play-img {
+        width: 40px;
+    }
+    .video-content p {
+        margin-top: 16px;
+        text-align: center;
+        font-size: 1.25rem;
+        color: #434343;
+    }
+    @media (max-width:1200px) {
+        .video-content p {
+            margin-top: 24px;
+            font-size: 18px;
+        }
+        .video-list .btn{
+            font-size: 18px;
+        }
+    }
+    @media (max-width:576px) {
+        .video-content p,
+        .video-list .btn{
+            font-size: 14px;
+        }
+    }
+</style>

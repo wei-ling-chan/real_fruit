@@ -5,6 +5,28 @@
 
 // header
 #header-top{
+    .nav{
+        margin-bottom: 0px;
+    }
+    .nav-btn{
+        padding-bottom: 0px;
+        padding: 0.375rem 0.75rem; 
+
+    }
+
+    //詢價
+    .inquiry-gorup{
+        position: relative;
+        #num_rows{
+            position: absolute;
+            left: 0px;
+            transform: translate(-50%, -50%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+    }
+
     // 首頁頂端logo
     .logo img {
         max-width: 20vw;
@@ -13,7 +35,7 @@
         .logo img {
             padding-left: 2vw;
             max-width: 30vw;
-    
+            max-height: 80px;
         }
     }
     
@@ -237,24 +259,27 @@ main {
     #section-about{
         .about-block{
             position: relative;
-            padding-bottom:30%; 
+            padding-bottom: 3vmax;//30% 
             justify-content: flex-end;
+            align-items: center;
+
+            
+
 
             .image-wrap{
-                position: absolute;
+                position: relative;
+                
                 z-index: 2;                
-                top:50%;
-                left:13%;
-                transform: translateY(-50%);
                 width: 50%;
                 img{
+                    margin-left: 25%;
+
                     width: 85%;
                     border-radius: 10px 0 0 0;
                     box-shadow: 2px 2px 10px rgb(67, 67, 67, .3);
                 }
             }
             .text-wrap{
-                position: absolute;
                 z-index: 1;
                 background-repeat: no-repeat;
                 width: 50%;
@@ -262,32 +287,34 @@ main {
                 
                 .text-block{
                     height: 100%;
-                    padding-left: 20%;
+
+                    padding: 24px 5% 24px 15%;
                     justify-content: center;
 
                     .about-title{
-                        color: #233a62;
+                        color: #FFF;
                         font-size: 2.5rem;
                         font-weight: 700;
                     }
                     .about-subtitle{
-                        color: #717885;
+                        color: #FFF;
                         font-size: 1.5rem;
                         font-weight: 700;
                         margin-bottom: 2rem;
                     }
                     .about-content{
+                        color: #FFF;
                         font-size: 1.2rem;
                     }
                     .more-btn{
-                        border: 1px #737373 solid;
+                        border: 1px #E33223 solid;
                         border-radius: 0;
                         padding: 10px 40px;
-                        color: #737373;
+                        color: #FFF;
                         transition: color 0.5s;
 
                         &:hover{
-                            background-color: #737373;
+                            background-color: #E33223;
                             color: #fff;
                         }
                     }
@@ -297,17 +324,25 @@ main {
         }
         @media (max-width: 992px) {
             .about-block{
-                padding-bottom:85%; 
-    
+
                 .image-wrap{
                     text-align: center;
-                    top:25%;
-                    left:50%;
-                    transform: translate(-50%, -50%);
+                    transform: translateY(5vw);
+
                     width: 100%;
+
+                    img{
+                        margin: auto;
+
+                        top: auto;
+                        left: auto;
+                        right: auto;
+                        transform: translate(0);
+                    }
                 }
                 .text-wrap{
-                    bottom: 0;
+                    // bottom: 0;
+                    padding-top: 6vw;
                     width: 100%;
                     height: 60%;
                     
@@ -326,7 +361,7 @@ main {
         }   
         @media (max-width: 576px) {
             .about-block{
-                padding-bottom:95%; 
+                padding-bottom:3vmax; //95%
     
                 .image-wrap{
                     top:20%;
@@ -356,15 +391,15 @@ main {
         .article-item{
         
             .card-img-top {
-                width: 250px;
-                height: 250px;
+                // width: 250px;
+                // height: 250px;
                 object-fit: cover;
                 margin: 1rem auto 0;
             }
     
             .card-title {
                 padding: 1rem 0 2rem;
-                color: #233a62;
+                color: #3a3a3a;
                 font-weight: 600;
                 text-align: center;
                 transition: color 0.5s;    
@@ -454,7 +489,7 @@ main {
                         background-color: transparent;
                     }
                     .item-title-ch{
-                        color: #ababab;
+                        color: $color-primary;
                     }
                 }
             }
@@ -494,7 +529,25 @@ main {
             font-weight: 900;
             color: #fff;
         }
+        .info:hover .item-title-ch,
+        .info:hover .item-title-en{
+            color: $color-primary;
+        }
 
+        .info .item-border{
+            border: 1px solid;
+            border-color: #FFF;
+        }
+        .info:hover .item-border{
+            border-color: $color-primary;
+        }
+        .info .img-cover{
+            transition: 0.3s all;
+        }
+
+        .info:hover .img-cover{
+            transform: scale(1.08);
+        }
 
 
         @media (max-width:768px) {
@@ -583,7 +636,9 @@ main {
         position: absolute;
         left: 0;
         top: 100%;
-        width: 100%;
+        // width: 100%;
+        width: fit-content;
+
         background-color: #fff;
         box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.2); /* 加上陰影 */
     }
@@ -632,6 +687,9 @@ main {
     }
 
     .nav-btn-sub{
+        padding: 0.375rem 0.75rem;
+        white-space: nowrap;
+
         display: block;
         width: 100%;
         font-size: 16px;
@@ -643,6 +701,11 @@ main {
     .mobile-nav-btn{
         display: none;
     }
+
+    .nav-icon-btn{
+        margin: 0px;
+    }
+
 
     // 平板與手機板樣式
     @media (max-width: 1368px){
@@ -703,7 +766,36 @@ main {
 }
 
 
+// 修正產品內頁的樣式衝突
+#product_content .text-block ol li {
+    list-style-type: decimal;
+}
 
+
+// 修正ckeditor與bs的樣式衝突
+figure.table{
+
+    /* 添加 table-responsive 類別 */
+    display: block;
+    overflow-x: auto;
+    overflow-y: hidden;
+
+    width: 100%;
+    -webkit-overflow-scrolling: touch; /* 支援 iOS 滾動效果 */
+
+    table {
+        width: 100%; /* 讓表格寬度充滿其父層 */
+        margin-bottom: 0; /* 清除表格底部的 margin */
+    }
+
+    th, td {
+        vertical-align: middle;
+    }
+    p, span{
+        margin-bottom: 0px;
+        padding: 12px 6px;
+    }
+} 
   
   
   
