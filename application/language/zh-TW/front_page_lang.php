@@ -174,6 +174,14 @@ $lang['website_page'] = array(
   'video' => array(
     'default_title' => '影片'
   ),
+  'album_list' => array(
+    'bread_first' => '首頁',
+    'bread_second' => '作品集',
+  ),
+  'album_detailed' => array(
+    'bread_first' => '首頁',
+    'bread_second' => '作品集',
+  ),
   'privacy_policy' => array(
     'bread_first' => '首頁',
     'bread_second' => '隱私權聲明',    

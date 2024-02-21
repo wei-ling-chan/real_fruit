@@ -204,6 +204,7 @@ ul li {
                 <?php } else{ ?>
     
                 <div class="news-list row" style="margin-top: 5rem">
+                    <?php if(!empty($page_detailed['pic_pc'])){?> 
                     <div class="mb-5 mb-lg-auto col-lg-6 wow js-scroll-fade">
                         <img class="px-5 w-100" src="<?= $page_detailed['pic_pc']; ?>">
                     </div>                        
@@ -218,13 +219,15 @@ ul li {
                             <p style="font-size: 1rem;"><?=$page_detailed['content'];?></p>
                         </div>
                     </div> 
-    
+                    <?php } else{ ?>
                     <div class="wow js-scroll-fade">
                         <div class="info">
                             <p><?=$page_detailed['content'];?></p>
     
                         </div>
                     </div>
+                    <?php } ?>
+
                 </div>
                 <?php } ?>
     

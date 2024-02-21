@@ -4,7 +4,7 @@
     <?php if(isset($block_list['INTRO'])){ ?>    
     <section id="section-about">
         <div class="about-block d-flex flex-column flex-lg-row" 
-            style="background-image: url('/assets/images/about_bg.png');background-repeat: no-repeat;
+            style="background-image: url('<?= $block_list['INTRO']['intro-bg']['pic']; ?>');background-repeat: no-repeat;
                     background-size: cover;">
 
             <div class="image-wrap"><img src="<?= $block_list['INTRO']['intro-pic']['pic']; ?>"></div>

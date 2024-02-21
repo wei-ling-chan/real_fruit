@@ -29,7 +29,7 @@ class Cms_navbar extends CMS_Controller
         $this->data['nav_page_type']= $this->data['_phrase']['nav_page_type'];
 
         // 選單對應列表頁
-        $this->data['nav_page_list_type']= array('news_category','product_category','tech_list','article_category', 'news','product_list');
+        $this->data['nav_page_list_type']= array('news_category','product_category','tech_list','article_category', 'news','product_list', 'album_category');
         // 選單對應單頁
         $this->data['nav_page_single_type']= array('about','product','tech_block','contact', 'article');
 
@@ -623,7 +623,43 @@ class Cms_navbar extends CMS_Controller
             }
 
             $child_group = $res['result_data'];
+
+        } elseif($parent_nav_page_type=='album_category'){
+            $list_table= 'album_list';
+            $category_table= 'album_category';
+            $category_map_table= 'album_category_map';
+
+            // 取下層分類
+            $sql = "SELECT category.id, CONCAT('/album/list/', category.path_name) as path_name, category_trans.category_name as title 
+                    FROM {$category_table} as category
+                    LEFT JOIN {$category_table}_trans as category_trans ON category.id = category_trans.category_id AND category_trans.language_code = ? 
+                    WHERE category.status>0 AND category.parent_id = ? ";
+
+            $filter_data = array($this->data['_default_lang'],$parent_root_category_id);
+            $res = $this->common->get_data($sql, $filter_data);
+
+            // 沒有下層分類則取列表資料
+            if($res['num_rows']==0){
+
+                $current_nav_page_type= 'album_list';
+
+                $sql = "SELECT map.album_id as id, CONCAT('/album/pages/', list.path_name) as path_name, list_trans.album_name as title  
+                FROM {$category_map_table} as map
+                LEFT JOIN {$list_table} as list ON map.album_id = list.id
+                LEFT JOIN {$list_table}_trans as list_trans ON list.id = list_trans.album_id AND list_trans.language_code = ? 
+                WHERE list.status>0 AND map.category_id = ? ";
+                $filter_data = array($this->data['_default_lang'],$parent_root_category_id);
+                $res = $this->common->get_data($sql, $filter_data);
+            } else{
+                $current_nav_page_type= 'album_category';
+            }
+
+            $child_group = $res['result_data'];
         }
+
+
+
+
 
     // 'nav_page_type'=>array('user_defined'=>'自定義','about'=>'關於我們','news_category'=>'消息列表','news'=>'消息-單頁','product_category'=>'產品列表',
     //     'product'=>'產品-單頁','tech_list'=>'其他/支援 列表', 'tech_block'=>'其他/支援-單頁','contact'=>'聯絡我們','article_category'=>'文章列表',
@@ -711,6 +747,9 @@ class Cms_navbar extends CMS_Controller
                     'tech_list'=>'title',
                     'article_category'=>'category_name',
                     'article_list'=>'article_name',
+                    'album_category'=>'category_name',
+                    'album_list'=>'album_name',
+
                 ];
                 $title_foreign_key = [
                     'product_category'=>'category_id',
@@ -720,6 +759,8 @@ class Cms_navbar extends CMS_Controller
                     'tech_list'=>'tech_id',
                     'article_category'=>'category_id',
                     'article_list'=>'article_id',
+                    'album_category'=>'category_id',
+                    'album_list'=>'album_id',
                 ];                    
                 $trans_table= $post_data['nav_page_list_type'].'_trans';
                 $title = $this->common->get_data_f1($title_col_name[$post_data['nav_page_list_type']], $trans_table, " {$title_foreign_key[$post_data['nav_page_list_type']]} = ? AND language_code = ? ", array($root_id,$code));

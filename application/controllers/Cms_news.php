@@ -619,6 +619,7 @@ class Cms_news extends CMS_Controller
 
         // 整理輸入資料
         $append_data = array(
+            'path_name'   => !empty($post_data['path_name'])? $post_data['path_name']: $this->common->get_data_f1('ifnull(max(id),0) + 1', 'news'),
             'sort_id'     => $sort_id,
             'status'      => isset($post_data['status']) ? $post_data['status'] : 0,
             'create_time' => date('Y-m-d H:i:s'),

@@ -57,6 +57,39 @@ class Ajax_common extends AJAX_Controller {
         echo json_encode($this->data['response_data']);
     }
 
+//資料庫TEXT資料更新-----------------------------------------------------------------------------------------------------------
+
+public function database_textdata_update()
+{
+
+
+    $table = $this->data['input_data']['table'];
+    $field = $this->data['input_data']['field'];
+    $value = $this->data['input_data']['value'];
+    $id = $this->data['input_data']['id'];
+
+    // 更新資料
+    $update_data = array(
+        'filed_data' => array(
+            $field => $value
+        ),
+        'cond' => array('id' => $id)
+    );
+
+    $res = $this->common->command('update',$table,$update_data);
+
+    $this->data['response_data']['data']= [
+        'table' => $table,
+        'field' => $field,
+        'value' => $value,
+    ];
+
+    $this->data['response_data']['result'] = $res['result'];
+
+    echo json_encode($this->data['response_data']);
+}  
+
+
 //異動收藏資料
 
     public function ajax_favorite()

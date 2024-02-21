@@ -241,6 +241,8 @@
 	var nav_page_obj = {
 		'user_defined': '',
 		'about': '/about',
+		'album_category': '/album/list/',
+		'album': '/album/detailed/',		
 		'article_category': '/article/list/',
 		'article': '/article/pages/',
 		'news_category': '/news/list/',
@@ -269,7 +271,7 @@
 		let page_url = "<?php echo $form_list['page_url']?>";
 
 		// 取得選取選項的對應path_name
-		if(nav_page_type=='news_category' || nav_page_type=='product_category' || nav_page_type=='tech_list' || nav_page_type=='article_category'){
+		if(nav_page_type=='news_category' || nav_page_type=='product_category' || nav_page_type=='tech_list' || nav_page_type=='article_category' || nav_page_type=='album_category'){
 
 			selectedOption = $('select[name="root_category_id"] option:selected');
 			if (selectedOption.length === 0) {
@@ -280,7 +282,7 @@
 
 			full_uri = nav_page_obj[nav_page_type] + path_name;
 
-		} else if(nav_page_type=='news' || nav_page_type=='product' || nav_page_type=='tech_block' || nav_page_type=='article'){
+		} else if(nav_page_type=='news' || nav_page_type=='product' || nav_page_type=='tech_block' || nav_page_type=='article' || nav_page_type=='album'){
 
 			selectedOption = $('select.selected_page option:selected');
 			if (selectedOption.length === 0) {
@@ -323,10 +325,10 @@
 		$('.rendered-content').remove();
 
 		// 只有列表頁可以選擇子選單
-		if(nav_page_type!='news_category' && nav_page_type!='product_category' && nav_page_type!='tech_list' && nav_page_type!='article_category' ){
+		if(nav_page_type!='news_category' && nav_page_type!='product_category' && nav_page_type!='tech_list' && nav_page_type!='article_category' && nav_page_type!='album_category'){
 
 			// 提供詳細頁選單
-			if(nav_page_type=='news' || nav_page_type=='product' || nav_page_type=='tech_block' || nav_page_type=='article'){
+			if(nav_page_type=='news' || nav_page_type=='product' || nav_page_type=='tech_block' || nav_page_type=='article' || nav_page_type=='album'){
 
 				$.post("/ajax/ajax_cms/ajax_select_navlist",{'nav_page_type': nav_page_type, 'default_lang': default_lang, 'csrf_test_name':csrf_test_name },function(res) {
 					$('.csrf_test_name').val(res['csrf_data']['hash']);

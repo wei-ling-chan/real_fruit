@@ -286,6 +286,17 @@ class Ajax_cms extends AJAX_Controller {
                 $res['result_data'][$key]['category_name'] = '階層'.$val['level'].': '.$val['category_name'];
             }
 
+        } elseif($nav_page_type=='album_category'){
+
+            $sql = "SELECT ac.id, ac.path_name , ac.level, act.category_name FROM album_category as ac
+                    LEFT JOIN album_category_trans as act ON ac.id= act.category_id
+                    WHERE act.language_code = ? AND ac.status > 0 ORDER BY level";
+            $res = $this->common->get_data($sql, $filter_data);
+
+            foreach($res['result_data'] as $key => $val){
+                $res['result_data'][$key]['category_name'] = '階層'.$val['level'].': '.$val['category_name'];
+            }
+
         } elseif($nav_page_type=='tech_list'){
 
             $sql = "SELECT tl.id, tl.path_name ,tlt.title as category_name FROM tech_list as tl
@@ -325,6 +336,12 @@ class Ajax_cms extends AJAX_Controller {
                     WHERE alt.language_code = ? AND al.status > 0 ";
             $res = $this->common->get_data($sql, $filter_data);
 
+        } elseif($nav_page_type=='album'){
+
+            $sql = "SELECT al.id, CONCAT('/album/detailed/', al.path_name) as path_name, alt.album_name as page_name FROM album_list as al
+                    LEFT JOIN album_list_trans as alt ON al.id= alt.article_id
+                    WHERE alt.language_code = ? AND al.status > 0 ";
+            $res = $this->common->get_data($sql, $filter_data);
 
         } elseif($nav_page_type=='tech_block'){
          

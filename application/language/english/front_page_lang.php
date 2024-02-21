@@ -174,6 +174,14 @@ $lang['website_page'] = array(
   'video' => array(
     'default_title' => 'Video'
   ),
+  'album_list' => array(
+    'bread_first' => 'Home',
+    'bread_second' => 'Portfolio',
+  ),
+  'album_detailed' => array(
+    'bread_first' => 'Home',
+    'bread_second' => 'Portfolio',
+  ),
   'privacy_policy' => array(
     'bread_first' => 'Home',
     'bread_second' => 'Privacy Policy',    

@@ -241,6 +241,14 @@ $lang['website_page'] = array(
   'video' => array(
     'default_title' => 'Video'
   ),
+  'album_list' => array(
+    'bread_first' => 'ホームページ',
+    'bread_second' => 'ポートフォリオ',
+  ),
+  'album_detailed' => array(
+    'bread_first' => 'ホームページ',
+    'bread_second' => 'ポートフォリオ',
+  ),
   'privacy_policy' => array(
     'bread_first' => 'ホームページ',
     'bread_second' => 'プライバシーに関する声明',

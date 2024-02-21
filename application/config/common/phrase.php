@@ -54,7 +54,7 @@ $config['phrase'] = array(
     'sub_nav_type'=>array('0'=>'無/自訂 子選單','1'=>'單層子選單','9'=>'多層全部顯示'),
     'nav_page_type'=>array('user_defined'=>'自定義','about'=>'關於我們','news_category'=>'消息列表','news'=>'消息-單頁','product_category'=>'產品列表',
         'product'=>'產品-單頁','tech_list'=>'其他/支援 列表', 'tech_block'=>'其他/支援-單頁','contact'=>'聯絡我們','article_category'=>'文章列表',
-        'article'=>'文章-單頁'),
+        'article'=>'文章-單頁', 'album_category'=>'相簿列表', 'album'=>'相簿-單頁',),
 
     // 產品資訊相關資料===============================================================================
     'product_category_level' => array(1 => '一層', 2 => '二層', 3 => '三層'),
@@ -248,8 +248,10 @@ $config['phrase'] = array(
         'catalog_pic' => '290x410',                 // 型錄圖片
         'tech_pic' => '400x400',                        // 技術支援
         'tech_tag_icon' => '75x75',                 // 技術支援分類圖示
+        'album_pic' => '1920x1280',                  //作品圖庫
 
         'default_icon' => '75x75',                // 預設icon尺寸
+        
         'default_md_pic' => '600x500',            // 預設md尺寸
         'default_sm_pic' => '400x400'             // 預設sm尺寸
 

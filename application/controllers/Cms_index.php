@@ -2050,7 +2050,6 @@ class Cms_index extends CMS_Controller
             }
             $value['pic_src_pc'] = ($value['pic_pc'] != '') ? "/assets/uploads/home_block/{$value['pic_pc']}" : '';
             $value['pic_src_mobile'] = ($value['pic_mobile'] != '') ? "/assets/uploads/home_block/{$value['pic_mobile']}" : '';
-            
 
 			$return_data['table_list'][$key] = $value;
 		}
