@@ -49,7 +49,7 @@ class Cms_company extends CMS_Controller
 
 
 
-// 專案公司介紹為固定樣式, 隱藏新增按鈕
+        // 專案公司介紹為固定樣式, 隱藏新增按鈕
         $this->data['add_pages_url'] = "/{$this->data['uri_first']}/company_list_add/";
 
         $this->data['multiple_del_pages_url'] = "/{$this->data['uri_first']}/company_list_multiple_del/{$this->data['uri_second']}";
@@ -826,7 +826,7 @@ class Cms_company extends CMS_Controller
     public function company_location($lang_code='tw'){
         // 定義選單
         $_SESSION['left_list_main_class'] = 'cms_company';
-        $_SESSION['left_list_sub_class'] = 'company_list';
+        $_SESSION['left_list_sub_class'] = 'company_location';
 
         //權限判斷
         auth_check($_SESSION['left_list_sub_class']);
@@ -937,7 +937,7 @@ class Cms_company extends CMS_Controller
     {
         // 定義選單
         $_SESSION['left_list_main_class'] = 'cms_company';
-        $_SESSION['left_list_sub_class'] = 'company_list';
+        $_SESSION['left_list_sub_class'] = 'company_location';
 
         //權限判斷
         auth_check($_SESSION['left_list_sub_class']);
@@ -959,7 +959,8 @@ class Cms_company extends CMS_Controller
         // 取得最大排序
         $this->data['max_sort'] = $this->common->get_data_f1('ifnull(count(id),0) + 1','company_list_location', ' `status` > -2 ');
 
-        $this->data['form_list']['lang_code'] = $lang_code;
+        $this->data['pic_size'] = $this->data['_pic_size_list']["default_md_pic"];
+        $this->data['form_list']['language_code'] = $lang_code;
 
         $this->load->view('/cms/company/company_location_add.html',$this->data);
     }
@@ -989,11 +990,33 @@ class Cms_company extends CMS_Controller
         // 整理輸入資料
         $append_data = array(
             'sort_id' => $sort_id,
+            'path_name' => $this->common->get_data_f1('ifnull(max(id),0) + 1',$table_name),
             'status' => isset($post_data['status']) ? $post_data['status'] : 0,
         );
 
         $unset_data = array('id','sort','sort_value');
         $input_data = muki_data_arrange($post_data,$append_data,$unset_data);
+
+        $upload_files['pic'] = [
+            'files_elem_name' => 'pic',
+            'files_tmp_name' => $_FILES["pic"]["tmp_name"],
+            'pic_size' => $this->data['_pic_size_list']["default_md_pic"],
+            'upload_folder' => 'location',
+            'ori_file_path' =>''
+        ]; 
+        $upload_files['pic_map'] = [
+            'files_elem_name' => 'pic_map',
+            'files_tmp_name' => $_FILES["pic_map"]["tmp_name"],
+            'pic_size' => $this->data['_pic_size_list']["default_md_pic"],
+            'upload_folder' => 'location',
+            'ori_file_path' =>''
+        ]; 
+        // 圖檔上傳
+        $res= $this->_upload_file_process($upload_files);
+        if(!empty($res)){
+            $input_data = array_merge($input_data, $res);
+        }
+
 
         // 新增資料
         $data = array(
@@ -1013,7 +1036,7 @@ class Cms_company extends CMS_Controller
     {
         // 定義選單
         $_SESSION['left_list_main_class'] = 'cms_company';
-        $_SESSION['left_list_sub_class'] = 'company_list';
+        $_SESSION['left_list_sub_class'] = 'company_location';
 
         //權限判斷
         auth_check($_SESSION['left_list_sub_class']);
@@ -1039,7 +1062,8 @@ class Cms_company extends CMS_Controller
         $this->data['form_list'] = $result_data;
         $this->data['form_list']['lang_code'] = $lang_code;
 
-        $this->data['pic_src']="{$this->data['_upload_path']}/company_list";
+        $this->data['pic_src']="{$this->data['_upload_path']}/location";
+        $this->data['pic_size'] = $this->data['_pic_size_list']["default_md_pic"];
 
         $this->load->view('/cms/company/company_location_edit.html',$this->data);
     }
@@ -1076,8 +1100,37 @@ class Cms_company extends CMS_Controller
             // 'modifier' => $_SESSION['admin_info']['account']
         );
         $unset_data = array('id','sort','old_sort','sort_value');
+
         $input_data = muki_data_arrange($post_data,$append_data,$unset_data);
 
+
+
+        $filter_data = array($id,$post_data['language_code']);
+        $upload_files['pic'] = [
+            'files_elem_name' => 'pic',
+            'files_tmp_name' => $_FILES["pic"]["tmp_name"],
+            'pic_size' => $this->data['_pic_size_list']["default_md_pic"],
+            'upload_folder' => 'location',
+            'ori_file' => $this->common->get_data_f1('pic','company_list_location','id = ? AND language_code = ? ',$filter_data)
+        ]; 
+        $upload_files['pic_map'] = [
+            'files_elem_name' => 'pic_map',
+            'files_tmp_name' => $_FILES["pic_map"]["tmp_name"],
+            'pic_size' => $this->data['_pic_size_list']["default_md_pic"],
+            'upload_folder' => 'location',
+            'ori_file' => $this->common->get_data_f1('pic_map','company_list_location','id = ? AND language_code = ? ',$filter_data)
+        ]; 
+        // 圖檔上傳
+        $res= $this->_upload_file_process($upload_files);
+        if(!empty($res)){
+            $input_data = array_merge($input_data, $res);
+        }
+
+
+
+
+
+        
         // 修改資料
         $data = array(
             'filed_data' => $input_data,
@@ -1129,5 +1182,105 @@ class Cms_company extends CMS_Controller
 
     //=========================================================
 
+    /**
+     * 檔案上傳
+     *
+     * @param	int		$upload_files	    上傳檔案資訊
+     * @param	string	$type			    檔案類型(pic:圖片、file:檔案)
+     * @param	string	$lang_code			語系
+     *
+     */
+    private function _upload_file_process($upload_files=[], $type="pic", $lang_code='tw')
+    {
 
+        if(empty($upload_files)){
+            return [];
+        }
+
+        $return_data= [];
+        if($type=='pic'){
+
+            // 圖檔上傳
+            foreach($upload_files as $key => $file){
+                $pic_size_pic_detail      = muki_getPicSize($file['pic_size']);
+
+                /** 定義上傳設定
+                 * upload_path: 上傳路徑
+                 * file_name: 定義檔案名稱
+                 * allowed_types: 允許上傳檔類型
+                 * max_size: 檔案大小限制
+                 **/
+                $upload_config = array(
+                    'upload_path'   => ".{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['ori']}",
+                    'file_name'     => (isset($file['filename_prefix'])? $file['filename_prefix'].'_':'') .$file['files_elem_name'].'_'.date("YmdHis" . rand(1, 999999)),
+                    'allowed_types' => '*',
+                    'max_size'      => '102400000',
+                );
+                if(isset($file['ori_file']) && $file['ori_file']!=''){
+                    $result_data = muki_files_upload($file['files_elem_name'], $file['files_tmp_name'], $upload_config, 
+                                    ".{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['ori']}" . $file['ori_file'], 1);
+                } else{
+                    $result_data = muki_files_upload($file['files_elem_name'], $file['files_tmp_name'], $upload_config);
+                }
+
+                // 有上傳圖片才做圖片處理
+                if ($result_data != '') {
+                    $return_data[$file['files_elem_name']] = $result_data['file_name'];
+
+                    // 判斷縮圖資料夾是否存在，不存在就建立
+                    $thumb_dir = "assets/uploads/{$file['upload_folder']}/";
+                    $this->load->helper('file');
+                    muki_produced_dir($thumb_dir);
+
+                    // 有就刪除舊縮圖
+                    if(isset($file['ori_file']) && $file['ori_file']!=''){
+                        muki_file_del('./assets/uploads/' . $file['upload_folder'] . '/' . $file['ori_file']);
+                    }
+
+                    // 排除不能壓縮的圖檔類型
+                    $parts = explode('.', $result_data['file_name']);
+                    $file_type = end($parts);
+
+                    // 由於GIF縮圖會有問題, 直接轉存原檔
+                    if($file_type=='gif' || $file_type=='webp'){
+                        $upload_config['upload_path'] = ".{$this->data['_upload_path']}/{$file['upload_folder']}";
+                        muki_files_upload($file['files_elem_name'], $file['files_tmp_name'], $upload_config);
+                    } else {
+                        muki_ImageResize('assets/uploads/ori/' . $result_data['file_name'], $thumb_dir . $result_data['file_name'], $pic_size_pic_detail['width'], $pic_size_pic_detail['height'], 80);
+                    }
+
+                } 
+
+            }
+
+
+        } elseif($type=='file'){
+
+            foreach($upload_files as $key => $file){
+                $upload_config = array(
+                    'upload_path' => ".{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['files']}",
+                    'file_name' => (isset($file['filename_prefix'])? $file['filename_prefix'].'_':'') .$file['files_elem_name'].'_'.date('YmdHis'.rand(1,999999)),
+                    'allowed_types' => '*',
+                    'max_size' => '102400000'
+                );
+    
+                // 處理檔案上傳
+                $product_file_dir = "{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['files']}";
+    
+                $result_data = muki_files_upload($files_elem_name,$files_tmp_name,$upload_config,$product_file_dir,'1');  
+    
+                // 處理存檔資訊
+                $files_name = $_FILES['product_file']["name"]; //檔案原始名稱
+                $product_files= $result_data['file_name']; // 上傳後儲存名稱
+
+                $return_data[$file['files_elem_name']] = [
+                    'file_name' => $files_name,
+                    'product_files' => $product_files
+                ];
+
+            }
+        } 
+
+        return $return_data;
+    }
 }

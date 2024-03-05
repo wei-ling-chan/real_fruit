@@ -10,7 +10,7 @@
         <div class="container">
             <div class="page-content">
                 <form action="<?= $check_pages_url; ?>" method="POST" enctype="multipart/form-data" class="form-horizontal" role="form" id="validation-form">
-                    <input type="hidden" name="language_code"  id="language_code" value="<?= $form_list['lang_code']; ?>" />
+                    <input type="hidden" name="language_code"  id="language_code" value="<?= $form_list['language_code']; ?>" />
                     
                     <?php $this->load->view($_csrf);?>
                     <div class="card card-custom example example-compact">
@@ -33,14 +33,92 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="form-group row">
-                                <label class="col-3 required">內容</label>
+
+							<div class="form-group row">
+								<label class="col-3 ">列表圖片</label>
+								<div class="col-9">
+									<div class="clearfix">
+										<input type="file" name="pic" id="pic" accept="image/jpg,image/jpeg,image/png"/>
+									</div>
+								</div>
+							</div>
+
+							<div class="form-group row" >
+								<label class="col-3 ">地圖顯示類型</label>
+								<div class="col-9">
+									<div class="clearfix">
+                                        <select class="form-control" id="mapTypeSelect">
+                                            <option value="iframe">地圖iframe內嵌</option>
+                                            <option value="pic_map">地圖圖片</option>
+                                        </select>
+									</div>
+								</div>
+							</div>
+
+                            <div class="form-group row" id="iframeGroup">
+                                <label class="col-3 required">地圖iframe內嵌</label>
                                 <div class="col-9">
                                     <div class="clearfix">
-                                        <input type="text" name="content" class="form-control" />
+                                        <textarea id="iframe" class="form-control" name="iframe" rows="8"></textarea>
                                     </div>
                                 </div>
                             </div>
+							<div class="form-group row d-none" id="picGroup">
+								<label class="col-3 ">地圖圖片</label>
+								<div class="col-9">
+									<div class="clearfix">
+										<input type="file" name="pic_map" id="pic_map" accept="image/jpg,image/jpeg,image/png" />
+
+									</div>
+								</div>
+							</div>
+
+                            <div class="form-group row">
+								<label class="col-3">交通資訊</label>
+								<div class="col-9">
+									<div class="clearfix flex">
+                                        <textarea id="traffic_info" class="form-control" name="traffic_info" rows="4"></textarea>
+									</div>
+								</div>
+							</div>
+                            <div class="form-group row">
+								<label class="col-3">聯絡電話</label>
+								<div class="col-9">
+									<div class="clearfix">
+										<input type="text" name="connection_tel" class="form-control" />
+									</div>
+								</div>
+							</div>
+                            <div class="form-group row">
+								<label class="col-3">聯絡地址</label>
+								<div class="col-9">
+									<div class="clearfix flex">
+										<input type="text" name="address" id="address" class="form-control" />
+									</div>
+								</div>
+							</div>
+                            <div class="form-group row">
+								<label class="col-3">google 地圖分享連結</label>
+								<div class="col-9">
+									<div class="clearfix flex">
+										<input type="text" name="google_map_url" id="google_map_url" class="form-control" />
+									</div>
+								</div>
+							</div>
+
+
+                            <div class="form-group row">
+                                <label class="col-3 ">內容</label>
+                                <div class="col-9">
+                                    <div class="clearfix">
+                                        <!-- <input type="text" name="content" class="form-control" /> -->
+                                        <textarea id="content" class="ce1 form-control" name="content" rows="16"></textarea>
+
+                                    </div>
+                                </div>
+                            </div>
+
+
 <!--                             <div id="div_category_1" class="form-group row">
                                 <label class="col-3 required">分類</label>
                                 <div class="col-9">
@@ -118,10 +196,34 @@
 <?php $this->load->view($_footer_page);?>
 <?php $this->load->view($_footer);?>
 <script src="/plugin/ce1/ce1.js"></script>
-<script src="/assets/js/ace_backstage/ace/elements.fileinput.js"></script>
+<!-- <script src="/assets/js/ace_backstage/ace/elements.fileinput.js"></script> -->
 <!-- 上傳套件 -->
 <script src="/assets/js/ace_backstage/ace/elements.fileinput.js"></script>
 <script>
+
+$(document).ready(function(){
+    // 定義函數來處理選擇變化
+    function handleMapTypeChange() {
+        var selectedOption = $('#mapTypeSelect').val();
+        if(selectedOption === 'pic_map') {
+            $('#picGroup').removeClass('d-none');
+            $('#iframeGroup').addClass('d-none');
+			$('#iframe').val(''); // 清空未選的值
+
+        } else if(selectedOption === 'iframe') {
+            $('#picGroup').addClass('d-none');
+            $('#iframeGroup').removeClass('d-none');
+			$('#pic_map').val(''); // 清空未選的值
+
+        }
+    }
+
+    // 初始化和綁定change事件
+    $('#mapTypeSelect').on('change', handleMapTypeChange);
+
+    // 調用一次，以便在文檔加載時根據初始選擇執行操作
+    handleMapTypeChange();
+});
 $(function() {
     // 選檔預覽
     $('#file').change(function(e) {
@@ -145,7 +247,8 @@ $(function() {
         icon_remove: null //不出現叉叉
     });
 
-    $('#icon').ace_file_input({
+    // 圖片上傳
+    $('#pic_map').ace_file_input({
         style: 'well',
         btn_choose: '上傳圖片，建議尺寸<?php echo $pic_size; ?>',
         btn_change: null,
@@ -159,6 +262,7 @@ $(function() {
         icon_remove: null //不出現叉叉
     });
 
+
     // 表單驗證
     $('#validation-form').validate({
         errorElement: 'div',
@@ -166,15 +270,6 @@ $(function() {
         focusInvalid: true,
         ignore: '',
         rules: {
-
-            content: {
-                required: function() {
-                    ce1.instances.content.updateElement();
-                }
-            },
-            description: {
-                required: true,
-            },
 
         },
 

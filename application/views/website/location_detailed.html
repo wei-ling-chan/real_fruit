@@ -1,0 +1,84 @@
+<?php $this->load->view($_header);?>
+<?php $this->load->view($_banner);?>
+
+<style type="text/css">
+ul li {
+    list-style-type: none;
+}
+#section-location-detailed .container{
+    max-width: 1200px !important;
+}
+.location-iframe iframe{
+    width: 100%;
+}
+</style>
+<!-- ------------------------------------------------------------------------ -->
+
+    <section id="section-location-detailed" style="">
+        <div class="container breadcrumbs-wrap p30">
+            <ul class="breadcrumbs">
+                <li style="border-bottom: 0px;"><a href="/" class="breadcrumbs-btn"><?= $website_page['index']['bread_first']; ?></a></li>
+                <li style="border-bottom: 0px;"><a href="/location/list/" class="breadcrumbs-btn">服務據點</a></li>
+                <li style="border-bottom: 0px;"><a href="javascript:void(0);" class="breadcrumb-item"><?= $page_detailed['title']; ?></a></li>            
+            </ul>
+        </div>        
+        <div class="container">
+            <div class="location-list row" style="margin-top: 5rem">
+                <?php if(isset( $page_detailed['pic_map']) AND  $page_detailed['pic_map']!=''){ ?>
+                <div class="mb-5 sm-mb-0 col-sm-6 wow js-scroll-fade">
+                    <div class="location-img-box">
+                        <img src="<?= '/assets/uploads/location/'.$page_detailed['pic_map']; ?>" alt="" class="img-cover img-min-h">
+                    </div>
+                </div>                        
+                <?php } else{ ?>
+                <div class="mb-5 col-sm-6 wow js-scroll-fade">
+                    <div class="location-iframe mx-3">
+                        <div class="embed-responsive embed-responsive-4by3">
+                            <?= html_entity_decode($page_detailed['iframe']); ?>
+                        </div>
+                    </div>
+                </div>    
+                <?php } ?>
+                <div class="mb-5 col-sm-6 wow js-scroll-fade">
+                    <div class="info text-editor-block d-flex flex-column mx-5 h-100 justify-content-center">
+                        <header class="wow js-scroll-fade-left">
+                            <h1 class="text-wrap-title title"> <?=$page_detailed['title']?></h1>
+                        </header>
+                        <?php if(!empty($page_detailed['traffic_info'])): ?>
+                        <p class="mb-4"><i class="fa fa-car" aria-hidden="true"></i><span class="pl-3"><?=$page_detailed['traffic_info']?></span></p>
+                        <?php endif; ?>
+    
+                        <?php if(!empty($page_detailed['connection_tel'])): ?>
+                        <p class="mb-4"><i class="fa fa-phone" aria-hidden="true"></i><span class="pl-3"><?=$page_detailed['connection_tel']?></span></p>
+                        <?php endif; ?>
+    
+                        <?php if(!empty($page_detailed['address'])): ?>
+                        <p class="mb-4"><i class="fa fa-map-marker" aria-hidden="true"></i>
+                            <a href="<?=$page_detailed['google_map_url']?>" target="_blank"><span class="pl-3"><?=$page_detailed['address']?></span></a></p>
+                        <?php endif; ?>
+    
+                    </div>
+                </div>
+
+
+
+                <div class="wow js-scroll-fade col-12">
+                    <div class="info text-editor-block">
+                        <p><?= $page_detailed['content'];?></p>
+                    </div>
+                </div>
+
+
+            </div>
+
+
+
+        </div>
+    </section>    
+
+<!-- ------------------------------------------------------------------------ -->
+<?php $this->load->view($_footer);?>
+<?php $this->load->view($_footer_js);?>
+<!-- ------------------------------------------------------------------------
+
+

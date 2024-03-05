@@ -12,7 +12,7 @@
 				<form action="<?= $check_pages_url; ?>" method="POST" enctype="multipart/form-data" class="form-horizontal" role="form" id="validation-form">
 					<?php $this->load->view($_csrf);?>
 					<input type="hidden" name="id"  id="id" value="<?= $form_list['id']; ?>" />
-					<input type="hidden" name="language_code"  id="language_code" value="<?= $form_list['lang_code']; ?>" />				
+					<input type="hidden" name="language_code"  id="language_code" value="<?= $form_list['language_code']; ?>" />				
 					<input type="hidden" name="old_sort" id="old_sort" value="<?= $form_list['sort_id']; ?>" />
 					<div class="card card-custom example example-compact">
 						<div class="card-header">
@@ -34,14 +34,98 @@
 									</div>
 								</div>
 							</div>
+
 							<div class="form-group row">
-								<label class="col-3 required">內容</label>
+								<label class="col-3 ">列表圖片</label>
 								<div class="col-9">
 									<div class="clearfix">
-										<input type="text" name="content" class="form-control" value="<?= $form_list['content']; ?>" />
+										<input type="file" name="pic" id="pic" accept="image/jpg,image/jpeg,image/png" img="<?= $pic_src.'/'.$form_list['pic']; ?>"/>
 									</div>
 								</div>
-							</div>					
+							</div>
+
+							<div class="form-group row" >
+								<label class="col-3 ">地圖顯示類型</label>
+								<div class="col-9">
+									<div class="clearfix">
+                                        <select class="form-control" id="mapTypeSelect">
+                                            <option value="iframe" <?= $form_list['iframe']!=''? 'selected': ''; ?> >地圖iframe內嵌</option>
+                                            <option value="pic_map" <?= $form_list['pic_map']!=''? 'selected': ''; ?>>地圖圖片</option>
+                                        </select>
+									</div>
+								</div>
+							</div>
+
+                            <div class="form-group row" id="iframeGroup">
+                                <label class="col-3 ">地圖iframe內嵌</label>
+                                <div class="col-9">
+                                    <div class="clearfix">
+                                        <textarea id="iframe" class="form-control" name="iframe" rows="8"><?= $form_list['iframe']; ?></textarea>
+                                    </div>
+                                </div>
+                            </div>
+
+							<div class="form-group row" id="picGroup">
+								<label class="col-3 ">地圖圖片</label>
+								<div class="col-9">
+									<div class="clearfix">
+										<input type="file" name="pic_map" id="pic_map" accept="image/jpg,image/jpeg,image/png" img="<?= $pic_src.'/'.$form_list['pic_map']; ?>"/>
+									</div>
+								</div>
+							</div>
+
+                            <div class="form-group row">
+								<label class="col-3">交通資訊</label>
+								<div class="col-9">
+									<div class="clearfix flex">
+										<textarea id="traffic_info" class="form-control" name="traffic_info" rows="4"><?= $form_list['traffic_info']; ?></textarea>
+									</div>
+								</div>
+							</div>
+                            <div class="form-group row">
+								<label class="col-3">聯絡電話</label>
+								<div class="col-9">
+									<div class="clearfix">
+										<input type="text" name="connection_tel" value="<?= $form_list['connection_tel']; ?>" class="form-control" />
+									</div>
+								</div>
+							</div>
+                            <div class="form-group row">
+								<label class="col-3">聯絡地址</label>
+								<div class="col-9">
+									<div class="clearfix flex">
+										<input type="text" name="address" id="address" value="<?= $form_list['address']; ?>" class="form-control" />
+									</div>
+								</div>
+							</div>
+                            <div class="form-group row">
+								<label class="col-3">google 地圖分享連結</label>
+								<div class="col-9">
+									<div class="clearfix flex">
+										<input type="text" name="google_map_url" id="google_map_url" value="<?= $form_list['google_map_url']; ?>" class="form-control" />
+									</div>
+								</div>
+							</div>
+
+
+                            <div class="form-group row">
+                                <label class="col-3 ">內容</label>
+                                <div class="col-9">
+                                    <div class="clearfix">
+                                        <!-- <input type="text" name="content" class="form-control" /> -->
+                                        <textarea id="content" class="ce1 form-control" name="content" rows="16"><?= $form_list['content']; ?></textarea>
+
+                                    </div>
+                                </div>
+                            </div>
+
+
+
+
+
+
+
+				
 							<!-- #form -->
 <!-- 							<div id="div_category_1" class="form-group row">
                                 <label class="col-3 required">分類</label>
@@ -136,6 +220,33 @@
 
 <script src="/assets/js/ace_backstage/ace/elements.fileinput.js"></script>
 <script>
+
+$(document).ready(function(){
+    // 定義函數來處理選擇變化
+    function handleMapTypeChange() {
+        var selectedOption = $('#mapTypeSelect').val();
+        if(selectedOption === 'pic_map') {
+            $('#picGroup').removeClass('d-none');
+            $('#iframeGroup').addClass('d-none');
+			$('#iframe').val(''); // 清空未選的值
+
+        } else if(selectedOption === 'iframe') {
+            $('#picGroup').addClass('d-none');
+            $('#iframeGroup').removeClass('d-none');
+			$('#pic_map').val(''); // 清空未選的值
+
+        }
+    }
+
+    // 初始化和綁定change事件
+    $('#mapTypeSelect').on('change', handleMapTypeChange);
+
+    // 調用一次，以便在文檔加載時根據初始選擇執行操作
+    handleMapTypeChange();
+});
+
+
+
 	$(function(){
 		// 選檔預覽
 		$('#file').change(function (e) {
@@ -158,17 +269,15 @@
 			defaultImg: $('#pic').attr("img"), //預設圖片
 			thumbnail: 'fit', //縮圖尺寸
 			icon_remove: null, //不出現叉叉
-		}).
-			on('change', function () {
-				var img = setTimeout(function () {
-					$('#pic img').css('max-width', '100%', 'max-height', '40vh');
-				}, 500);
+		}).on('change', function () {
+			var img = setTimeout(function () {
+				$('#pic img').css('max-width', '100%', 'max-height', '40vh');
+			}, 500);
 
-			});
-
-		$('#icon').ace_file_input({
+		});
+		$('#pic_map').ace_file_input({
 			style: 'well',
-			btn_choose: '上傳圖片<?= ($icon_size != "") ? "，建議尺寸{$icon_size}" : ""; ?>',
+			btn_choose: '上傳圖片<?= ($pic_size != "") ? "，建議尺寸{$pic_size}" : ""; ?>',
 			btn_change: null,
 			no_icon: 'ace-icon fa fa-picture-o',
 			no_file: '',
@@ -176,16 +285,16 @@
 			allowExt: ['jpg', 'jpeg', 'png'], //允許檔案
 			allowMime: ['image/jpg', 'image/jpeg', 'image/png'], //html5 browsers only
 			maxSize: 102400000, //檔案限制大小
-			defaultImg: $('#icon').attr("img"), //預設圖片
+			defaultImg: $('#pic_map').attr("img"), //預設圖片
 			thumbnail: 'fit', //縮圖尺寸
 			icon_remove: null, //不出現叉叉
-		}).
-			on('change', function () {
-				var img = setTimeout(function () {
-					$('#pic img').css('max-width', '100%', 'max-height', '40vh');
-				}, 500);
+		}).on('change', function () {
+			var img = setTimeout(function () {
+				$('#pic_map img').css('max-width', '100%', 'max-height', '40vh');
+			}, 500);
 
-			});
+		});
+
 
 		// 表單驗證
 		$('#validation-form').validate({
@@ -194,17 +303,7 @@
 			focusInvalid: true,
 			ignore: '',
 			rules: {
-				description: {
-					required: true,
-				},
-				content: {
-					required: function () {
-						ce1.instances.content.updateElement();
-					}
-				},
-				category_name: {
-					required: true,
-				},
+
 				sort_value: {
 					required: true,
 					digits : true

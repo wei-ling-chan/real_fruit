@@ -1,0 +1,74 @@
+<?php $this->load->view($_header);?>
+<?php $this->load->view($_banner);?>
+
+<style>
+#section-location .card{
+    box-shadow: rgba(0, 0, 0, 0.1) 0px 4px 12px;
+}
+#section-location .img-box{
+    padding-bottom: 66.7%;
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+}
+#section-location .btn-more{
+    transform: translateY(0%);
+}
+</style>
+
+    <section id="section-location" style="">
+        <div class="container breadcrumbs-wrap p30">
+            <ul class="breadcrumbs">
+                <li><a href="/" class="breadcrumbs-btn"><?= $website_page['product_list']['bread_first']; ?></a></li>
+                <li><a href="javascript:;" class="breadcrumb-item">服務據點</a></li>
+            </ul>
+        </div>
+        <br>
+        <div class="container">
+            <header class="wow js-scroll-fade-left">
+                <h1 class="text-wrap-title title">服務據點<span class="en-title">Location</span></h1>
+            </header>
+
+            <section id="section-location">
+                <div class="container" style="margin:0;padding:0;width: 100%;">
+                    <div class="location-list row ">
+                        <?php foreach($list_data['table_list'] as $key => $val){ ?>
+                        <div class="location-item col-12 col-md-6 col-lg-4 wow js-scroll-fade">
+                            <a href="/location/detailed/<?= $val['path_name']?>" class="card d-flex flex-column h-100">
+                                <div class="img-box" style="background-image: url(<?= $val['pic']!=''? '/assets/uploads/location/'.$val['pic']: '/assets/images/no_product.png'; ?>);">
+                                </div>
+                                <div class="info d-flex flex-column justify-content-center align-items-center h-100 p-3">
+                                    <h2>
+                                        <div class="title mb-0" style="border-bottom:0px; white-space: normal; text-align:center;">
+                                            <?=$val['title'];?>
+                                        </div>
+                                    </h2>
+                                    <p><?=$val['connection_tel'];?></p>
+                                    <p><?=$val['address'];?></p>
+                                    <div class="btn-more">深入了解</div>
+                                </div>
+                            </a>
+                        </div>
+                        <?php } ?>
+
+                    </div>
+                    <div class="paginations-simple">
+                        <nav class="pagination mk-pagination">
+                            <ol>
+
+                                <?php if($this->pagination->create_links()!=''){ ?>
+                                        <?= $this->pagination->create_links(); ?>
+                                <?php } ?>
+
+                            </ol>
+                        </nav>
+                    </div>
+
+                </div>
+            </section>
+        </div>
+            <!-- ./相關產品 -->
+    </section>
+
+<?php $this->load->view($_footer);?>
+<?php $this->load->view($_footer_js);?>
