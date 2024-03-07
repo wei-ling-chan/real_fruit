@@ -12624,6 +12624,25 @@ main #section-new .swiper-slide .card-date {
   font-size: 1.2rem;
   margin-bottom: 0;
 }
+main #section-product #product_left_menu .main-accordion {
+  border: 1px solid #FFF;
+}
+main #section-product #product_left_menu .pro-title-block {
+  padding: 12px 20px;
+}
+main #section-product #product_left_menu .pro-title-block.active {
+  font-weight: 700;
+}
+main #section-product #product_left_menu .main-pro-title {
+  background-color: #eaeaea;
+}
+main #section-product #product_left_menu .sub-item {
+  padding: 0 0 0 20px;
+  background-color: #f5f5f5;
+}
+main #section-product #product_left_menu .main-pro-title.active {
+  background-color: #f8b856;
+}
 
 #header-top .nav {
   /* 第一層hover時，第2層顯示在下方 */

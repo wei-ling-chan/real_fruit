@@ -936,7 +936,31 @@ class Website_model extends CI_Model {
         return $menu_items;
     }
 
+    public function get_product_menu_items($parent_id = 0, $language_code='tw') {
 
+        $this->db->select('c.id, c.path_name, c.level, ct.category_name as title');
+        $this->db->select("IF(c.path_name IS NULL OR c.path_name = '', '/product/list', CONCAT('/product/list/', c.path_name)) AS page_url", FALSE);
+        $this->db->from('product_category as c');
+        $this->db->join('product_category_trans as ct', 'c.id = ct.category_id', 'left');
+        $this->db->where('c.parent_id', $parent_id);
+        $this->db->where('ct.language_code', $language_code);
+        $this->db->where('c.status > 0');
+        $this->db->order_by('c.sort_id', 'ASC');
+        $query = $this->db->get();
+
+        $menu_items = $query->result_array();
+
+        foreach ($menu_items as &$item) {
+            $this->db->from('product_category');
+            $this->db->where('parent_id', $item['id']);
+            $this->db->where('status > 0');
+            $sub_query = $this->db->get();
+    
+            $item['has_child'] = $sub_query->num_rows() > 0;
+        }
+    
+        return $menu_items;
+    }
 
 //首頁推薦---------------------------------------------------------------------------------------------------
     //首頁推薦

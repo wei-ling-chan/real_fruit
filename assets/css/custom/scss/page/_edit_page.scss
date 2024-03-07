@@ -608,6 +608,43 @@ main {
         }
     }
 
+    // 產品列表及內頁
+    #section-product{
+        // 產品測選單
+        #product_left_menu{
+            .main-accordion{
+                border: 1px solid #FFF;
+            }
+
+            .pro-title-block{
+                padding: 12px 20px;
+            }
+            .pro-title-block.active{
+                font-weight: 700;
+            }
+
+
+            .main-pro-title{
+                background-color: $color-gray-light;
+            }
+
+            .sub-item{
+                padding: 0 0 0 20px;
+                background-color: $color-gray-light2;
+
+            }
+
+
+            .main-pro-title.active{
+                background-color: $color-primary;
+            }
+
+
+
+        }
+    }
+
+
 }
 
 // 上選單設定

@@ -27,6 +27,12 @@ class Product extends WEBSITE_Controller {
         $seo = $this->common->get_data($sql, [], 'SINGLE');
         $_SESSION['seo_array'] = json_decode($seo['result_data']['content'], TRUE);
 
+        //新版 產品側邊選單導覽列
+        $product_left_menu_data = $this->generate_product_left_menu(0, $this->data['_language']);
+        $product_menu_data['product_left_menu'] = $product_left_menu_data;
+
+        $this->data['product_menu_data'] = $product_left_menu_data;
+        // muki_printr($this->data['product_menu_data']);exit;
 	}
 
 //搜尋產品
@@ -297,6 +303,9 @@ class Product extends WEBSITE_Controller {
         $this->data['structured_data']['BreadcrumbList'] = $this->website_model->generate_structured_data('BreadcrumbList',$structured_data);
         $this->data['encoded_structured_data'] = $this->website_model->arrange_structured_data($this->data['structured_data']);
 
+        // muki_printr($this->data['category_list']);exit;
+
+
      $this->load->view('/website/product_list.html',$this->data);
     }
 
@@ -372,6 +381,7 @@ class Product extends WEBSITE_Controller {
         $this->data['product_hot'] = $product_hot;
 
         $res= $this->db->select('category_id')->from('product_category_map')->where('product_id',$product_id)->where('node_type','node')->get()->result_array();
+
         $product_category_id= array();
         foreach($res as $data){
             $product_category_id[]= $data['category_id'];
@@ -523,4 +533,18 @@ class Product extends WEBSITE_Controller {
         $this->data['pages_seo']= $pages_seo;
         $this->load->view('/website/product_detailed.html',$this->data);
     }
+
+    private function generate_product_left_menu($parent_id, $language_code='tw') {
+        $menu_items = $this->website_model->get_product_menu_items($parent_id, $language_code);
+
+        $menu_data = array();
+
+        foreach ($menu_items as $item) {
+            $item['submenu'] = $this->generate_product_left_menu($item['id'], $language_code);
+            $menu_data[] = $item;
+        }
+
+        return $menu_data;
+    }
+
 }

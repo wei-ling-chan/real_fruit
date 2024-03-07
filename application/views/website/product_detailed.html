@@ -29,72 +29,9 @@
         <br>
 
         <div class="container">
-            <div class="row no-gutters">
-                <section class="col-12 col-lg-3 pb-0" id="product_sort">
-                    <nav class="navbar navbar-expand-lg navbar-light bg-white px-0">
-                        <button class="navbar-toggler w-100" type="button" data-toggle="collapse" data-target="#navbarTogglerDemo01" aria-controls="navbarTogglerDemo01" aria-expanded="false" aria-label="Toggle navigation">
-                            <?= $website_page['product_detailed']['category_button']; ?><i class="fa fa-caret-down ml-3"></i>
-                        </button>
-                        <div class="collapse navbar-collapse" id="navbarTogglerDemo01">
-                                <!-- <form class="mb-4" method="POST" action="<?= $search_url;?>">
-                                <?php $this->load->view($_csrf);?>
-                                <input type="hidden" name="category_id" id="category_id" />
-                                <input type="hidden" name="own_pages_url" value="<?= $own_pages_url;?>" />
-                                <h2 class="h1  font-weight-bold">產品搜尋</h2>
-                                <div class="form-group mb-1">
-                                    <label for="selected_category" class="sr-only">分類列表</label>
-                                    <select class="form-control" id="selected_category" onchange="change_category(this.value)" value="0">
-                                        <option selected value="0">分類列表</option>
-                                        <?php foreach($category_all as $val){ ?>
-                                        <?php if($val['category_id']!=0){ ?>
-                                        <option value="<?= $val['category_id'] ;?>">
-                                            <?= $val['category_name']?>
-                                        </option>
-                                        <?php } ?>
-                                        <?php } ?>
-                                    </select>
-                                </div>
-                                <div class="form-group mb-1">
-                                    <label for="exampleInput1" class="sr-only">請輸入關鍵字</label>
-                                    <input type="text" class="form-control" id="keyword" name="keyword" placeholder="請輸入關鍵字" />
-                                </div>
-                                <div class="form-group mb-0">
-                                    <button class="btn btn-secondary btn-lg btn-block" type="submit">
-                                        產品搜尋
-                                    </button>
-                                </div>
-                            </form> -->
-                            <?php if(isset($product_category[1])){ ?>
-                            <?php foreach($product_category[1] as $categoryData){ ?>
-                            <h3 class="left-nav-item <?= ($categoryData['id']==$category_list['category1'])? 'has-sub active':'' ;?>  border-bottom border-secondary font-weight-bold">
-                                <a href="/product/list/<?= $categoryData['path_name'] ?>" class="item-link" onclick="closeSubMenu()">
-                                    <?= $categoryData['category_name']; ?></a>
-                            </h3>
-                                <?php if(isset($product_category[2]) AND $categoryData['id']==$category_list['category1']){ ?>
-                                <ul class="sub-nav">
-                                    <?php foreach($product_category[2] as $categoryData2){ ?>
-                                    <li class="pl-4 left-nav-item <?= ($categoryData2['id']==$category_list['category2'])? 'has-sub active':'' ;?>">
-                                        <a href="/product/list/<?= $categoryData2['path_name'] ?>" class="item-link" onclick="closeSubMenu()">
-                                            <?= $categoryData2['category_name']; ?></a>
-                                        <?php if(isset($product_category[3]) AND $categoryData2['id']==$category_list['category2']){ ?>
-                                        <ul class="sub-nav">
-                                            <?php foreach($product_category[3] as $categoryData3){ ?>
-                                            <li class="pl-4 left-nav-item <?= ($categoryData3['id']==$category_list['category3'])? 'active':'' ;?>">
-                                                <a href="/product/list/<?= $categoryData3['path_name'] ?>" class="item-link" onclick="closeSubMenu()">
-                                                    <?= $categoryData3['category_name'] ?></a>
-                                            </li>
-                                            <?php } ?>
-                                        </ul>
-                                        <?php } ?>
-                                    </li>
-                                    <?php } ?>
-                                </ul>
-                                <?php } ?>
-                            <?php } ?>
-                            <?php } ?>
-
-                        </div>
-                    </nav>
+            <div class="row">
+                <section class="col-12 col-lg-3 pb-0" id="product_left_menu">
+                    <?php $this->load->view('/website/includes/product_left_menu.html'); ?>                    
                 </section>
                 <!-- ./產品搜尋及分類 -->
                 <section class="col-12 col-lg-9 px-1 px-lg-5" id="product_content">
