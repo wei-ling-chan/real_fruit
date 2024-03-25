@@ -40,7 +40,7 @@ class Email_message extends CI_Model
         $this->CI->load->model('common/website_common');
         $code = array('logo');
         $get_index_block_res = $this->website_common->get_index_block_data($code);
-        $this->logo = (isset($get_index_block_res['result_data']['logo']['pic'])) ? base_url("{$this->phrase_list['upload_path']}/{$this->phrase_list['upload_dir_list']['logo']}/{$get_index_block_res['result_data']['logo']['pic']}") : '';
+        $this->logo = (isset($get_index_block_res['result_data']['logo']['pic'])) ? base_url($get_index_block_res['result_data']['logo']['pic']) : '';
 
 
         /**

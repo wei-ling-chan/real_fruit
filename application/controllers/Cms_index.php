@@ -427,7 +427,7 @@ class Cms_index extends CMS_Controller
             // 修改資料
             $data = array(
                 'filed_data' => array(
-                    "content" =>  $result_data['file_name']
+                    "content" => isset($post_data['pic']) ? $post_data['pic']: ''
                 ),
                 'cond' => array(
                     'code' => 'LOGO'
