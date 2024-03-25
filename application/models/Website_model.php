@@ -1572,7 +1572,8 @@ class Website_model extends CI_Model {
             foreach($res as $val){                
                 // 類型視同片列表則撈取列表資料
                 if($val['type']=='pic_list'){
-                    $sql = "SELECT * FROM home_block_picture WHERE home_block_id = ? AND language_code = '{$language_code}' AND `status` > 0 ";
+                    $sql = "SELECT * FROM home_block_picture WHERE home_block_id = ? AND language_code = '{$language_code}' AND `status` > 0 
+                             ORDER BY home_block_picture.sort_id ";
                     $filter_data = array($val['id']);
                     $res2 = $this->common->get_data($sql, $filter_data, 'MULTIPLE');
 

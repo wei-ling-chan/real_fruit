@@ -156,16 +156,20 @@ footer{
 }
 
 main {
-
+    @media (max-width:1200px) {
+        font-size: 16px;
+    }
     //編輯器預設樣式
     .text-editor-block{
         td{
+            border-top: 0px transparent;
             vertical-align: middle;
         }
         ul li{
             list-style-type: disc;
         }
         .table{
+            border: 0px transparent;
             margin-left: auto;
             margin-right: auto;
         }
@@ -642,8 +646,100 @@ main {
 
 
         }
+
+
+
+
     }
 
+    // 產品卡片列表(不限頁面來源)
+    .pro-list{
+        .pro-item{
+            margin-bottom: 24px;
+        }
+        .pro-card{
+            padding: 20px;
+            justify-content: space-between;
+            box-shadow: rgba(0, 0, 0, 0.15) 1.95px 1.95px 2.6px;
+
+
+            .pro-img-box{
+                height: 100%;
+                padding: 15%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            } 
+            .pro-img-box img{
+                transition: all .3s;
+                object-fit: contain;
+                object-position: center;
+            }
+            .title{
+                font-size: 18px;
+            }
+        }
+        .pro-item:hover{
+            .pro-card{
+                box-shadow: rgba(0, 0, 0, 0.15) 4px 4px 5px;
+            }
+            .pro-img-box img{
+                transform: scale(1.2);
+            }
+            .title{
+                font-weight: 700;
+                color: $color-primary;
+            }
+
+        }
+
+    }
+
+    .pro-list#list-view{
+        flex-direction: column;
+        .pro-card{
+            border: 1px solid rgba(0, 0, 0, 0.125);
+            align-items: center;
+        }
+        .pro-img-box{
+            padding: 20px;
+            width: 25%;
+        }
+        .info{
+            width: 75%;
+            .title{
+                border-bottom:0px;  
+                text-align:left;
+            }
+        }
+
+        @media (max-width:768px) {
+            .pro-card{
+                flex-direction: column;
+            }
+            .pro-img-box{
+                width: 50%;
+            }
+            .info{
+                width: 100%;
+                .title{
+                    text-align:center;
+                }
+            }
+        }
+
+    }
+    #section-product .style-select{
+        margin-bottom: 16px;
+        justify-content: end;
+        font-size: 16px;
+        .fa{
+            color: $color-trd-dark2;
+        }
+        .fa.active{
+            color: $color-primary;
+        }
+    }
 
 }
 
@@ -823,6 +919,8 @@ figure.table{
     table {
         width: 100%; /* 讓表格寬度充滿其父層 */
         margin-bottom: 0; /* 清除表格底部的 margin */
+        border: 0px transparent;
+
     }
 
     th, td {
@@ -834,7 +932,19 @@ figure.table{
     }
 } 
   
-  
+// 增加ckeditor與字體設定
+.text-huge{
+    font-size: 24px;
+}
+.text-big{
+    font-size: 20px;
+}
+.text-small{
+    font-size: 14px;
+}
+.text-tiny{
+    font-size: 12px;
+}  
   
   
 

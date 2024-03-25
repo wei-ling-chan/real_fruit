@@ -313,7 +313,7 @@ class Website extends WEBSITE_Controller {
             //     [action] => verify
             // )
 
-            if($result_data['success']){
+	        if($result_data['success'] && $result_data['score']>0.5 ){
                 $this->cart_check_send_mail();
             }else{
                 // muki_printr('驗證異常');

@@ -12265,13 +12265,20 @@ footer .link-circle {
   content: "\f105";
 }
 
+@media (max-width: 1200px) {
+  main {
+    font-size: 16px;
+  }
+}
 main .text-editor-block td {
+  border-top: 0px transparent;
   vertical-align: middle;
 }
 main .text-editor-block ul li {
   list-style-type: disc;
 }
 main .text-editor-block .table {
+  border: 0px transparent;
   margin-left: auto;
   margin-right: auto;
 }
@@ -12643,6 +12650,84 @@ main #section-product #product_left_menu .sub-item {
 main #section-product #product_left_menu .main-pro-title.active {
   background-color: #f8b856;
 }
+main .pro-list .pro-item {
+  margin-bottom: 24px;
+}
+main .pro-list .pro-card {
+  padding: 20px;
+  justify-content: space-between;
+  box-shadow: rgba(0, 0, 0, 0.15) 1.95px 1.95px 2.6px;
+}
+main .pro-list .pro-card .pro-img-box {
+  height: 100%;
+  padding: 15%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+main .pro-list .pro-card .pro-img-box img {
+  transition: all 0.3s;
+  -o-object-fit: contain;
+     object-fit: contain;
+  -o-object-position: center;
+     object-position: center;
+}
+main .pro-list .pro-card .title {
+  font-size: 18px;
+}
+main .pro-list .pro-item:hover .pro-card {
+  box-shadow: rgba(0, 0, 0, 0.15) 4px 4px 5px;
+}
+main .pro-list .pro-item:hover .pro-img-box img {
+  transform: scale(1.2);
+}
+main .pro-list .pro-item:hover .title {
+  font-weight: 700;
+  color: #f8b856;
+}
+main .pro-list#list-view {
+  flex-direction: column;
+}
+main .pro-list#list-view .pro-card {
+  border: 1px solid rgba(0, 0, 0, 0.125);
+  align-items: center;
+}
+main .pro-list#list-view .pro-img-box {
+  padding: 20px;
+  width: 25%;
+}
+main .pro-list#list-view .info {
+  width: 75%;
+}
+main .pro-list#list-view .info .title {
+  border-bottom: 0px;
+  text-align: left;
+}
+@media (max-width: 768px) {
+  main .pro-list#list-view .pro-card {
+    flex-direction: column;
+  }
+  main .pro-list#list-view .pro-img-box {
+    width: 50%;
+  }
+  main .pro-list#list-view .info {
+    width: 100%;
+  }
+  main .pro-list#list-view .info .title {
+    text-align: center;
+  }
+}
+main #section-product .style-select {
+  margin-bottom: 16px;
+  justify-content: end;
+  font-size: 16px;
+}
+main #section-product .style-select .fa {
+  color: #323232;
+}
+main #section-product .style-select .fa.active {
+  color: #f8b856;
+}
 
 #header-top .nav {
   /* 第一層hover時，第2層顯示在下方 */
@@ -12783,6 +12868,7 @@ figure.table {
 figure.table table {
   width: 100%; /* 讓表格寬度充滿其父層 */
   margin-bottom: 0; /* 清除表格底部的 margin */
+  border: 0px transparent;
 }
 figure.table th, figure.table td {
   vertical-align: middle;
@@ -12790,4 +12876,20 @@ figure.table th, figure.table td {
 figure.table p, figure.table span {
   margin-bottom: 0px;
   padding: 12px 6px;
+}
+
+.text-huge {
+  font-size: 24px;
+}
+
+.text-big {
+  font-size: 20px;
+}
+
+.text-small {
+  font-size: 14px;
+}
+
+.text-tiny {
+  font-size: 12px;
 }/*# sourceMappingURL=style.css.map */

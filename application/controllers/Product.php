@@ -75,45 +75,52 @@ class Product extends WEBSITE_Controller {
         $res= $this->website_product_model->get_product_category_map(0,$this->data['_language']);
         $this->data['category_list']=$res['category_list'];
 
-        //定義搜尋條件-------------------------------------------------
-            $sql = "SELECT DISTINCT pl.id, pl_trans.*, pl.path_name, pp.pic  FROM product_category_map AS pm
-            LEFT JOIN product_list AS pl ON pl.id = pm.product_id
-            LEFT JOIN product_list_trans AS pl_trans ON pl.id = pl_trans.product_id AND pl_trans.language_code= ?                 
-            LEFT JOIN product_picture AS pp ON pp.product_id = pm.product_id AND pp.language_code= ? 
-            WHERE   pl.status = 1 
-            AND pp.status = 1 AND pp.list_show = 1 ";  
+        // //定義搜尋條件-------------------------------------------------
+        //     $sql = "SELECT DISTINCT pl.id, pl_trans.*, pl.path_name, pp.pic 
+            
+        //         FROM product_category_map AS pm
+        //         LEFT JOIN product_list AS pl ON pl.id = pm.product_id
+        //         LEFT JOIN product_list_trans AS pl_trans ON pl.id = pl_trans.product_id AND pl_trans.language_code= ?                 
+        //         LEFT JOIN product_picture AS pp ON pp.product_id = pm.product_id AND pp.language_code= ? 
+        //         WHERE   pl.status = 1 
+        //     AND pp.status = 1 AND pp.list_show = 1 ";  
 
-            $filter_data[]=$this->data['_language'];
-            $filter_data[]=$this->data['_language'];
+        //     $filter_data[]=$this->data['_language'];
+        //     $filter_data[]=$this->data['_language'];
 
 
 
-            // 對已編碼的 URL 字符串進行解碼
-            $search_text= rawurldecode($search_text);
-            if($search_text!=''){
-                // $sql.="AND product_list.product_name LIKE '%{$search_text}%' OR product_list.type LIKE '%{$search_text}%'";
+        //     // 對已編碼的 URL 字符串進行解碼
+        //     $search_text= rawurldecode($search_text);
+        //     if($search_text!=''){
+        //         // $sql.="AND product_list.product_name LIKE '%{$search_text}%' OR product_list.type LIKE '%{$search_text}%'";
 
-                // 使用escape_like_str()防止 SQL Injection
-                $sql.=" AND (pl_trans.product_name LIKE '%" . $this->db->escape_like_str($search_text)."%' ESCAPE '!'"; 
-                $sql.="OR pl.product_model LIKE '%" . $this->db->escape_like_str($search_text)."%' ESCAPE '!')";
+        //         // 使用escape_like_str()防止 SQL Injection
+        //         $sql.=" AND (pl_trans.product_name LIKE '%" . $this->db->escape_like_str($search_text)."%' ESCAPE '!'"; 
+        //         $sql.="OR pl.product_model LIKE '%" . $this->db->escape_like_str($search_text)."%' ESCAPE '!')";
 
-            }
-            if(isset($post_data['keyword']) AND $post_data['keyword']!=''){
+        //     }
+        //     if(isset($post_data['keyword']) AND $post_data['keyword']!=''){
 
-                // 使用escape_like_str()防止 SQL Injection
-                $sql.=" AND (pl_trans.product_name LIKE '%" . $this->db->escape_like_str($post_data['keyword'])."%' ESCAPE '!'"; 
-                $sql.="OR pl.product_model LIKE '%" . $this->db->escape_like_str($post_data['keyword'])."%' ESCAPE '!')";
-            }
+        //         // 使用escape_like_str()防止 SQL Injection
+        //         $sql.=" AND (pl_trans.product_name LIKE '%" . $this->db->escape_like_str($post_data['keyword'])."%' ESCAPE '!'"; 
+        //         $sql.="OR pl.product_model LIKE '%" . $this->db->escape_like_str($post_data['keyword'])."%' ESCAPE '!')";
+        //     }
 
-            if(isset($post_data['category_id']) AND $post_data['category_id']!=0){
-                $sql.=" AND (pm.category_id = {$post_data['category_id']} )";                 
-            }
+        //     if(isset($post_data['category_id']) AND $post_data['category_id']!=0){
+        //         $sql.=" AND (pm.category_id = {$post_data['category_id']} )";                 
+        //     }
 
-            $sql.="ORDER BY pm.sort_id";
+        //     $sql.="ORDER BY pm.sort_id";
+            $search_data = [];
+            $search_data = array(
+                'search_text' => $search_text
+            );   
 
-            $product_list = $this->common->select_pages($sql, $filter_data, $page_variable, 'Website');
+            $product_list = $this->website_product_model->get_product_list($search_data, $page_variable,$this->data['_language']);
+
+            // $product_list = $this->common->select_pages($sql, $filter_data, $page_variable, 'Website');
             $this->data['product_list'] = $product_list['table_list'];
-            // muki_printr($product_list);exit;
             $this->data['list_num'] = $product_list['total_rows'];
             $this->data['list_page'] = $product_list['total_page'];
 
@@ -157,7 +164,19 @@ class Product extends WEBSITE_Controller {
         $this->data['banner'] = isset($banner['banner'])?$banner:'';
         
         $res= $this->common->get_data_f1('id', 'product_category',"path_name= ? ", $path_name);
-        $category_id= $res!=''? $res: 0;
+
+        if(empty($res) AND !empty($path_name)){
+            $_SESSION['WEBSITE_TYPE'] = 'danger';
+            $_SESSION['WEBSITE_MESSAGE'] = $this->data['website_alert']['list']['no_data'];
+
+            //設定一次性SESSION
+            $this->session->mark_as_flash('WEBSITE_TYPE');
+            $this->session->mark_as_flash('WEBSITE_MESSAGE');
+
+            redirect('/product/list');
+        } else{
+            $category_id= $res!= ''? $res: 0;
+        }
 
         // 取得分類介紹
         $res= $this->db->select('pct.*, pc.*')->from('product_category as pc')->
@@ -181,14 +200,22 @@ class Product extends WEBSITE_Controller {
         $max_level= $this->common->get_data_f1('max(level)', 'product_category');
     
 
-        // 判斷下一層還有沒有分類
-        $count = $this->common->get_data_f1('count(id)', 'product_category',"parent_id={$category_id}");
-        $this->data['count']=$count;
+
+        //取側標分類(只展開所選分類)
+        $res= $this->website_product_model->get_product_category_map($category_id,$this->data['_language']);
+
+        //取所有分類側標(全部展開)
+        // $category_all= $this->website_product_model->get_product_category_map_all($this->data['_language']);
+        // $this->data['category_all'] = $category_all;
+
+        // 紀錄列表資料
+        // $this->data['list_num'] = $res['total_rows'];
+         // $this->data['product_category_list'] = $res['table_list'];
+        $this->data['category_list']=$res['category_list'];
 
         $search_data = array(
             'parent_id'=>$category_id,
-        );
-        // 判斷下一層還有沒有分類
+        );     
 
         // 定義分頁需要的變數
         $page_variable = array(
@@ -199,34 +226,22 @@ class Product extends WEBSITE_Controller {
             'num_links' => 3,                               //頁碼前後連結頁數
         );
 
-        // 取得列表資料(分類側標)
-        // $res = $this->website_product_model->get_product_category_list($search_data, $page_variable);
 
+        // 判斷下一層還有沒有分類
+        $res = $this->common->get_data_f1('count(id)', 'product_category',"parent_id={$category_id}");
+        $has_sub= $res>0? true: false;
 
+        $folder_mode =1; //資料夾顯示模式切換, 保留功能
 
-
-
-        //取側標分類(只展開所選分類)
-        $res= $this->website_product_model->get_product_category_map($category_id,$this->data['_language']);
-
-        //取所有分類側標(全部展開)
-        $category_all= $this->website_product_model->get_product_category_map_all($this->data['_language']);
-        $this->data['category_all'] = $category_all;
-
-        // 紀錄列表資料
-        // $this->data['list_num'] = $res['total_rows'];
-         // $this->data['product_category_list'] = $res['table_list'];
-        $this->data['category_list']=$res['category_list'];
-
-        if($category_id!=0){
-            $search_data = array(
-                'parent_id'=>$category_id,
-            );            
+        if($has_sub && $folder_mode){
+            $res = $this->website_product_model->get_product_category_child($search_data, $page_variable,$this->data['_language']);
         } else{
-            $search_data = array();
+            $res = $this->website_product_model->get_product_list($search_data, $page_variable,$this->data['_language']);
         }
 
-        $res = $this->website_product_model->get_product_list($search_data, $page_variable,$this->data['_language']);
+        // muki_printr($res);exit;
+
+
 
         $this->data['pic_src'] = "{$this->data['_upload_path']}/{$this->data['_pic_size_list']['product_picture_pic']}/";
 

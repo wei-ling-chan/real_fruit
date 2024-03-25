@@ -97,7 +97,7 @@ class Contact extends WEBSITE_Controller {
             //     [action] => verify
             // )
 
-            if($result_data['success']){
+	        if($result_data['success'] && $result_data['score']>0.5 ){
 
                 $this->contact_us_check_send_mail();
             }else{

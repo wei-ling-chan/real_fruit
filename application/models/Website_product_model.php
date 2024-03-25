@@ -1418,7 +1418,14 @@ class website_product_model extends CI_Model {
     public function get_product_list($search_data, $page_variable = array(), $language_code='tw')
     {
         $filter_data= [];
-        $sql = "SELECT DISTINCT pl.id, pl_trans.*, pl.*, pl_trans.product_name, pp.pic 
+        $sql = "SELECT DISTINCT pl.id, pl_trans.product_name as title, pl_trans.brief_description
+                , CONCAT('/product/detailed/', pl.path_name) as page_url
+                , CASE
+                    WHEN pp.pic IS NULL 
+                    THEN '/assets/images/no_product.png'
+                    ELSE CONCAT('/assets/uploads/ori/', pp.pic)    
+                END AS pic_src
+        
                 FROM product_category_map AS pm 
                 LEFT JOIN product_list AS pl ON pl.id = pm.product_id 
                 LEFT JOIN product_list_trans as pl_trans ON pl.id= pl_trans.product_id AND pl_trans.language_code = '{$language_code}'
@@ -1443,51 +1450,95 @@ class website_product_model extends CI_Model {
             $filter_data[] = $search_data['level'];
         }
 
+        // 產品文字搜尋
+        if (isset($search_data['search_text']) and $search_data['search_text'] !== '') {
+            // 使用escape_like_str()防止 SQL Injection
+            $search_text= rawurldecode($search_data['search_text']);
+
+            $sql.=" AND (pl_trans.product_name LIKE '%" . $this->db->escape_like_str($search_text)."%' ESCAPE '!'"; 
+            $sql.="OR pl.product_model LIKE '%" . $this->db->escape_like_str($search_text)."%' ESCAPE '!')";
+        }
+
+
         $sql .= ' ORDER BY pl.sort_id ';
 
         // muki_printr($sql);exit;
 
         $res = $this->common->select_pages($sql, $filter_data, $page_variable, 'Website');
 
-                // 產品分類層級搜尋
-        $category_list['category1']=0;
-        $category_list['category2']=0;
-        $category_list['category3']=0;
-        $category_list['category_name1']='';
-        $category_list['category_name2']='';
-        $category_list['category_name3']='';
+        //         // 產品分類層級搜尋
+        // $category_list['category1']=0;
+        // $category_list['category2']=0;
+        // $category_list['category3']=0;
+        // $category_list['category_name1']='';
+        // $category_list['category_name2']='';
+        // $category_list['category_name3']='';
 
-        // 產品分類層級搜尋
-        if (isset($search_data['parent_id']) and $search_data['parent_id'] !== '') {
-            $sql .= "AND pc.parent_id = ? ";
-            $filter_data[] = $search_data['parent_id'];
-            $parent_id=$search_data['parent_id'];
+        // // 產品分類層級搜尋
+        // if (isset($search_data['parent_id']) and $search_data['parent_id'] !== '') {
+        //     $sql .= "AND pc.parent_id = ? ";
+        //     $filter_data[] = $search_data['parent_id'];
+        //     $parent_id=$search_data['parent_id'];
 
-            $level_now=$this->common->get_data_f1('level','product_category','id='.$parent_id);
+        //     $level_now=$this->common->get_data_f1('level','product_category','id='.$parent_id);
 
             
-            $res['level_now']=$level_now;
-            if($level_now==1){
-                $category_list['category1']=$parent_id;
-             }elseif($level_now==2){
-                $category_list['category1']=$this->common->get_data_f1('parent_id','product_category','id='.$parent_id);
-                $category_list['category2']=$parent_id;
-            }elseif($level_now==3){
-                $category_list['category3']=$parent_id;
-                $category_list['category2']=$this->common->get_data_f1('parent_id','product_category','id='.$parent_id);
-                $category_list['category1']=$this->common->get_data_f1('parent_id','product_category','id='.$category_list['category2']);
-            }
+        //     $res['level_now']=$level_now;
+        //     if($level_now==1){
+        //         $category_list['category1']=$parent_id;
+        //      }elseif($level_now==2){
+        //         $category_list['category1']=$this->common->get_data_f1('parent_id','product_category','id='.$parent_id);
+        //         $category_list['category2']=$parent_id;
+        //     }elseif($level_now==3){
+        //         $category_list['category3']=$parent_id;
+        //         $category_list['category2']=$this->common->get_data_f1('parent_id','product_category','id='.$parent_id);
+        //         $category_list['category1']=$this->common->get_data_f1('parent_id','product_category','id='.$category_list['category2']);
+        //     }
 
-            $category_list['category_name1']=$this->common->get_data_f1('category_name','product_category_trans','category_id= ? AND language_code= ? ', array($category_list['category1'], $language_code));
-            $category_list['category_name2']=$this->common->get_data_f1('category_name','product_category_trans','category_id= ? AND language_code= ? ', array($category_list['category2'], $language_code));
-            $category_list['category_name3']=$this->common->get_data_f1('category_name','product_category_trans','category_id= ? AND language_code= ? ', array($category_list['category3'], $language_code));                
+        //     $category_list['category_name1']=$this->common->get_data_f1('category_name','product_category_trans','category_id= ? AND language_code= ? ', array($category_list['category1'], $language_code));
+        //     $category_list['category_name2']=$this->common->get_data_f1('category_name','product_category_trans','category_id= ? AND language_code= ? ', array($category_list['category2'], $language_code));
+        //     $category_list['category_name3']=$this->common->get_data_f1('category_name','product_category_trans','category_id= ? AND language_code= ? ', array($category_list['category3'], $language_code));                
             
-        }
-        $res['category_list']= $category_list;
+        // }
+        // $res['category_list']= $category_list;
         return $res;
 
 
     }
+
+    // 取得子分類的列表
+    public function get_product_category_child($search_data, $page_variable = array(), $language_code='tw')
+    {
+        $filter_data= [];
+        $sql = "SELECT category_name as title, `description` as brief_description
+                , CONCAT('/product/list/', pc.path_name) as page_url
+                , CASE
+                    WHEN COALESCE(pc_trans.pic, '') = '' 
+                    THEN '/assets/images/no_product.png'
+                    ELSE CONCAT('/assets/uploads/ori/', pc_trans.pic)    
+                END AS pic_src
+                , COUNT(DISTINCT pcm.product_id) AS count
+                FROM product_category AS pc 
+                LEFT JOIN product_category_trans AS pc_trans ON pc.id = pc_trans.category_id AND pc_trans.language_code = '{$language_code}' 
+                LEFT JOIN product_category_map AS pcm ON pcm.category_id = pc.id 
+                LEFT JOIN product_list AS pl ON pl.id = pcm.product_id 
+
+                WHERE pc.status = 1 AND pc.parent_id = ? AND pl.status>0
+                GROUP BY pc.id";
+
+
+        $filter_data[] = $search_data['parent_id'];
+        $sql .= ' ORDER BY pc.sort_id ';
+
+        $res = $this->common->select_pages($sql, $filter_data, $page_variable, 'Website');
+
+
+
+
+        return $res;
+
+    }
+
 
     public function get_product_related($product_category_id, $language='tw')
     {

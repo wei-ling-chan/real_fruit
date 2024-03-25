@@ -51,7 +51,7 @@ class Cms extends CMS_Controller
 		$this->data['whitelist_status'] = isset($system_status['white_list'])? $system_status['white_list']: 0;
 
 		// 取得LOGO圖
-		$this->data['logo'] = '/assets/uploads/logo/'.$this->common->get_data_f1('content','system_conf',"code = 'LOGO'");
+		$this->data['logo'] = $this->common->get_data_f1('content','system_conf',"code = 'LOGO'");
 
         // 取得SEO
         $sql = "SELECT content FROM system_conf
@@ -207,7 +207,9 @@ class Cms extends CMS_Controller
 	        //     [action] => verify
 	        // )
 
-	        if($result_data['success']){
+
+	        if($result_data['success'] && $result_data['score']>0.5 ){
+
 	            $this->login_check();
 	        }else{
 	            // muki_printr('驗證異常');

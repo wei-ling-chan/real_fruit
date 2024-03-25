@@ -157,7 +157,9 @@
                                 <?= $website_page['product_detailed']['product_description']; ?><span class="en-title">Product Description</span>
                             </h2>
                         </header>
-                        <?= $product_detailed['des1']; ?>
+                        <div class="text-editor-block">
+                            <?= $product_detailed['des1']; ?>
+                        </div>
                         <?php $index=1; ?>
                         <?php if(is_array($product_detailed['inner_pic_array'])){ ?>
                         <?php foreach($product_detailed['inner_pic_array'] as $key => $val){ ?>
@@ -190,7 +192,9 @@
                                 <?= $website_page['product_detailed']['product_specification']; ?><span class="en-title">Product Specification</span>
                             </h2>
                         </header>
-                        <?= $product_detailed['des2']; ?>
+                        <div class="text-editor-block">
+                            <?= $product_detailed['des2']; ?>
+                        </div>
 
                         <?php $index=1; ?>
                         <?php if(is_array($product_detailed['inner_pic_array'])){ ?>                                
@@ -224,7 +228,9 @@
                                 <?= $website_page['product_detailed']['product_feature']; ?><span class="en-title">Product Feature</span>
                             </h2>
                         </header>
-                        <?= $product_detailed['des3']; ?>
+                        <div class="text-editor-block">
+                            <?= $product_detailed['des3']; ?>
+                        </div>
 
                         <?php $index=1; ?>
                         <?php if(is_array($product_detailed['inner_pic_array'])){ ?>                                
@@ -258,7 +264,9 @@
                                 <?=  $website_page['product_detailed']['product_notice']; ?><span class="en-title">Product Notice</span>
                             </h2>
                         </header>
-                        <?= $product_detailed['des4']; ?>
+                        <div class="text-editor-block">
+                            <?= $product_detailed['des4']; ?>
+                        </div>
 
                         <?php $index=1; ?>
                         <?php if(is_array($product_detailed['inner_pic_array'])){ ?>                                
@@ -292,7 +300,9 @@
                                 <?= $website_page['product_detailed']['product_application']; ?><span class="en-title">Product Application</span>
                             </h2>
                         </header>
-                        <?= $product_detailed['des6']; ?>
+                        <div class="text-editor-block">
+                            <?= $product_detailed['des6']; ?>
+                        </div>
                     </aside>
                     <?php } ?>
 
