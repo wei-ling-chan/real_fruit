@@ -72,7 +72,7 @@
                 <?php foreach($product_hot as $product_id => $hot){ ?>
                 
                 <div class="swiper-slide">
-                    <a href="/website/product_detailed/<?= $hot['path_name']?>" class="swiper-slide-btn">
+                    <a href="/product/detailed/<?= $hot['path_name']?>" class="swiper-slide-btn">
                         <div class="img-card" style="background-image: url('<?= $product_picture_src;?><?= $hot['pic']?>');"></div>
                         <h3 class="title-tw"><?= $hot["product_name"]?></h3>
                     </a>
