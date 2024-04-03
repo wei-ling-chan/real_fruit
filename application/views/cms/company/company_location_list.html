@@ -7,12 +7,77 @@
 		<div class="d-flex flex-column-fluid">
 			<!--begin::Container-->
 			<div class="container" style="padding-top: 0">
+
+
 				<!-- 搜尋列 -->
-<!-- 				<form action="<?= $own_pages_url;?>" method="POST" id="search_form">
+				<form action="<?= $own_pages_url;?>" method="POST" id="search_form">
 					<?php $this->load->view($_csrf);?>
-					
-				</form> -->
-				<!-- 搜尋列結束 -->
+					<div class="card card-custom alert alert-custom alert-white">
+						<div class="align-items-center d-flex " style="justify-content: space-between;">
+                            <div class="search-items d-flex">
+                                <div class="items">
+                                    <div class="input-icon">
+                                        <input type="text" class="form-control" placeholder="請輸入搜尋"
+                                            id="keyword" name="keyword" value="<?= $keyword; ?>" style="width:190px">
+                                        <span><i class="flaticon2-search-1 text-muted"></i></span>
+                                    </div>
+                                </div>
+    
+                                <div class="items pc-items">
+                                    <div class="d-flex align-items-center">
+                                        <label class="col-form-label text-right">區域:</label>
+                                        <select name="category_id" class="chosen-select form-control" >
+                                            <option value="">請選取區域</option>
+                                            <?php foreach($form_list['location_category'] as $item): ?>
+                                            <option value="<?= $item['id']?>" <?= isset($selected_item['district']) && $item['id']== $selected_item['district']? 'selected': '' ?> ><?= $item['district']?></option>
+                                            <?php endforeach; ?>
+                                        </select>
+    
+                                    </div>
+                                </div>
+
+                                <div class="items pc-items">
+                                    <div class="d-flex align-items-center">
+                                        <label class="col-form-label text-right">狀態:</label>
+                                        <select name="status_sel" id="status_sel" class="form-control">
+                                            <?php foreach ($status_label as $key => $value): ?>
+                                            <option value="<?= $key; ?>" <?php if($status_sel == (String)$key){echo 'selected';} ?>>
+                                                <?= $value; ?></option>
+                                            <?php endforeach ?>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="items">
+                                    <button type="submit" class="btn btn-light-primary px-6 font-weight-bold">
+                                        <span class="ace-icon fa fa-search icon-on-right bigger-110"></span>
+                                        搜尋
+                                    </button>
+                                    <button type="button" class="btn btn-light-primary px-6 font-weight-bold" onclick="clearfilter(this);">
+                                        <span class="ace-icon fa fa-filter icon-on-right bigger-110"></span>
+                                        清除
+                                    </button>
+                                </div>
+
+                                <div class="table_perv">
+                                    <?php if ($_SESSION['go_back_page']['url'] != ''): // 有定義上一頁連結才顯示按鈕?>
+                                    <a href="<?= $_SESSION['go_back_page']['url']; ?>" class="btn btn-s-md btn-primary">上一頁</a>
+                                    <?php endif ?>
+        
+                                    <?php if(isset($add_pages_url) AND $add_pages_url != '') : // 有定義新增連結才顯示按鈕 ?>
+                                    <a href="<?= $add_pages_url; ?>" class="btn btn-primary">新增</a>
+                                    <?php endif ?>
+                                </div>
+
+                            </div>
+
+
+
+
+
+						</div>
+					</div>
+				</form>
+
                 <div class="row">
                     <div class="col-12 text-right pb-5">
                         <div class="table_perv">
@@ -35,8 +100,10 @@
 							<table class="table table-head-custom table-vertical-center" id="kt_advance_table_widget_3">
 								<thead>
                                     <tr>
-                                        <th>標題</th>
-                                        <th>內容</th>
+                                        <th>據點名稱</th>
+                                        <th>電話</th>
+                                        <th>地址</th>
+                                        <th>內容描述</th>
 
                                      	<!-- <th>分類</th> -->
                                         <th class="text-center">順序</th>
@@ -50,10 +117,18 @@
 										<tr>
 
 
-											<td class="nowrap">
+											<td class="">
                                                <p><?= $value['title']; ?></p>
                                                 
                                             </td>
+                                            <td class="nowrap">
+                                                <p><?= $value['connection_tel']; ?></p>
+                                                 
+                                             </td>
+                                             <td class="nowrap">
+                                                <p><?= $value['address']; ?></p>
+                                                 
+                                             </td>
                                             <td>
                                                <p><?= $value['content']; ?></p>
                                                 

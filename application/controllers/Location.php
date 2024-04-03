@@ -45,25 +45,43 @@ class Location extends WEBSITE_Controller {
         redirect("/{$this->function_folder}/list/"); 
     }
 
-    public function list($path_name = '',$page=1)
+    public function list($category_id=0,$page=1)
     {
         $banner = $this->website_model->get_banner_list($this->function_folder);
         $this->data['banner'] = isset($banner['banner'])?$banner:'';
 
-        $this->data['own_pages_url'] = "/{$this->data['uri_first']}/{$this->data['uri_second']}/$path_name";
+        $this->data['own_pages_url'] = "/{$this->data['uri_first']}/{$this->data['uri_second']}/{$category_id}";
 
         // 定義分頁需要的變數
         $page_variable = array(
             'page' => $page,                                //當前頁數
             'base_url' => $this->data['own_pages_url'],     //分頁URL
-            'per_page' => 999,                                //每頁顯示筆數
+            'per_page' => 30,                                //每頁顯示筆數
             'uri_segment' => 4,          //URI哪一段為頁數
             'num_links' => 3,                               //頁碼前後連結頁數
         );
 
         $search = [];
+
+
+        if(isset($category_id) && !empty($category_id)){
+            $search['category_id'] = $category_id;
+            $this->data['selected_item']['district'] = $category_id;
+        } 
+
+        if($category_id==0){
+            unset($search['category_id']);
+            unset($this->data['selected_item']);
+        } 
+
         $list_data = $this->Website_location_model->get_list_data($search,$this->function_folder,$this->data['_language'], $page_variable);
         $this->data['list_data'] = $list_data;
+
+        // 取得據點區域
+        $sql = "SELECT id,district FROM location_category where status>0 order by sort_id";
+        $res = $this->common->get_data($sql);
+        $this->data['location_category']['district'] = $res['result_data'];
+
 
         // SEO
         $this->data['own_pages_url'] = "/{$this->data['uri_first']}/{$this->data['uri_second']}/";

@@ -877,14 +877,34 @@ class Cms_company extends CMS_Controller
         $this->search_session->clearSearch($this->data['uri_second']);
 
         // 定義搜尋陣列
-        $search_data = array('keyword' => '','status_sel' => '');
+        $search_data = array('keyword' => '','category_id' => '','status_sel' => '');
         $this->data = $this->search_session->initSearch($search_data,$this->data,$post_data);
+
+        // 取得據點區域
+        $sql = "SELECT id,district FROM location_category where status>0 order by sort_id";
+        $res = $this->common->get_data($sql);
+        $this->data['form_list']['location_category'] = $res['result_data'];
 
         // 定義資料庫搜尋
         $sql = "SELECT *
-                FROM company_list_location";
+                FROM company_list_location WHERE 1=1 ";
         $filter_data = array();
 
+        // 定義關鍵字搜尋
+		if($this->data["keyword"] != "") {
+			$sql.= "AND (company_list_location.title LIKE ? ) ";
+			$filter_data[] = "%{$this->data["keyword"]}%";
+		}
+		// 定義狀態搜尋
+		if($this->data["status_sel"] != "") {
+			$sql.= "AND company_list_location.status = ? ";
+			$filter_data[] = $this->data["status_sel"];
+		}
+		// 定義區域搜尋
+		if($this->data["category_id"] != "") {
+			$sql.= "AND company_list_location.category_id = ? ";
+			$filter_data[] = $this->data["category_id"];
+		}
 
         $sql.= " ORDER BY sort_id ";
 
@@ -927,7 +947,7 @@ class Cms_company extends CMS_Controller
         }
 
         $this->data['table_list'] = $list;
-
+// muki_printr($this->data['table_list']);exit;
 
          $this->load->view('/cms/company/company_location_list.html',$this->data);
     }
@@ -958,6 +978,11 @@ class Cms_company extends CMS_Controller
 
         // 取得最大排序
         $this->data['max_sort'] = $this->common->get_data_f1('ifnull(count(id),0) + 1','company_list_location', ' `status` > -2 ');
+
+        // 取得據點區域
+        $sql = "SELECT id,district FROM location_category where status>0 order by sort_id";
+        $res = $this->common->get_data($sql);
+        $this->data['form_list']['location_category'] = $res['result_data'];
 
         $this->data['pic_size'] = $this->data['_pic_size_list']["default_md_pic"];
         $this->data['form_list']['language_code'] = $lang_code;
@@ -1061,6 +1086,11 @@ class Cms_company extends CMS_Controller
         $result_data = $this->common->select_edit($sql,$filter_data);
         $this->data['form_list'] = $result_data;
         $this->data['form_list']['lang_code'] = $lang_code;
+
+        // 取得據點區域
+        $sql = "SELECT id,district FROM location_category where status>0 order by sort_id";
+        $res = $this->common->get_data($sql);
+        $this->data['form_list']['location_category'] = $res['result_data'];
 
         $this->data['pic_src']="{$this->data['_upload_path']}/location";
         $this->data['pic_size'] = $this->data['_pic_size_list']["default_md_pic"];

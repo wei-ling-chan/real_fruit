@@ -90,6 +90,19 @@
 									</div>
 								</div>
 							</div>
+							<div class="form-group row">
+								<label class="col-3">據點區域</label>
+								<div class="col-9">
+									<div class="clearfix flex">
+                                        <select class="form-control" name="category_id">
+                                            <option value="">請選取區域</option>
+                                            <?php foreach($form_list['location_category'] as $item): ?>
+                                            <option value="<?= $item['id']?>" <?= $item['id']== $form_list['category_id']? 'selected': '' ?> ><?= $item['district']?></option>
+                                            <?php endforeach; ?>
+                                        </select>
+                                    </div>
+								</div>
+							</div>
                             <div class="form-group row">
 								<label class="col-3">聯絡地址</label>
 								<div class="col-9">
@@ -307,6 +320,9 @@ $(document).ready(function(){
 				sort_value: {
 					required: true,
 					digits : true
+				},
+				category_id: {
+					required: true
 				}
 			},
 

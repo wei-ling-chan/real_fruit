@@ -70,7 +70,7 @@ $config['phrase'] = array(
 
 
     // 訂單資訊相關資料===============================================================================
-    'check_checkout_record_type' => array('permanent_record' => '永久記錄', 'exit_restore' => '離開購物車時恢復預設'),
+    // 'check_checkout_record_type' => array('permanent_record' => '永久記錄', 'exit_restore' => '離開購物車時恢復預設'),
 
     // 定義訊息發送類型===============================================================================
     'message_send_type' => array('all_member' => '全站會員', 'custom_member' => '特定會員'),
@@ -87,20 +87,20 @@ $config['phrase'] = array(
     ),
 
     // 定義常用回覆類型===============================================================================
-    'message_common_reply_type' => array('1' => 'E-mail', '2' => 'sms'),
-    'message_common_reply_type_class' => array('1' => 'label-info', '2' => 'label-success'),
+    // 'message_common_reply_type' => array('1' => 'E-mail', '2' => 'sms'),
+    // 'message_common_reply_type_class' => array('1' => 'label-info', '2' => 'label-success'),
 
     // 定義訊息傳送類型===============================================================================
-    'message_send_method' => array('1' => '僅E-mail', '2'=>'僅簡訊', '3'=>'兩者皆有'),
-    'message_send_method_class' => array('1' => 'label-info', '2'=>'label-info', '3'=>'label-success'),
+    // 'message_send_method' => array('1' => '僅E-mail', '2'=>'僅簡訊', '3'=>'兩者皆有'),
+    // 'message_send_method_class' => array('1' => 'label-info', '2'=>'label-info', '3'=>'label-success'),
 
-    //訊息通知類型 =========================================
-    'notice_type' => array('website'=>'站內信', 'fcm'=>'推播', /*'sms'=>'簡訊'*/),
-    'is_read' => array('0'=>'未讀', '1'=>'已讀'),
+    // //訊息通知類型 =========================================
+    // 'notice_type' => array('website'=>'站內信', 'fcm'=>'推播', /*'sms'=>'簡訊'*/),
+    // 'is_read' => array('0'=>'未讀', '1'=>'已讀'),
 
-    // 定義訊息發送類型===============================================================================
-    'notice_send_type' => array('all_member' => '全站會員','custom_member' => '特定會員'),
-    'notice_send_type_class' => array('all_member' => 'label-info','custom_member' => 'label-success'),
+    // // 定義訊息發送類型===============================================================================
+    // 'notice_send_type' => array('all_member' => '全站會員','custom_member' => '特定會員'),
+    // 'notice_send_type_class' => array('all_member' => 'label-info','custom_member' => 'label-success'),
 
     // 定義訊息發送狀態===============================================================================
     'notice_send_status' => array('未發送', '發送中' ,'已發送'),
@@ -118,55 +118,55 @@ $config['phrase'] = array(
     'period_status' => array('' => '全部', '0' => '未開始','1' => '進行中','2' => '已結束'),
     'period_status_class' => array('0' => 'label-warning','1' => 'label-success','2' => 'label-danger'),
 
-    // 定義紅利取得類型===============================================================================
-    'coin_get_type' => array('0' => '固定紅利', '1'=>'折數紅利'),
-    'coin_get_type_class' => array('0' => 'label-info', '1'=>'label-success'),
+    // // 定義紅利取得類型===============================================================================
+    // 'coin_get_type' => array('0' => '固定紅利', '1'=>'折數紅利'),
+    // 'coin_get_type_class' => array('0' => 'label-info', '1'=>'label-success'),
 
-    // 定義紅利有效類型===============================================================================
-    'coin_effective_type' => array('1' => '有效天數', '2'=>'固定結算日期'),
+    // // 定義紅利有效類型===============================================================================
+    // 'coin_effective_type' => array('1' => '有效天數', '2'=>'固定結算日期'),
 
-    // 定義紅利類型===============================================================================
-    'coin_type' => array('0' => '取得', '1'=>'使用'),
-    'coin_type_class' => array('0' => 'label-success', '1'=>'label-danger'),
+    // // 定義紅利類型===============================================================================
+    // 'coin_type' => array('0' => '取得', '1'=>'使用'),
+    // 'coin_type_class' => array('0' => 'label-success', '1'=>'label-danger'),
 
-    // 定義紅利產生類型===============================================================================
-    'coin_produce_status' => array('0' => '訂單產生', '1'=>'手動調整', '2'=>'自動紅利產生'),
-    'coin_produce_status_class' => array('0' => 'label-info', '1'=>'label-success', '2'=>'label-warning'),
+    // // 定義紅利產生類型===============================================================================
+    // 'coin_produce_status' => array('0' => '訂單產生', '1'=>'手動調整', '2'=>'自動紅利產生'),
+    // 'coin_produce_status_class' => array('0' => 'label-info', '1'=>'label-success', '2'=>'label-warning'),
 
-    // 定義紅利發送類型===============================================================================
-    'coin_send_type' => array('all_member' => '全站會員','custom_member' => '特定會員','import_member' => '匯入會員'),
-    'coin_send_type_class' => array('all_member' => 'label-info','custom_member' => 'label-success','custom_member' => 'label-primary'),
+    // // 定義紅利發送類型===============================================================================
+    // 'coin_send_type' => array('all_member' => '全站會員','custom_member' => '特定會員','import_member' => '匯入會員'),
+    // 'coin_send_type_class' => array('all_member' => 'label-info','custom_member' => 'label-success','custom_member' => 'label-primary'),
 
-    // 定義紅利標籤===============================================================================
-    'coin_label' => array(
-        'mail' => array('[name]' => '名字','[coin]' => '取得紅利'),
-        'sms' => array('[name]' => '名字','[coin]' => '取得紅利')
-    ),
+    // // 定義紅利標籤===============================================================================
+    // 'coin_label' => array(
+    //     'mail' => array('[name]' => '名字','[coin]' => '取得紅利'),
+    //     'sms' => array('[name]' => '名字','[coin]' => '取得紅利')
+    // ),
 
-    // 定義coupon發送類型===============================================================================
-    'coupon_send_type' => array('all_member' => '全站會員', 'custom_member' => '特定會員', 'import_member' => '匯入會員'),
-    'coupon_send_type_class' => array('all_member' => 'label-info', 'custom_member' => 'label-success', 'import_member' => 'label-primary'),
+    // // 定義coupon發送類型===============================================================================
+    // 'coupon_send_type' => array('all_member' => '全站會員', 'custom_member' => '特定會員', 'import_member' => '匯入會員'),
+    // 'coupon_send_type_class' => array('all_member' => 'label-info', 'custom_member' => 'label-success', 'import_member' => 'label-primary'),
 
-    // 定義coupon發送狀態===============================================================================
-    'coupon_send_status' => array('0' => '未發送', '1' => '發送中', '2' => '已發送'),
-    'coupon_send_status_class' => array('0' => 'label-danger', '1' => 'label-info', '2' => 'label-success'),
+    // // 定義coupon發送狀態===============================================================================
+    // 'coupon_send_status' => array('0' => '未發送', '1' => '發送中', '2' => '已發送'),
+    // 'coupon_send_status_class' => array('0' => 'label-danger', '1' => 'label-info', '2' => 'label-success'),
 
-    // 定義coupon折扣類型===============================================================================
-    'coupon_discount_type' => array('1' => '滿額折扣', '2' => '滿額固定折扣'),
-    'coupon_discount_type_class' => array('1' => 'label-info', '2' => 'label-success'),
+    // // 定義coupon折扣類型===============================================================================
+    // 'coupon_discount_type' => array('1' => '滿額折扣', '2' => '滿額固定折扣'),
+    // 'coupon_discount_type_class' => array('1' => 'label-info', '2' => 'label-success'),
 
-    // 定義coupon使用狀態===============================================================================
-    'coupon_use_status' => array('0' => '未使用', '1'=>'已使用', '2' => '已逾期'),
-    'coupon_use_status_class' => array('0' => 'label-danger', '1' => 'label-success', '2' => 'label-warning'),
+    // // 定義coupon使用狀態===============================================================================
+    // 'coupon_use_status' => array('0' => '未使用', '1'=>'已使用', '2' => '已逾期'),
+    // 'coupon_use_status_class' => array('0' => 'label-danger', '1' => 'label-success', '2' => 'label-warning'),
 
-    // 定義coupon即將到期狀態===============================================================================
-    'coupon_soon_status' => array('0' => '', '1'=>'即將到期'),
+    // // 定義coupon即將到期狀態===============================================================================
+    // 'coupon_soon_status' => array('0' => '', '1'=>'即將到期'),
 
-    // 定義coupon標籤===============================================================================
-    'coupon_label' => array(
-        'mail' => array('[name]' => '名字','[coupon]' => 'Coupon序號','[dateline]' => '使用期限','[discount]' => '折扣'),
-        'sms' => array('[name]' => '名字','[coupon]' => 'Coupon序號','[dateline]' => '使用期限','[discount]' => '折扣')
-    ),
+    // // 定義coupon標籤===============================================================================
+    // 'coupon_label' => array(
+    //     'mail' => array('[name]' => '名字','[coupon]' => 'Coupon序號','[dateline]' => '使用期限','[discount]' => '折扣'),
+    //     'sms' => array('[name]' => '名字','[coupon]' => 'Coupon序號','[dateline]' => '使用期限','[discount]' => '折扣')
+    // ),
 
     // 定義訂單狀態===============================================================================
     'orders_status' =>  array('0' => '未處理', '1' => '處理中', '2' => '可出貨', '3' => '已出貨', '4' => '拒收貨', '5' => '退貨', '9' => '取消訂單'),
@@ -255,5 +255,6 @@ $config['phrase'] = array(
         'default_md_pic' => '600x500',            // 預設md尺寸
         'default_sm_pic' => '400x400'             // 預設sm尺寸
 
-    )
+    ),
+        
 );

@@ -441,7 +441,7 @@ class Cms_news extends CMS_Controller
          * multiple_del_pages_url : 定義多選刪除連結
          * ajax_table_name : 定義ajax要處理的資料表名稱
          **/
-        $this->data['own_pages_url']          = "/{$this->data['uri_first']}/{$this->data['uri_second']}";
+        $this->data['own_pages_url']          = "/{$this->data['uri_first']}/{$this->data['uri_second']}/{$category_id}";
         $this->data['add_pages_url']          = "/{$this->data['uri_first']}/news_single_add";
         $this->data['multiple_del_pages_url'] = "/{$this->data['uri_first']}/news_single_multiple_del/{$this->data['uri_second']}";
         $this->data['category_pages_url'] = "/{$this->data['uri_first']}/news_category/";
