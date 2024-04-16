@@ -79,7 +79,66 @@ class Website_model extends CI_Model {
 
         return $res;
     }
-    
+    public function get_article_list_map(){
+
+        $res =$this->db->select('id,path_name')
+            ->from('article_category')
+            ->where('status',1)            
+            ->order_by('id')
+            ->get()->result_array();
+
+        return $res;
+    }
+    public function get_article_detailed_map(){
+
+        $res =$this->db->select('id,path_name')
+            ->from('article_list')
+            ->where('status',1)
+            ->order_by('id')
+            ->get()->result_array();
+
+        return $res;
+    }
+    public function get_album_list_map(){
+
+        $res =$this->db->select('id,path_name')
+            ->from('album_category')
+            ->where('status',1)            
+            ->order_by('id')
+            ->get()->result_array();
+
+        return $res;
+    }
+    public function get_album_detailed_map(){
+
+        $res =$this->db->select('id,path_name')
+            ->from('album_list')
+            ->where('status',1)
+            ->order_by('id')
+            ->get()->result_array();
+
+        return $res;
+    }
+    public function get_video_list_map(){
+
+        $res =$this->db->select('id,path_name')
+            ->from('video_category')
+            ->where('status',1)            
+            ->order_by('id')
+            ->get()->result_array();
+
+        return $res;
+    }
+    public function get_video_detailed_map(){
+
+        $res =$this->db->select('id,path_name')
+            ->from('video_list')
+            ->where('status',1)
+            ->order_by('id')
+            ->get()->result_array();
+
+        return $res;
+    }
 
 //SEO------------------------------------------------------------------------------------------------------
 

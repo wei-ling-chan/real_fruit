@@ -95,5 +95,55 @@
     <?php } ?>
     
 
+    <!-- 文章 -->
+    <?php foreach($article_list_all as $key => $val){ ?> 
+      <url>
+          <loc>
+              <?= base_url();?>article/list/<?=$val['path_name'];?></loc>
+          <priority>0.8</priority>
+      </url>
+    <?php } ?>
+    
+    <?php foreach($article_detailed_all as $key => $val){ ?> 
+      <url>
+          <loc>
+              <?= base_url();?>article/pages/<?=$val['path_name'];?></loc>
+          <priority>0.64</priority>
+      </url>
+    <?php } ?>
+    
+    <!-- 相簿 -->
+    <?php foreach($album_list_all as $key => $val){ ?> 
+      <url>
+          <loc>
+              <?= base_url();?>album/list/<?=$val['path_name'];?></loc>
+          <priority>0.8</priority>
+      </url>
+    <?php } ?>
+    
+    <?php foreach($album_detailed_all as $key => $val){ ?> 
+      <url>
+          <loc>
+              <?= base_url();?>album/detailed/<?=$val['path_name'];?></loc>
+          <priority>0.64</priority>
+      </url>
+    <?php } ?>
+
+    <!-- 影片 -->
+    <?php foreach($video_list_all as $key => $val){ ?> 
+      <url>
+          <loc>
+              <?= base_url();?>video/list/<?=$val['path_name'];?></loc>
+          <priority>0.8</priority>
+      </url>
+    <?php } ?>
+    
+    <?php foreach($video_detailed_all as $key => $val){ ?> 
+      <url>
+          <loc>
+              <?= base_url();?>video/detailed/<?=$val['path_name'];?></loc>
+          <priority>0.64</priority>
+      </url>
+    <?php } ?>
 
 </urlset>

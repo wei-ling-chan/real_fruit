@@ -42,7 +42,8 @@ class Cms extends CMS_Controller
 		// 檢查驗證碼顯示紀錄值是否有大於等於錯誤最大值
 		$this->data['captcha_input_show_res'] = $this->captcha_input_show->check_record_value('cms_login_captcha_input_num',3);
 
-		$this->data['captcha_v3_code'] = $this->data['_phrase']['captcha_v3_code']['front_end'];
+		$this->data['captcha_v3_code'] = $_SERVER['HTTP_HOST']==$this->data['_phrase']['captcha_v3_code']['localvhost']? 
+			$this->data['_phrase']['captcha_v3_code']['front_end_local']: $this->data['_phrase']['captcha_v3_code']['front_end'];
 		$this->data['email_validate_process'] = false;
 
 		// 取得是否啟用白名單驗證
@@ -187,8 +188,10 @@ class Cms extends CMS_Controller
 	        $not_xss_clean_data = array();
 	        $post_data = muki_data_xssclean($this->input->post(), $not_xss_clean_data);
 	        $url='https://www.google.com/recaptcha/api/siteverify';
-	        $secret= $this->data['_phrase']['captcha_v3_code']['backend']; 
-	        $response=$post_data['recaptcha_token'];
+	        $secret= $_SERVER['HTTP_HOST']== $this->data['_phrase']['captcha_v3_code']['localvhost']?
+				$this->data['_phrase']['captcha_v3_code']['backend_local']: $this->data['_phrase']['captcha_v3_code']['backend']; 
+
+			$response=$post_data['recaptcha_token'];
 	        $remoteip=$_SERVER['REMOTE_ADDR'];
 	        // muki_printr($response);
 	        // muki_printr($remoteip);

@@ -1174,35 +1174,35 @@ const MukiJQuery = {
             });
 
         // jquery validate
-        $.validator.addMethod('fileInput', function (value, element) {
-            return $(element).attr('value').trim() !== '' || element.value !== '';
-        }, "必填");
+        // $.validator.addMethod('fileInput', function (value, element) {
+        //     return $(element).attr('value').trim() !== '' || element.value !== '';
+        // }, "必填");
 
         // jquery validate
-        $.validator.addMethod('noNumber', function (value, element) {
-            var reg = new RegExp('[0-9]')
-            return !reg.test($(element).val().trim());
-        }, "不可包含數字");
+        // $.validator.addMethod('noNumber', function (value, element) {
+        //     var reg = new RegExp('[0-9]')
+        //     return !reg.test($(element).val().trim());
+        // }, "不可包含數字");
 
         // jquery validate
-        jQuery.validator.addMethod("fileSize", function (value, element, param) {
-            var isOptional = this.optional(element),
-                file;
+        // jQuery.validator.addMethod("fileSize", function (value, element, param) {
+        //     var isOptional = this.optional(element),
+        //         file;
 
-            if (isOptional) {
-                return isOptional;
-            }
+        //     if (isOptional) {
+        //         return isOptional;
+        //     }
 
-            if ($(element).attr("type") === "file") {
+        //     if ($(element).attr("type") === "file") {
 
-                if (element.files && element.files.length) {
+        //         if (element.files && element.files.length) {
 
-                    file = element.files[0];
-                    return (file.size && file.size <= param);
-                }
-            }
-            return false;
-        }, "File size is too large.");
+        //             file = element.files[0];
+        //             return (file.size && file.size <= param);
+        //         }
+        //     }
+        //     return false;
+        // }, "File size is too large.");
 
         // // jquery validate
         // $.validator.addMethod('twMobileFormat', function (value, element) {
@@ -1216,21 +1216,21 @@ const MukiJQuery = {
         // }, "請輸入正確連絡電話(09xxxxxxxx或04-xxxxxxx)");
 
         // 複寫訊息
-        jQuery.extend(jQuery.validator.messages, {
-            creditcard: "請輸入有效的信用卡卡號",
-        });
+        // jQuery.extend(jQuery.validator.messages, {
+        //     creditcard: "請輸入有效的信用卡卡號",
+        // });
 
         // 讓jquery validate 接受到 trim() 後的值
         // https://stackoverflow.com/a/4866855
-        $.each($.validator.methods, function (key, value) {
-            $.validator.methods[key] = function () {
-                if (arguments.length > 0) {
-                    arguments[0] = $.trim(arguments[0]);
-                }
+        // $.each($.validator.methods, function (key, value) {
+        //     $.validator.methods[key] = function () {
+        //         if (arguments.length > 0) {
+        //             arguments[0] = $.trim(arguments[0]);
+        //         }
 
-                return value.apply(this, arguments);
-            };
-        });
+        //         return value.apply(this, arguments);
+        //     };
+        // });
 
         // 擴充 表單相關function
         $.fn.serializeObject = function () {
@@ -1310,7 +1310,7 @@ const MobileMenu = {
             });
         }
 
-        console.log('update')
+        // console.log('update')
         if ( this.menuColRight.css('position') === 'fixed' ) {
 
             var instance = buildScoll(this.menuWrap[0]);
@@ -1593,17 +1593,17 @@ $(function(){
     /*-----------------------------------------------------------------
         滑動至指定區塊
     -----------------------------------------------------------------*/
-    $('a[href^=#]').on('click', function () {
-        var speed = 500;
-        var href = $(this).attr("href");
-        // 是否為Anchor
-        if (!$(this).is('.js-go')) return;
-        // 頂端# 或 指定目標#-
-        var target = $(href == "#" || href == "" ? 'html' : href);
-        var position = target.offset().top;
-        $("html, body").animate({ scrollTop: position }, speed, "swing");
-        return false;
-    });
+    // $('a[href^=#]').on('click', function () {
+    //     var speed = 500;
+    //     var href = $(this).attr("href");
+    //     // 是否為Anchor
+    //     if (!$(this).is('.js-go')) return;
+    //     // 頂端# 或 指定目標#-
+    //     var target = $(href == "#" || href == "" ? 'html' : href);
+    //     var position = target.offset().top;
+    //     $("html, body").animate({ scrollTop: position }, speed, "swing");
+    //     return false;
+    // });
 
 
     /*-----------------------------------------------------------------
@@ -1734,22 +1734,22 @@ $(function(){
 
         // 為Video 生成 Poster(end)
 
-        $('.slider-owl').owlCarousel({
-            loop: false,
-            margin: 10,
-            nav: true,
-            responsive: {
-                0: {
-                    items: 1
-                },
-                600: {
-                    items: 3
-                },
-                1000: {
-                    items: 5
-                }
-            }
-        });
+        // $('.slider-owl').owlCarousel({
+        //     loop: false,
+        //     margin: 10,
+        //     nav: true,
+        //     responsive: {
+        //         0: {
+        //             items: 1
+        //         },
+        //         600: {
+        //             items: 3
+        //         },
+        //         1000: {
+        //             items: 5
+        //         }
+        //     }
+        // });
 
         var owl = $('.media-modal-owl');
         $('.media-card .card-head').on('click', function () {

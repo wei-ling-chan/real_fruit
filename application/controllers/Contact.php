@@ -54,8 +54,9 @@ class Contact extends WEBSITE_Controller {
         $this->data['mailchimp_status'] = isset($system_status['mailchimp']) ? $system_status['mailchimp']: 0;
 
         //reCAPTCHA驗證
-        $this->data['captcha_v3_code'] = $this->data['_phrase']['captcha_v3_code']['front_end'];
-        
+		$this->data['captcha_v3_code'] = $_SERVER['HTTP_HOST']==$this->data['_phrase']['captcha_v3_code']['localvhost']? 
+			$this->data['_phrase']['captcha_v3_code']['front_end_local']: $this->data['_phrase']['captcha_v3_code']['front_end'];
+
         $this->load->view('website/contact_us.html',$this->data);
     }
 
@@ -80,7 +81,9 @@ class Contact extends WEBSITE_Controller {
             $not_xss_clean_data = array();
             $post_data = muki_data_xssclean($this->input->post(), $not_xss_clean_data);
             $url='https://www.google.com/recaptcha/api/siteverify';
-            $secret= $this->data['_phrase']['captcha_v3_code']['backend']; 
+	        $secret= $_SERVER['HTTP_HOST']== $this->data['_phrase']['captcha_v3_code']['localvhost']?
+				$this->data['_phrase']['captcha_v3_code']['backend_local']: $this->data['_phrase']['captcha_v3_code']['backend']; 
+
             $response=$post_data['recaptcha_token'];
             $remoteip=$_SERVER['REMOTE_ADDR'];
 

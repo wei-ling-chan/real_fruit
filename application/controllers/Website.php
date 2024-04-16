@@ -45,7 +45,14 @@ class Website extends WEBSITE_Controller {
         $this->data['news_detailed_all']= $this->website_model->get_news_detailed_map();
         $this->data['tech_list_all']= $this->website_model->get_tech_list_map();        
 
+        $this->data['article_list_all']= $this->website_model->get_article_list_map();        
+        $this->data['article_detailed_all']= $this->website_model->get_article_detailed_map();        
+        $this->data['album_list_all']= $this->website_model->get_album_list_map();        
+        $this->data['album_detailed_all']= $this->website_model->get_album_detailed_map();   
 
+        $this->data['video_list_all']= $this->website_model->get_video_list_map();
+        $this->data['video_detailed_all']= $this->website_model->get_video_detailed_map();
+        
         $this->load->view('website/sitemap.xml',$this->data);
     }
 
@@ -150,8 +157,9 @@ class Website extends WEBSITE_Controller {
         //定義banner圖片路徑
         $this->data['banner_src'] = "{$this->data['_upload_path']}/{$this->data['_pic_size_list']['index_banner_pc']}/";
         //reCAPTCHA驗證
-        $this->data['captcha_v3_code'] = $this->data['_phrase']['captcha_v3_code']['front_end'];
-
+		$this->data['captcha_v3_code'] = $_SERVER['HTTP_HOST']==$this->data['_phrase']['captcha_v3_code']['localvhost']? 
+			$this->data['_phrase']['captcha_v3_code']['front_end_local']: $this->data['_phrase']['captcha_v3_code']['front_end'];
+        
         // muki_printr($this->data['product_list']);
         // muki_printr($_SESSION['buy_array']);exit;
 
@@ -292,7 +300,9 @@ class Website extends WEBSITE_Controller {
             $not_xss_clean_data = array();
             $post_data = muki_data_xssclean($this->input->post(), $not_xss_clean_data);
             $url='https://www.google.com/recaptcha/api/siteverify';
-            $secret= $this->data['_phrase']['captcha_v3_code']['backend']; 
+	        $secret= $_SERVER['HTTP_HOST']== $this->data['_phrase']['captcha_v3_code']['localvhost']?
+				$this->data['_phrase']['captcha_v3_code']['backend_local']: $this->data['_phrase']['captcha_v3_code']['backend']; 
+
             $response=$post_data['recaptcha_token'];
             $remoteip=$_SERVER['REMOTE_ADDR'];
             // muki_printr($response);
