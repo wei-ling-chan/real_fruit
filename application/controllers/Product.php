@@ -350,7 +350,7 @@ class Product extends WEBSITE_Controller {
          * search_url : 定義搜尋頁面連結
          * seo_pages_url : 定義SEO頁面群組連結                  
          **/
-        $this->data['own_pages_url'] = "/{$this->data['uri_first']}/{$this->data['uri_second']}/$product_id";
+        $this->data['own_pages_url'] = "/{$this->data['uri_first']}/{$this->data['uri_second']}/$path_name";
         $this->data['search_url'] = "/{$this->data['uri_first']}/product_list_search";
         $seo_pages_url = "{$this->data['uri_first']}/{$this->data['uri_second']}/";
 

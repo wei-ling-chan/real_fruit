@@ -143,6 +143,12 @@ class Website_model extends CI_Model {
 //SEO------------------------------------------------------------------------------------------------------
 
     public function get_seo_list($url='',$lang=''){
+
+        // 同步$url規格
+        if (strlen($url) > 1 && $url[0] === '/') {
+            $url = substr($url, 1);
+        }
+
         $res= $this->db->select('*')
           ->from('seo')
           ->where('url', $url);

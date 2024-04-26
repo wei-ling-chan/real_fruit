@@ -154,8 +154,8 @@ class Ajax_cms extends AJAX_Controller {
                         }
 
                         // 對原本大於的排序加上對應排序階層(例如, 原本1,1,1,2 則對排序2 +2)
-                        $res = $this->db->set('sort_id', $old_sort + $count-1, FALSE)->where('sort_id >', $old_sort)->where_not_in('id', $id_arr)
-                       ->update($table);    
+                    //     $res = $this->db->set('sort_id', $old_sort + $count-1, FALSE)->where('sort_id >', $old_sort)->where_not_in('id', $id_arr)
+                    //    ->update($table);    
 
                     } elseif($condition!=''){
                         $res = $this->db->select('id')->from($table)->where('sort_id',$old_sort)->where('id!= ', $id)
@@ -169,8 +169,8 @@ class Ajax_cms extends AJAX_Controller {
                         }
 
                         // 對原本大於的排序加上對應排序階層(例如, 原本1,1,1,2 則對排序2 +2)
-                        $res = $this->db->set('sort_id', $old_sort + $count-1, FALSE)->where('sort_id >', $old_sort)->where_not_in('id', $id_arr)
-                        ->where($condition)->update($table);    
+                        // $res = $this->db->set('sort_id', $old_sort + $count-1, FALSE)->where('sort_id >', $old_sort)->where_not_in('id', $id_arr)
+                        // ->where($condition)->update($table);    
                     }
 
                     
