@@ -11,6 +11,8 @@
             <div class="page-content">
                 <form action="<?= $check_pages_url; ?>" method="POST" enctype="multipart/form-data" class="form-horizontal" role="form" id="validation-form">
                     <?php $this->load->view($_csrf);?>
+                    <input type="hidden" name="language_code" value="<?= $current_lang['code']; ?>" />                    
+                    
                     <div class="card card-custom example example-compact">
                         <div class="card-header">
                             <div class="card-title">
@@ -19,6 +21,19 @@
                                 </h3>
                             </div>
                             <div class="card-toolbar">
+                                <?php if($_language_count>1){ ?> 
+                                    <div class="d-flex align-items-center">
+                                        <label class="">切換編輯語系</label>
+                                        <div class="pl-3">
+                                        <select class="form-control" onchange="selectLanguage(this.value)">
+                                                <option value="<?= $current_lang['code']; ?>">目前語系: <?= $current_lang['name']; ?></option>
+                                            <?php foreach($_language_all as $lang => $data){ ?>
+                                            <option value="<?= $lang; ?>" class="text-primary" ><?= $data['cms_name']; ?></option>
+                                            <?php } ?>
+                                        </select>
+                                        </div>
+                                    </div>	
+                                <?php } ?>	
                             </div>
                         </div>
                         <div class="card-body">
@@ -47,6 +62,9 @@
                                     </div>
                                 </div>
                             </div>
+
+
+                            <?php if($current_lang['code']==$_default_lang): ?>
                             <div class="form-group row">
                                 <label class="col-3">社群分享圖</label>
                                 <div class="col-9">
@@ -78,6 +96,12 @@
                                     </div>
                                 </div>
                             </div>
+                            <?php else: ?>
+                            <input type="hidden" name="analysis_code" value="" />                    
+                            <input type="hidden" name="body_content" value="" />                    
+                            <?php endif; ?>
+
+
                             <div class="form-group row">
                                 <label class="col-3">修改時間</label>
                                 <div class="col-9">
@@ -125,6 +149,11 @@
 <script src="/assets/js/ace_backstage/ace/elements.fileinput.js"></script>
 
 <script>
+//切換語系
+function selectLanguage(language){
+	location.href = "/cms_website/seo_set/" + language;
+}
+
 $(function() {
     // 表單驗證
     $("#validation-form").validate({

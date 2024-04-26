@@ -16,7 +16,7 @@
 			<!-- 搜尋列 -->
 			<form action="<?= $own_pages_url;?>" method="POST" id="search_form">
 				<?php $this->load->view($_csrf);?>
-				<div class="card card-custom alert alert-custom alert-white">
+				<div class="card card-custom alert alert-custom alert-white d-flex flex-row justify-content-between">
 					<div class="row align-items-center">
 						<div class="items">
 							<div class="input-icon">
@@ -49,6 +49,19 @@
 							</button>
 						</div>
 					</div>
+					<?php if($_language_count>1){ ?> 
+						<div class="d-flex align-items-center">
+							<label class="">切換編輯語系</label>
+							<div class="pl-3">
+							<select class="form-control" onchange="selectLanguage(this.value)">
+									<option value="<?= $current_lang['code']; ?>">目前語系: <?= $current_lang['name']; ?></option>
+								<?php foreach($_language_all as $lang => $data){ ?>
+								<option value="<?= $lang; ?>" class="text-primary" ><?= $data['cms_name']; ?></option>
+								<?php } ?>
+							</select>
+							</div>
+						</div>	
+					<?php } ?>	
 				</div>
 			</form>
 			<!-- 搜尋列結束 -->
@@ -88,8 +101,11 @@
 											</label>
 										</div>
 									</th>
-									<th width="30%">url</th>
-									<th width="30%">名稱</th>
+									<th >url</th>
+									<th style="min-width: 100px">名稱</th>
+									<th style="min-width: 100px">標題</th>
+									<th style="min-width: 300px; width: 30%;">描述</th>
+
 									<th class=" text-center">啟用狀態</th>
 									<th class="">修改時間</th>
 									<th>操作</th>
@@ -108,8 +124,22 @@
 											</label>
 										</div>
 									</td>
-									<td><?= $value['url']; ?></td>
-									<td><?= $value['name']; ?></td>
+									<td><a href="<?= $value['url']; ?>" target="_blank"><?= $value['url']; ?></a></td>
+									<td>
+										<input name="name" value="<?= $value['name']; ?>" class="form-control" type="text"
+											 onchange="ajax_database_textdata_update('<?= $ajax_table_name; ?>', 'name', this.value, <?= $value['id']; ?>);">
+									</td>
+									<td>
+										<input name="title" value="<?= $value['title']; ?>" class="form-control" type="text"
+										onchange="ajax_database_textdata_update('<?= $ajax_table_name; ?>', 'title', this.value, <?= $value['id']; ?>);">
+									</td>
+									<td>
+										<textarea class="form-control" name="desc" onchange="ajax_database_textdata_update('<?= $ajax_table_name; ?>', 'desc', this.value, <?= $value['id']; ?>);"><?= $value['desc']; ?></textarea>
+<!-- 
+										<input name="desc" value="<?= $value['desc']; ?>" class="form-control" type="text"
+										onchange="ajax_database_textdata_update('<?= $ajax_table_name; ?>', 'desc', this.value, <?= $value['id']; ?>);"> -->
+									</td>
+
 									<td>
 										<span class="switch switch-outline switch-icon switch-success">
 											<label>
@@ -167,3 +197,11 @@
 </div>
 
 <?php $this->load->view($_footer);?>
+
+<script>
+//切換語系
+function selectLanguage(language){
+	location.href = "/cms_website/seo_list/" + language;
+}
+
+</script>

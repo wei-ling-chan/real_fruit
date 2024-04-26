@@ -22,10 +22,11 @@ class Product extends WEBSITE_Controller {
 
         // 取得SEO
         $sql = "SELECT content FROM system_conf
-                WHERE code = 'SEO_DATA'";
+                WHERE code = 'SEO_DATA' AND language_code = ?";
 
-        $seo = $this->common->get_data($sql, [], 'SINGLE');
+        $seo = $this->common->get_data($sql, array($this->data['_language']), 'SINGLE');
         $_SESSION['seo_array'] = json_decode($seo['result_data']['content'], TRUE);
+
 
         //新版 產品側邊選單導覽列
         $product_left_menu_data = $this->generate_product_left_menu(0, $this->data['_language']);
@@ -290,21 +291,21 @@ class Product extends WEBSITE_Controller {
 
         // SEO設定
         $seo_pages_url = "{$this->data['uri_first']}/{$this->data['uri_second']}/";
-        $default_seo= $this->website_model->get_seo_list($seo_pages_url);
-        $own_pages_seo= $this->website_model->get_seo_list($this->data['own_pages_url']);
+        $default_seo= $this->website_model->get_seo_list($seo_pages_url,$this->data['_language']);
+        $own_pages_seo= $this->website_model->get_seo_list($this->data['own_pages_url'],$this->data['_language']);
 
         $append = array(
-            'title' => '產品種類齊全, 若有需求歡迎與我們聯繫',
-            'meta_title' => '產品種類齊全, 若有需求歡迎與我們聯繫',            
+            'title' => '',
+            'meta_title' => '',            
             'desc' => '', 
         );
 
         if($own_pages_seo!=''){
-            $pages_seo= $this->website_model->arrange_seo_data($own_pages_seo,$append);
+            $pages_seo= $this->website_model->arrange_seo_data($own_pages_seo,$append,$this->data['_language']);
         } elseif($default_seo!=''){
-            $pages_seo= $this->website_model->arrange_seo_data($default_seo,$append);            
+            $pages_seo= $this->website_model->arrange_seo_data($default_seo,$append,$this->data['_language']);            
         } else{
-            $pages_seo= $this->website_model->arrange_seo_data($append,$this->data['_seo_data']); 
+            $pages_seo= $this->website_model->arrange_seo_data($this->data['_seo_data'],$append,$this->data['_language']); 
         }
         $this->data['pages_seo']= $pages_seo;
 
@@ -512,8 +513,8 @@ class Product extends WEBSITE_Controller {
         $this->data['_seo_data']['meta_title']=$product_detailed['product_name'].'|'.$this->data['_seo_data']['title'];
         $this->data['_seo_data']['desc']= $this->data['_seo_data']['title'].$product_detailed['brief_description'].'|'.$this->data['_seo_data']['desc'];
 
-        $default_seo= $this->website_model->get_seo_list($seo_pages_url);
-        $own_pages_seo= $this->website_model->get_seo_list($this->data['own_pages_url']);
+        $default_seo= $this->website_model->get_seo_list($seo_pages_url,$this->data['_language']);
+        $own_pages_seo= $this->website_model->get_seo_list($this->data['own_pages_url'],$this->data['_language']);
 
         if($product_detailed['default_pic_src']!='' AND $default_seo!=''){
             $default_seo['og_image']= isset($product_detailed['product_picture_data'][0]['pic'])? $product_detailed['product_picture_data'][0]['pic']: '';
@@ -526,11 +527,11 @@ class Product extends WEBSITE_Controller {
         );
 
         if($own_pages_seo!=''){
-            $pages_seo= $this->website_model->arrange_seo_data($own_pages_seo,$append);
+            $pages_seo= $this->website_model->arrange_seo_data($own_pages_seo,$append,$this->data['_language']);
         } elseif($default_seo!=''){
-            $pages_seo= $this->website_model->arrange_seo_data($default_seo,$append);            
+            $pages_seo= $this->website_model->arrange_seo_data($default_seo,$append,$this->data['_language']);            
         } else{
-            $pages_seo= $this->website_model->arrange_seo_data($append,$this->data['_seo_data']); 
+            $pages_seo= $this->website_model->arrange_seo_data($this->data['_seo_data'],$append,$this->data['_language']); 
         }
 
 

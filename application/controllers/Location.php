@@ -32,9 +32,9 @@ class Location extends WEBSITE_Controller {
 
         // 取得SEO
         $sql = "SELECT content FROM system_conf
-                WHERE code = 'SEO_DATA'";
+                WHERE code = 'SEO_DATA' AND language_code = ?";
 
-        $seo = $this->common->get_data($sql, [], 'SINGLE');
+        $seo = $this->common->get_data($sql, array($this->data['_language']), 'SINGLE');
         $_SESSION['seo_array'] = json_decode($seo['result_data']['content'], TRUE);
 
 	}
@@ -87,8 +87,8 @@ class Location extends WEBSITE_Controller {
         $this->data['own_pages_url'] = "/{$this->data['uri_first']}/{$this->data['uri_second']}/";
         $seo_pages_url = "{$this->data['uri_first']}/{$this->data['uri_second']}/";
 
-        $default_seo= $this->website_model->get_seo_list($seo_pages_url);
-        $own_pages_seo= $this->website_model->get_seo_list($this->data['own_pages_url']);
+        $default_seo= $this->website_model->get_seo_list($seo_pages_url,$this->data['_language']);
+        $own_pages_seo= $this->website_model->get_seo_list($this->data['own_pages_url'],$this->data['_language']);
 
         $append = array(
             'title' => '',
@@ -97,11 +97,11 @@ class Location extends WEBSITE_Controller {
         );
 
         if($own_pages_seo!=''){
-            $pages_seo= $this->website_model->arrange_seo_data($own_pages_seo,$append);
+            $pages_seo= $this->website_model->arrange_seo_data($own_pages_seo,$append,$this->data['_language']);
         } elseif($default_seo!=''){
-            $pages_seo= $this->website_model->arrange_seo_data($default_seo,$append);            
+            $pages_seo= $this->website_model->arrange_seo_data($default_seo,$append,$this->data['_language']);            
         } else{
-            $pages_seo= $this->website_model->arrange_seo_data($append,$this->data['_seo_data']); 
+            $pages_seo= $this->website_model->arrange_seo_data($this->data['_seo_data'],$append,$this->data['_language']); 
         }
 
         $this->data['pages_seo']= $pages_seo;
@@ -148,8 +148,8 @@ class Location extends WEBSITE_Controller {
         $this->data['own_pages_url'] = "/{$this->data['uri_first']}/{$this->data['uri_second']}/{$path_name}";
         $seo_pages_url = "{$this->data['uri_first']}/{$this->data['uri_second']}/";
 
-        $default_seo= $this->website_model->get_seo_list($seo_pages_url);
-        $own_pages_seo= $this->website_model->get_seo_list($this->data['own_pages_url']);
+        $default_seo= $this->website_model->get_seo_list($seo_pages_url,$this->data['_language']);
+        $own_pages_seo= $this->website_model->get_seo_list($this->data['own_pages_url'],$this->data['_language']);
 
         $append = array(
             'title' => $this->data['page_detailed']['title'],
@@ -158,11 +158,11 @@ class Location extends WEBSITE_Controller {
         );
 
         if($own_pages_seo!=''){
-            $pages_seo= $this->website_model->arrange_seo_data($own_pages_seo,$append);
+            $pages_seo= $this->website_model->arrange_seo_data($own_pages_seo,$append,$this->data['_language']);
         } elseif($default_seo!=''){
-            $pages_seo= $this->website_model->arrange_seo_data($default_seo,$append);            
+            $pages_seo= $this->website_model->arrange_seo_data($default_seo,$append,$this->data['_language']);            
         } else{
-            $pages_seo= $this->website_model->arrange_seo_data($append,$this->data['_seo_data']); 
+            $pages_seo= $this->website_model->arrange_seo_data($this->data['_seo_data'],$append,$this->data['_language']); 
         }
 
         $this->data['pages_seo']= $pages_seo;

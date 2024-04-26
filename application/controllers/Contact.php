@@ -28,9 +28,9 @@ class Contact extends WEBSITE_Controller {
 
         // 取得SEO
         $sql = "SELECT content FROM system_conf
-                WHERE code = 'SEO_DATA'";
+                WHERE code = 'SEO_DATA' AND language_code = ?";
 
-        $seo = $this->common->get_data($sql, [], 'SINGLE');
+        $seo = $this->common->get_data($sql, array($this->data['_language']), 'SINGLE');
         $_SESSION['seo_array'] = json_decode($seo['result_data']['content'], TRUE);
 
 	}

@@ -280,8 +280,10 @@ class Cms_website extends CMS_Controller
 
 //SEO設定-----------------------------------------------------------------------------------------------------------
 
-	public function seo_set()
+	public function seo_set($lang_code='')
 	{
+        $lang_code = empty($lang_code)? $this->data['_default_lang'] : $lang_code;
+
 		$_SESSION['left_list_main_class'] = 'cms_website';
 		$_SESSION['left_list_sub_class'] = 'seo_set';
 
@@ -308,9 +310,13 @@ class Cms_website extends CMS_Controller
         // 取得麵包屑
         $this->data['bread_html'] = $this->history_page->getHistoryToBreadHTML();
 
+        //取得目前語系資料
+        $res = $this->common->get_data('SELECT * FROM web_language WHERE code = ? ', $lang_code,'SINGEL');
+        $this->data['current_lang'] = $res['result_data'];
+
 		// 顯示資料
-		$sql = "SELECT code, data_type, content FROM system_conf WHERE code = ? ";
-		$filter_data = array('SEO_DATA');
+		$sql = "SELECT code, data_type, content FROM system_conf WHERE code = ? AND language_code = ? ";
+		$filter_data = array('SEO_DATA', $lang_code);
 		$res = $this->common->get_data($sql,$filter_data,'SINGLE');
 		if($res['num_rows'] == 1) {
 			$result_data = $res['result_data'];
@@ -339,9 +345,14 @@ class Cms_website extends CMS_Controller
         $post_data = muki_data_xssclean($this->input->post(), $not_xss_clean_data);
 
 		// 定義圖片資料
-		$res = $this->common->get_data_f1('content','system_conf',"code = 'SEO_DATA'");
+		$res = $this->common->get_data_f1('content','system_conf',"code = 'SEO_DATA' AND language_code = '{$this->data['_default_lang']}'");
 		$res = json_decode($res, TRUE);
+        $main_data= $res;
 		$og_image = $res['og_image'];
+
+
+
+
 		// muki_printr($og_image);exit;
 		// $og_image_name = $og_image!='' ? $og_image: '';
 
@@ -374,31 +385,86 @@ class Cms_website extends CMS_Controller
 		// 	$og_image_name= $result_data['file_name'];
 		// }
 
-        // 整理輸入資料
-        $append_data = array(
-        	'og_image' => $post_data['og_image'],
-        	'meta_title' => $post_data['title'],
-        	'modify_time' => date('Y-m-d H:i:s'),
-			'modifier' => $_SESSION['admin_info']['account']
-        );
-        $unset_data = array();
-        $input_data = muki_data_arrange($post_data, $append_data, $unset_data);
 
-		// 修改資料
-		$data = array(
-			'filed_data' => array('content' => json_encode($input_data, JSON_UNESCAPED_UNICODE)),
-			'cond' => array('code' => 'SEO_DATA')
-		);
 
-		$this->common->command('update','system_conf',$data,'cms_update_after',array("{$menu_data['short_name']}","{$menu_data['short_topic']}"));
+        if($post_data['language_code']==$this->data['_default_lang']){
+            // 整理輸入資料
+            $append_data = array(
+                'og_image' => $post_data['og_image'],
+                'meta_title' => $post_data['title'],
+                'modify_time' => date('Y-m-d H:i:s'),
+                'modifier' => $_SESSION['admin_info']['account']
+            );
+            $unset_data = array();        
+            $input_data = muki_data_arrange($post_data, $append_data, $unset_data);
+
+            // 修改資料
+            $data = array(
+                'filed_data' => array('content' => json_encode($input_data, JSON_UNESCAPED_UNICODE)),
+                'cond' => array('code' => 'SEO_DATA', 'language_code'=> $post_data['language_code'])
+            );
+
+            $this->common->command('update','system_conf',$data,'cms_update_after',array("{$menu_data['short_name']}","{$menu_data['short_topic']}"));
+
+            // 同步修改其他不須語系區隔的欄位
+
+            //取現有多語系
+            $language_code= !empty($this->data['_language_all'])? array_keys($this->data['_language_all']): array();   
+            foreach($language_code as $code){
+                if($code==$this->data['_default_lang']) { continue; }
+
+                $trans_data = $this->common->get_data_f1('content','system_conf',"code = 'SEO_DATA' AND language_code = '{$code}'");
+                $trans_data = json_decode($trans_data, TRUE);
+
+                $trans_data['og_image']= $input_data['og_image'];
+                $trans_data['analysis_code']= $input_data['analysis_code'];
+                $trans_data['body_content']= $input_data['body_content'];
+    
+                // 修改資料
+                $data = array(
+                    'filed_data' => array('content' => json_encode($trans_data, JSON_UNESCAPED_UNICODE)),
+                    'cond' => array('code' => 'SEO_DATA', 'language_code'=> $code)
+                );
+                $res= $this->common->command('update','system_conf',$data);
+
+            }
+
+        } else{
+            $append_data = array(
+                'og_image' => $main_data['og_image'],
+                'analysis_code' => $main_data['analysis_code'],
+                'body_content' => $main_data['body_content'],
+
+                'meta_title' => $post_data['title'],
+                'modify_time' => date('Y-m-d H:i:s'),
+                'modifier' => $_SESSION['admin_info']['account']
+            );
+            $unset_data = array();        
+            $trans_data = muki_data_arrange($post_data, $append_data, $unset_data);
+
+            // 修改資料
+            $data = array(
+                'filed_data' => array('content' => json_encode($trans_data, JSON_UNESCAPED_UNICODE)),
+                'cond' => array('code' => 'SEO_DATA', 'language_code'=> $post_data['language_code'])
+            );
+            $res= $this->common->command('update','system_conf',$data);
+        }
+
+
 
 		redirect($_SESSION['go_back_page']['url']);
 	}
 
 //SEO列表-----------------------------------------------------------------------------------------------------------
 
-	public function seo_list($page=1)
+	public function seo_list($lang_code='', $page=1)
 	{
+        $lang_code = empty($lang_code)? $this->data['_default_lang'] : $lang_code;
+
+        //取得目前語系資料
+        $res = $this->common->get_data('SELECT * FROM web_language WHERE code = ? ', $lang_code,'SINGEL');
+        $this->data['current_lang'] = $res['result_data'];
+
 		// 定義選單
 		$_SESSION['left_list_main_class'] = 'cms_website';
 		$_SESSION['left_list_sub_class'] = 'seo_list';
@@ -429,8 +495,8 @@ class Cms_website extends CMS_Controller
 		 * multiple_del_pages_url : 定義多選刪除連結
 		 * ajax_table_name : 定義ajax要處理的資料表名稱
         **/
-		$this->data['own_pages_url'] = "/{$this->data['uri_first']}/{$this->data['uri_second']}";
-		$this->data['add_pages_url'] = "/{$this->data['uri_first']}/seo_add";
+		$this->data['own_pages_url'] = "/{$this->data['uri_first']}/{$this->data['uri_second']}/{$lang_code}";
+		$this->data['add_pages_url'] = "/{$this->data['uri_first']}/seo_add/{$lang_code}";
         $this->data['multiple_del_pages_url'] = "/{$this->data['uri_first']}/seo_multiple_del/{$this->data['uri_second']}";
 		$this->data['ajax_table_name'] = "seo";
 
@@ -456,12 +522,12 @@ class Cms_website extends CMS_Controller
 		$this->data = $this->search_session->initSearch($search_data,$this->data,$post_data);
 
 		// 定義資料庫搜尋
-		$sql = "SELECT id, url,name, status,
+		$sql = "SELECT id, url, name, title, `desc`, status, 
 					   IF(modify_time != '0000-00-00 00:00:00', modify_time, create_time) AS modify_time
 				FROM seo
-				WHERE 1 ";
+				WHERE language_code = ? ";
 
-		$filter_data = array();
+		$filter_data = array($lang_code);
 
 		// 定義關鍵字搜尋
 		if($this->data["keyword"] != "") {
@@ -478,14 +544,14 @@ class Cms_website extends CMS_Controller
 			$sql.= "AND status = ? ";
 			$filter_data[] = $this->data["status_sel"];
 		}
-		$sql.= "ORDER BY modify_time ";
+		$sql.= "ORDER BY id ASC ";
 
 		// 定義分頁需要的變數
 		$page_variable = array(
 			'page' => $page,								//當前頁數
 			'base_url' => $this->data['own_pages_url'],		//分頁URL
-			'per_page' => 30,								//每頁顯示筆數
-			'uri_segment' => 3,								//URI哪一段為頁數
+			'per_page' => 100,								//每頁顯示筆數
+			'uri_segment' => 4,								//URI哪一段為頁數
 			'num_links' => 3,								//頁碼前後連結頁數
 		);
 
@@ -514,8 +580,10 @@ class Cms_website extends CMS_Controller
 		$this->load->view('/cms/website/seo_list.html',$this->data);
 	}
 
-	public function seo_add()
+	public function seo_add($lang_code='')
 	{
+        $this->data['lang_code'] = $lang_code;
+
 		// 定義選單
 		$_SESSION['left_list_main_class'] = 'cms_website';
 		$_SESSION['left_list_sub_class'] = 'seo_list';

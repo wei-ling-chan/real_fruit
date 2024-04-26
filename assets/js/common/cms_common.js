@@ -214,6 +214,20 @@ function ajax_database_data_update(table, field, obj, id)
     },'json');
 }
 
+//資料庫TEXT資料更新-----------------------------------------------------------------------------------------------------------
+
+function ajax_database_textdata_update(table, field, val, id)
+{
+    var value= val;
+    var csrf_test_name = $('.csrf_test_name').val();
+
+    $.post('/ajax/ajax_common/database_textdata_update',{'table':table,'field':field,'value':value,'id':id, 'csrf_test_name':csrf_test_name},function(res) {
+        if(res['result'] == 1) {        //刪除後重新整理
+            $('.csrf_test_name').val(res['csrf_data']['hash']);
+        }
+    },'json');
+}
+
 // 更改排序----------------------------------------------------------------------------------------------------------------
 function ajax_sort($act, table, id, condition)
 {

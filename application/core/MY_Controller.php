@@ -249,7 +249,7 @@ class WEBSITE_Controller extends MY_Controller {
         $this->data['_footer'] = '/website/includes/footer.html';		                         // 定義頁尾
         $this->data['_footer_js'] = '/website/includes/footer_js.html';		                     // 定義JS頁尾
         $this->data['_captcha_name'] = 'website_captcha';                                       // 定義前台驗證碼名稱
-        $this->data['_seo_data'] = $this->get_seo_info();				                         // 取得SEO資料
+        $this->data['_seo_data'] = $this->get_seo_info($this->data['_language']);				                         // 取得SEO資料
         $this->data['_chat'] = '/includes/chat.html';           // 定義聊聊
         $this->data['_question'] = '/website/includes/question.html';           // 定義問卷
         $this->data['footer_logo'] = $this->common->get_data_f1('pic','index_block',"code = 'footer_logo'");
@@ -257,11 +257,9 @@ class WEBSITE_Controller extends MY_Controller {
 
         //讀取website model
         $this->load->model('website_model');
+        // muki_printr($this->data['_seo_data']);exit;
 
         $language= $this->data['_language'];
-
-
-
 
         switch ($language){
             case "en":
@@ -487,7 +485,7 @@ class WEBSITE_Controller extends MY_Controller {
 	}
 
     // 取得SEO資訊
-    private function get_seo_info()
+    private function get_seo_info($lang='')
     {
         // 定義SEO預設資料
         $data = array('title' => '','keyword' => '','desc' => '','og_image'=> '', 'analysis_code' => '','body_content' => '');
@@ -499,7 +497,7 @@ class WEBSITE_Controller extends MY_Controller {
         }
 
         // 先取得預設資訊
-        $system_conf_data = $this->common->get_system_conf();
+        $system_conf_data = $this->common->get_system_conf('',$lang);
         $seo_data = $system_conf_data['SEO_DATA'];
         $define_data = array(
             'title' => $seo_data['title'],
@@ -512,7 +510,7 @@ class WEBSITE_Controller extends MY_Controller {
         );
 
         // 取得該頁面自訂的SEO資訊，沒有的話就取預設SEO資訊
-        $custom_seo_res = $this->website_common->get_custom_seo($now_page);
+        $custom_seo_res = $this->website_common->get_custom_seo($now_page,$lang);
         if($custom_seo_res['num_rows'] > 0) {
             $data = $custom_seo_res['result_data'];
 

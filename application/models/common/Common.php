@@ -11,10 +11,11 @@ class Common extends CI_Model {
  * 取得系統資訊
  *
  * @param   string  $code           代碼
+ * @param   string  $lang           語系
  * @return  array
  */
 
-    public function get_system_conf($code='')
+    public function get_system_conf($code='',$lang='')
     {
         $data = array();
 
@@ -33,6 +34,12 @@ class Common extends CI_Model {
         } else {
             $type= 'MULTIPLE';
         }
+
+        if($lang!=''){
+            $sql.= 'AND language_code = ? ';
+            $filed_data[] = $lang;
+        }
+
 
         $res = $this->get_data($sql, $filed_data, $type);
 

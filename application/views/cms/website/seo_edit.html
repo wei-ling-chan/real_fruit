@@ -12,6 +12,8 @@
 				<form action="<?= $check_pages_url; ?>" method="POST" class="form-horizontal" role="form" id="validation-form">
 					<?php $this->load->view($_csrf);?>
 					<input type="hidden" name="id" id="id" value="<?= $form_list['id']; ?>" />
+					<input type="hidden" name="language_code" id="language_code" value="<?= $form_list['language_code']; ?>" />
+
 					<div class="card card-custom example example-compact">
 						<div class="card-header">
 							<div class="card-title">
@@ -156,6 +158,9 @@
 							},
 							id: function () {
 								return $("#id").val();
+							},
+							lang: function () {
+								return $("#language_code").val();
 							},
 							csrf_test_name: function () {
 								return $('.csrf_test_name').val();

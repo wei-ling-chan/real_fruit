@@ -142,12 +142,16 @@ class Website_model extends CI_Model {
 
 //SEO------------------------------------------------------------------------------------------------------
 
-    public function get_seo_list($url=''){
+    public function get_seo_list($url='',$lang=''){
         $res= $this->db->select('*')
           ->from('seo')
-          ->where('url', $url)
-          ->limit(1)
-          ->get()->result_array();
+          ->where('url', $url);
+
+        if($lang!=''){
+            $res= $this->db->where('language_code', $lang);
+        }
+          
+        $res= $this->db->limit(1)->get()->result_array();
 
         if(isset($res[0])){
             $res= $res[0];
@@ -166,9 +170,13 @@ class Website_model extends CI_Model {
      * @param    string    $function_name   要呼叫的function
      * @return   boolean
      */
-    public function arrange_seo_data($seo_data=array(), $append=array())
+    public function arrange_seo_data($seo_data=array(), $append=array(),$lang='')
     {
-        $website_seo= $this->common->get_data_f1('content','system_conf','code= ?','SEO_DATA');
+        if($lang!=''){
+            $website_seo= $this->common->get_data_f1('content','system_conf','code= ? AND language_code = ? ',array('SEO_DATA',$lang));
+        } else{
+            $website_seo= $this->common->get_data_f1('content','system_conf','code= ?','SEO_DATA');
+        }
         $website_seo= json_decode($website_seo,TRUE);
 
         foreach($seo_data as $key => $value)

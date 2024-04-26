@@ -19,7 +19,7 @@ class Website_common extends CI_Model {
  * @return	array
  */
 
-	public function get_custom_seo($url)
+	public function get_custom_seo($url,$lang='')
 	{
 		$data = array();
 
@@ -27,6 +27,14 @@ class Website_common extends CI_Model {
 				FROM seo
 				WHERE url = ? AND status = 1 ";
 		$filter_data = array('url' => $url);
+
+		if($lang!=''){
+			$sql.= " AND language_code = ? ";
+			$filter_data[] = $lang;
+
+		}
+
+
 		$data = $this->common->get_data($sql,$filter_data,'SINGEL');
 
 		return $data;

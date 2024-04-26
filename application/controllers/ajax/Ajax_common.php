@@ -14,6 +14,8 @@ class Ajax_common extends AJAX_Controller {
         $table = $this->data['input_data']['table'];
         $field = $this->data['input_data']['field'];
         $value = $this->data['input_data']['value'];
+        $lang = isset($this->data['input_data']['lang'])? $this->data['input_data']['lang']: '';
+
         $id = isset($this->data['input_data']['id']) ? $this->data['input_data']['id'] : '';
 
         // 取得資料
@@ -24,6 +26,11 @@ class Ajax_common extends AJAX_Controller {
         if($id != "") {
             $sql.= "and id != ? ";
             $filter_data[] = $id;
+        }
+        // 需要語系搜尋則加入搜尋條件
+        if($lang != "") {
+            $sql.= "and language_code = ? ";
+            $filter_data[] = $lang;
         }
 
         $res = $this->common->get_data($sql,$filter_data);

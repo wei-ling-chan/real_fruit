@@ -22,12 +22,12 @@ class About extends WEBSITE_Controller {
 
         // 取得SEO
         $sql = "SELECT content FROM system_conf
-                WHERE code = 'SEO_DATA'";
+                WHERE code = 'SEO_DATA' AND language_code = ?";
 
-        $seo = $this->common->get_data($sql, [], 'SINGLE');
+        $seo = $this->common->get_data($sql, array($this->data['_language']), 'SINGLE');
         $_SESSION['seo_array'] = json_decode($seo['result_data']['content'], TRUE);
 
-	}
+    }
 
 // About ------------------------------------------------------------------------------------------------
     public function index($company_id = 1)
@@ -59,21 +59,21 @@ class About extends WEBSITE_Controller {
         $this->data['own_pages_url'] = "/{$this->data['uri_first']}/{$this->data['uri_second']}/{$company_id}";
         $seo_pages_url = "{$this->data['uri_first']}/{$this->data['uri_second']}/";
 
-        $default_seo= $this->website_model->get_seo_list($seo_pages_url);
-        $own_pages_seo= $this->website_model->get_seo_list($this->data['own_pages_url']);
+        $default_seo= $this->website_model->get_seo_list($seo_pages_url,$this->data['_language']);
+        $own_pages_seo= $this->website_model->get_seo_list($this->data['own_pages_url'],$this->data['_language']);
 
         $append = array(
-            'title' => $connection_info['company_name'],
-            'meta_title' => $connection_info['company_name'],
-            'desc' => "我們是".$connection_info['company_name'].",位於".$connection_info['address'].",歡迎與我們聯繫", 
+            'title' => isset($this->data['website_page']['about']['bread_second'])? $this->data['website_page']['about']['bread_second']: '',
+            'meta_title' => isset($this->data['website_page']['about']['bread_second'])? $this->data['website_page']['about']['bread_second']: '',
+            'desc' => '', 
         );
 
         if($own_pages_seo!=''){
-            $pages_seo= $this->website_model->arrange_seo_data($own_pages_seo,$append);
+            $pages_seo= $this->website_model->arrange_seo_data($own_pages_seo,$append,$this->data['_language']);
         } elseif($default_seo!=''){
-            $pages_seo= $this->website_model->arrange_seo_data($default_seo,$append);            
+            $pages_seo= $this->website_model->arrange_seo_data($default_seo,$append,$this->data['_language']);            
         } else{
-            $pages_seo= $this->website_model->arrange_seo_data($append,$this->data['_seo_data']); 
+            $pages_seo= $this->website_model->arrange_seo_data($this->data['_seo_data'],$append,$this->data['_language']); 
         }
 
         $this->data['pages_seo']= $pages_seo;
@@ -96,7 +96,7 @@ class About extends WEBSITE_Controller {
         );
         $this->data['structured_data']['BreadcrumbList'] = $this->website_model->generate_structured_data('BreadcrumbList',$structured_data);
         $this->data['structured_data']['Article'] = $this->website_model->generate_structured_data('Article',$structured_data);
-        // muki_printr($this->data['structured_data']['Article']);exit;
+        // muki_printr($this->data['pages_seo']);exit;
 
         $this->data['encoded_structured_data'] = $this->website_model->arrange_structured_data($this->data['structured_data']);
 
