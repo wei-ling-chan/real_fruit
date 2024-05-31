@@ -1,6 +1,14 @@
 <!DOCTYPE html>
 <html>
 <head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-WW3JJSBW');</script>
+  <!-- End Google Tag Manager -->
+  
 
   <style>
     iframe{
@@ -11,56 +19,32 @@
 </head>
 
 <body>
+  <!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-WW3JJSBW"
+  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
+  
+  <a href="javascript:;" id="api_test">測試觸發同意影片</a>
+
+  <style>
+    .w-embed{
+      width:100%;
+    }
+    </style>
+    
+    <script>    
+    var videos = [
+      {id: 'hWApT1zg6x0', container: 'player-1'},
+      {id: 'Ufmsrr9u3dI', container: 'player-2'}
+    ];
+    </script>
+    
+      <div class="video-container video-full">
+        <div id="player-1"></div>
+      </div>
 
 
-
-<!-- 
-<audio id="myAudio" controls>
-	<source src="http://61.220.55.228/A1501_20171127" type="audio/mpeg">
-</audio>
-
-<script>
-  // 獲取 audio 元素
-  var audio = document.getElementById("myAudio");
-
-  function showEventName (e) {
-    console.log (e.type);
-  }
-
-  var events = ["abort", "canplay", "canplaythrough", "durationchange", "emptied", "encrypted", "ended", "error", "interruptbegin", "interruptend", "loadeddata", "loadedmetadata", "loadstart", "mozaudioavailable", "pause", "play", "playing", "progress", "ratechange", "seeked", "seeking", "stalled", "suspend", "timeupdate", "volumechange", "waiting"];
-
-  for (var i = 0; i < events.length; i++) {
-    audio.addEventListener (events[i], showEventName);
-  }
-
-  audio.addEventListener("ended", function() {
-    audio.play() ;
-  });
-
-  // 監聽 networkState 屬性的變化
-  audio.addEventListener("loadedmetadata", function() {
-    console.log("networkState: " + audio.networkState);
-  });
-
-  // 監聽 error 屬性的變化
-  audio.addEventListener("error", function() {
-    console.log("error: " + audio.error.code + " - " + audio.error.message);
-  });
-
-  // 監聽 online 和 offline 事件
-  window.addEventListener("online", function() {
-    console.log("net ok");
-	audio.load() ;
-    audio.play() ;
-  });
-
-  window.addEventListener("offline", function() {
-    console.log("net error");
-    audio.pause() ;
-  });
-</script> -->
 
 
 </body>
-
 </html>
