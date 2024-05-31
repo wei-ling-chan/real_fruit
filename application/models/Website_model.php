@@ -145,13 +145,43 @@ class Website_model extends CI_Model {
     public function get_seo_list($url='',$lang=''){
 
         // 同步$url規格
-        if (strlen($url) > 1 && $url[0] === '/') {
-            $url = substr($url, 1);
-        }
+        if (strlen($url) > 1){
+            // url格式 
+            if($url[0] === '/' && $url[strlen($url) - 1] === '/'){
+                $url_simple = substr($url, 1);
+                $url_simple = substr($url_simple, 0, -1);
 
+                $url_start_w_slash = '/'.$url_simple;
+                $url_end_w_slash = $url_simple.'/';
+                $url_both_w_slash = '/'.$url_simple.'/';
+
+            } elseif($url[0] === '/' && $url[strlen($url) - 1] != '/'){
+                $url_simple = substr($url, 1);
+
+                $url_start_w_slash = '/'.$url_simple;
+                $url_end_w_slash = $url_simple.'/';
+                $url_both_w_slash = '/'.$url_simple.'/';
+            } elseif($url[0] !== '/' && $url[strlen($url) - 1] === '/'){
+                $url_simple = substr($url, 0, -1);
+                
+                $url_start_w_slash = '/'.$url_simple;
+                $url_end_w_slash = $url_simple.'/';
+                $url_both_w_slash = '/'.$url_simple.'/';
+            } else{
+                $url_simple = $url;
+                
+                $url_start_w_slash = '/'.$url_simple;
+                $url_end_w_slash = $url_simple.'/';
+                $url_both_w_slash = '/'.$url_simple.'/';
+            }
+        } 
+        
         $res= $this->db->select('*')
           ->from('seo')
-          ->where('url', $url);
+          ->where('url', $url_simple)
+          ->or_where('url', $url_start_w_slash)
+          ->or_where('url', $url_end_w_slash)
+          ->or_where('url', $url_both_w_slash);
 
         if($lang!=''){
             $res= $this->db->where('language_code', $lang);

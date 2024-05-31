@@ -163,7 +163,7 @@ class website_album_model extends CI_Model {
         $list_foreign_id= $type."_id";
 
         $sql = "SELECT DISTINCT {$trans_table}.*, {$list_table}.*, CONCAT('/assets/uploads/{$type}/',{$pic_table}.pic) as pic, {$pic_table}.alt, 
-                CONCAT('/{$type}/pages/',{$list_table}.path_name) as page_url  
+                CONCAT('/{$type}/detailed/',{$list_table}.path_name) as page_url  
                 FROM {$list_table} 
                 LEFT JOIN {$trans_table} ON {$trans_table}.{$list_foreign_id} = {$list_table}.id AND {$trans_table}.language_code = ? 
                 LEFT JOIN {$map_table} ON {$list_table}.id = {$map_table}.{$list_foreign_id} 
