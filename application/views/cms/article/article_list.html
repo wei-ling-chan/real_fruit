@@ -166,6 +166,7 @@
                                         <th>標題</th>
                                         <th>子標題</th> 
                                         <th class="text-center">順序</th>
+                                        <th class="text-center" style="width:5%;">首頁顯示</th>
                                         <th class="text-center">啟用狀態</th>
                                         <th>操作</th>
                                         <?php if($_language_count>1){ ?> 
@@ -219,6 +220,15 @@
                                                     onclick="ajax_sort('down', '<?= $ajax_table_name; ?>', <?= $value['id']; ?>, '')">↓</a>
                                             </td>
 											<td class="text-center">
+												<span class="switch switch-outline switch-icon switch-success"
+													style="width:57px">
+													<label>
+														<input name="index_show" class="ace ace-switch ace-switch-3" type="checkbox" value="1"  <?php if($value['index_show'] == "1") { echo "checked"; } ?> onclick="ajax_database_data_update('<?= $ajax_table_name; ?>', 'index_show', this, <?= $value['id']; ?>);">
+														<span class="lbl"></span>
+													</label>
+												</span>
+											</td>
+											<td class="text-center">
                                                 <span class="switch switch-outline switch-icon switch-success">
                                                     <label>
                                                         <input name="status" class="ace ace-switch ace-switch-3" type="checkbox" value="1" <?php if($value['status'] == "1") { echo "checked"; } ?> onclick="ajax_database_data_update('<?= $ajax_table_name; ?>', 'status', this, <?= $value['id']; ?>);">
@@ -226,7 +236,6 @@
                                                     </label>
                                                 </span>
 											</td>
-
 											<td>
 												<div class="btn-group">
 													<a href="<?= $value['edit_url']; ?>" class="btn btn-success no-radius">

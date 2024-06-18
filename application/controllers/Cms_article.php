@@ -733,7 +733,7 @@ class Cms_article extends CMS_Controller
 
 
         // 定義資料庫搜尋
-        $sql = "SELECT list_trans.*, list.style_type, list.topic_tags, list.id, list.path_name, list.status, list.sort_id
+        $sql = "SELECT list_trans.*, list.style_type, list.topic_tags, list.id, list.path_name, list.index_show, list.status, list.sort_id
                 FROM {$this->list_table} AS list
                     LEFT JOIN {$this->list_trans_table} as list_trans ON list.id= list_trans.{$this->list_foreign_id} AND language_code='tw'
                     LEFT JOIN {$this->category_map_table} as category_map ON list.id = category_map.{$this->list_foreign_id}
