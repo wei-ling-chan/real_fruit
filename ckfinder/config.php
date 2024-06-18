@@ -141,6 +141,9 @@ $config['hideFiles'] = array('.*');
 $config['forceAscii'] = false;
 $config['xSendfile'] = false;
 
+$config['defaultSortBy'] = 'name'; // 可以是 'name', 'date', 'size', 'type'
+$config['defaultSort'] = 'asc'; // 可以是 'asc' 或 'desc'
+
 // https://ckeditor.com/docs/ckfinder/ckfinder3-php/configuration.html#configuration_options_debug
 $config['debug'] = false;
 
