@@ -1298,9 +1298,7 @@ class Cms_album extends CMS_Controller
             // 做縮圖
             // webp無法壓縮寬高則使用預設寬高
             if($_FILES["pic"]['type']=='image/webp'){
-                $upload_config['upload_path'] = ".{$this->data['_upload_path']}/album";
-                muki_files_upload($files_elem_name, $files_tmp_name, $upload_config);
-
+                copy("{$ori_path}/{$value['file_name']}", "{$save_path}/{$value['file_name']}");
             } else{
                 muki_ImageResize("{$ori_path}/{$value['file_name']}", "{$save_path}/{$value['file_name']}", $pic_data['width'], $pic_data['height'], 80);
             }

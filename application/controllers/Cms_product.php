@@ -3637,9 +3637,7 @@ class Cms_product extends CMS_Controller
 
             // 由於GIF縮圖會有問題, 直接轉存原檔
             if($file_type=='gif' || $file_type=='webp'){
-                $upload_config['upload_path'] = $save_path;
-
-                muki_files_upload($files_elem_name, $files_tmp_name, $upload_config);
+                copy("{$ori_path}/{$value['file_name']}", "{$save_path}/{$value['file_name']}");
             } else {
                 muki_ImageResize("{$ori_path}/{$value['file_name']}", "{$save_path}/{$value['file_name']}", $pic_data['width'], $pic_data['height'], 80);
             }
