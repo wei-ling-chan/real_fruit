@@ -522,38 +522,38 @@ class Cms_article extends CMS_Controller
 
         $input_data_all = muki_data_arrange($post_data,$append_data,$unset_data);
 
-        // 定義電腦版舊上傳資料
-        $filter_data   = array($id,$post_data['lang_code']);
-        $old_file_pic_pc      = $this->common->get_data_f1('pic_pc', $this->category_trans_table, 'category_id = ? AND language_code = ? ', $filter_data);
-        $pic_pc_ori_file = ".{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['ori']}/{$old_file_pic_pc}";
+        // // 定義電腦版舊上傳資料
+        // $filter_data   = array($id,$post_data['lang_code']);
+        // $old_file_pic_pc      = $this->common->get_data_f1('pic_pc', $this->category_trans_table, 'category_id = ? AND language_code = ? ', $filter_data);
+        // $pic_pc_ori_file = ".{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['ori']}/{$old_file_pic_pc}";
 
-        // 定義手機版舊上傳資料
-        $filter_data   = array($id,$post_data['lang_code']);
-        $old_file_pic_mobile      = $this->common->get_data_f1('pic_mobile', $this->category_trans_table, 'category_id = ? AND language_code = ? ', $filter_data);
-        $pic_mobile_ori_file = ".{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['ori']}/{$old_file_pic_mobile}";
+        // // 定義手機版舊上傳資料
+        // $filter_data   = array($id,$post_data['lang_code']);
+        // $old_file_pic_mobile      = $this->common->get_data_f1('pic_mobile', $this->category_trans_table, 'category_id = ? AND language_code = ? ', $filter_data);
+        // $pic_mobile_ori_file = ".{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['ori']}/{$old_file_pic_mobile}";
 
-        $upload_files['pic_pc'] = [
-            'files_elem_name' => 'pic_pc',
-            'files_tmp_name' => $_FILES["pic_pc"]["tmp_name"],
-            'pic_size' => isset($this->data['_pic_size_list']["{$this->category_table}_pic"])? $this->data['_pic_size_list']["{$this->category_table}_pic_pc"] : $this->data['_pic_size_list']["default_md_pic"],
-            'upload_folder' => $this->function_folder,
-            'filename_prefix' => $this->category_table,
-            'ori_file' => $old_file_pic_pc
-        ]; 
-        $upload_files['pic_mobile'] = [
-            'files_elem_name' => 'pic_mobile',
-            'files_tmp_name' => $_FILES["pic_mobile"]["tmp_name"],
-            'pic_size' => isset($this->data['_pic_size_list']["{$this->category_table}_pic_mobile"])? $this->data['_pic_size_list']["{$this->category_table}_pic_pc"] : $this->data['_pic_size_list']["default_sm_pic"],
-            'upload_folder' => $this->function_folder,
-            'filename_prefix' => $this->category_table,
-            'ori_file' => $old_file_pic_mobile
-        ]; 
+        // $upload_files['pic_pc'] = [
+        //     'files_elem_name' => 'pic_pc',
+        //     'files_tmp_name' => $_FILES["pic_pc"]["tmp_name"],
+        //     'pic_size' => isset($this->data['_pic_size_list']["{$this->category_table}_pic"])? $this->data['_pic_size_list']["{$this->category_table}_pic_pc"] : $this->data['_pic_size_list']["default_md_pic"],
+        //     'upload_folder' => $this->function_folder,
+        //     'filename_prefix' => $this->category_table,
+        //     'ori_file' => $old_file_pic_pc
+        // ]; 
+        // $upload_files['pic_mobile'] = [
+        //     'files_elem_name' => 'pic_mobile',
+        //     'files_tmp_name' => $_FILES["pic_mobile"]["tmp_name"],
+        //     'pic_size' => isset($this->data['_pic_size_list']["{$this->category_table}_pic_mobile"])? $this->data['_pic_size_list']["{$this->category_table}_pic_pc"] : $this->data['_pic_size_list']["default_sm_pic"],
+        //     'upload_folder' => $this->function_folder,
+        //     'filename_prefix' => $this->category_table,
+        //     'ori_file' => $old_file_pic_mobile
+        // ]; 
 
-        // 圖檔上傳
-        $res= $this->_upload_file_process($upload_files);
-        if(!empty($res)){
-            $input_data_all = array_merge($input_data_all, $res);
-        }
+        // // 圖檔上傳
+        // $res= $this->_upload_file_process($upload_files);
+        // if(!empty($res)){
+        //     $input_data_all = array_merge($input_data_all, $res);
+        // }
 
         $input_data_main= $this->cms_common->unset_unused_postcolumn($this->category_table, $input_data_all);
 
@@ -2151,8 +2151,9 @@ class Cms_article extends CMS_Controller
 
                     // 由於GIF縮圖會有問題, 直接轉存原檔
                     if($file_type=='gif' || $file_type=='webp'){
-                        $upload_config['upload_path'] = ".{$this->data['_upload_path']}/{$file['upload_folder']}";
-                        muki_files_upload($file['files_elem_name'], $file['files_tmp_name'], $upload_config);
+                        $ori_path = ".{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['ori']}";
+                        $save_path = './assets/uploads/' . $file['upload_folder'];
+                        copy("{$ori_path}/{$result_data['file_name']}", "{$save_path}/{$result_data['file_name']}");
                     } else {
                         muki_ImageResize('assets/uploads/ori/' . $result_data['file_name'], $thumb_dir . $result_data['file_name'], $pic_size_pic_detail['width'], $pic_size_pic_detail['height'], 80);
                     }

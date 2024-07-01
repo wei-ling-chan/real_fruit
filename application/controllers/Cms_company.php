@@ -1273,8 +1273,9 @@ class Cms_company extends CMS_Controller
 
                     // 由於GIF縮圖會有問題, 直接轉存原檔
                     if($file_type=='gif' || $file_type=='webp'){
-                        $upload_config['upload_path'] = ".{$this->data['_upload_path']}/{$file['upload_folder']}";
-                        muki_files_upload($file['files_elem_name'], $file['files_tmp_name'], $upload_config);
+                        $ori_path = ".{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['ori']}";
+                        $save_path = './assets/uploads/' . $file['upload_folder'];
+                        copy("{$ori_path}/{$result_data['file_name']}", "{$save_path}/{$result_data['file_name']}");
                     } else {
                         muki_ImageResize('assets/uploads/ori/' . $result_data['file_name'], $thumb_dir . $result_data['file_name'], $pic_size_pic_detail['width'], $pic_size_pic_detail['height'], 80);
                     }

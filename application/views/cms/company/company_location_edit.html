@@ -39,7 +39,7 @@
 								<label class="col-3 ">列表圖片</label>
 								<div class="col-9">
 									<div class="clearfix">
-										<input type="file" name="pic" id="pic" accept="image/jpg,image/jpeg,image/png" img="<?= $pic_src.'/'.$form_list['pic']; ?>"/>
+										<input type="file" name="pic" id="pic" accept="image/jpg,image/jpeg,image/png,image/webp" img="<?= $pic_src.'/'.$form_list['pic']; ?>"/>
 									</div>
 								</div>
 							</div>
@@ -69,7 +69,7 @@
 								<label class="col-3 ">地圖圖片</label>
 								<div class="col-9">
 									<div class="clearfix">
-										<input type="file" name="pic_map" id="pic_map" accept="image/jpg,image/jpeg,image/png" img="<?= $pic_src.'/'.$form_list['pic_map']; ?>"/>
+										<input type="file" name="pic_map" id="pic_map" accept="image/jpg,image/jpeg,image/png,image/webp" img="<?= $pic_src.'/'.$form_list['pic_map']; ?>"/>
 									</div>
 								</div>
 							</div>
@@ -276,8 +276,8 @@ $(document).ready(function(){
 			no_icon: 'ace-icon fa fa-picture-o',
 			no_file: '',
 			droppable: false, //拖拉功能
-			allowExt: ['jpg', 'jpeg', 'png'], //允許檔案
-			allowMime: ['image/jpg', 'image/jpeg', 'image/png'], //html5 browsers only
+			allowExt: ['jpg', 'jpeg', 'png', 'webp'], //允許檔案
+			allowMime: ['image/jpg', 'image/jpeg', 'image/png', 'image/webp'], //html5 browsers only
 			maxSize: 102400000, //檔案限制大小
 			defaultImg: $('#pic').attr("img"), //預設圖片
 			thumbnail: 'fit', //縮圖尺寸
@@ -295,8 +295,8 @@ $(document).ready(function(){
 			no_icon: 'ace-icon fa fa-picture-o',
 			no_file: '',
 			droppable: false, //拖拉功能
-			allowExt: ['jpg', 'jpeg', 'png'], //允許檔案
-			allowMime: ['image/jpg', 'image/jpeg', 'image/png'], //html5 browsers only
+			allowExt: ['jpg', 'jpeg', 'png', 'webp'], //允許檔案
+			allowMime: ['image/jpg', 'image/jpeg', 'image/png', 'image/webp'], //html5 browsers only
 			maxSize: 102400000, //檔案限制大小
 			defaultImg: $('#pic_map').attr("img"), //預設圖片
 			thumbnail: 'fit', //縮圖尺寸
