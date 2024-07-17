@@ -116,6 +116,10 @@
 													<img src="/assets/uploads/album/<?= $pic; ?>" alt="" style="max-width: 100px; max-height: 100px;" 
 													data-img-url="/assets/uploads/album/<?= $pic; ?>" data-toggle="modal" data-target="#imageModal" loading="lazy">
 												<?php } ?>
+
+												<?php if($value['pic_has_more']): ?>
+												<a href="javascript:;" onclick="getMoreImages(<?= $value['id']; ?>, <?= $value['pic_limit']; ?>, this)">...載入更多</a>
+												<?php endif; ?>
 											</td>
 
  											<td class="nowrap text-center sort-wrap">
@@ -210,4 +214,38 @@
 		  $(this).find('img').attr('src', imageUrl);
 		});
 	});
+
+	function getMoreImages(albumId, offset, element) {
+		$.ajax({
+			url: '/ajax/ajax_cms/ajax_get_more_images', // 替換成實際的路徑
+			type: 'POST',
+			data: {
+				table: 'album_picture',
+				id: albumId,
+				offset: offset
+			},
+			dataType: 'json',
+			success: function(response) {
+				if(response.result_data && response.result_data.length > 0) {
+					// 將新加載的圖片添加到頁面上
+					response.result_data.forEach(function(pic) {
+						var img = $('<img />', {
+							src: '/assets/uploads/album/' + pic.pic,
+							alt: '',
+							style: 'max-width: 100px; max-height: 100px;',
+							loading: 'lazy'
+						});
+						$(element).before(img); // 在按鈕前插入新圖片
+					});
+					// 隱藏「載入更多」按鈕
+					$(element).remove();
+				} else {
+					// 如果沒有更多圖片，隱藏按鈕
+					$(element).hide();
+				}
+			}
+		});
+	}
+
+
 </script>

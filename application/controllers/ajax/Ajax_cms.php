@@ -357,4 +357,39 @@ class Ajax_cms extends AJAX_Controller {
         echo json_encode($this->data['response_data']);
     }
 
+/**
+ * 取得圖片列表資料
+ * table: 圖片資料表
+ * id: 資料id
+ * offset: 跳過前面幾筆資料
+ * 
+ * @return  JSON
+ */
+    public function ajax_get_more_images()
+    {
+        $table = $this->data['input_data']['table'];
+        $id = $this->data['input_data']['id'];
+        $offset = $this->data['input_data']['offset'];
+
+
+        if($table=='album_picture'){
+
+            $res = $this->db->select('pic')->from('album_picture')
+            ->where('album_id', $id)
+            ->where('status > 0')
+            ->order_by('sort_id', 'ASC');
+
+            // 跳過前N張圖片
+            if($offset>0){
+                $res= $res->offset($offset); 
+            }
+            $res= $res->limit(3)
+            ->get()->result_array();
+        }
+
+        $this->data['response_data']['result_data'] = $res;
+
+        echo json_encode($this->data['response_data']);
+    }
+ 
 }

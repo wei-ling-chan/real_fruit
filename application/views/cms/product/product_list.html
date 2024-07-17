@@ -127,8 +127,6 @@
                                 </div>
                             </div>
 
-
-
                             <div class="table_perv">
                                 <?php if ($_SESSION['go_back_page']['url'] != ''): // 有定義上一頁連結才顯示按鈕?>
                                 <a href="<?= $_SESSION['go_back_page']['url']; ?>" class="btn btn-s-md btn-primary">上一頁</a>
@@ -143,6 +141,10 @@
 					</div>
 				</form>
 				<!-- 搜尋列結束 -->
+
+                <p class="green hr-6">當要 <a href="<?= $multiple_del_pages_url; ?>" class="btn btn-s-md btn-danger btn-sm mb-2" onclick="deleteAll(this);">刪除選取</a> 其他資料時，建議點擊 <button class="btn btn-primary btn-sm font-weight-bold"
+                    onclick="save_check_list('<?= $uri_second; ?>',-2)">取消已選取</button> 並重新選取，避免刪除資料錯誤。
+                </p>
 
 				<!-- 表格 -->
 				<div class="card card-custom">
@@ -160,7 +162,9 @@
                                                 </label>
                                             </div>
                                         </th>
-                                        <th style="width:100px">圖片</th>
+                                        <th>操作</th>
+
+                                        <th>圖片(點圖放大)</th>
                                         <th>分類</th>
                                         <th>產品名稱</th>
                                         <!-- <th>售價</th>
@@ -171,7 +175,6 @@
 
                                         <!-- <th>報價</th> -->
 
-                                        <th>操作</th>
                                         <?php if($_language_count>1){ ?> 
                                         <th>多語系</th>
                                         <?php } ?>
@@ -190,29 +193,29 @@
                                                     </label>
                                                 </div>
                                             </td>
+                                            <td>
+												<div class="btn-group">
+													<a href="<?= $value['edit_url']; ?>" class="btn btn-success no-radius" title="修改">
+														<i class="ace-icon fa fa-pencil-square-o bigger-100"></i>
+													</a>
+
+                                                    <a href="<?= $value['copy_url']; ?>" class="btn btn-primary no-radius" title="複製" onClick="confirm_custom('確定要複製資料嗎？',this);">
+                                                        <i class="ace-icon fa fa-copy bigger-100"></i>
+                                                    </a>
+
+                                                    <a href="<?= $value['del_url']; ?>" class="btn btn-danger no-radius" title="刪除" onClick="confirm_custom('確定要刪除資料嗎？',this);">
+                                                        <i class="ace-icon fa fa-trash-o bigger-100"></i>
+                                                    </a>
+												</div>
+											</td>
 											<td>
                                                 <img class="pro-img" src="<?= $value['pic_src']; ?>" alt="" width="<?= $thumb_size; ?>"
                                                 data-img-url="<?= $value['pic_src']; ?>" class="img-thumbnail" data-toggle="modal" data-target="#imageModal">
+                                            </td>
 
-
-
-                                            </td class="nowrap">
-<!--                                             <td class="nowrap">
-                                                <div id="category_info_<?= $value['id']; ?>" style="margin-left:30px;">
-                                                    <?php if($value['product_belong_category_data']) : ?>
-                                                    <?php foreach($value['product_belong_category_data'] AS $belong_category_key => $belong_category_value) : ?>
-                                                    <p>
-                                                        <?= $belong_category_value; ?>
-                                                    </p>
-                                                    <?php endforeach; ?>
-                                                    <?php else: ?>
-                                                    目前尚未選擇
-                                                    <?php endif; ?>
-                                                </div>
-                                            </td> -->
-                                            <td class="nowrap"><?= $value['category_name_map']; ?></td>
-											<td class="nowrap">
-                                                <a href="/product/detailed/<?=$value['path_name'];?>" target='_blank'><p><?= $value['product_name']; ?></p></a>
+                                            <td><p class="table-text"><?= $value['category_name_map']; ?></p></td>
+											<td>
+                                                <a href="/product/detailed/<?=$value['path_name'];?>" target='_blank'><p class="table-text"><?= $value['product_name']; ?></p></a>
                                                 <p class="text-danger"><?= $value['current_step_str']; ?></p>
                                             </td>
                                             <!-- <td><?= $value['price']; ?></td>
@@ -235,7 +238,7 @@
                                             <td class="text-center">
                                                 <span class="switch switch-outline switch-icon switch-success">
                                                     <label>
-                                                        <input name="status" class="ace ace-switch ace-switch-3" type="checkbox" value="1" <?php if($value['hot'] == "1") { echo "checked"; } ?> onclick="ajax_database_data_update('<?= $ajax_table_name; ?>', 'hot', this, <?= $value['id']; ?>);">
+                                                        <input name="hot" class="ace ace-switch ace-switch-3" type="checkbox" value="1" <?php if($value['hot'] == "1") { echo "checked"; } ?> onclick="ajax_database_data_update('<?= $ajax_table_name; ?>', 'hot', this, <?= $value['id']; ?>);">
                                                         <span class="lbl"></span>
                                                     </label>
                                                 </span>
@@ -249,21 +252,7 @@
                                                 </div>
                                             </td> -->
 
-											<td>
-												<div class="btn-group">
-													<a href="<?= $value['edit_url']; ?>" class="btn btn-success no-radius">
-														<i class="ace-icon fa fa-pencil-square-o bigger-100"></i>修改
-													</a>
 
-                                                    <a href="<?= $value['copy_url']; ?>" class="btn btn-primary no-radius" onClick="confirm_custom('確定要複製資料嗎？',this);">
-                                                        <i class="ace-icon fa fa-copy bigger-100"></i>複製
-                                                    </a>
-
-                                                    <a href="<?= $value['del_url']; ?>" class="btn btn-danger no-radius" onClick="confirm_custom('確定要刪除資料嗎？',this);">
-                                                        <i class="ace-icon fa fa-trash-o bigger-100"></i>刪除
-                                                    </a>
-												</div>
-											</td>
                                             <td>
                                                 <div class="btn-group">
                                                     <?php if($_language_count>1){ ?> 
@@ -329,12 +318,15 @@
 <script src="/assets/js/ace_backstage/date-time/bootstrap-datepicker.js"></script>
 <script>
 
-$(document).ready(function() {
-    $('#imageModal').on('show.bs.modal', function(e) {
-      var imageUrl = $(e.relatedTarget).data('img-url');
-      $(this).find('img').attr('src', imageUrl);
+    $(document).ready(function() {
+        $('#imageModal').on('show.bs.modal', function(e) {
+        var imageUrl = $(e.relatedTarget).data('img-url');
+        $(this).find('img').attr('src', imageUrl);
+        });
     });
-});
+
+
+
 
 
     // 取得下一層級分類

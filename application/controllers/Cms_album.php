@@ -757,9 +757,26 @@ class Cms_album extends CMS_Controller
                 $value['is_check'] = 0;
             }
 
-            // 取出圖片
-            $res = $this->db->select('pic')->from('album_picture')->where('album_id', $value['id'])->where('status > 0')->order_by('sort_id', 'ASC')->get()->result_array();
+            // 取出首次載入的圖片
+            // 定義要載入的資料筆數
+            $limit= 3;
+
+            $res = $this->db->select('pic')->from('album_picture')
+                    ->where('album_id', $value['id'])
+                    ->where('status > 0')
+                    ->order_by('sort_id', 'ASC')
+                    ->limit($limit)
+                    ->get()->result_array();
             $value['pic_arr'] = [];
+
+            $pic_count =  $this->db->from('album_picture')
+                    ->where('album_id', $value['id'])
+                    ->where('status > 0')
+                    ->order_by('sort_id', 'ASC')
+                    ->count_all_results();
+
+            $value['pic_limit'] = $limit;
+            $value['pic_has_more'] = $pic_count>$limit? TRUE: FALSE;
 
             foreach($res as $item){
                 $value['pic_arr'][]= $item['pic'];
