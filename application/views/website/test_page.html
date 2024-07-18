@@ -1,50 +1,307 @@
-<!DOCTYPE html>
-<html>
-<head>
-<!-- Google Tag Manager -->
-<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-  })(window,document,'script','dataLayer','GTM-WW3JJSBW');</script>
-  <!-- End Google Tag Manager -->
-  
-
-  <style>
-    iframe{
-      width: 100%;
-      height: 50vh;
-    }
-  </style>
-</head>
-
-<body>
-  <!-- Google Tag Manager (noscript) -->
-<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-WW3JJSBW"
-  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
-  <!-- End Google Tag Manager (noscript) -->
-  
-  <a href="javascript:;" id="api_test">測試觸發同意影片</a>
-
-  <style>
-    .w-embed{
-      width:100%;
-    }
-    </style>
-    
-    <script>    
-    var videos = [
-      {id: 'hWApT1zg6x0', container: 'player-1'},
-      {id: 'Ufmsrr9u3dI', container: 'player-2'}
-    ];
-    </script>
-    
-      <div class="video-container video-full">
-        <div id="player-1"></div>
+<?php $this->load->view($_header);?>
+<?php $this->load->view($_banner);?>
+<section class="franchise">
+  <div class="container">
+    <h2>代理據點</h2>    
+    <div class="franchis-map w-100">
+      <img src="../../../assets/images/franchis-map.jpg" alt="">
+      <div class="singapore-group-out">
+        <a href="#" class="singapore-group d-block">
+          <div class="circle rounded-circle"></div>
+          <div class="line"></div>       
+          <P class="franchis-title mb-0">Singapore</P> 
+          <div class="franchis-info">
+            <div style="z-index:3;">
+              <p class="mb-0" style="font-weight: bold;">新加坡分公司</p>
+              <p class="mb-0">電話:(02)1234-5678</p>
+              <p class="mb-0">傳真:(02)1234-2468</p>
+            </div>          
+          </div>  
+        </a>
       </div>
+      <div class="philippines-group-out">
+        <a href="#" class="philippines-group d-block">
+          <div class="circle rounded-circle"></div>
+          <div class="line"></div>       
+          <P class="franchis-title mb-0">Philippines</P> 
+          <div class="franchis-info">
+            <div style="z-index:3;">
+              <p class="mb-0" style="font-weight: bold;">菲律賓分公司</p>
+              <p class="mb-0">電話:(02)1234-5678</p>
+              <p class="mb-0">傳真:(02)1234-2468</p>
+            </div>          
+          </div>  
+        </a>
+      </div>
+      <div class="north-group-out">
+        <a href="#" class="north-group d-block">
+          <div class="circle rounded-circle"></div>
+          <div class="line"></div>       
+          <P class="franchis-title mb-0">North America</P> 
+          <div class="franchis-info">
+            <div style="z-index:3;">
+              <p class="mb-0" style="font-weight: bold;">北美洲分公司</p>
+              <p class="mb-0">電話:(02)1234-5678</p>
+              <p class="mb-0">傳真:(02)1234-2468</p>
+            </div>          
+          </div>  
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
 
 
 
+<?php $this->load->view($_footer);?>
+<?php $this->load->view($_footer_js);?>
 
-</body>
-</html>
+<?php if(isset($theme['primary'])){ ?> 
+    <style>
+        #section-history .timeline-marker:after{
+            background: <?= $theme['primary']; ?> !important;
+        }
+    
+        #section-history .timeline-marker:before{
+            background-color: <?= $theme['secondary']; ?> !important;
+        }      
+    
+    </style>
+<?php } ?>
+
+<style>  
+   h2{
+          color: #DFBE11;
+        }
+        .franchis-map{
+          position: relative;
+        }  
+        .franchis-map img{
+          width:100%;
+          height: auto;
+          object-fit: cover;
+        }
+        .franchis-map.location{
+          border-radius: 50rem;
+        }              
+       .singapore-group-out{
+        position: absolute;
+        right: 28%;
+        bottom: 34%;
+       }
+        .singapore-group:hover .franchis-info{         
+         transform: scale(1.1);         
+          
+        }
+        .singapore-group{
+          position: relative;
+        }      
+        .singapore-group .franchis-title{
+          text-wrap: nowrap;
+          position: absolute;
+          left: 51px;
+          top: 42px; 
+          color: white; 
+          background-color: #DFBE11;
+          border-radius: 50rem;
+          box-shadow: rgba(50, 50, 93, 0.25) 0px 6px 12px -2px, rgba(0, 0, 0, 0.3) 0px 3px 7px -3px;
+          padding: 4px 12px 4px 12px;    
+        }       
+        
+        .singapore-group .franchis-info{
+          text-align: center;
+          position: absolute;
+          left: 19px;
+          top: 103px;
+          WIDTH: 9vmax;
+          transform-origin: top left;
+          transform: scale(0);
+          overflow: hidden;
+          transition: all 1s ease;
+          padding: 12px;
+          font-size: 16px;
+          box-shadow: rgba(50, 50, 93, 0.25) 0px 6px 12px -2px, rgba(0, 0, 0, 0.3) 0px 3px 7px -3px;
+          border-radius: 1rem;
+        }      
+        .singapore-group .franchis-info::before {
+            content: '';
+            position: absolute;
+            top: 0px;
+            left: 0px;
+            width: 100%;
+            height: 100%;
+            background-color: white;
+            opacity: 0.6;
+            z-index: -1;
+            border-radius: 1rem;
+        }  
+        .singapore-group .line{
+          height: 1px;
+          width: 60px;
+          background-color:#65588f;
+          transform: rotate(228deg);
+          position: absolute;
+          left: 6px;
+          top: 41px;
+          transition: all 2s ease;
+          z-index: 0;
+        }   
+        .singapore-group .circle{
+          background-color: #DFBE11;
+          width: 20px;
+          height: 20px;
+          position: absolute;  
+          left: 0px;
+          top: 0px;        
+          box-shadow: rgba(50, 50, 93, 0.25) 0px 6px 12px -2px, rgba(0, 0, 0, 0.3) 0px 3px 7px -3px;
+          z-index: 2;
+        }
+        /*菲律賓*/
+        .philippines-group-out{
+          position: absolute;
+          right: 24%;
+          bottom: 37%;
+        }
+        .philippines-group{
+          position: relative;          
+        }   
+        .philippines-group .franchis-title{
+          text-wrap: nowrap;
+          position: absolute;
+          left: 94px;
+          top: -45px; 
+          color: white; 
+          background-color: #DFBE11;
+          border-radius: 50rem;
+          box-shadow: rgba(50, 50, 93, 0.25) 0px 6px 12px -2px, rgba(0, 0, 0, 0.3) 0px 3px 7px -3px;
+          padding: 4px 12px 4px 12px;    
+        }       
+        
+        .philippines-group .franchis-info{
+          text-align: center;
+          position: absolute;
+          left: 128px;
+          top: 12px;
+          WIDTH: 9vmax;
+          transform-origin: top left;
+          transform: scale(0);
+          overflow: hidden;
+          transition: all 1s ease;
+          padding: 12px;
+          font-size: 16px;
+          box-shadow: rgba(50, 50, 93, 0.25) 0px 6px 12px -2px, rgba(0, 0, 0, 0.3) 0px 3px 7px -3px;
+          border-radius: 1rem;
+        }      
+        .philippines-group .franchis-info::before {
+            content: '';
+            position: absolute;
+            top: 0px;
+            left: 0px;
+            width: 100%;
+            height: 100%;
+            background-color: white;
+            opacity: 0.6;
+            z-index: -1;
+            border-radius: 1rem;
+        }  
+        .philippines-group:hover .franchis-info{         
+         transform: scale(1.1);         
+          
+        }
+        .philippines-group .line{
+          height: 1px;
+          width: 105px;
+          background-color: #65588f;
+          transform: rotate(153deg);
+          position: absolute;
+          left: 5px;
+          top: -11px;
+          transition: all 2s ease;
+          z-index: 0;
+        }   
+        .philippines-group .circle{
+          background-color: #DFBE11;
+          width: 20px;
+          height: 20px;
+          position: absolute;  
+          left: 0px;
+          top: 0px;        
+          box-shadow: rgba(50, 50, 93, 0.25) 0px 6px 12px -2px, rgba(0, 0, 0, 0.3) 0px 3px 7px -3px;
+          z-index: 2;
+        }
+        /*北美洲*/
+        .north-group-out{
+          position: absolute;
+          right: 80%;
+          bottom: 55%;
+        }
+        .north-group{
+          position: relative;          
+        }   
+        .north-group .franchis-title{
+          text-wrap: nowrap;          
+          position: absolute;
+          left: 94px;
+          top: -45px; 
+          color: white; 
+          background-color: #DFBE11;
+          border-radius: 50rem;
+          box-shadow: rgba(50, 50, 93, 0.25) 0px 6px 12px -2px, rgba(0, 0, 0, 0.3) 0px 3px 7px -3px;
+          padding: 4px 12px 4px 12px;    
+          text-wrap: nowrap;
+        }       
+        
+        .north-group .franchis-info{
+          text-align: center;
+          position: absolute;
+          left: 128px;
+          top: 12px;
+          WIDTH: 9vmax;
+          transform-origin: top left;
+          transform: scale(0);
+          overflow: hidden;
+          transition: all 1s ease;
+          padding: 12px;
+          font-size: 16px;
+          box-shadow: rgba(50, 50, 93, 0.25) 0px 6px 12px -2px, rgba(0, 0, 0, 0.3) 0px 3px 7px -3px;
+          border-radius: 1rem;
+        }      
+        .north-group .franchis-info::before {
+            content: '';
+            position: absolute;
+            top: 0px;
+            left: 0px;
+            width: 100%;
+            height: 100%;
+            background-color: white;
+            opacity: 0.6;
+            z-index: -1;
+            border-radius: 1rem;
+        }  
+        .north-group:hover .franchis-info{         
+         transform: scale(1.1);         
+          
+        }
+        .north-group .line{
+          height: 1px;
+          width: 105px;
+          background-color: #65588f;
+          transform: rotate(153deg);
+          position: absolute;
+          left: 5px;
+          top: -11px;
+          transition: all 2s ease;
+          z-index: 0;
+        }   
+        .north-group .circle{
+          background-color: #DFBE11;
+          width: 20px;
+          height: 20px;
+          position: absolute;  
+          left: 0px;
+          top: 0px;        
+          box-shadow: rgba(50, 50, 93, 0.25) 0px 6px 12px -2px, rgba(0, 0, 0, 0.3) 0px 3px 7px -3px;
+          z-index: 2;
+        }
+</style>
+
