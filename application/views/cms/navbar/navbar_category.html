@@ -6,37 +6,14 @@
     .wrapper .search-items{
         flex-wrap: wrap;
     }
-    .card .table-responsive{
-        height: 84vh;
-    }
-    .card .pro-img{
-        max-width: 100px;
-        max-height: 50px;
-        object-fit: contain;
-    }
-    .alert.alert-custom {
-        padding: 0.5rem 2rem;
-        margin-bottom: 0.5rem;
-    }
-
-
-    @media (min-width: 992px){
-        .header-fixed.subheader-fixed.subheader-enabled .wrapper {
-            padding-top: 0px;
-        }        
-    }
-    @media (max-width: 992px){
-        .wrapper .pc-items{
-            display: none;
-        }        
-    }
-
 
 </style>
 
 
 <div class="d-flex flex-column flex-row-fluid wrapper p-product_category" id="kt_wrapper">
 	<!-- 頁首 -->
+	<?= $bread_html; ?>
+
 		<!--begin::Entry-->
 		<div class="d-flex flex-column-fluid">
 			<!--begin::Container-->

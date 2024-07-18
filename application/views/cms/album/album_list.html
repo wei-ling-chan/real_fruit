@@ -111,9 +111,9 @@
 											<td><?= $value['category_name_map']; ?></td>
 
 											<td><a href="/album/detailed/<?= $value['path_name']; ?>" target="_blank"><?= $value['album_name']; ?></a></td>
-											<td style="max-width: 500px; overflow-x: scroll; white-space: nowrap;">
+											<td style="max-width: 500px; white-space: nowrap;">
 												<?php foreach($value['pic_arr'] as $pic){ ?> 
-													<img src="/assets/uploads/album/<?= $pic; ?>" alt="" style="max-width: 100px; max-height: 100px;" 
+													<img src="/assets/uploads/album/<?= $pic; ?>" alt="" style="max-width: 100px; max-height: 45px;" 
 													data-img-url="/assets/uploads/album/<?= $pic; ?>" data-toggle="modal" data-target="#imageModal" loading="lazy">
 												<?php } ?>
 
@@ -232,8 +232,11 @@
 						var img = $('<img />', {
 							src: '/assets/uploads/album/' + pic.pic,
 							alt: '',
-							style: 'max-width: 100px; max-height: 100px;',
-							loading: 'lazy'
+							style: 'max-width: 100px; max-height: 45px;',
+							loading: 'lazy',
+							'data-img-url': '/assets/uploads/album/' + pic.pic,
+							'data-toggle': 'modal',
+							'data-target': '#imageModal'
 						});
 						$(element).before(img); // 在按鈕前插入新圖片
 					});

@@ -123,6 +123,25 @@
             }
         });
 
+        // 點擊 #kt_content 區塊時隱藏 #kt_subheader 和 #kt_header，並調整 padding
+        $('#kt_content').on('click', function () {
+            $('#kt_subheader, #kt_header').hide();
+            $('#kt_wrapper').addClass('header-hidden');
+            if (!$('body').hasClass('aside-minimize')) {
+                aside = 1;
+                $('body').addClass('aside-minimize');
+            }
+        });
+
+        // 點擊 #kt_content 以外的區塊時顯示 #kt_subheader 和 #kt_header，並恢復 padding
+        $(document).on('click', function (event) {
+            if (!$(event.target).closest('#kt_content').length) {
+                $('#kt_subheader, #kt_header').show();
+                $('#kt_wrapper').removeClass('header-hidden');
+            }
+        });
+
+
         $('.menu-item-submenu').on('click',function(){
             $(this).toggleClass('menu-item-open').siblings('.menu-item-submenu').removeClass('menu-item-open');
             $(this).find('.menu-item')
@@ -220,5 +239,19 @@
         content: ' *';
         color: red;
         font-weight:bold;
+    }
+
+    @media (min-width: 992px) {        
+        .header-fixed.subheader-fixed.subheader-enabled .wrapper.header-hidden {
+            padding-top: 0;
+        }
+    }
+    /* 當點擊 #kt_content 時，調整 .table-responsive 的高度 */
+    .header-hidden .table-responsive {
+        height: auto;
+    }
+    .card .table-responsive img{
+        max-height: 60px;
+        object-fit: contain;
     }
 </style>
