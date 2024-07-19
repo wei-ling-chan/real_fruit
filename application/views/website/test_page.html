@@ -99,12 +99,9 @@
     width: 90%;
   }
   .franchis-map {
-      position: relative;
-      @media (min-width:375px) {
-        display: none;
-      }
-      @media (min-width:1370px) {
-      display: block;
+      position: relative;     
+      @media (max-width:1370px) {
+      display: none;
     }
     
 
@@ -115,20 +112,15 @@
       height: auto;
       object-fit: cover;
   }
-  .franchis-map-img{
-    @media (min-width:375px) {
+  .franchis-map-img{   
+      @media (max-width:1370px) {
       display: none;
-    }
-      @media (min-width:1370px) {
-      display: block;
     }
   }
-  .franchise-pad-map-img{   
-    @media (min-width:375px) {
+  .franchise-pad-map-img{  
+     display: none;
+    @media (max-width:1370px) {
       display: block;
-    }
-    @media (min-width:1370px) {
-      display: none;
     }
   }
   .franchis-map.location {
@@ -264,11 +256,8 @@
   /*據點 平板以下*/
   .franchise-pad-info{
     padding: 12px;
-    font-size: 16px;
-    @media (min-width:375px) {
-      display: block;
-    }
-    @media (min-width:1370px) {
+    font-size: 16px;   
+    @media (max-width:1370px) {
       display: none;
     }
   }
