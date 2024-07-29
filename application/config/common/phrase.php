@@ -85,6 +85,15 @@ $config['phrase'] = array(
         'mail' => array('[name]' => '名字'),
         'sms' => array('[name]' => '名字')
     ),
+    'page_type_label' => array(
+        'all' => '所有',
+        'product' => '產品',
+        'news' => '消息',
+        'article' => '文章',
+        'album' => '相簿',
+        'video' => '影片',
+        'others' => '其他'
+    ),
 
     // 定義常用回覆類型===============================================================================
     // 'message_common_reply_type' => array('1' => 'E-mail', '2' => 'sms'),

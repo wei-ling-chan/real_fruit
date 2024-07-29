@@ -229,7 +229,7 @@ class WEBSITE_Controller extends MY_Controller {
 	{
 		parent::__construct();
 
-		// 讀取共用model
+        // 讀取共用model
 		$this->load->model('common/website_common');
 
         // 讀取購物車程式庫
@@ -257,8 +257,6 @@ class WEBSITE_Controller extends MY_Controller {
 
         //讀取website model
         $this->load->model('website_model');
-        // muki_printr($this->data['_seo_data']);exit;
-
         $language= $this->data['_language'];
 
         switch ($language){
@@ -491,9 +489,11 @@ class WEBSITE_Controller extends MY_Controller {
         $data = array('title' => '','keyword' => '','desc' => '','og_image'=> '', 'analysis_code' => '','body_content' => '');
 
         // 取得現在頁面網址
-        $now_page = $this->uri->uri_string();
-        if($now_page == '') {
-            $now_page = 'website/index';
+        $uri_string = $this->uri->uri_string();
+        if($uri_string == '') {
+            $now_page = '/website/index';
+        } else{
+            $now_page = '/'.$uri_string;
         }
 
         // 先取得預設資訊
@@ -511,16 +511,23 @@ class WEBSITE_Controller extends MY_Controller {
 
         // 取得該頁面自訂的SEO資訊，沒有的話就取預設SEO資訊
         $custom_seo_res = $this->website_common->get_custom_seo($now_page,$lang);
+
         if($custom_seo_res['num_rows'] > 0) {
-            $data = $custom_seo_res['result_data'];
+
+            $custom_seo_res= $custom_seo_res['result_data'];
+
+            $custom_seo_res['title'] = !empty($custom_seo_res['title'])? $custom_seo_res['title']: $define_data['title'];
+            $custom_seo_res['desc'] = !empty($custom_seo_res['desc'])? $custom_seo_res['desc']: $define_data['desc'];
+
+            $data = $custom_seo_res;
 
             // 處理分析代碼、body區塊將代碼累加
             $data['analysis_code'] = $define_data['analysis_code'].$data['analysis_code'];
             $data['body_content'] = $define_data['body_content'].$data['body_content'];
+
         } else {
             $data = $define_data;
         }
-
         return $data;
     }
 

@@ -128,9 +128,9 @@ class Support extends WEBSITE_Controller {
         $append = array(
             'title' => $this->data['tech_detailed']['title'],
             'meta_title' => $this->data['tech_detailed']['title'],
-            'desc' => $this->data['tech_detailed']['content'], 
+            'desc' => !empty($this->data['tech_detailed']['content'])? strip_tags($this->data['tech_detailed']['content']): '', 
         );
-
+        
         if($own_pages_seo!=''){
             $pages_seo= $this->website_model->arrange_seo_data($own_pages_seo,$append,$this->data['_language']);
         } elseif($default_seo!=''){
@@ -256,9 +256,9 @@ class Support extends WEBSITE_Controller {
         $append = array(
             'title' => $this->data['tech_detailed']['title'],
             'meta_title' => $this->data['tech_detailed']['title'],
-            'desc' => $this->data['tech_detailed']['brief_introduction'], 
+            'desc' => !empty($this->data['tech_detailed']['brief_introduction'])? strip_tags($this->data['tech_detailed']['brief_introduction']): '', 
         );
-
+        
         if($own_pages_seo!=''){
             $pages_seo= $this->website_model->arrange_seo_data($own_pages_seo,$append,$this->data['_language']);
         } elseif($default_seo!=''){

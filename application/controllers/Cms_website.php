@@ -576,9 +576,202 @@ class Cms_website extends CMS_Controller
 
 			$this->data['table_list'][$key] = $value;
 		}
+        // muki_printr($this->data['table_list']);exit;
 
 		$this->load->view('/cms/website/seo_list.html',$this->data);
 	}
+
+    public function seo_batch_editor($lang_code=''){
+
+        $lang_code = empty($lang_code)? $this->data['_default_lang'] : $lang_code;
+
+        //取得目前語系資料
+        $res = $this->common->get_data('SELECT * FROM web_language WHERE code = ? ', $lang_code,'SINGEL');
+        $this->data['current_lang'] = $res['result_data'];
+
+		// 定義選單
+		$_SESSION['left_list_main_class'] = 'cms_website';
+		$_SESSION['left_list_sub_class'] = 'seo_batch_editor';
+
+		// 權限判斷
+		auth_check($_SESSION['left_list_sub_class']);
+
+		// 取得選單名稱
+        $menu_name_list = $this->cms_menu_generate->analysis_data($_SESSION['menu_name_list']);
+        $menu_topic = $menu_name_list[$_SESSION['left_list_main_class']][$_SESSION['left_list_sub_class']]['topic'];
+
+        // 取得勾選選項紀錄
+        $options_record = $this->options_record->get_options_data($this->data['uri_second']);
+
+        // 輸入資料做XSS處理
+        $not_xss_clean_data = array();
+        $post_data = muki_data_xssclean($this->input->post(), $not_xss_clean_data);
+
+		/**
+         * 定義頁面參數
+         *
+         * own_pages_url : 定義自身頁面連結
+        **/
+		$this->data['own_pages_url'] = "/{$this->data['uri_first']}/{$this->data['uri_second']}/{$lang_code}";
+        $this->data['check_pages_url'] = "/{$this->data['uri_first']}/seo_batch_edit_check";
+		$this->data['ajax_table_name'] = "seo";
+
+		// 定義返回上頁網址
+        $this->history_page->pushPage('/' . $this->uri->uri_string(), $menu_topic);
+
+        // 取得麵包屑
+        $this->data['bread_html'] = $this->history_page->getHistoryToBreadHTML();
+
+
+        // 先取得預設資訊
+        $system_conf_data = $this->common->get_system_conf('',$lang_code);
+        $seo_data = $system_conf_data['SEO_DATA'];
+        $this->data['default_seo'] = $seo_data;
+        
+        // 取得既有url
+        $all_urls= $this->_get_website_urls();
+        // 取得儲存seo紀錄
+        $res =$this->db->select("id,url")->from('seo')->where('language_code',$lang_code)->get()->result_array();
+        $seo_list=[];
+        foreach($res as $url){
+            // 如果seo紀錄的url不存在於既有url前台頁則移除
+            if(!isset($all_urls[$url['url']])){
+                $res= $this->db->where('id', $url['id'])->update('seo', array('status'=>'-2'));
+                continue;
+            }
+            $seo_list[]= $url['url'];
+        }
+
+        foreach($all_urls as $url){
+            // 如果既有url前台頁不存在於seo紀錄的url則新增
+            if(!in_array($url['page_url'], $seo_list)){
+
+                $input_data = array(
+                    'language_code' => $lang_code,
+                    'name' => isset($url['name'])? $url['name']: '',
+                    'url' => $url['page_url'],
+                    'type' => $url['type'],
+                    'status' => 1,
+                    'create_time' => date('Y-m-d H:i:s'),
+                    'modify_time' => date('Y-m-d H:i:s'),
+                    'modifier' => $_SESSION['admin_info']['account']
+                );
+                $data = array(
+                    'filed_data' => $input_data,
+                    'cond' => array()
+                );
+
+                $this->common->command('insert','seo',$data);
+
+            }
+        }
+
+        
+        // 定義表格資料
+        $this->data['table_list'] = array();
+
+        /**
+		 * 定義狀態參數
+		 *
+		 * status_label : 定義處理狀態名稱
+		**/
+        $this->data['status_label'] = $this->data['_phrase']['status'];                  //定義狀態名稱
+        $this->data['page_type_label'] = $this->data['_phrase']['page_type_label'];                  //定義狀態名稱
+
+        // 定義分類資料
+        foreach($this->data['page_type_label'] as $key => $val){
+            $page_data[$key] = [];
+        }
+
+		// 清除搜尋資料
+		$this->search_session->clearSearch($this->data['uri_second']);
+
+		// 定義搜尋陣列
+		$search_data = array('keyword' => '','status_sel' => '');
+		$this->data = $this->search_session->initSearch($search_data,$this->data,$post_data);
+
+		// 定義資料庫搜尋
+		$sql = "SELECT id, url, name, title, `desc`, status, type, 
+					   IF(modify_time != '0000-00-00 00:00:00', modify_time, create_time) AS modify_time
+				FROM seo
+				WHERE language_code = ? AND status >=0 ";
+
+		$filter_data = array($lang_code);
+
+		// 定義關鍵字搜尋
+		if($this->data["keyword"] != "") {
+			$sql.= "AND (url like ? OR name like ?) ";
+			$keyword_data = array(
+				"%{$this->data["keyword"]}%",
+				"%{$this->data["keyword"]}%"
+			);
+			$filter_data = array_merge($filter_data,$keyword_data);
+		}
+
+		// 定義狀態搜尋
+		if($this->data["status_sel"] != "") {
+			$sql.= "AND status = ? ";
+			$filter_data[] = $this->data["status_sel"];
+		}
+		$sql.= "ORDER BY id ASC ";
+
+        $res = $this->common->get_data($sql,$filter_data,'MULTIPLE');
+        $res = $res['result_data'];
+
+
+
+		// 整理資料
+        foreach($res as $value){
+
+			// 如果有勾選紀錄就將is_check設成1，反之為0
+            if (isset($options_record[$value['id']])) {
+                $value['is_check'] = 1;
+            } else {
+                $value['is_check'] = 0;
+            }
+
+			// 定義每筆資料的操作連結
+			$value['edit_url'] = "/{$this->data['uri_first']}/seo_edit/{$value['id']}";
+
+            $page_data['all'][] = $value;
+            $page_data[$value['type']][] = $value;
+        }
+        $this->data['table_list'] = $page_data;
+
+        
+		$this->load->view('/cms/website/seo_batch_editor.html',$this->data);
+    }
+
+    public function seo_batch_edit_check(){
+
+		// 輸入資料做XSS處理
+        $not_xss_clean_data = array();
+        $post_data = muki_data_xssclean($this->input->post(), $not_xss_clean_data);
+
+		// 取得選單資料
+        $menu_name_list = $this->cms_menu_generate->analysis_data($_SESSION['menu_name_list']);
+        $menu_data = $menu_name_list[$_SESSION['left_list_main_class']][$_SESSION['left_list_sub_class']];
+
+        foreach($post_data['id'] as $key => $id){
+            // 如果無編輯變更紀錄則跳過
+            if($post_data['edited_col'][$key]==0){
+                continue;
+            }
+            $data = array(
+                'filed_data' => array(
+                    'title' => $post_data['title'][$key],
+                    'desc' => $post_data['desc'][$key],
+		        	'modify_time' => date('Y-m-d H:i:s'),
+                    'modifier' => $_SESSION['admin_info']['account']
+
+                ),
+                'cond' => array('id' => $id)
+            );
+            $res = $this->common->command('update','seo',$data,'cms_update_after',array("{$menu_data['short_name']}_EDIT","修改{$menu_data['short_topic']} ID: ({$id})"));
+        }
+
+		redirect($_SESSION['go_back_page']['url']);
+    }
 
 	public function seo_add($lang_code='')
 	{
@@ -2431,6 +2624,122 @@ class Cms_website extends CMS_Controller
 
 
 /** ============================= 共用方法 ========================================== */
+
+    private function _get_website_urls($status='all'){
+
+        $this->load->model('website_model');
+        $product_list_defalut[]= array(
+            'id' => 0,
+            'path_name' => '',
+            'page_url' => '/product/list',
+            'type' => 'product',
+            'name' => '產品列表'
+        );
+        $product_list_all= $this->website_model->get_product_list_map($status);        
+        $product_detailed_all= $this->website_model->get_product_detailed_map($status); 
+
+        $news_list_defalut[]= array(
+            'id' => 0,
+            'path_name' => '',
+            'page_url' => '/news/list',
+            'type' => 'news',
+            'name' => '消息列表'
+        );
+        $news_list_all= $this->website_model->get_news_list_map($status);
+        $news_detailed_all= $this->website_model->get_news_detailed_map($status);
+
+        $tech_list_all= $this->website_model->get_tech_list_map($status);        
+
+        $article_list_defalut[]= array(
+            'id' => 0,
+            'path_name' => '',
+            'page_url' => '/article/list',
+            'type' => 'article',
+            'name' => '文章列表'
+        );
+        $article_list_all= $this->website_model->get_article_list_map($status);        
+        $article_detailed_all= $this->website_model->get_article_detailed_map($status);   
+
+        $album_list_defalut[]= array(
+            'id' => 0,
+            'path_name' => '',
+            'page_url' => '/album/list',
+            'type' => 'album',
+            'name' => '相簿列表'
+        );
+        $album_list_all= $this->website_model->get_album_list_map($status);        
+        $album_detailed_all= $this->website_model->get_album_detailed_map($status);   
+
+        $video_list_defalut[]= array(
+            'id' => 0,
+            'path_name' => '',
+            'page_url' => '/video/list',
+            'type' => 'video',
+            'name' => '影片列表'
+        );
+        $video_list_all= $this->website_model->get_video_list_map($status);
+        $video_detailed_all= $this->website_model->get_video_detailed_map($status);
+        $other_pages[] = array(
+            'id' => 0,
+            'path_name' => '',
+            'page_url' => '/website/index',
+            'type' => 'others',
+            'name' => '首頁'
+        );
+        $other_pages[] = array(
+            'id' => 1,
+            'path_name' => '',
+            'page_url' => '/about',
+            'type' => 'others',
+            'name' => '關於頁面'
+        );
+        $other_pages[] = array(
+            'id' => 2,
+            'path_name' => '',
+            'page_url' => '/website/cart_list',
+            'type' => 'others',
+            'name' => '諮詢/詢價 頁面'
+        );
+        $other_pages[] = array(
+            'id' => 3,
+            'path_name' => '',
+            'page_url' => '/contact',
+            'type' => 'others',
+            'name' => '聯絡 頁面'
+        );
+        $other_pages[] = array(
+            'id' => 4,
+            'path_name' => '',
+            'page_url' => '/website/privacy_policy',
+            'type' => 'others',
+            'name' => '隱私權頁面'
+        );
+
+        $res = array_merge(
+            $product_list_defalut,
+            $product_list_all,
+            $product_detailed_all,
+            $news_list_defalut,
+            $news_list_all,
+            $news_detailed_all,
+            $tech_list_all,
+            $article_list_defalut,
+            $article_list_all,
+            $article_detailed_all,
+            $album_list_defalut,
+            $album_list_all,
+            $album_detailed_all,
+            $video_list_defalut,
+            $video_list_all,
+            $video_detailed_all,
+            $other_pages
+        );
+        foreach($res as $page){
+            $return_data[$page['page_url']] = $page;
+        }
+
+        return $return_data;
+    }
 
     /**
      * 檔案上傳

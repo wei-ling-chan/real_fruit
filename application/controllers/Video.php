@@ -150,9 +150,9 @@ class Video extends WEBSITE_Controller {
         $append = array(
             'title' => $this->data['selected_category']['title'],
             'meta_title' => $this->data['selected_category']['title'],
-            'desc' => $this->data['selected_category']['content'], 
+            'desc' => !empty($this->data['selected_category']['content'])? strip_tags($this->data['selected_category']['content']): '', 
         );
-
+        
         if($own_pages_seo!=''){
             $pages_seo= $this->website_model->arrange_seo_data($own_pages_seo,$append,$this->data['_language']);
         } elseif($default_seo!=''){
@@ -231,9 +231,9 @@ class Video extends WEBSITE_Controller {
         $append = array(
             'title' => $this->data['page_detailed']['title'],
             'meta_title' => $this->data['page_detailed']['title'],
-            'desc' => $this->data['page_detailed']['brief_introduction'], 
+            'desc' => !empty($this->data['page_detailed']['brief_introduction'])? strip_tags($this->data['page_detailed']['brief_introduction']): '',  
         );
-
+        
         if($own_pages_seo!=''){
             $pages_seo= $this->website_model->arrange_seo_data($own_pages_seo,$append,$this->data['_language']);
         } elseif($default_seo!=''){

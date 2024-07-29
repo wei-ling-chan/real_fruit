@@ -83,9 +83,9 @@ class News extends WEBSITE_Controller {
         $news_title=""; $news_desc=""; $cnt=0;
         foreach($this->data['news'] as $value){
             if($cnt==0){
-                $news_title= preg_symbol($value['title']);
+                $news_title= strip_tags($value['title']);
             } else{
-                $news_title.= " ".preg_symbol($value['title']);
+                $news_title.= " ".strip_tags($value['title']);
             }
             $cnt++;
         }
@@ -151,7 +151,7 @@ class News extends WEBSITE_Controller {
         $append = array(
             'title' => $this->data['news_detailed']['title'],
             'meta_title' =>  $this->data['news_detailed']['title'],
-            'desc' =>  $this->data['news_detailed']['title'],
+            'desc' =>  !empty($this->data['news_detailed']['content'])? strip_tags($this->data['news_detailed']['content']): '',
         );
         if($this->data['news_detailed']['pic']!=''){
             $append['og_image']= $this->data['news_detailed']['pic'];

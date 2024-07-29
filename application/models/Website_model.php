@@ -25,117 +25,173 @@ class Website_model extends CI_Model {
 
 
 //sitemap---------------------------------------------------------------------------------------------------
-    public function get_product_list_map(){
+    public function get_product_list_map($status='1',$lang='tw'){
 
-        $res =$this->db->select('id,path_name')
-            ->from('product_category')
-            ->where('status',1)
-            ->order_by('id')
-            ->get()->result_array();
+        $res = $this->db->select("product_category.id, path_name, CONCAT('/product/list/', product_category.path_name) as page_url, 'product' as type, trans.category_name as name")
+        ->from('product_category')
+        ->join('product_category_trans as trans','product_category.id = trans.category_id')
+        ->where('language_code', $lang);
+
+        if ($status != 'all') {
+            $res = $res->where('status', $status);
+        }
+
+        $res = $res->order_by('sort_id', 'ASC')
+        ->get()
+        ->result_array();   
 
         return $res;
     }
 
-    public function get_product_detailed_map(){
+    public function get_product_detailed_map($status='1',$lang='tw'){
 
-        $res =$this->db->select('id,path_name')
+        $res =$this->db->select("product_list.id,path_name,CONCAT('/product/detailed/',product_list.path_name) as page_url, 'product' as type, trans.product_name as name")
             ->from('product_list')
-            ->where('status',1)
-            ->order_by('id')
-            ->get()->result_array();
+            ->join('product_list_trans as trans','product_list.id = trans.product_id');
+
+        if($status!='all'){
+            $res= $res->where('status',$status);
+        } 
+        $res= $res->order_by('sort_id','ASC')
+        ->get()->result_array();       
 
         return $res;
     }
 
-    public function get_tech_list_map(){
+    public function get_tech_list_map($status='1',$lang='tw'){
         
-        $res =$this->db->select('path_name')
+        $res =$this->db->select("tech_list.id,path_name,CONCAT('/support/resources/',tech_list.path_name) as page_url, 'others' as type, trans.title as name")
             ->from('tech_list')
-            ->where('status',1)
-            ->order_by('id')
-            ->get()->result_array();
+            ->join('tech_list_trans as trans','tech_list.id = trans.category_id');
+            
+
+        if($status!='all'){
+            $res= $res->where('status',$status);
+        } 
+        $res= $res->order_by('sort_id','ASC')
+        ->get()->result_array();       
 
         return $res;
     }
 
-    public function get_news_list_map(){
+    public function get_news_list_map($status='1',$lang='tw'){
 
-        $res =$this->db->select('id,path_name')
+        $res =$this->db->select("news_category.id,path_name,CONCAT('/news/list/',news_category.path_name) as page_url, 'news' as type, trans.category_name as name")
             ->from('news_category')
-            ->where('status',1)
-            ->order_by('sort_id','ASC')
-            ->get()->result_array();
+            ->join('news_category_trans as trans','news_category.id = trans.category_id');
+        
+        if($status!='all'){
+            $res= $res->where('status',$status);
+        } 
+        $res= $res->order_by('sort_id','ASC')
+        ->get()->result_array();        
 
         return $res;
     }
 
-    public function get_news_detailed_map(){
+    public function get_news_detailed_map($status='1',$lang='tw'){
 
-        $res =$this->db->select('id,path_name')
+        $res =$this->db->select("news.id,path_name,CONCAT('/news/detailed/',news.path_name) as page_url, 'news' as type, trans.title as name")
             ->from('news')
-            ->where('status',1)
-            ->order_by('sort_id','ASC')
-            ->get()->result_array();
+            ->join('news_trans as trans','news.id = trans.news_id');
+
+
+        if($status!='all'){
+            $res= $res->where('status',$status);
+        } 
+        $res= $res->order_by('sort_id','ASC')
+        ->get()->result_array();       
 
         return $res;
     }
-    public function get_article_list_map(){
+    public function get_article_list_map($status='1',$lang='tw'){
 
-        $res =$this->db->select('id,path_name')
+        $res =$this->db->select("article_category.id,path_name,CONCAT('/article/list/',article_category.path_name) as page_url, 'article' as type, trans.category_name as name")
             ->from('article_category')
-            ->where('status',1)            
-            ->order_by('id')
-            ->get()->result_array();
+            ->join('article_category_trans as trans','article_category.id = trans.category_id');
+
+
+        if($status!='all'){
+            $res= $res->where('status',$status);
+        } 
+        $res= $res->order_by('sort_id','ASC')
+        ->get()->result_array();                   
 
         return $res;
     }
-    public function get_article_detailed_map(){
+    public function get_article_detailed_map($status='1',$lang='tw'){
 
-        $res =$this->db->select('id,path_name')
+        $res =$this->db->select("article_list.id,path_name,CONCAT('/article/pages/',article_list.path_name) as page_url, 'article' as type, trans.article_name as name")
             ->from('article_list')
-            ->where('status',1)
-            ->order_by('id')
-            ->get()->result_array();
+            ->join('article_list_trans as trans','article_list.id = trans.article_id');
+
+
+        if($status!='all'){
+            $res= $res->where('status',$status);
+        } 
+        $res= $res->order_by('sort_id','ASC')
+        ->get()->result_array();       
 
         return $res;
     }
-    public function get_album_list_map(){
+    public function get_album_list_map($status='1',$lang='tw'){
 
-        $res =$this->db->select('id,path_name')
+        $res =$this->db->select("album_category.id,path_name,CONCAT('/album/list/',album_category.path_name) as page_url, 'album' as type, trans.category_name as name")
             ->from('album_category')
-            ->where('status',1)            
-            ->order_by('id')
-            ->get()->result_array();
+            ->join('album_category_trans as trans','album_category.id = trans.category_id');
+
+
+        if($status!='all'){
+            $res= $res->where('status',$status);
+        } 
+        $res= $res->order_by('sort_id','ASC')
+        ->get()->result_array();                   
 
         return $res;
     }
-    public function get_album_detailed_map(){
+    public function get_album_detailed_map($status='1',$lang='tw'){
 
-        $res =$this->db->select('id,path_name')
+        $res =$this->db->select("album_list.id,path_name,CONCAT('/album/detailed/',album_list.path_name) as page_url, 'album' as type, trans.title as name")
             ->from('album_list')
-            ->where('status',1)
-            ->order_by('id')
-            ->get()->result_array();
+            ->join('album_list_trans as trans','album_list.id = trans.album_id');
+
+
+        if($status!='all'){
+            $res= $res->where('status',$status);
+        } 
+        $res= $res->order_by('sort_id','ASC')
+        ->get()->result_array();       
 
         return $res;
     }
-    public function get_video_list_map(){
+    public function get_video_list_map($status='1',$lang='tw'){
 
-        $res =$this->db->select('id,path_name')
+        $res =$this->db->select("video_category.id,path_name,CONCAT('/video/list/',video_category.path_name) as page_url, 'video' as type, trans.category_name as name")
             ->from('video_category')
-            ->where('status',1)            
-            ->order_by('id')
-            ->get()->result_array();
+            ->join('video_category_trans as trans','video_category.id = trans.category_id');
+
+
+        if($status!='all'){
+            $res= $res->where('status',$status);
+        } 
+        $res= $res->order_by('sort_id','ASC')
+        ->get()->result_array();       
+
 
         return $res;
     }
-    public function get_video_detailed_map(){
+    public function get_video_detailed_map($status='1',$lang='tw'){
 
-        $res =$this->db->select('id,path_name')
+        $res =$this->db->select("video_list.id,path_name,CONCAT('/video/detailed/',video_list.path_name) as page_url, 'video' as type, trans.title as name")
             ->from('video_list')
-            ->where('status',1)
-            ->order_by('id')
-            ->get()->result_array();
+            ->join('video_list_trans as trans','video_list.id = trans.video_id');
+
+
+        if($status!='all'){
+            $res= $res->where('status',$status);
+        } 
+        $res= $res->order_by('sort_id','ASC')
+        ->get()->result_array();       
 
         return $res;
     }

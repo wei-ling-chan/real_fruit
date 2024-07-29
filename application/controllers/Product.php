@@ -295,9 +295,9 @@ class Product extends WEBSITE_Controller {
         $own_pages_seo= $this->website_model->get_seo_list($this->data['own_pages_url'],$this->data['_language']);
 
         $append = array(
-            'title' => '',
-            'meta_title' => '',            
-            'desc' => '', 
+            'title' => $this->data['category_info']['category_name'],
+            'meta_title' => $this->data['category_info']['category_name'],            
+            'desc' => !empty($this->data['category_info']['content'])? strip_tags($this->data['category_info']['content']): '', 
         );
 
         if($own_pages_seo!=''){
