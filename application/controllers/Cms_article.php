@@ -991,7 +991,7 @@ class Cms_article extends CMS_Controller
 
             // 整理輸入資料
             $append_data = array(
-                'topic_tags' => json_encode($post_data['topic_tags'],JSON_UNESCAPED_UNICODE),
+                'topic_tags' => isset($post_data['topic_tags'])? json_encode($post_data['topic_tags'],JSON_UNESCAPED_UNICODE): '',            
                 'path_name' => $post_data['path_name']!=''? $post_data['path_name'] :$this->common->get_data_f1('ifnull(max(id),0) + 1',$this->list_table),
                 'sort_id' => $sort_id,
                 'status' => isset($post_data['status']) ? $post_data['status'] : 0,
@@ -1043,7 +1043,7 @@ class Cms_article extends CMS_Controller
             $list_id = $post_data[$this->list_foreign_id];
 
             $append_data = array(
-                'topic_tags' => json_encode($post_data['topic_tags'],JSON_UNESCAPED_UNICODE),            
+                'topic_tags' => isset($post_data['topic_tags'])? json_encode($post_data['topic_tags'],JSON_UNESCAPED_UNICODE): '',            
                 'sort_id' => $sort_id,
                 'status' => isset($post_data['status']) ? $post_data['status'] : 0,
                 'create_time' => date('Y-m-d H:i:s'),
