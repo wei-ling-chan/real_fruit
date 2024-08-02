@@ -945,12 +945,54 @@ figure.table{
 .text-tiny{
     font-size: 12px;
 }  
-  
-  
 
+//目錄
 
-
-
-
-
+#table-contents{
+    // padding: 16px;
+    // width: 50%;
+    margin-right: auto;           
+    // border:1px solid black;
+    margin-bottom: 5vmax;
+    border-radius: 5px;
+    .list{
+        font-size: 1.75rems;
+        margin-bottom: 20px;
+    }     
+    li{
+        list-style-type: decimal;
+    }
+    a{
+        font-size: 16px;
+    }
+    .title-menu-grop{
+       list-style-type: decimal;
+       padding-left: 20px;
+    }
+    .title-menu-li{
+        margin-bottom: 8px;               
+    }
+    .title-menu-li::marker {
+        font-size: 1rem; /* 調整標記的大小 */
+        // color: white;              
+      }
+    .list-text{        
+        font-size: 16px;
+        
+    }
+    .subtitle{
+        li{
+            list-style-type:none;
+        }
+    }
+    .title-2{
+        margin-left: 12px;
+    } 
+    .title-3{
+        margin-left: 24px;
+    }
+    .title-4{
+        margin-left: 36px;
+    }
+}
 
