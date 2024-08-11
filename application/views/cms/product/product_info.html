@@ -100,7 +100,8 @@
                                 <label class="col-3 ">路徑名稱</label>
                                 <div class="col-9">
                                     <div class="clearfix">
-                                        <input type="text" name="path_name" id="path_name" class="form-control" readOnly />
+                                        <input type="text" name="path_name" id="path_name" class="form-control" 
+                                            placeholder="<?= $form_list['id']==0? '預設為資料id': ''; ?>" readOnly />
                                         <span>範例：/website/product_list/### 則填###, </span><br>
 										<span class="text-danger">請勿填入特殊符號(只接受破折號'-'及底線符號'_')</span>
                                     </div>
@@ -116,7 +117,7 @@
                             <?php if($lang_code==$_default_lang): ?>                                                
                             <!-- #form -->
                             <div class="form-group row">
-                                <label class="col-3 required">產品型號</label>
+                                <label class="col-3">產品型號</label>
                                 <div class="col-9">
                                     <div class="clearfix">
                                         <input type="text" name="product_model" value="<?= $form_list['product_model']; ?>" class="form-control" />
@@ -966,12 +967,7 @@ $(function() {
             product_name: {
                 required: true,
             },
-            product_category_1: {
-                required: true,
-            },
-            product_model: {
-                required: true,
-            },
+
             path_name: {
                 remote: {
                     url: "/ajax/ajax_common/field_validate", //後台處理程序的url

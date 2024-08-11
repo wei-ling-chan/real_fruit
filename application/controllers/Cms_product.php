@@ -375,6 +375,19 @@ class Cms_product extends CMS_Controller
         $res = $this->common->command('insert',$table_name,$data,'cms_insert_after',array("{$menu_data['short_name']}_CATEGORY_ADD","新增{$menu_data['short_topic']}"));
 
         $category_id = $res['value'];
+
+        // 如果路徑名稱為空值則補上預設id
+        if($post_data['path_name']==''){
+            $data = array(
+                'filed_data' => [
+                    'path_name' => $res['value']
+                ],
+                'cond' => array('id' => $res['value'])
+            );
+            $this->common->command('update',$table_name,$data);
+        }
+
+
         $input_data_all['category_id']= $category_id;
 
         $input_data_trans= $this->cms_common->unset_unused_postcolumn($trans_table, $input_data_all);
@@ -3305,17 +3318,6 @@ class Cms_product extends CMS_Controller
             $sort_value = $post_data['sort_value'];         // 排序值
             $sort_id = $this->sort->sort_add_command('product_list', ' `status` > -2 ', $sort_radio, $sort_value);
 
-            $product_model= preg_symbol($post_data['product_model']);
-            $current_id= 1+ $this->common->get_data_f1('max(id)','product_list');
-
-            if($post_data['path_name']!='' AND !in_array($post_data['path_name'],$path_array)){
-
-            } elseif(!in_array($product_model,$path_array)){
-                $post_data['path_name']= $product_model;
-            } else{
-                $post_data['path_name']= $product_model."_".$current_id;
-            }
-
         	// 整理輸入資料
 	        $append_data = array(
                 'inner_pic' => $inner_pic,
@@ -3346,7 +3348,16 @@ class Cms_product extends CMS_Controller
 	        $res = $this->common->command('insert',$table_name,$data,'cms_insert_after',array("{$menu_data['short_name']}_INFO_ADD","新增{$menu_data['short_topic']} - {$product_step_topic}"));
         	$product_id = $res['value'];
 
-
+            // 如果路徑名稱為空值則補上預設id
+            if($post_data['path_name']==''){
+                $data = array(
+                    'filed_data' => [
+                        'path_name' => $res['value']
+                    ],
+                    'cond' => array('id' => $res['value'])
+                );
+                $this->common->command('update',$table_name,$data);
+            }
 
 
             $input_data_all['product_id']= $product_id;

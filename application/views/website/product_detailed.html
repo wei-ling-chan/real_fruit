@@ -41,13 +41,15 @@
                             <!-- <a href="/website/contact_us" class="title">立即詢問</a><i class="fa-solid fa-phone ml-2"></i> -->
                         <!-- </button> -->
                     </h1>
-                    <div class="decorate border-bottom border-secondary"></div>
-                    <ul class="list-inline d-flex align-items-center mt-3 mb-5">
+                    <div class="decorate border-bottom border-secondary mb-3"></div>
+                    <?php if(!empty($product_detailed['product_model'])): ?>
+                    <ul class="list-inline d-flex align-items-center mb-5">
                         <li class="list-inline-item d-flex align-items-center">
                             <span class="sub-title  font-weight-bold"><?= $website_page['product_detailed']['product_model']; ?>｜</span><span>
                                 <?= $product_detailed['product_model']; ?></span>
                         </li>
                     </ul>
+                    <?php endif; ?>
                     <aside class="row">
                         <div class="col-12 col-sm-6 mb-5">
                             <div class="swiper swiperPro2">

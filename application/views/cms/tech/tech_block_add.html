@@ -44,7 +44,7 @@
 								<label class="col-3 required">路徑名稱</label>
 								<div class="col-9">
 									<div class="clearfix">
-										<input type="text" name="path_name" id="path_name" class="form-control" />
+										<input type="text" name="path_name" id="path_name" class="form-control" placeholder="預設為資料id"/>
 										<span>範例：/website/product_list/### 則填###, </span><br>
 										<span class="text-danger">請勿填入特殊符號(只接受破折號'-'及底線符號'_')</span>
 									</div>
@@ -61,7 +61,7 @@
                             </div>
                             <!-- #form -->
                             <div class="form-group row">
-                                <label class="col-3 required">簡述</label>
+                                <label class="col-3 ">簡述</label>
                                 <div class="col-9">
                                     <div class="clearfix">
                                         <input type="text" name="brief_introduction" class="form-control" />
@@ -70,7 +70,7 @@
                             </div>
                             <!-- #form -->
                             <div class="form-group row">
-                                <label class="col-3 required">內容</label>
+                                <label class="col-3 ">內容</label>
                                 <div class="col-9">
                                     <div class="clearfix">
                                         <!-- <textarea id="content" class="ce1 form-control" name="content" rows="16"></textarea> -->
@@ -249,7 +249,6 @@ $(function() {
         ignore: "",
         rules: {
             path_name: {
-                required: true,
                 remote: {
                     url: "/ajax/ajax_common/field_validate", //後台處理程序的url
                     type: "post", //數據發送方式
@@ -284,11 +283,11 @@ $(function() {
             title: {
                 required: true,
             },
-            content: {
-                required: function() {
-                    ce1.instances.content.updateElement();
-                },
-            },
+            // content: {
+            //     required: function() {
+            //         ce1.instances.content.updateElement();
+            //     },
+            // },
             sort_value: {
                 required: true,
                 digits: true,

@@ -619,7 +619,6 @@ class Cms_news extends CMS_Controller
 
         // 整理輸入資料
         $append_data = array(
-            'path_name'   => !empty($post_data['path_name'])? $post_data['path_name']: $this->common->get_data_f1('ifnull(max(id),0) + 1', 'news'),
             'sort_id'     => $sort_id,
             'status'      => isset($post_data['status']) ? $post_data['status'] : 0,
             'create_time' => date('Y-m-d H:i:s'),
@@ -679,6 +678,18 @@ class Cms_news extends CMS_Controller
         );
 
         $res = $this->common->command('insert',$table_name,$data,'cms_insert_after',array("{$menu_data['short_name']}_ADD","新增{$menu_data['short_topic']}"));
+
+        // 如果路徑名稱為空值則補上預設id
+        if($post_data['path_name']==''){
+            $data = array(
+                'filed_data' => [
+                    'path_name' => $res['value']
+                ],
+                'cond' => array('id' => $res['value'])
+            );
+            $this->common->command('update',$table_name,$data);
+        }
+
 
         $news_id = $res['value'];
         $input_data_all['news_id']= $news_id;

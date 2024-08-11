@@ -269,7 +269,6 @@ class Cms_album extends CMS_Controller
 
 		// 整理輸入資料
         $append_data = array(
-            'path_name' => !empty($post_data['path_name'])? $post_data['path_name']: $this->common->get_data_f1('ifnull(max(id),0) + 1', $this->category_table),
             'sort_id' => $sort_id,
             'status' => isset($post_data['status']) ? $post_data['status'] : 0,
             'create_time' => date('Y-m-d H:i:s'),
@@ -310,6 +309,17 @@ class Cms_album extends CMS_Controller
         );
 
         $res = $this->common->command('insert',$this->category_table,$data,'cms_insert_after',array("{$menu_data['short_name']}_CATEGORY_ADD","新增{$menu_data['short_topic']}"));
+
+        // 如果路徑名稱為空值則補上預設id
+        if($post_data['path_name']==''){
+            $data = array(
+                'filed_data' => [
+                    'path_name' => $res['value']
+                ],
+                'cond' => array('id' => $res['value'])
+            );
+            $this->common->command('update',$this->category_table,$data);
+        }
 
         $category_id = $res['value'];
         $input_data_all['category_id']= $category_id;
@@ -1009,7 +1019,6 @@ class Cms_album extends CMS_Controller
             $append_data = array( 
                 'title' => isset($post_data['album_name']) ? $post_data['album_name'] : '', //預設title與 album_name相同
                 'topic_tags' => json_encode($post_data['topic_tags'],JSON_UNESCAPED_UNICODE),
-                'path_name' => $post_data['path_name']!=''? $post_data['path_name'] :$this->common->get_data_f1('ifnull(max(id),0) + 1',$this->list_table),
                 'sort_id' => $sort_id,
                 'status' => isset($post_data['status']) ? $post_data['status'] : 0,
                 'create_time' => date('Y-m-d H:i:s'),
@@ -1029,6 +1038,17 @@ class Cms_album extends CMS_Controller
             );
 
             $res = $this->common->command('insert',$this->list_table,$data,'cms_insert_after',array("{$menu_data['short_name']}_CATEGORY_ADD","新增{$menu_data['short_topic']}分類"));
+
+            // 如果路徑名稱為空值則補上預設id
+            if($post_data['path_name']==''){
+                $data = array(
+                    'filed_data' => [
+                        'path_name' => $res['value']
+                    ],
+                    'cond' => array('id' => $res['value'])
+                );
+                $this->common->command('update',$this->list_table,$data);
+            }
 
             $list_id = $res['value'];
             $input_data_all[$this->list_foreign_id]= $list_id;

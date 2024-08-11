@@ -267,6 +267,18 @@ class Cms_tech extends CMS_Controller
 
         $res = $this->common->command('insert',$table_name,$data,'cms_insert_after',array("{$menu_data['short_name']}_CATEGORY_ADD","新增{$menu_data['short_topic']}分類"));
 
+        // 如果路徑名稱為空值則補上預設id
+        if($post_data['path_name']==''){
+            $data = array(
+                'filed_data' => [
+                    'path_name' => $res['value']
+                ],
+                'cond' => array('id' => $res['value'])
+            );
+            $this->common->command('update',$table_name,$data);
+        }
+
+
         $category_id = $res['value'];
         $input_data_all['category_id']= $category_id;
 
@@ -842,6 +854,18 @@ class Cms_tech extends CMS_Controller
         );
 
         $res = $this->common->command('insert',$table_name,$data,'cms_insert_after',array("{$menu_data['short_name']}_ADD","新增{$menu_data['short_topic']}"));
+
+        // 如果路徑名稱為空值則補上預設id
+        if($post_data['path_name']==''){
+            $data = array(
+                'filed_data' => [
+                    'path_name' => $res['value']
+                ],
+                'cond' => array('id' => $res['value'])
+            );
+            $this->common->command('update',$table_name,$data);
+        }
+
 
         $tech_id = $res['value'];
         $input_data_all['tech_id']= $tech_id;

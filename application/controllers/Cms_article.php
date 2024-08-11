@@ -294,7 +294,6 @@ class Cms_article extends CMS_Controller
 
 		// 整理輸入資料
         $append_data = array(
-            'path_name' => !empty($post_data['path_name'])? $post_data['path_name']: $this->common->get_data_f1('ifnull(max(id),0) + 1', $this->category_table),
             'sort_id' => $sort_id,
             'status' => isset($post_data['status']) ? $post_data['status'] : 0,
             'create_time' => date('Y-m-d H:i:s'),
@@ -336,6 +335,17 @@ class Cms_article extends CMS_Controller
         );
 
         $res = $this->common->command('insert',$this->category_table,$data,'cms_insert_after',array("{$menu_data['short_name']}_CATEGORY_ADD","新增{$menu_data['short_topic']}"));
+
+        // 如果路徑名稱為空值則補上預設id
+        if($post_data['path_name']==''){
+            $data = array(
+                'filed_data' => [
+                    'path_name' => $res['value']
+                ],
+                'cond' => array('id' => $res['value'])
+            );
+            $this->common->command('update',$this->category_table,$data);
+        }
 
         $category_id = $res['value'];
         $input_data_all['category_id']= $category_id;
@@ -858,7 +868,7 @@ class Cms_article extends CMS_Controller
 
             // 設定預設欄位值
             $this->data['form_list']= [
-                'path_name'=> $this->common->get_data_f1('ifnull(max(id),0) + 1',$this->list_table),
+                'path_name'=> '',
                 'style_type'=> '',
                 'topic_tags'=> '',
                 'topic_tags_array'=>'',
@@ -927,7 +937,6 @@ class Cms_article extends CMS_Controller
                 } 
             }
             $this->data['form_list'] = $result_data;
-
             $this->data['form_list']['topic_tags_array'] = json_decode($result_data['topic_tags'],TRUE);
 
 
@@ -935,6 +944,7 @@ class Cms_article extends CMS_Controller
             $this->data['form_list']['category_map'] = $res;
 
         }
+
         $this->load->view("/cms/{$this->function_folder}/{$this->list_table}_info.html",$this->data);
     }
 
@@ -992,7 +1002,6 @@ class Cms_article extends CMS_Controller
             // 整理輸入資料
             $append_data = array(
                 'topic_tags' => isset($post_data['topic_tags'])? json_encode($post_data['topic_tags'],JSON_UNESCAPED_UNICODE): '',            
-                'path_name' => $post_data['path_name']!=''? $post_data['path_name'] :$this->common->get_data_f1('ifnull(max(id),0) + 1',$this->list_table),
                 'sort_id' => $sort_id,
                 'status' => isset($post_data['status']) ? $post_data['status'] : 0,
                 'create_time' => date('Y-m-d H:i:s'),
@@ -1012,6 +1021,17 @@ class Cms_article extends CMS_Controller
             );
 
             $res = $this->common->command('insert',$this->list_table,$data,'cms_insert_after',array("{$menu_data['short_name']}_CATEGORY_ADD","新增{$menu_data['short_topic']}分類"));
+
+            // 如果路徑名稱為空值則補上預設id
+            if($post_data['path_name']==''){
+                $data = array(
+                    'filed_data' => [
+                        'path_name' => $res['value']
+                    ],
+                    'cond' => array('id' => $res['value'])
+                );
+                $this->common->command('update',$this->list_table,$data);
+            }
 
             $list_id = $res['value'];
             $input_data_all[$this->list_foreign_id]= $list_id;

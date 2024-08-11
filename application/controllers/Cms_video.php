@@ -221,7 +221,7 @@ class Cms_video extends CMS_Controller
 
             // 設定預設欄位值
             $this->data['form_list']= [
-                'path_name'=> $this->common->get_data_f1('ifnull(max(id),0) + 1',$this->category_table),
+                'path_name'=> '',
                 'status'=> 1,
                 'sort_id'=> $this->common->get_data_f1('ifnull(max(id),0) + 1',$this->category_table, ' `status` > -2 '),
             ];
@@ -294,6 +294,17 @@ class Cms_video extends CMS_Controller
             );
 
             $res = $this->common->command('insert',$this->category_table,$data,'cms_insert_after',array("{$menu_data['short_name']}_CATEGORY_ADD","新增{$menu_data['short_topic']}分類"));
+
+            // 如果路徑名稱為空值則補上預設id
+            if($post_data['path_name']==''){
+                $data = array(
+                    'filed_data' => [
+                        'path_name' => $res['value']
+                    ],
+                    'cond' => array('id' => $res['value'])
+                );
+                $this->common->command('update',$this->category_table,$data);
+            }
 
             $category_id = $res['value'];
             $input_data_all['category_id']= $category_id;
@@ -610,7 +621,7 @@ class Cms_video extends CMS_Controller
             // 設定預設欄位值
             $this->data['form_list']= [
                 'category_id'=> $this->common->get_data_f1('id',$this->category_table),
-                'path_name'=> $this->common->get_data_f1('ifnull(max(id),0) + 1',$this->list_table),
+                'path_name'=> '',
                 'source_type'=> '',
                 'public_date'=> date('Y-m-d'),
                 'hot'=> 0,
@@ -660,7 +671,7 @@ class Cms_video extends CMS_Controller
         $menu_name_list = $this->cms_menu_generate->analysis_data($_SESSION['menu_name_list']);
         $menu_data = $menu_name_list[$_SESSION['left_list_main_class']][$_SESSION['left_list_sub_class']];
 
-        if(isset($_FILES["file_name"])){
+        if(isset($_FILES["file_name"]) && !empty($_FILES["file_name"]['name'])){
             // 使用 pathinfo 取得檔案資訊
             $file_info = pathinfo($_FILES["file_name"]['name']);
             // 取得不包含副檔名的檔案名稱
@@ -712,6 +723,17 @@ class Cms_video extends CMS_Controller
             );
 
             $res = $this->common->command('insert',$this->list_table,$data,'cms_insert_after',array("{$menu_data['short_name']}_CATEGORY_ADD","新增{$menu_data['short_topic']}分類"));
+
+            // 如果路徑名稱為空值則補上預設id
+            if($post_data['path_name']==''){
+                $data = array(
+                    'filed_data' => [
+                        'path_name' => $res['value']
+                    ],
+                    'cond' => array('id' => $res['value'])
+                );
+                $this->common->command('update',$this->list_table,$data);
+            }
 
             $list_id = $res['value'];
             $input_data_all[$this->list_foreign_id]= $list_id;
