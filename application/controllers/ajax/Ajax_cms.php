@@ -183,6 +183,37 @@ class Ajax_cms extends AJAX_Controller {
         }
     }
 
+//順序修改(拖拉)-----------------------------------------------------------------------------------------------------------
+    public function process_sortable() {
+        $table_name = $this->input->post('table_name'); // 從請求中獲取表格名稱
+        $order = $this->input->post('order'); // 獲取排序順序
+
+        if (!$table_name) {
+            echo json_encode(['status' => 'error', 'message' => 'Table name is required']);
+            return;
+        }
+
+        // 如果提供了排序順序，則使用它更新資料庫
+        if ($order) {
+            foreach ($order as $sort_id => $id) {
+                $this->db->where('id', $id);
+                $this->db->update($table_name, ['sort_id' => $sort_id + 1]);
+            }
+        }
+
+        // 獲取排序後的資料
+        $this->db->order_by('sort_id', 'ASC');
+        $query = $this->db->get($table_name);
+        $sorted_data = $query->result();
+
+        // 返回 JSON 格式的排序資料
+        echo json_encode(['status' => 'success', 'data' => $sorted_data]);
+    }
+
+
+    
+
+    
 /**
  * 取得常用回覆內容
  *

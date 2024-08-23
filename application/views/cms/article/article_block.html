@@ -94,12 +94,16 @@
 				</form>
 				<!-- 搜尋列結束 -->
 
+                <p class="green hr-6">當要 <a href="<?= $multiple_del_pages_url; ?>" class="btn btn-s-md btn-danger btn-sm mb-2" onclick="deleteAll(this);">刪除選取</a> 
+                    其他資料時，建議點擊 <button class="btn btn-primary btn-sm font-weight-bold" onclick="save_check_list('<?= $uri_second; ?>',-2)">取消已選取</button> 並重新選取，避免刪除資料錯誤。
+                </p>
+
 				<!-- 表格 -->
 				<div class="card card-custom">
 					<div class="card-body py-0">
 						<!--begin::Table-->
 						<div class="table-responsive">
-							<table class="table table-head-custom table-vertical-center" id="kt_advance_table_widget_3">
+							<table class="table table-head-custom table-vertical-center" id="sortable">
 								<thead>
                                     <tr>
                                         <th class="text-center">
@@ -110,17 +114,21 @@
                                                 </label>
                                             </div>
                                         </th>
+                                        <th>拖拉排序</th>
+
                                         <th>區塊樣式類別</th>
 
                                         <th style="width:100px">圖片</th>
                                         <th style="width:100px">手機版圖片</th>
 
                                         <th>區塊標題</th>
+                                        <th>標題類別</th>
+
                                         <th>區塊子標題</th>
 
                                         <th>區塊內容</th>
 
-                                        <th class="text-center">順序</th>
+                                        <!-- <th class="text-center">順序</th> -->
                                         <th class="text-center">啟用狀態</th>
                                         <th>操作</th>
                                         <?php if($_language_count>1){ ?> 
@@ -131,15 +139,19 @@
 								<tbody>
 									<?php foreach($table_list as $value) : ?>
 										<tr>
+
                                             <td>
                                                 <div class="checkbox">
                                                     <label>
-                                                        <input type="checkbox" name="check_col[]" value="<?= $value['id']; ?>" class="ace" <?php if
-                                                            ($value['is_check']==1) echo 'checked' ; ?> onchange="save_check_list('
-                                                        <?= $uri_second; ?>',this.value,$(this).is(':checked'));">
+                                                        <input type="checkbox" name="check_col[]" value="<?= $value['id']; ?>" class="ace" 
+                                                         onchange="save_check_list('<?= $uri_second; ?>',this.value,$(this).is(':checked'));" <?php if($value['is_check']==1) echo 'checked' ; ?> >
                                                         <span class="lbl"></span>
                                                     </label>
                                                 </div>
+                                            </td>
+                                            <td >
+                                                <i class="fa fa-bars" aria-hidden="true"></i>
+                                                <span class="sort-id ml-2"><?= $value['sort_id']; ?></span>
                                             </td>
                                             <td>
                                                 <?= $block_style_type_label[$value['style_type']]; ?>
@@ -155,16 +167,18 @@
 
 
 											<td class="nowrap"><p><?= $value['title']; ?></p></td>
+                                            <td class="nowrap"><p><?= $block_head_type_label[$value['head_type']]; ?></p></td>
+
 											<td class="nowrap"><p><?= $value['sub_title']; ?></p></td>
 											<td class="nowrap"><p><?= $value['content']; ?></p></td>
 
                                             
-                                            <td class="nowrap text-center sort-wrap">
+                                            <!-- <td class="nowrap text-center sort-wrap">
                                                 <a href="javascript:;" class="sort-btn"
                                                     onclick="ajax_sort('up', '<?= $ajax_table_name; ?>', <?= $value['id']; ?>, '')">↑</a>
                                                 <?= $value['sort_id']; ?> <a href="javascript:;" class="sort-btn"
                                                     onclick="ajax_sort('down', '<?= $ajax_table_name; ?>', <?= $value['id']; ?>, '')">↓</a>
-                                            </td>
+                                            </td> -->
 											<td class="text-center">
                                                 <span class="switch switch-outline switch-icon switch-success">
                                                     <label>
@@ -248,6 +262,53 @@
 
 <script src="/assets/js/ace_backstage/date-time/bootstrap-datepicker.js"></script>
 <script>
+
+$(function() {
+    $("#sortable tbody").sortable({
+        items: "tr",
+        cursor: "move",
+        placeholder: "sortable-placeholder",
+        helper: function(e, tr) {
+            var $originals = tr.children();
+            var $helper = tr.clone();
+            $helper.children().each(function(index) {
+                $(this).width($originals.eq(index).width());
+            });
+            return $helper;
+        },
+        update: function(event, ui) {
+            var order = [];
+            $("#sortable tbody tr").each(function(index) {
+                order.push($(this).find("input[name='check_col[]']").val());
+            });
+
+            $.ajax({
+                url: '/ajax/ajax_cms/process_sortable', // 替換為您的控制器路徑
+                method: 'POST',
+                data: {
+                    table_name: 'article_block', // 替換為您的表格名稱
+                    order: order
+                },
+                success: function(response) {
+                    var result = JSON.parse(response);
+                    if (result.status === 'success') {
+                        // console.log('排序已更新');
+                        // 更新表格中的排序數字
+                        $("#sortable tbody tr").each(function(index) {
+                            $(this).find(".sort-id").text(index + 1);
+                        });
+                    } else {
+                        console.error('排序更新失敗: ' + result.message);
+                    }
+                },
+                error: function() {
+                    console.error('AJAX 請求失敗');
+                }
+            });
+        }
+    }).disableSelection();
+});
+
 
 $(document).ready(function() {
     $('#imageModal').on('show.bs.modal', function(e) {

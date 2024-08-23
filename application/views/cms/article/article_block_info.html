@@ -53,6 +53,18 @@
                                 </div>
                             </div>
                             <div class="form-group row">
+                                <label class="col-3">標題類別</label>
+                                <div class="col-9">
+                                    <select name="head_type" class="chosen-select form-control" id="head_type">
+                                        <?php foreach($block_head_type_label as $key => $val){ ?>
+                                            <option value="<?= $key; ?>" <?= $key==$form_list['head_type']? 'selected':''; ?> ><?= $val; ?></option>
+                                        <?php } ?>
+                                    </select>
+                                    <p>H1標題指定為文章標題, 區塊標題可選H2~H6 標題</p>
+                                    <p>前台只會顯示"有填寫區塊標題"的標題, 若區塊標題未填內容則會省略</p>
+                                </div>
+                            </div>
+                            <div class="form-group row">
                                 <label class="col-3 ">區塊子標題</label>
                                 <div class="col-9">
                                     <div class="clearfix">

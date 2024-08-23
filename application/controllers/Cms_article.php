@@ -48,6 +48,8 @@ class Cms_article extends CMS_Controller
         $this->data['page_style_type_label'] = $this->data['_phrase']['page_style_type'];
         // 定義單一區塊類型
         $this->data['block_style_type_label'] = $this->data['_phrase']['block_style_type'];
+        // 定義標題類型(H2~6或不做為標題)
+        $this->data['block_head_type_label'] = $this->data['_phrase']['block_head_type'];
 
         $this->block_group_length = 5; // 群組資料的數量
 
@@ -1264,7 +1266,7 @@ class Cms_article extends CMS_Controller
 
 
         // 定義資料庫搜尋
-        $sql = "SELECT block_trans.*, {$this->block_table}.id, {$this->block_table}.style_type, {$this->block_table}.style_type, 
+        $sql = "SELECT block_trans.*, {$this->block_table}.id, {$this->block_table}.style_type, {$this->block_table}.head_type, 
                 {$this->block_table}.sort_id, {$this->block_table}.`status`
                 FROM {$this->block_table} 
                     LEFT JOIN {$this->list_table} as list ON list.id= {$this->block_table}.{$this->list_foreign_id} 
@@ -1359,6 +1361,7 @@ class Cms_article extends CMS_Controller
             $this->data['form_list']= [
                 // $this->list_foreign_id => $
                 'style_type'=> '',
+                'head_type'=> 2,
                 'status'=> 1,
                 'sort_id'=> '',
                 'pic_src'=>'',
@@ -1396,7 +1399,7 @@ class Cms_article extends CMS_Controller
 
 
 
-            $sql = "SELECT block_trans.*, block_tb.{$this->list_foreign_id}, block_tb.style_type, block_tb.sort_id, block_tb.status,
+            $sql = "SELECT block_trans.*, block_tb.{$this->list_foreign_id}, block_tb.style_type, block_tb.head_type, block_tb.sort_id, block_tb.status,
                         IF(block_trans.pic_pc IS NOT NULL, CONCAT('{$this->data['_upload_path']}/{$this->function_folder}/', block_trans.pic_pc), '') AS pic_src, 
                         IF(block_trans.pic_mobile IS NOT NULL, CONCAT('{$this->data['_upload_path']}/{$this->function_folder}/', block_trans.pic_mobile), '') AS pic_mobile_src 
                         FROM {$this->block_table} AS block_tb 
