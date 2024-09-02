@@ -36,7 +36,8 @@ class Cms_article extends CMS_Controller
         //定義外鍵FK
         $this->category_foreign_id= "category_id";
         $this->list_foreign_id= "article_id";
-
+        $this->block_foreign_id= "article_block_id";
+        
         //定義主選單
         $_SESSION['left_list_main_class'] = 'cms_article';
 
@@ -1361,7 +1362,7 @@ class Cms_article extends CMS_Controller
             $this->data['form_list']= [
                 // $this->list_foreign_id => $
                 'style_type'=> '',
-                'head_type'=> 2,
+                'head_type'=> 1,
                 'status'=> 1,
                 'sort_id'=> '',
                 'pic_src'=>'',
@@ -1574,7 +1575,7 @@ class Cms_article extends CMS_Controller
                 'modifier' => $_SESSION['admin_info']['account']
             );
             // muki_printr($append_data);
-            $unset_data = array($this->list_foreign_id,'sort', 'old_sort' ,'sort_value','lang_code','path_edit','category_map');
+            $unset_data = array('id',$this->list_foreign_id,'sort', 'old_sort' ,'sort_value','lang_code','path_edit','category_map');
 
             $input_data_all = muki_data_arrange($post_data,$append_data,$unset_data);
 
@@ -1583,19 +1584,17 @@ class Cms_article extends CMS_Controller
 
             $input_data_main = $this->cms_common->unset_unused_postcolumn($this->block_table,$input_data_all);
 
-
             if($post_data['lang_code']=='tw'){
                 // 修改資料
                 $data = array(
                     'filed_data' => $input_data_main,
-                    'cond' => array('id' => $post_data[$this->list_foreign_id])
+                    'cond' => array('id' => $post_data[$this->block_foreign_id])
                 );
-                $res = $this->common->command('update',$this->block_table,$data,'cms_update_after',array("{$menu_data['short_name']}_INFO_EDIT","修改{$menu_data['short_topic']} - ID: ({$post_data[$this->list_foreign_id]})"));
+                $res = $this->common->command('update',$this->block_table,$data,'cms_update_after',array("{$menu_data['short_name']}_INFO_EDIT","修改{$menu_data['short_topic']} - ID: ({$post_data[$this->block_foreign_id]})"));
+
             }
-            // muki_printr($input_data_all);
 
             $input_data_trans = $this->cms_common->unset_unused_postcolumn($this->block_trans_table,$input_data_all);
-            // muki_printr($input_data_trans);
 
             // 修改資料
             $data = array(

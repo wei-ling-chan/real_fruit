@@ -92,6 +92,36 @@ ul li {
     }
 
 
+    .full-list {
+        margin: 0 auto;
+        display: flex;
+        position: relative;
+        /* 不設置固定高度，讓內容自適應 */
+    }
+
+    .main-wrap {
+        flex: 1;
+        overflow-y: auto; /* 這裡允許主內容滾動 */
+        padding: 20px;
+        background-color: #fff;
+    }
+
+    .aside-menu {
+        position: sticky;
+        top: 90px;
+        height: fit-content; /* 確保側邊欄高度合適 */
+        overflow: hidden; /* 確保沒有滾動條 */
+        /* 確保側邊欄的內容不超出其邊界 */
+    }
+
+    .aside-menu:first-of-type {
+        left: 0;
+    }
+
+    .aside-menu:last-of-type {
+        right: 0;
+    }
+
 @media (max-width:768px) {
     .main-wrap{
         width: 100%;
@@ -131,13 +161,40 @@ ul li {
     
                 <?php if($selected_category['style_type']==8){ ?>
                 <div class="full-list">
+                    <div class="aside-menu">
+                        <div class="" id="table-contents">
+                            <div class="list-title">
+                                <h3 class="list">目錄內容</h3>
+
+                                <ol class="title-menu-grop">
+                                    <?php foreach ($page_detailed['list_data'] as $block): ?>
+                                        <?php if ($block['head_type'] == 1): ?>
+                                            <li class="title-menu-li">
+                                                <a href="#dynamic_block_<?=$block['id'];?>"><?= htmlspecialchars($block['title']); ?></a>
+                                            </li>
+                                        <?php elseif($block['head_type'] == 0): ?>
+                                            <?php continue; ?>
+                                        <?php else: ?>
+                                            <div class="subtitle-<?=$block['head_type'];?>">
+                                                <a href="#dynamic_block_<?=$block['id'];?>"><?= htmlspecialchars($block['title']); ?></a>
+                                            </div>
+                                        <?php endif; ?>
+                                    <?php endforeach; ?>
+                                </ol>
+                                
+
+
+                            </div>
+                        </div>
+                    </div>
+
                     <div class="main-wrap">
                         <div class="text-block">
                             <?=$page_detailed['content'];?>
     
                             <?php if($page_detailed['style_type']== 'dynamic_block'){ ?>
                                 <?php foreach($page_detailed['list_data'] as $key =>$val){ ?>
-                                    <div class="" style="padding: 2vmax 0;">
+                                    <div class="dynamic_block" style="padding-bottom: 4vmax;" id="dynamic_block_<?= $val['id'];?>">
                                     <?php if($val['style_type']=='text_block'){ //文字編輯器
                                         $this->load->view($_block_text_block,[
                                             'data' => $val
@@ -196,109 +253,7 @@ ul li {
                                 <?php } ?>             
                             </ul>
                         </div>
-                        <div class="" id="table-contents">
-                            <div class="list-title">
-                                <h3 class="list">目錄內容</h3>
-                                <ol class="title-menu-grop">
-                                    <li class="title-menu-li">
-                                        <a href="#" class="">
-                                            客戶好評1
-                                        </a>
-                                        <ul class="subtitle">
-                                            <li class="title-2">
-                                                <a href="#" class="">
-                                                    副標題
-                                                </a>                                                
-                                            </li>
-                                            <li class="title-3">
-                                                <a href="#" class="">
-                                                    子標題
-                                                </a>                                                
-                                            </li>
-                                            <li class="title-4">
-                                                <a href="#">
-                                                    小標題
-                                                </a>
-                                            </li>
-                                        </ul>
-                                        
-                                        
-                                    </li>
-                                    <li class="title-menu-li">
-                                        <a href="#" class="">
-                                            客戶好評2
-                                        </a>
-                                        <ul class="subtitle">
-                                            <li class="title-2">
-                                                <a href="#" class="">
-                                                    副標題
-                                                </a>                                                
-                                            </li>
-                                            <li class="title-3">
-                                                <a href="#" class="">
-                                                    子標題
-                                                </a>                                                
-                                            </li>
-                                            <li class="title-4">
-                                                <a href="#">
-                                                    小標題
-                                                </a>
-                                            </li>
-                                        </ul>
-                                        
-                                        
-                                    </li>
-                                    <li class="title-menu-li">
-                                        <a href="#" class="">
-                                            客戶好評3
-                                        </a>
-                                        <ul class="subtitle">
-                                            <li class="title-2">
-                                                <a href="#" class="">
-                                                    副標題
-                                                </a>                                                
-                                            </li>
-                                            <li class="title-3">
-                                                <a href="#" class="">
-                                                    子標題
-                                                </a>                                                
-                                            </li>
-                                            <li class="title-4">
-                                                <a href="#">
-                                                    小標題
-                                                </a>
-                                            </li>
-                                        </ul>
-                                        
-                                        
-                                    </li>
-                                    <li class="title-menu-li">
-                                        <a href="#" class="">
-                                            客戶好評4
-                                        </a>
-                                        <ul class="subtitle">
-                                            <li class="title-2">
-                                                <a href="#" class="">
-                                                    副標題
-                                                </a>                                                
-                                            </li>
-                                            <li class="title-3">
-                                                <a href="#" class="">
-                                                    子標題
-                                                </a>                                                
-                                            </li>
-                                            <li class="title-4">
-                                                <a href="#">
-                                                    小標題
-                                                </a>
-                                            </li>
-                                        </ul>
-                                        
-                                        
-                                    </li>
-                                </ol>
-                            </div>
-                        </div>
+
                 
                     </div>
                 </div>
@@ -343,4 +298,22 @@ ul li {
 <!-- ------------------------------------------------------------------------ -->
 <?php $this->load->view($_footer);?>
 <?php $this->load->view($_footer_js);?>
-<!-- ------------------------------------------------------------------------
+<!-- ------------------------------------------------------------------------ -->
+
+<script>
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function(e) {
+            e.preventDefault();
+            const targetElement = document.querySelector(this.getAttribute('href'));
+            const offset = 90; // 偏移量
+            const elementPosition = targetElement.getBoundingClientRect().top;
+            const offsetPosition = elementPosition + window.pageYOffset - offset;
+
+            window.scrollTo({
+                top: offsetPosition,
+                behavior: "smooth"
+            });
+        });
+    });
+
+</script>

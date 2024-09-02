@@ -12895,22 +12895,16 @@ figure.table p, figure.table span {
 }
 
 #table-contents {
-  margin-right: auto;
-  margin-bottom: 5vmax;
-  border-radius: 5px;
+  position: sticky;
 }
 #table-contents .list {
-  font-size: 1.75rems;
+  font-size: 1.75rem;
   margin-bottom: 20px;
-}
-#table-contents li {
-  list-style-type: decimal;
 }
 #table-contents a {
   font-size: 16px;
 }
 #table-contents .title-menu-grop {
-  list-style-type: decimal;
   padding-left: 20px;
 }
 #table-contents .title-menu-li {
@@ -12922,15 +12916,15 @@ figure.table p, figure.table span {
 #table-contents .list-text {
   font-size: 16px;
 }
-#table-contents .subtitle li {
-  list-style-type: none;
+#table-contents .subtitle-2 {
+  margin-left: 1rem;
 }
-#table-contents .title-2 {
-  margin-left: 12px;
+#table-contents .subtitle-3 {
+  margin-left: 2rem;
 }
-#table-contents .title-3 {
-  margin-left: 24px;
+#table-contents .subtitle-4 {
+  margin-left: 3rem;
 }
-#table-contents .title-4 {
-  margin-left: 36px;
+#table-contents .subtitle-5 {
+  margin-left: 4rem;
 }/*# sourceMappingURL=style.css.map */

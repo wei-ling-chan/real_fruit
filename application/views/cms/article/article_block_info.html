@@ -13,8 +13,10 @@
                 <form action="<?= $check_pages_url; ?>" method="POST" class="form-horizontal" enctype="multipart/form-data" role="form" id="validation-form">
                     <?php $this->load->view($_csrf);?>
                     <input type="hidden" name="id" value="<?= $form_list['id']; ?>" />
-                    <input type="hidden" name="article_id" value="<?= $form_list['article_id']; ?>" />
-
+                    <input type="hidden" name="article_id" value="<?= $form_list['article_id']; ?>" />     
+                    <input type="hidden" name="article_block_id" value="<?= $form_list['article_block_id']; ?>" />                    
+               
+                    
                     <input type="hidden" name="lang_code" value="<?= $lang_code; ?>" />                    
                     <?php if($lang_code==$_default_lang && $form_list['sort_id']!=''): ?>                                                                                        
                     <input type="hidden" name="old_sort" id="old_sort" value="<?= $form_list['sort_id']; ?>" />
@@ -60,7 +62,7 @@
                                             <option value="<?= $key; ?>" <?= $key==$form_list['head_type']? 'selected':''; ?> ><?= $val; ?></option>
                                         <?php } ?>
                                     </select>
-                                    <p>H1標題指定為文章標題, 區塊標題可選H2~H6 標題</p>
+                                    <p>區塊標題可選主標題(1)、各階層子標題(2~5)或是僅作為段落不在前台標題目錄顯示, 標題將由大(1)至小(5)對應縮排</p>
                                     <p>前台只會顯示"有填寫區塊標題"的標題, 若區塊標題未填內容則會省略</p>
                                 </div>
                             </div>

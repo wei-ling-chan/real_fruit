@@ -216,8 +216,8 @@ $config['phrase'] = array(
     'block_style_type' => array('text_block' => '文字編輯器', 'pic_text_row_1' => '圖文並列(左圖右文)', 'pic_text_row_2' => '圖文並列(右圖左文)', 
         'pic_text_row_3' => '圖文並列(上圖下文)', 'iframe_full' => '內嵌iframe滿版', 'pic_row' => '單列圖片', 'card_row'=>'單列卡片'),
         //, 'iframe_card'=> '單列內嵌iframe卡片'
-    'block_head_type' => array( '2' => 'H2標題', '3' => 'H3標題', '4' => 'H4標題', 
-        '5' => 'H5標題', '6' => 'H6標題','0' => '無, 僅作為段落'),
+    'block_head_type' => array( '1' => '主標題-1', '2' => '子標題-2', '3' => '子標題-3', 
+        '4' => '子標題-4', '5' => '子標題-5','0' => '無, 僅作為段落'),
     
     // 待開發  
 

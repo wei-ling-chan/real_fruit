@@ -73,6 +73,32 @@
     }
 
 
+    .full-list {
+        margin: 0 auto;
+        display: flex;
+        position: relative;
+        /* 不設置固定高度，讓內容自適應 */
+    }
+
+    .main-wrap {
+        flex: 1;
+        overflow-y: auto; /* 這裡允許主內容滾動 */
+    }
+
+    .aside-menu {
+        position: sticky;
+        top: 90px;
+        right: 0;
+
+        height: fit-content; /* 確保側邊欄高度合適 */
+        overflow: hidden; /* 確保沒有滾動條 */
+        /* 確保側邊欄的內容不超出其邊界 */
+    }
+
+
+
+
+
     @media (max-width: 992px) {
         .main-wrap{
             margin-right: 40px;

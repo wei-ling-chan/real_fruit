@@ -126,16 +126,22 @@
 									</td>
 									<td><a href="<?= $value['url']; ?>" target="_blank"><?= $value['url']; ?></a></td>
 									<td>
-										<input name="name" value="<?= $value['name']; ?>" class="form-control" type="text"
-											 onchange="ajax_database_textdata_update('<?= $ajax_table_name; ?>', 'name', this.value, <?= $value['id']; ?>);">
+										<!-- <input name="name" value="<?= $value['name']; ?>" class="form-control" type="text"
+											 onchange="ajax_database_textdata_update('<?= $ajax_table_name; ?>', 'name', this.value, <?= $value['id']; ?>);"> -->
+										<label for=""><?= $value['name']; ?></label>
+
 									</td>
 									<td>
-										<input name="title" value="<?= $value['title']; ?>" class="form-control" type="text"
-										onchange="ajax_database_textdata_update('<?= $ajax_table_name; ?>', 'title', this.value, <?= $value['id']; ?>);">
+										<!-- <input name="title" value="<?= $value['title']; ?>" class="form-control" type="text"
+										onchange="ajax_database_textdata_update('<?= $ajax_table_name; ?>', 'title', this.value, <?= $value['id']; ?>);"> -->
+										<label for=""><?= $value['title']; ?></label>
+
 									</td>
 									<td>
-										<textarea class="form-control" name="desc" onchange="ajax_database_textdata_update('<?= $ajax_table_name; ?>', 'desc', this.value, <?= $value['id']; ?>);"><?= $value['desc']; ?></textarea>
-<!-- 
+										<!-- <textarea class="form-control" name="desc" onchange="ajax_database_textdata_update('<?= $ajax_table_name; ?>', 'desc', this.value, <?= $value['id']; ?>);"><?= $value['desc']; ?></textarea> -->
+										<label for=""><?= $value['desc']; ?></label>
+
+										<!-- 
 										<input name="desc" value="<?= $value['desc']; ?>" class="form-control" type="text"
 										onchange="ajax_database_textdata_update('<?= $ajax_table_name; ?>', 'desc', this.value, <?= $value['id']; ?>);"> -->
 									</td>

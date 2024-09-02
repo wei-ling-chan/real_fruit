@@ -929,9 +929,12 @@ class Cms_system extends CMS_Controller
         // 取全部的選單
         $sql = "SELECT menu_sub.id,menu.topic AS main_topic,menu_sub.topic
                 FROM menu AS menu LEFT JOIN menu_sub AS menu_sub on menu.id = menu_sub.menu_id
-                WHERE menu.status = 1 AND menu_sub.status = 1 AND is_company = 0
+                WHERE menu.status = 1 AND menu_sub.status = 1 AND is_company = 0 AND admin_access_only = 0
                 ORDER BY menu.sort_id,menu_sub.sort_id ";
         $return_data = $this->common->get_data($sql);
+
+
+
         $this->data['num_rows'] = $return_data['num_rows'];
         $this->data['menu_list'] = $return_data['result_data'];
 
@@ -955,7 +958,7 @@ class Cms_system extends CMS_Controller
         $append_data = array(
             'password' => md5($post_data['password']),
             'status' => isset($post_data['status']) ? $post_data['status'] : 0,
-            'competence' => '2',
+            'competence' => '2', //指定為一般管理者
             'create_time' => date('Y-m-d H:i:s'),
             'modifier' => $_SESSION['admin_info']['account']
         );
@@ -1055,17 +1058,23 @@ class Cms_system extends CMS_Controller
             $where = "AND menu_sub.is_company = 0 ";
         }
 
+        // 不為Admin帳號，不可看到僅限Admin帳號操作的選單(僅權限0/1 最高級別可以)
+        if($this->data['form_list']['competence'] > 1){
+            $where .= "AND menu_sub.admin_access_only = 0 ";
+        } 
+        
         $sql = "SELECT menu_data.*,
-                       IF(admin_auth.admin_user_id is null,'','selected') AS selected
-                FROM (
-                    SELECT menu_sub.id, menu.topic AS main_topic, menu_sub.topic, menu.sort_id AS sort,
-                           menu_sub.sort_id AS sub_sort
-                    FROM menu AS menu LEFT JOIN menu_sub AS menu_sub ON menu.id = menu_sub.menu_id
-                    WHERE menu.status = 1 AND menu_sub.status = 1 {$where}
-                    ORDER BY menu.sort_id,menu_sub.sort_id
-                ) AS menu_data
-                LEFT JOIN admin_auth AS admin_auth ON menu_data.id = admin_auth.menu_sub_id AND admin_auth.admin_user_id = ?
-                ORDER BY menu_data.sort,menu_data.sub_sort ";
+                IF(admin_auth.admin_user_id is null,'','selected') AS selected
+        FROM (
+            SELECT menu_sub.id, menu.topic AS main_topic, menu_sub.topic, menu.sort_id AS sort,
+                    menu_sub.sort_id AS sub_sort
+            FROM menu AS menu LEFT JOIN menu_sub AS menu_sub ON menu.id = menu_sub.menu_id
+            WHERE menu.status = 1 AND menu_sub.status = 1 {$where} 
+            ORDER BY menu.sort_id,menu_sub.sort_id
+        ) AS menu_data
+        LEFT JOIN admin_auth AS admin_auth ON menu_data.id = admin_auth.menu_sub_id AND admin_auth.admin_user_id = ?
+        ORDER BY menu_data.sort,menu_data.sub_sort ";
+
         $filter_data = array($id);
         $result_data = $this->common->get_data($sql,$filter_data);
         $this->data['num_rows'] = $result_data['num_rows'];
