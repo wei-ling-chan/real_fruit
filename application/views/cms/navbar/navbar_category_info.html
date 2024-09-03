@@ -113,15 +113,15 @@
 									<div class="col-3">
 										<div class="clearfix">
 											<input type="text" name="url_link" id="url_link" class="form-control" 
-												placeholder="https://xxx" disabled>
+												placeholder="https://xxx" <?= $form_list['source_type']=='1'?'disabled': '';?> >
 										</div>
 									</div>
-									<label class="col-3">改為網站內部連結</label>
+									<label class="col-3">使用網站內部連結</label>
 									<div class="col-3 clearfix d-flex flex-row">
 										<span class="switch switch-outline switch-icon switch-success ">
 											<label>
 												<input id="use_internal_link" name="source_type" class="ace ace-switch ace-switch-3" type="checkbox" 
-												value="1" <?= $form_list['source_type']=='internal'? 'checked': ''?> >
+												 <?= $form_list['source_type']=='1'? 'checked': ''?> >
 												<span class="lbl"></span>
 											</label>
 										</span>
@@ -132,8 +132,11 @@
 									<label class="col-3">內部連結</label>
 									<div class="col-9">
 										<div class="clearfix">
-											<input type="text" name="internal_link" id="internal_link" class="form-control" >
-											<label>範例： /website/about/, 設定完成後請至前台檢查是否成功跳轉</label>											
+											<div class="d-flex align-items-center">
+												<span class="text-muted mr-2"><?= substr(base_url(),0,-1);?></span>
+												<input type="text" name="internal_link" id="internal_link" class="form-control" placeholder="/" <?= $form_list['source_type']=='0'?'disabled': '';?>>
+											</div>
+											<label>範例： 首頁請填'/', 產品列表'/product/list/xxx' , 設定完成後請至前台檢查是否成功跳轉</label>											
 										</div>
 									</div>
 								</div>
@@ -237,6 +240,31 @@
 <script>
 
 
+// 使用 PHP 獲取 baseUrl
+let baseUrl = "<?php echo base_url(); ?>"; // 確保這裡的 base_url() 是您框架中的方法
+
+document.getElementById('internal_link').addEventListener('input', function() {
+	let input = this.value;
+
+	if (input.includes(baseUrl)) {
+		Swal.fire({
+			text: '建議填入網站相對路徑即可，例如 www.domain.com/about，則填 /about，以免網域名稱變更而網址失效。',
+			confirmButtonText: '確定'
+		});
+		// 移除 baseUrl 並將結果寫回到輸入框中
+		this.value = input.replace(baseUrl, '/');
+	} else if (!input.startsWith('/')) {
+		// 如果輸入不符合條件，顯示提示
+		Swal.fire({
+			text: '請填入網站相對路徑，若為外部網址請切換為使用網站內部連結。例如: www.domain.com/about，則填 /about。',
+			confirmButtonText: '確定'
+		});
+		this.value = '';
+
+	}
+});
+
+
 	//頁面選擇的預設uri
 	var nav_page_obj = {
 		'user_defined': '',
@@ -268,6 +296,7 @@
 		let full_uri = '';
 		let selectedOption;
 
+		let source_type = "<?php echo $form_list['source_type']?>";
 		let page_url = "<?php echo $form_list['page_url']?>";
 
 		// 取得選取選項的對應path_name
@@ -301,7 +330,13 @@
 			
 		}
 
-		$('#internal_link').val(full_uri);
+		if(source_type==1){
+			$('#internal_link').val(full_uri);
+
+		} else{
+			$('#url_link').val(full_uri);
+
+		}
 
 	}
 
@@ -420,6 +455,9 @@
 
 	$(function() {
 		
+
+
+
 		jQuery(function ($) {
 			var demo1 = $('#duallist').bootstrapDualListbox();
 			var container1 = demo1.bootstrapDualListbox('getContainer');

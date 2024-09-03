@@ -246,7 +246,7 @@ class Cms_navbar extends CMS_Controller
             'lang_code'=> '',
             'parent_id'=> $parent_id,
             'level'=> $this->level,
-            'source_type'=> 'internal',
+            'source_type'=> '1',
             'page_url'=> '',
             'position'=> '',
             'type'=>'user_defined',
@@ -290,7 +290,7 @@ class Cms_navbar extends CMS_Controller
         $append_data = array(
             'type' => 'user_defined',
             'page_url' => isset($post_data['internal_link']) ? $post_data['internal_link'] : (isset($post_data['url_link']) ? $post_data['url_link']:''),
-            'source_type' => isset($post_data['source_type']) ? $post_data['source_type'] : 0,
+            'source_type' => isset($post_data['source_type']) ? 1 : 0,
             'sort_id' => $sort_id,
             'status' => isset($post_data['status']) ? $post_data['status'] : 0,
             'create_time' => date('Y-m-d H:i:s'),
@@ -308,7 +308,7 @@ class Cms_navbar extends CMS_Controller
             'filed_data' => $input_data_main,
             'cond' => array()
         );
-
+        
         $res = $this->common->command('insert',$this->category_table,$data,'cms_insert_after',array("{$menu_data['short_name']}_CATEGORY_ADD","新增{$menu_data['short_topic']}"));
 
         $category_id = $res['value'];
@@ -354,10 +354,6 @@ class Cms_navbar extends CMS_Controller
 
         // 取得麵包屑
         $this->data['bread_html'] = $this->history_page->getHistoryToBreadHTML();
-
-
-
-        // muki_printr($res);exit;
 
 		// 顯示資料
 		$sql = "SELECT category_trans.*, category.* FROM {$this->category_table} as category 
@@ -416,6 +412,7 @@ class Cms_navbar extends CMS_Controller
 		// 整理輸入資料
 		$id = $post_data['id'];
 		$append_data = array(
+            'source_type' => isset($post_data['source_type']) ? 1 : 0,
             'page_url' => isset($post_data['internal_link']) ? $post_data['internal_link'] : (isset($post_data['url_link']) ? $post_data['url_link']:''),
 			'status' => isset($post_data['status']) ? $post_data['status'] : 0,
 			'modify_time' => date('Y-m-d H:i:s'),
@@ -433,7 +430,7 @@ class Cms_navbar extends CMS_Controller
 			'filed_data' => $input_data_main,
 			'cond' => array('id' => $id)
 		);
-
+        
 		$res = $this->common->command('update', $this->category_table,$data,'cms_update_after',array("{$menu_data['short_name']}_CATEGORY_EDIT","修改{$menu_data['short_topic']} ID: ({$id})"));   
 
         $input_data_trans= $this->cms_common->unset_unused_postcolumn($this->category_trans_table, $input_data_all);
