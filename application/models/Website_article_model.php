@@ -189,6 +189,11 @@ class website_article_model extends CI_Model {
             $sql .= "AND {$list_table}.id = ? ";
             $filter_data[] = $search_data['id'];
         }
+        elseif(isset($search_data['index_show']) and $search_data['index_show'] !== ''){
+        // index_show 搜尋
+            $sql .= "AND {$list_table}.index_show = ? ";
+            $filter_data[] = $search_data['index_show'];
+        }     
         
         // 分類標籤搜尋,選填
         if(isset($search_data['tag_id']) and $search_data['tag_id'] != ''){
