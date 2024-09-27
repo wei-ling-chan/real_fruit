@@ -56,6 +56,9 @@ $config['phrase'] = array(
         'product'=>'產品-單頁','tech_list'=>'其他/支援 列表', 'tech_block'=>'其他/支援-單頁','contact'=>'聯絡我們','article_category'=>'文章列表',
         'article'=>'文章-單頁', 'album_category'=>'相簿列表', 'album'=>'相簿-單頁',),
 
+    // block 區塊類別 ,'youtube_list'=>'youtube列表'
+    'block_type'=>array('pic'=>'單張圖片','pic_list'=>'圖片列表','text_editor'=>'文字編輯器'),
+
     // 產品資訊相關資料===============================================================================
     'product_category_level' => array(1 => '一層', 2 => '二層', 3 => '三層'),
     'product_spec_level' => array(0 => '無規格', 1 => '一層規格', 2 => '二層規格'),

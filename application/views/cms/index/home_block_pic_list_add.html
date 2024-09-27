@@ -12,6 +12,9 @@
 				<form action="<?= $check_pages_url; ?>" method="POST" class="form-horizontal" role="form" id="validation-form" enctype="multipart/form-data">
 					<?php $this->load->view($_csrf);?>
 					<input type="hidden" name="home_block_id" value="<?= $home_block_id; ?>">
+                    <input type="hidden" name="language_code" value="<?= $lang_code; ?>" />                    
+
+
 					<div class="card card-custom example example-compact">
 						<div class="card-header">
 							<div class="card-title">

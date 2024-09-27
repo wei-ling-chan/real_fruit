@@ -1611,6 +1611,9 @@ class Cms_index extends CMS_Controller
         $menu_name_list = $this->cms_menu_generate->analysis_data($_SESSION['menu_name_list']);
         $menu_topic = $menu_name_list[$_SESSION['left_list_main_class']][$_SESSION['left_list_sub_class']]['topic'];
 
+        // 取得勾選選項紀錄
+        $options_record = $this->options_record->get_options_data($this->data['uri_second']);
+
         // 輸入資料做XSS處理
         $not_xss_clean_data = array();
         $post_data = muki_data_xssclean($this->input->post(), $not_xss_clean_data);
@@ -1626,8 +1629,9 @@ class Cms_index extends CMS_Controller
          * ajax_table_name : 定義ajax要處理的資料表名稱
         **/
         $this->data['own_pages_url'] = "/{$this->data['uri_first']}/{$this->data['uri_second']}";
-        $this->data['add_pages_url'] = "";
+        $this->data['add_pages_url'] = "/{$this->data['uri_first']}/home_block_add";
         $this->data['ajax_table_name'] = "home_block";
+        $this->data['multiple_del_pages_url'] = "/{$this->data['uri_first']}/home_block_multiple_del/{$this->data['uri_second']}";
 
         /**
          * 定義狀態參數
@@ -1689,9 +1693,20 @@ class Cms_index extends CMS_Controller
 
         // 整理資料
         foreach ($this->data['table_list'] as $key => $value) {
+
+            // 如果有勾選紀錄就將is_check設成1，反之為0
+            if (isset($options_record[$value['id']])) {
+                $value['is_check'] = 1;
+            } else {
+                $value['is_check'] = 0;
+            }
+
             // 定義狀態
             $value['status_class'] = $this->data['_phrase']['status_class'][$value['status']];
             $value['status_str'] = $this->data['status_label'][$value['status']];
+
+            $value['del_url'] = "/{$this->data['uri_first']}/home_block_del/{$value['id']}";
+
 
             // 定義每筆資料的操作連結
             switch ($value['type']) {
@@ -1720,6 +1735,94 @@ class Cms_index extends CMS_Controller
         }
 
         $this->load->view('/cms/index/home_block_list.html',$this->data);
+    }
+
+    //區塊修改-----------------------------------------------------------------------------------------------------------
+
+    public function home_block_add()
+    {
+        // 定義選單
+        $_SESSION['left_list_main_class'] = 'cms_index';
+        $_SESSION['left_list_sub_class'] = 'home_block_list';
+
+        // 權限判斷
+        auth_check($_SESSION['left_list_sub_class']);
+
+        // 取得選單名稱
+        $menu_name_list = $this->cms_menu_generate->analysis_data($_SESSION['menu_name_list']);
+        $menu_topic = $menu_name_list[$_SESSION['left_list_main_class']][$_SESSION['left_list_sub_class']]['short_topic'];
+
+        /**
+         * 定義頁面參數
+         *
+         * own_pages_title : 定義自身頁面標題
+         * check_pages_url : 定義處理頁面連結
+        **/
+        $this->data['own_pages_title'] = "新增{$menu_topic}";
+        $this->data['check_pages_url'] = "/{$this->data['uri_first']}/home_block_add_check";
+        $this->data['ajax_table_name'] = 'home_block';
+
+        // 定義返回上頁網址
+        $this->history_page->pushPage('/' . $this->uri->uri_string(), $this->data['own_pages_title']);
+
+        // 定義區塊類別
+        $this->data['block_type_label'] = $this->data['_phrase']['block_type'];
+
+        $sql = "SELECT `group_code` FROM `home_block` WHERE status > 0 GROUP BY `group_code`";
+        $res = $this->common->get_data($sql);
+        $group_code = array_column($res['result_data'], 'group_code');
+
+        $this->data['group_code_select'] = $group_code;
+
+        $this->data['pic_size'] = $this->data['_phrase']['pic_size_list']['default_md_pic'];
+
+        // 取得麵包屑
+        $this->data['bread_html'] = $this->history_page->getHistoryToBreadHTML();
+
+        $this->load->view('/cms/index/home_block_add.html',$this->data);
+    }
+
+    public function home_block_add_check()
+    {
+        $table_name = 'home_block';
+
+        // 輸入資料做XSS處理
+        $not_xss_clean_data = array('content');
+        $post_data = muki_data_xssclean($this->input->post(), $not_xss_clean_data);
+
+        // 強制移除最後1筆記錄
+        $this->history_page->removeHistoryDesc();
+
+        // 取得選單資料
+        $menu_name_list = $this->cms_menu_generate->analysis_data($_SESSION['menu_name_list']);
+        $menu_data = $menu_name_list[$_SESSION['left_list_main_class']][$_SESSION['left_list_sub_class']];
+
+        // 整理輸入資料
+        $append_data = array(
+            'status' => isset($post_data['status']) ? $post_data['status'] : 0,
+            'create_time' => date('Y-m-d H:i:s'),
+            'modify_time' => date('Y-m-d H:i:s'),
+            'modifier' => $_SESSION['admin_info']['account']
+        );
+        $unset_data = array('');
+        $input_data = muki_data_arrange($post_data,$append_data,$unset_data);
+
+        //取現有多語系
+        $language_code= !empty($this->data['_language_all'])? array_keys($this->data['_language_all']): array();   
+
+        foreach($language_code as $code){
+
+            $input_data['language_code']= $code;            
+            // 新增資料
+            $data = array(
+                'filed_data' => $input_data,
+                'cond' => array()
+            );
+
+            $res = $this->common->command('insert',$table_name,$data,'cms_insert_after',array('HOME_BLOCK_ADD','新增首頁區塊'));
+        }
+
+        redirect($_SESSION['go_back_page']['url']);
     }
 
     //區塊修改-----------------------------------------------------------------------------------------------------------
@@ -1809,6 +1912,61 @@ class Cms_index extends CMS_Controller
 
         redirect($_SESSION['go_back_page']['url']);
     }
+
+    public function home_block_del($id)
+    {
+        if ($id == '') {
+            redirect($_SESSION['go_back_page']['url']);
+        }
+
+        // 不是陣列就轉為陣列
+        if (!is_array($id)) {
+            $id = array($id);
+        }
+
+        // 取得選單資料
+        $menu_name_list = $this->cms_menu_generate->analysis_data($_SESSION['menu_name_list']);
+        $menu_data      = $menu_name_list[$_SESSION['left_list_main_class']][$_SESSION['left_list_sub_class']];
+
+        // 取得要刪除的檔案
+        $sql         = "SELECT code FROM home_block WHERE id IN ? ";
+        $filter_data = array($id);
+        $res         = $this->common->get_data($sql, $filter_data);
+
+        foreach ($res['result_data'] as $key => $value) {
+            $data = array(
+                'filed_data' => array(),
+                'cond'       => array('code' => $value['code']),
+            );
+
+            // 資料刪除
+            $this->common->command('delete', 'home_block', $data);
+        }
+
+        redirect($_SESSION['go_back_page']['url']);        
+    }
+
+    // 多選刪除處理
+    public function home_block_multiple_del($page_name)
+    {
+        // 取得勾選選項紀錄
+        $options_record = $this->options_record->get_options_data($page_name);
+
+        // 存在要刪除的多選資料，就刪除後將資料清空
+        if($options_record) {
+            foreach ($options_record as $key => $value) {
+                $delete_data[] = $key;
+            }
+
+            $this->home_block_del($delete_data);
+
+            // 清空該頁面勾選選項紀錄
+            $this->options_record->revome_options_data($page_name);
+        }
+
+        redirect($_SESSION['go_back_page']['url']);
+    }
+
 
     //一般圖片上傳修改-----------------------------------------------------------------------------------------------------------
 
@@ -1947,7 +2105,7 @@ class Cms_index extends CMS_Controller
     //區塊橫幅列表-----------------------------------------------------------------------------------------------------------
 
 
-	public function home_block_pic_list($home_block_id, $page=1)
+	public function home_block_pic_list($home_block_id, $lang_code='tw', $page=1)
     {
 		// 定義選單
 		$_SESSION['left_list_main_class'] = 'cms_index';
@@ -1974,8 +2132,11 @@ class Cms_index extends CMS_Controller
 		 * multiple_del_pages_url : 定義多選刪除連結
 		 * ajax_table_name : 定義ajax要處理的資料表名稱
 		**/
-		$this->data['own_pages_url'] = "/{$this->data['uri_first']}/{$this->data['uri_second']}/{$home_block_id}";
-		$this->data['add_pages_url'] = "/{$this->data['uri_first']}/home_block_pic_list_add/{$home_block_id}";
+		$this->data['own_pages_url'] = "/{$this->data['uri_first']}/{$this->data['uri_second']}/{$home_block_id}/{$lang_code}";
+		$this->data['add_pages_url'] = "/{$this->data['uri_first']}/home_block_pic_list_add/{$home_block_id}/{$lang_code}";
+
+        $this->data['edit_info_pages_url'] = "/{$this->data['uri_first']}/home_block_edit/{$home_block_id}/{$lang_code}";
+
         $this->data['multiple_del_pages_url'] = "/{$this->data['uri_first']}/home_block_pic_list_multiple_del/{$this->data['uri_second']}";
         $this->data['ajax_table_name'] = 'home_block_picture';
         $this->data['table_list'] = array();
@@ -2002,6 +2163,7 @@ class Cms_index extends CMS_Controller
 
 		// 定義資料庫搜尋
         $sql = "SELECT home_block_picture.id, home_block_picture.home_block_id, home_block.code,
+                        home_block_picture.title, home_block_picture.sub_title,
                        home_block_picture.pic_pc, home_block_picture.pic_mobile,
                        home_block_picture.url_link, home_block_picture.content, home_block_picture.sort_id,
                        home_block_picture.is_open_another, home_block_picture.status,
@@ -2015,6 +2177,14 @@ class Cms_index extends CMS_Controller
 			$sql.= "AND home_block_picture.status = ? ";
             $filter_data[] = $this->data["status_sel"];
 		}
+
+
+        // 顯示資料
+        if($lang_code!=''){
+            $sql .= " AND home_block_picture.language_code = ? ";
+            $filter_data[] = $lang_code;
+        }
+
 		$sql.= "ORDER BY home_block_picture.sort_id ";
 
 		// 定義分頁需要的變數
@@ -2022,7 +2192,7 @@ class Cms_index extends CMS_Controller
 			'page' => $page,								//當前頁數
 			'base_url' => $this->data['own_pages_url'],		//分頁URL
 			'per_page' => 30,								//每頁顯示筆數
-			'uri_segment' => 4,								//URI哪一段為頁數
+			'uri_segment' => 5,								//URI哪一段為頁數
 			'num_links' => 3,								//頁碼前後連結頁數
 		);
 
@@ -2067,9 +2237,10 @@ class Cms_index extends CMS_Controller
 		$this->load->view('/cms/index/home_block_pic_list.html',$this->data);
 	}
 
-	public function home_block_pic_list_add($home_block_id)
+	public function home_block_pic_list_add($home_block_id, $lang_code='tw')
     {
 		$this->data['home_block_id'] = $home_block_id;
+		$this->data['lang_code'] = $lang_code;
 
 		// 定義選單
         $_SESSION['left_list_main_class'] = 'cms_index';

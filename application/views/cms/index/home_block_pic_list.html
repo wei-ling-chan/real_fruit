@@ -61,6 +61,7 @@
                             <?php if(isset($add_pages_url) AND $add_pages_url != '') : // 有定義新增連結才顯示按鈕 ?>
                             <a href="<?= $add_pages_url; ?>" class="btn btn-primary">新增</a>
                             <?php endif ?>
+							<a href="<?= $edit_info_pages_url; ?>" class="btn btn-success">修改列表資料</a>
                         </div>
                     </div>
                 </div>
@@ -81,6 +82,9 @@
 											</div>
 										</th>
 										<th>圖片</th>
+										<th>標題</th>
+										<th>子標題</th>
+
 										<th>內容</th>
 										<th>連結</th>
 										<th class="text-center">順序</th>
@@ -102,6 +106,9 @@
 											</div>
 										</td>
 										<td><img src="<?= $value['pic_src_pc']; ?>" width="200"></td>
+										<td><?= $value['title']; ?></td>
+										<td><?= $value['sub_title']; ?></td>
+
 										<td><?= $value['content']; ?></td>
 										<td><?= $value['url_link']; ?></td>
 										<td class="nowrap text-center sort-wrap">

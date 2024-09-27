@@ -50,6 +50,29 @@
 						</div>
 					</div>
 				</form> -->
+
+
+                <div class="row">
+                    <div class="col-12 col-md-8">
+						<?php if($_SESSION['admin_info']['competence'] == '1'): ?>
+                        <p class="green hr-6">當要 <a href="<?= $multiple_del_pages_url; ?>" class="btn btn-s-md btn-danger btn-sm mb-2" onclick="deleteAll(this);">刪除選取</a> 其他資料時，建議點擊 <button class="btn btn-primary btn-sm font-weight-bold"
+							onclick="save_check_list('<?= $uri_second; ?>',-2)">取消已選取</button> 並重新選取，避免刪除資料錯誤。
+						</p>
+						<?php endif;?>
+                    </div>
+                    <div class="col-12 col-md-4 text-right pb-5">
+                        <div class="table_perv">
+                            <?php if ($_SESSION['go_back_page']['url'] != ''): // 有定義上一頁連結才顯示按鈕?>
+                            <a href="<?= $_SESSION['go_back_page']['url']; ?>" class="btn btn-s-md btn-primary">上一頁</a>
+                            <?php endif ?>
+
+                            <?php if(isset($add_pages_url) AND $add_pages_url != '' AND $_SESSION['admin_info']['competence'] == '1') : // 有定義新增連結且權限為總管理者才顯示按鈕 ?>
+                            <a href="<?= $add_pages_url; ?>" class="btn btn-primary">新增</a>
+                            <?php endif ?>
+                        </div>
+                    </div>
+                </div>
+
 				<!-- 搜尋列結束 -->
 				<!-- 表格 -->
 				<div class="card card-custom">
@@ -59,6 +82,17 @@
 							<table class="table table-head-custom table-vertical-center" id="kt_advance_table_widget_3">
 								<thead>
 									<tr class="text-left text-uppercase">
+										<?php if($_SESSION['admin_info']['competence'] == '1'): ?>
+										<th class="text-center">
+											<div class="checkbox">
+												<label>
+													<input type="checkbox" name="check_all" class="ace" onchange="check_all(this,'<?= $uri_second; ?>');">
+													<span class="lbl"></span>
+												</label>
+											</div>
+										</th>
+										<?php endif ?>
+
 										<th class="pr-0 text-left" style="width: 10%">欄位名稱</th>
 										<th class="pr-0 text-left" style="width: 20%">區塊標題</th>
 										<th class="pr-0 text-left" style="width: 30%">區塊內容</th>
@@ -67,14 +101,25 @@
 										<th class="pr-0 text-center">啟用狀態</th>
 										<th class="px-0 text-center">操作</th>
 										<!-- <th class="pr-0 text-center"></th> -->
-                    <?php if($_language_count>1){ ?> 
-                    <th class="pr-0 text-center">多語系</th>
-                    <?php } ?>											
+										<?php if($_language_count>1){ ?> 
+										<th class="pr-0 text-center">多語系</th>
+										<?php } ?>											
 									</tr>
 								</thead>
 								<tbody>
 									<?php foreach($table_list as $value) : ?>
 									<tr>
+										<?php if($_SESSION['admin_info']['competence'] == '1'): ?>
+										<td class="text-center">
+											<div class="checkbox">
+												<label>
+													<input type="checkbox" name="check_col[]" value="<?= $value['id']; ?>" class="ace" <?php if ($value['is_check'] == 1) echo 'checked'; ?> onchange="save_check_list('<?= $uri_second; ?>',this.value,$(this).is(':checked'));">
+													<span class="lbl"></span>
+												</label>
+											</div>
+										</td>
+										<?php endif ?>
+
 										<td><?= $value['topic']; ?></td>
 										<td><?= $value['title']; ?></td>
 										<td><?= $value['content']; ?></td>
@@ -97,24 +142,31 @@
 											<?php endif; ?>
 										</td>
 										<td class="text-center">
-											<a href="<?= $value['edit_url']; ?>" class="btn btn-primary no-radius">
-												<i class="ace-icon fa fa-pencil-square-o bigger-100"></i>修改
-											</a>
+											<div class="hidden-sm hidden-xs btn-group">
+												<a href="<?= $value['edit_url']; ?>" class="btn btn-primary no-radius">
+													<i class="ace-icon fa fa-pencil-square-o bigger-100"></i>修改
+												</a>
+												<?php if( $_SESSION['admin_info']['competence'] == '1' ): ?>                        
+												<a href="<?= $value['del_url']; ?>" class="btn btn-danger no-radius" onClick="confirm_custom('確定要刪除資料嗎？',this);">
+													<i class="ace-icon fa fa-trash-o bigger-100"></i>刪除
+												</a>
+												<?php endif; ?>
+											</div>
 										</td>
 
-	                  <td>
-	                      <div class="btn-group">
-	                        <?php if($_language_count>1){ ?> 
-	                        <?php foreach($_language_all as $lang => $data){ ?>
-	                        <?php if($lang!='tw'){ ?> 
-	                        <a href="<?= $value['edit_url']; ?>/<?= $lang;?>" class="btn btn-success no-radius">
-	                            <i class="ace-icon fa fa-pencil-square-o bigger-100"></i><?= $data['cms_name'];?>
-	                        </a>
-	                        <?php } ?>                                                                                                        
-	                        <?php } ?>                                                    
-	                        <?php } ?>
-	                    </div>
-	                	</td>
+										<td>
+											<div class="btn-group">
+												<?php if($_language_count>1){ ?> 
+												<?php foreach($_language_all as $lang => $data){ ?>
+												<?php if($lang!='tw'){ ?> 
+												<a href="<?= $value['edit_url']; ?>/<?= $lang;?>" class="btn btn-success no-radius">
+													<i class="ace-icon fa fa-pencil-square-o bigger-100"></i><?= $data['cms_name'];?>
+												</a>
+												<?php } ?>                                                                                                        
+												<?php } ?>                                                    
+												<?php } ?>
+											</div>
+										</td>
 									</tr>
 									<?php endforeach; ?>
 								</tbody>

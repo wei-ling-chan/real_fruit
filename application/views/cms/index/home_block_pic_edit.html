@@ -44,13 +44,24 @@
 								</div>
 							</div>
 						</div>
+						<div class="form-group row">
+							<label class="col-3">區塊子標題</label>
+							<div class="col-9">
+								<div class="clearfix padding_top-7">
+									<input type="text" name="sub_title" value="<?php echo $form_list['sub_title']; ?>"
+										class="form-control" placeholder="保留欄位, 若區塊預設無子標題則將此欄位留空"/>
+								</div>
+							</div>
+						</div>
 
 						<div class="form-group row">
 							<label class="col-3">區塊內容</label>
 							<div class="col-9">
 								<div class="clearfix padding_top-7">
-									<input type="text" name="content" value="<?php echo $form_list['content']; ?>"
-										class="form-control" />
+									<?php $this->load->view( '/cms/includes/ckeditor_with_js.html', [
+										'ele_name' => 'content',
+										'data' => $form_list['content']
+									]);?>
 								</div>
 							</div>
 						</div>
@@ -65,11 +76,11 @@
 						</div>
 
 						<div class="form-group row">
-							<label class="col-3">連結</label>
+							<label class="col-3">外部連結</label>
 							<div class="col-9">
 								<div class="clearfix padding_top-7">
 									<input type="text" name="url_link" value="<?php echo $form_list['url_link']; ?>"
-										class="form-control" />
+										class="form-control" placeholder="保留欄位, 若區塊預設無外部連結則將此欄位留空" />
 								</div>
 							</div>
 						</div>
@@ -77,11 +88,14 @@
 						<div class="form-group row">
 							<label class="col-3">網站內部連結</label>
 							<div class="col-9">
-								<div class="clearfix padding_top-7">
-									<input type="text" name="internal_link" value="<?php echo $form_list['internal_link']; ?>"
-										class="form-control" />
-									<label>範例： /website/product_list/pathname, 設定完成後請至前台檢查是否成功跳轉</label>
+								<div class="d-flex align-items-center">
+									<span class="text-nowrap text-muted mr-2"><?= substr(base_url(),0,-1);?></span>
+									<input type="text" name="internal_link" id="internal_link" class="form-control" value="<?php echo $form_list['internal_link']; ?>"
+										placeholder="保留欄位, 若區塊預設無網站內部連結則將此欄位留空" />
 								</div>
+								<label>範例： 首頁請填'/', 產品列表'/product/list/xxx' , 設定完成後請至前台檢查是否成功跳轉</label>			
+
+
 							</div>
 						</div>
 
@@ -89,11 +103,6 @@
 							<label class="col-3 ">圖片</label>
 							<div class="col-9">
 								<div class="clearfix" style="max-width: 400px;">
-									<!-- <input type="file" name="pic" id="pic" img="<?= $form_list['pic']; ?>"
-										accept="image/jpg,image/jpeg,image/png" />
-									<?php if($pic_size != '') : ?>
-									<label style="color:blue;">建議尺寸：<?= $pic_size; ?></label>
-									<?php endif; ?> -->
 									<?php $this->load->view( '/cms/includes/ckfinder_pic_with_js.html', [
 										'ele_name' => 'pic',
 										'pic_size' => $pic_size,
@@ -105,18 +114,16 @@
 						<?php if($form_list['show_status'] == 1) : // 有顯示狀態才可修改 ?>
 						<div class="form-group row">
 							<label class="col-3">啟用狀態</label>
-							<div class="col-9">
-								<div class="clearfix">
-									<div class="col-xs-3">
-										<label>
-											<input name="status" class="ace ace-switch ace-switch-3" type="checkbox"
-												value="1" <?php if($form_list['status'] == "1") { echo "checked"; } ?>>
-											<span class="lbl"></span>
-										</label>
 
-									</div>
-								</div>
+							<div class="col-9 clearfix d-flex flex-row">
+								<span class="switch switch-outline switch-icon switch-success ">
+									<label>
+										<input name="status" class="ace ace-switch ace-switch-3" type="checkbox" value="1" <?php if ($form_list['status']==1){ echo 'checked' ;} ?>>
+										<span class="lbl"></span>
+									</label>
+								</span>
 							</div>
+
 						</div>
 						<?php else : ?>
 						<input type="hidden" name="status" value="<?= $form_list['status']; ?>">

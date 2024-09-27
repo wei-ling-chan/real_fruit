@@ -29,10 +29,30 @@
 							
 							<!-- #form -->
 							<div class="form-group row">
-								<label class="col-3 required">標題</label>
+								<label class="col-3 required">欄位名稱</label>
 								<div class="col-9">
 									<div class="clearfix">
 										<label><?= $form_list['topic']; ?></label>
+									</div>
+								</div>
+							</div>
+
+							<div class="form-group row">
+								<label class="col-3">區塊標題</label>
+	
+								<div class="col-9">
+									<div class="clearfix padding_top-7">
+										<input type="text" name="title" value="<?php echo $form_list['title']; ?>"
+											class="form-control" />
+									</div>
+								</div>
+							</div>
+							<div class="form-group row">
+								<label class="col-3">區塊子標題</label>
+								<div class="col-9">
+									<div class="clearfix padding_top-7">
+										<input type="text" name="sub_title" value="<?php echo $form_list['sub_title']; ?>"
+											class="form-control" placeholder="保留欄位, 若區塊預設無子標題則將此欄位留空"/>
 									</div>
 								</div>
 							</div>
@@ -53,16 +73,13 @@
 							<?php if($form_list['show_status'] == 1) : // 有顯示狀態才可修改 ?>
 							<div class="form-group row">
 								<label class="col-3">啟用狀態</label>
-								<div class="col-9">
-									<div class="clearfix">
-										<div class="col-xs-3">
-											<label>
-												<input name="status" class="ace ace-switch ace-switch-3" type="checkbox" value="1"
-													<?php if($form_list['status'] == "1") { echo "checked"; } ?>>
-												<span class="lbl"></span>
-											</label>
-										</div>
-									</div>
+								<div class="col-9 clearfix d-flex flex-row">
+									<span class="switch switch-outline switch-icon switch-success ">
+										<label>
+											<input name="status" class="ace ace-switch ace-switch-3" type="checkbox" value="1" <?php if ($form_list['status']==1){ echo 'checked' ;} ?>>
+											<span class="lbl"></span>
+										</label>
+									</span>
 								</div>
 							</div>
 							<?php else : ?>
