@@ -20,14 +20,15 @@
 		background-color: #E1F0FF;
 	}
 
-	textarea[name="desc[]"] {
+	textarea[name="title[]"], textarea[name="desc[]"] {
 		transition: height 0.5s ease;
 		height: 42px; /* 原本高度 */
 	}
 
-	textarea[name="desc[]"].expanded {
+	textarea[name="title[]"].expanded, textarea[name="desc[]"].expanded {
 		height: 200px; /* 展開後的高度 */
 	}
+
 
 </style>
 
@@ -181,9 +182,8 @@
 												</td>
 
 												<td>
-													<input type="text" class="form-control" name="title[]" placeholder="<?= $default_seo['title']; ?>"
-														value="<?= $value['title']; ?>"
-														oninput="handleInput(this)" onfocus="setDefaultContent(this)">													
+													<textarea class="form-control" name="title[]" placeholder="<?= $default_seo['title']; ?>"
+														oninput="handleInput(this)" onfocus="setDefaultContent(this)"><?= $value['title']; ?></textarea>		
 												</td>
 												<td>
 													<!-- <input type="text" class="form-control" name="desc[]" placeholder="<?= $default_seo['desc']; ?>"
@@ -314,14 +314,27 @@ function setDefaultContent(elem) {
 }
 
 // 驗證字元數
+function calculateLength(str) {
+    let length = 0;
+    for (let i = 0; i < str.length; i++) {
+        // 判斷字符是否為中文字符
+        if (str.charCodeAt(i) > 127) {
+            length += 2; // 中文字符計為2個字元
+        } else {
+            length += 1; // 英文字符計為1個字元
+        }
+    }
+    return length;
+}
+
 function validateLength(element) {
     const minLengthTitle = 30;
     const maxLengthTitle = 65;
     const minLengthDesc = 120;
     const maxLengthDesc = 320;
-    const length = $(element).val().length;
+    const length = calculateLength($(element).val());
 
-    if ($(element).is('input[name="title[]"]')) {
+    if ($(element).is('textarea[name="title[]"]')) {
         if (length < minLengthTitle) {
             $(element).addClass('invalid-length-short').removeClass('invalid-length-long');
         } else if (length > maxLengthTitle) {
@@ -342,17 +355,18 @@ function validateLength(element) {
     }
 }
 
+// 事件委派，用於監聽 focus 事件
+$(document).on('focus', 'textarea[name="desc[]"], textarea[name="title[]"]', function() {
+    // 收回當前行的所有 textarea
+    $(this).closest('tr').find('textarea[name="desc[]"], textarea[name="title[]"]').addClass('expanded');
+});
+
 // 事件委派，用於監聽 blur 事件
-$(document).on('focus', 'textarea[name="desc[]"]', function() {
-    // 收回之前展開的所有 textarea
-    $('textarea[name="desc[]"]').removeClass('expanded');
-
-    // 展開當前 textarea
-    $(this).addClass('expanded');
+$(document).on('blur', 'textarea[name="desc[]"], textarea[name="title[]"]', function() {
+    // 收回當前行的所有 textarea
+    $(this).closest('tr').find('textarea[name="desc[]"], textarea[name="title[]"]').removeClass('expanded');
 });
 
-$(document).on('blur', 'textarea[name="desc[]"]', function() {
-    $(this).removeClass('expanded');
-});
+
 
 </script>

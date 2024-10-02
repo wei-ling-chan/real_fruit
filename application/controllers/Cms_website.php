@@ -1452,7 +1452,12 @@ class Cms_website extends CMS_Controller
                         $content_analysis = json_decode($result_data['content'], TRUE);
 
                         foreach ($content_analysis as $analysis_key => $analysis_value) {
-                            $this->data['form_list'][$analysis_key] = $analysis_value;
+
+                            // 是購物車或是詢價車的輸入欄位則拆分成陣列資料
+                            if($analysis_key=='inquiry_car' || $analysis_key=='contact_us_notice'){
+                                $analysis_value = empty($analysis_value) ? [] : explode(';', $analysis_value);
+                            }                                                             
+                            $this->data['form_list'][$analysis_key] = $analysis_value;                    
                         }
                     } else {
                         $result_data['content'] = $result_data['content'];
@@ -1473,6 +1478,13 @@ class Cms_website extends CMS_Controller
         // 輸入資料做XSS處理
         $not_xss_clean_data = array();
         $post_data = muki_data_xssclean($this->input->post(), $not_xss_clean_data);
+
+        foreach($post_data as $key=> $item){
+            // 過濾掉空值
+            $filtered_item = array_filter($item);
+            // 將非空值以';'串接
+            $post_data[$key] = implode(';', $filtered_item);
+        }
 
         // 整理輸入資料
         $code = "RECEIVING_INFO";
