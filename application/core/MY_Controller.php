@@ -514,12 +514,11 @@ class WEBSITE_Controller extends MY_Controller {
 
         if($custom_seo_res['num_rows'] > 0) {
 
-            $custom_seo_res= $custom_seo_res['result_data'];
+            $data = $custom_seo_res['result_data'];
 
-            $custom_seo_res['title'] = !empty($custom_seo_res['title'])? $custom_seo_res['title']: $define_data['title'];
-            $custom_seo_res['desc'] = !empty($custom_seo_res['desc'])? $custom_seo_res['desc']: $define_data['desc'];
-
-            $data = $custom_seo_res;
+            $data['title'] = !empty($data['title'])? $data['title']: $define_data['title'];
+            $data['keyword'] = !empty($data['keyword'])? $data['keyword']: $define_data['keyword'];
+            $data['desc'] = !empty($data['desc'])? $data['desc']: $define_data['desc'];
 
             // 處理分析代碼、body區塊將代碼累加
             $data['analysis_code'] = $define_data['analysis_code'].$data['analysis_code'];
