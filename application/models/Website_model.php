@@ -47,7 +47,8 @@ class Website_model extends CI_Model {
 
         $res =$this->db->select("product_list.id,path_name,CONCAT('/product/detailed/',product_list.path_name) as page_url, 'product' as type, trans.product_name as name")
             ->from('product_list')
-            ->join('product_list_trans as trans','product_list.id = trans.product_id');
+            ->join('product_list_trans as trans','product_list.id = trans.product_id')
+            ->where('language_code', $lang);
 
         if($status!='all'){
             $res= $res->where('status',$status);
@@ -62,8 +63,8 @@ class Website_model extends CI_Model {
         
         $res =$this->db->select("tech_list.id,path_name,CONCAT('/support/resources/',tech_list.path_name) as page_url, 'others' as type, trans.title as name")
             ->from('tech_list')
-            ->join('tech_list_trans as trans','tech_list.id = trans.category_id');
-            
+            ->join('tech_list_trans as trans','tech_list.id = trans.category_id')
+            ->where('language_code', $lang);
 
         if($status!='all'){
             $res= $res->where('status',$status);
@@ -78,7 +79,8 @@ class Website_model extends CI_Model {
 
         $res =$this->db->select("news_category.id,path_name,CONCAT('/news/list/',news_category.path_name) as page_url, 'news' as type, trans.category_name as name")
             ->from('news_category')
-            ->join('news_category_trans as trans','news_category.id = trans.category_id');
+            ->join('news_category_trans as trans','news_category.id = trans.category_id')
+            ->where('language_code', $lang);
         
         if($status!='all'){
             $res= $res->where('status',$status);
@@ -93,7 +95,8 @@ class Website_model extends CI_Model {
 
         $res =$this->db->select("news.id,path_name,CONCAT('/news/detailed/',news.path_name) as page_url, 'news' as type, trans.title as name")
             ->from('news')
-            ->join('news_trans as trans','news.id = trans.news_id');
+            ->join('news_trans as trans','news.id = trans.news_id')
+            ->where('language_code', $lang);
 
 
         if($status!='all'){
@@ -108,7 +111,8 @@ class Website_model extends CI_Model {
 
         $res =$this->db->select("article_category.id,path_name,CONCAT('/article/list/',article_category.path_name) as page_url, 'article' as type, trans.category_name as name")
             ->from('article_category')
-            ->join('article_category_trans as trans','article_category.id = trans.category_id');
+            ->join('article_category_trans as trans','article_category.id = trans.category_id')
+            ->where('language_code', $lang);
 
 
         if($status!='all'){
@@ -123,7 +127,8 @@ class Website_model extends CI_Model {
 
         $res =$this->db->select("article_list.id,path_name,CONCAT('/article/pages/',article_list.path_name) as page_url, 'article' as type, trans.article_name as name")
             ->from('article_list')
-            ->join('article_list_trans as trans','article_list.id = trans.article_id');
+            ->join('article_list_trans as trans','article_list.id = trans.article_id')
+            ->where('language_code', $lang);
 
 
         if($status!='all'){
@@ -138,7 +143,8 @@ class Website_model extends CI_Model {
 
         $res =$this->db->select("album_category.id,path_name,CONCAT('/album/list/',album_category.path_name) as page_url, 'album' as type, trans.category_name as name")
             ->from('album_category')
-            ->join('album_category_trans as trans','album_category.id = trans.category_id');
+            ->join('album_category_trans as trans','album_category.id = trans.category_id')
+            ->where('language_code', $lang);
 
 
         if($status!='all'){
@@ -153,7 +159,8 @@ class Website_model extends CI_Model {
 
         $res =$this->db->select("album_list.id,path_name,CONCAT('/album/detailed/',album_list.path_name) as page_url, 'album' as type, trans.title as name")
             ->from('album_list')
-            ->join('album_list_trans as trans','album_list.id = trans.album_id');
+            ->join('album_list_trans as trans','album_list.id = trans.album_id')
+            ->where('language_code', $lang);
 
 
         if($status!='all'){
@@ -168,7 +175,8 @@ class Website_model extends CI_Model {
 
         $res =$this->db->select("video_category.id,path_name,CONCAT('/video/list/',video_category.path_name) as page_url, 'video' as type, trans.category_name as name")
             ->from('video_category')
-            ->join('video_category_trans as trans','video_category.id = trans.category_id');
+            ->join('video_category_trans as trans','video_category.id = trans.category_id')
+            ->where('language_code', $lang);
 
 
         if($status!='all'){
@@ -184,7 +192,8 @@ class Website_model extends CI_Model {
 
         $res =$this->db->select("video_list.id,path_name,CONCAT('/video/detailed/',video_list.path_name) as page_url, 'video' as type, trans.title as name")
             ->from('video_list')
-            ->join('video_list_trans as trans','video_list.id = trans.video_id');
+            ->join('video_list_trans as trans','video_list.id = trans.video_id')
+            ->where('language_code', $lang);
 
 
         if($status!='all'){

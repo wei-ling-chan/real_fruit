@@ -274,10 +274,26 @@ function selectLanguage(language){
 
 }
 
-// 在文檔就緒時遍歷所有相關的輸入框和文本域並執行 validateLength 函數
+// 在文檔就緒時執行
 $(document).ready(function() {
+	// 遍歷所有相關的輸入框和文本域並執行 validateLength 函數
     $('input[name="title[]"], textarea[name="desc[]"]').each(function() {
         validateLength(this);
+    });
+
+	// 只提交有修改的資料列
+	$('#validation-form').on('submit', function(e) {
+        // 遍歷所有的行
+        $('tr').each(function() {
+            // 檢查當前行的 edited_col 值
+            var editedColValue = $(this).find('input[name="edited_col[]"]').val();
+            if (editedColValue == '0') {
+                // 如果未編輯，則移除該行中的所有輸入元素
+                $(this).find('input, textarea').each(function() {
+                    $(this).remove();
+                });
+            }
+        });
     });
 });
 
