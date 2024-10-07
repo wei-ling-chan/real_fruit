@@ -489,7 +489,7 @@ class WEBSITE_Controller extends MY_Controller {
         $data = array('title' => '','keyword' => '','desc' => '','og_image'=> '', 'analysis_code' => '','body_content' => '');
 
         // 取得現在頁面網址
-        $uri_string = $this->uri->uri_string();
+        $uri_string = urldecode($this->uri->uri_string());
         if($uri_string == '') {
             $now_page = '/website/index';
         } else{

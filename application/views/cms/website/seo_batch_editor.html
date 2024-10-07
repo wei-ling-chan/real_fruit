@@ -153,7 +153,7 @@
 												</th>
 												<th >url</th>
 												<th style="min-width: 100px">名稱</th>
-												<th style="min-width: 100px">標題</th>
+												<th style="min-width: 200px; width: 20%;">標題</th>
 												<th style="min-width: 300px; width: 30%;">描述</th>
 			
 												<th class=" text-center">啟用狀態</th>
@@ -317,7 +317,7 @@ var defaultSeo = <?php echo json_encode($default_seo); ?>;
 function setDefaultContent(elem) {
 
 	var row = $(elem).closest('tr');
-    var titleInput = row.find('input[name="title[]"]');
+    var titleInput = row.find('textarea[name="title[]"]');
     var descInput = row.find('textarea[name="desc[]"]');
 
     // 當 title 或 desc 欄位獲得焦點且為空值時，設置預設內容
