@@ -30,8 +30,11 @@
 								<label class="col-3 required">url</label>
 								<div class="col-9">
 									<div class="clearfix">
-										<input type="text" name="url" id="url" value="<?= $form_list['url']; ?>" class="form-control" />
-										<span>範例：website/news/1</span>
+										<!-- 修改頁不提供客戶更改URL -->
+										<div class="d-flex align-items-center">
+                                            <span class="mr-2 text-muted"><?= substr(base_url(),0,-1);; ?></span>
+											<input type="text" id="url" value="<?= $form_list['url']; ?>" class="form-control" disabled /> <!-- name="url" -->
+                                        </div>
 									</div>
 								</div>
 							</div>

@@ -21,12 +21,15 @@
 	}
 
 	textarea[name="title[]"], textarea[name="desc[]"] {
-		transition: height 0.5s ease;
 		height: 42px; /* 原本高度 */
 	}
-
+	textarea[name="title[]"].has-content, textarea[name="desc[]"].has-content {
+		height: 100px; /* 有內容時的基本高度 */
+	}
 	textarea[name="title[]"].expanded, textarea[name="desc[]"].expanded {
 		height: 200px; /* 展開後的高度 */
+		transition: height 0.5s ease; /* 只對 expanded 類別應用過渡效果 */
+
 	}
 
 
@@ -151,7 +154,7 @@
 														</label>
 													</div>
 												</th>
-												<th >url</th>
+												<th>url</th>
 												<th style="min-width: 100px">名稱</th>
 												<th style="min-width: 200px; width: 20%;">標題</th>
 												<th style="min-width: 300px; width: 30%;">描述</th>
@@ -277,8 +280,12 @@ function selectLanguage(language){
 // 在文檔就緒時執行
 $(document).ready(function() {
 	// 遍歷所有相關的輸入框和文本域並執行 validateLength 函數
-    $('input[name="title[]"], textarea[name="desc[]"]').each(function() {
+    $('textarea[name="title[]"], textarea[name="desc[]"]').each(function() {
         validateLength(this);
+
+		if ($(this).val().trim() !== '') {
+            $(this).addClass('has-content');
+        }
     });
 
 	// 只提交有修改的資料列

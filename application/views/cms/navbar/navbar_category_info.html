@@ -240,30 +240,33 @@
 <script>
 
 
-// 使用 PHP 獲取 baseUrl
-let baseUrl = "<?php echo base_url(); ?>"; // 確保這裡的 base_url() 是您框架中的方法
+	// 使用 PHP 獲取 baseUrl
+	let baseUrl = "<?php echo base_url(); ?>"; // 確保這裡的 base_url() 是您框架中的方法
 
-document.getElementById('internal_link').addEventListener('input', function() {
-	let input = this.value;
+	// 確認 #internal_link 元素是否存在
+	let internalLinkElement = document.getElementById('internal_link');
 
-	if (input.includes(baseUrl)) {
-		Swal.fire({
-			text: '建議填入網站相對路徑即可，例如 www.domain.com/about，則填 /about，以免網域名稱變更而網址失效。',
-			confirmButtonText: '確定'
+	if (internalLinkElement) {
+		internalLinkElement.addEventListener('input', function() {
+			let input = this.value;
+
+			if (input.includes(baseUrl)) {
+				Swal.fire({
+					text: '建議填入網站相對路徑即可，例如 www.domain.com/about，則填 /about，以免網域名稱變更而網址失效。',
+					confirmButtonText: '確定'
+				});
+				// 移除 baseUrl 並將結果寫回到輸入框中
+				this.value = input.replace(baseUrl, '/');
+			} else if (!input.startsWith('/')) {
+				// 如果輸入不符合條件，顯示提示
+				Swal.fire({
+					text: '請填入網站相對路徑，若為外部網址請切換為使用網站內部連結。例如: www.domain.com/about，則填 /about。',
+					confirmButtonText: '確定'
+				});
+				this.value = '';
+			}
 		});
-		// 移除 baseUrl 並將結果寫回到輸入框中
-		this.value = input.replace(baseUrl, '/');
-	} else if (!input.startsWith('/')) {
-		// 如果輸入不符合條件，顯示提示
-		Swal.fire({
-			text: '請填入網站相對路徑，若為外部網址請切換為使用網站內部連結。例如: www.domain.com/about，則填 /about。',
-			confirmButtonText: '確定'
-		});
-		this.value = '';
-
 	}
-});
-
 
 	//頁面選擇的預設uri
 	var nav_page_obj = {

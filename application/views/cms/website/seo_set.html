@@ -1,6 +1,16 @@
 <?php $this->load->view($_header);?>
 <!-- #左側選單 -->
 <?php $this->load->view($_menu);?>
+
+<style>
+    .invalid-length-short {
+		color: orange;
+	}
+
+	.invalid-length-long {
+		color: red;
+	}
+</style>
 <div class="d-flex flex-column flex-row-fluid wrapper p-logo_set" id="kt_wrapper">
     <!-- 頁首 -->
     <?= $bread_html; ?>
@@ -42,7 +52,27 @@
                                 <label class="col-3 required">seo標題</label>
                                 <div class="col-9">
                                     <div class="clearfix">
-                                        <input type="text" name="title" value="<?= $form_data['title']; ?>" class="form-control" />
+                                        <!-- <input type="text" name="title" value="<?= $form_data['title']; ?>" oninput="handleInput(this)" class="form-control" /> -->
+                                        <textarea class="form-control" name="title" oninput="handleInput(this)" rows="2"><?= $form_data['title']; ?></textarea>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-3">seo敘述</label>
+                                <div class="col-9">
+                                    <div class="clearfix">
+                                        <!-- <input type="text" name="desc" value="<?= $form_data['desc']; ?>" class="form-control" /> -->
+                                        <textarea class="form-control" name="desc" oninput="handleInput(this)" rows="5"><?= $form_data['desc']; ?></textarea>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-3 ">設定說明</label>
+                                <div class="col-9">
+                                    <div class="clearfix">
+                                        SEO標題建議 30-65 字元，敘述建議 120-320 字元。（中文一字為兩字元）<br>
+                                            <span class="invalid-length-short"><u>字元數不足</u></span>: 建議補充內容；
+                                            <span class="invalid-length-long"><u>字元數過多</u></span>: 會被瀏覽器省略建議簡化內容。
                                     </div>
                                 </div>
                             </div>
@@ -54,15 +84,6 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="form-group row">
-                                <label class="col-3">seo描述</label>
-                                <div class="col-9">
-                                    <div class="clearfix">
-                                        <input type="text" name="desc" value="<?= $form_data['desc']; ?>" class="form-control" />
-                                    </div>
-                                </div>
-                            </div>
-
 
                             <?php if($current_lang['code']==$_default_lang): ?>
                             <div class="form-group row">
@@ -70,7 +91,7 @@
                                 <div class="col-9">
                                     <div class="clearfix" style="max-width: 400px;">
                                         <!-- <input type="file" name="og_image" id="og_image" img="<?= $form_data['og_image_url']; ?>" /> -->
-
+                                        
                                         <?php $this->load->view( '/cms/includes/ckfinder_pic_with_js.html', [
                                             'ele_name' => 'og_image',
                                             'pic_size' => '1200x630',
@@ -153,6 +174,63 @@
 function selectLanguage(language){
 	location.href = "/cms_website/seo_set/" + language;
 }
+
+// 在文檔就緒時執行
+$(document).ready(function() {
+	// 遍歷所有相關的輸入框和文本域並執行 validateLength 函數
+    $('textarea[name="title"], textarea[name="desc"]').each(function() {
+        validateLength(this);
+    });
+
+});
+
+// 處理輸入和驗證
+function handleInput(elem) {
+    validateLength(elem);
+}
+
+// 驗證字元數
+function calculateLength(str) {
+    let length = 0;
+    for (let i = 0; i < str.length; i++) {
+        // 判斷字符是否為中文字符
+        if (str.charCodeAt(i) > 127) {
+            length += 2; // 中文字符計為2個字元
+        } else {
+            length += 1; // 英文字符計為1個字元
+        }
+    }
+    return length;
+}
+
+function validateLength(element) {
+    const minLengthTitle = 30;
+    const maxLengthTitle = 65;
+    const minLengthDesc = 120;
+    const maxLengthDesc = 320;
+    const length = calculateLength($(element).val());
+
+    if ($(element).is('textarea[name="title"]')) {
+        if (length < minLengthTitle) {
+            $(element).addClass('invalid-length-short').removeClass('invalid-length-long');
+        } else if (length > maxLengthTitle) {
+            $(element).addClass('invalid-length-long').removeClass('invalid-length-short');
+        } else {
+            $(element).removeClass('invalid-length-short invalid-length-long');
+        }
+    }
+
+    if ($(element).is('textarea[name="desc"]')) {
+        if (length < minLengthDesc) {
+            $(element).addClass('invalid-length-short').removeClass('invalid-length-long');
+        } else if (length > maxLengthDesc) {
+            $(element).addClass('invalid-length-long').removeClass('invalid-length-short');
+        } else {
+            $(element).removeClass('invalid-length-short invalid-length-long');
+        }
+    }
+}
+
 
 $(function() {
     // 表單驗證
