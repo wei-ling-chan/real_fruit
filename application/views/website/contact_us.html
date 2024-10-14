@@ -177,6 +177,11 @@ function onSubmitcallback(token) {
 
 $(function() {
 
+    jQuery.validator.addMethod("isTel", function(value, element) {
+        var phone = /^[0-9\-+#]+$/; // 允許數字、- 和 #
+        return this.optional(element) || phone.test(value);
+    }, "請輸入有效的電話號碼，只能包含數字、+、- 和 #");
+
     //表單驗證
     $('#data_validation').validate({
 
@@ -190,8 +195,8 @@ $(function() {
             },
             tel: {
                 required: true,
-                minlength: 8,
-                number: true
+                isTel: true,
+                minlength: 6
             },
             company: {
                 required: true
@@ -216,8 +221,7 @@ $(function() {
             },
             tel: {
                 required: '必填',
-                minlength: '請輸入至少8個數字',
-                number: '請輸入數字'
+                minlength: "最少六碼"
             },
             subject: {
                 required: '必填'

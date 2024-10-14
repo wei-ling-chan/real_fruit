@@ -285,6 +285,11 @@ function changNum(type, num, product_id, element_id) {
 
 $(function() {
 
+    jQuery.validator.addMethod("isTel", function(value, element) {
+        var phone = /^[0-9\-+#]+$/; // 允許數字、- 和 #
+        return this.optional(element) || phone.test(value);
+    }, "請輸入有效的電話號碼，只能包含數字、+、- 和 #");
+
     //表單驗證
     $('#member_data_validation').validate({
 
@@ -302,7 +307,7 @@ $(function() {
             },
             tel: {
                 required: true,
-                number: true,
+                isTel: true,
                 minlength: 6
             },
             subject: {
@@ -319,11 +324,10 @@ $(function() {
             email: {
                 required: "必填",
                 email: "請填寫email格式",
-                minlength: "最少六碼"
             },
             tel: {
                 required: "必填",
-
+                minlength: "最少六碼"
             },
             subject: {
                 required: "必填",
