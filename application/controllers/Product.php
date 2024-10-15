@@ -519,7 +519,7 @@ class Product extends WEBSITE_Controller {
         $page_info = [
             'title' => $product_detailed['product_name'],
             'meta_title'=> $product_detailed['product_name'],       
-            'desc' => htmlspecialchars($product_detailed['desc']), 
+            'desc' => htmlspecialchars($product_detailed['brief_description']), 
             'og_image' => isset($product_detailed['product_picture_data'][0]['pic'])? $product_detailed['product_picture_data'][0]['pic']: ''
         ];
 
