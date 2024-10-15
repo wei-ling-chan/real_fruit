@@ -512,13 +512,14 @@ class WEBSITE_Controller extends MY_Controller {
         // 取得該頁面自訂的SEO資訊，沒有的話就取預設SEO資訊
         $custom_seo_res = $this->website_common->get_custom_seo($now_page,$lang);
 
-        if($custom_seo_res['num_rows'] > 0) {
+        if(!empty($custom_seo_res)) {
 
-            $data = $custom_seo_res['result_data'];
+            $data = $custom_seo_res;
 
             $data['title'] = !empty($data['title'])? $data['title']: $define_data['title'];
             $data['keyword'] = !empty($data['keyword'])? $data['keyword']: $define_data['keyword'];
             $data['desc'] = !empty($data['desc'])? $data['desc']: $define_data['desc'];
+            $data['og_image'] = $define_data['og_image'];
 
             // 處理分析代碼、body區塊將代碼累加
             $data['analysis_code'] = $define_data['analysis_code'].$data['analysis_code'];

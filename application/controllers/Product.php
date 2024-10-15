@@ -290,24 +290,28 @@ class Product extends WEBSITE_Controller {
         $this->data['product_picture_src']="{$this->data['_upload_path']}/{$this->data['_pic_size_list']['product_picture_pic']}/";
 
         // SEO設定
-        $seo_pages_url = "{$this->data['uri_first']}/{$this->data['uri_second']}/";
-        $default_seo= $this->website_model->get_seo_list($seo_pages_url,$this->data['_language']);
-        $own_pages_seo= $this->website_model->get_seo_list($this->data['own_pages_url'],$this->data['_language']);
 
-        $append = array(
-            'title' => isset($this->data['category_info']['category_name'])? strip_tags($this->data['category_info']['category_name']): '', 
-            'meta_title' => isset($this->data['category_info']['category_name'])? strip_tags($this->data['category_info']['category_name']): '',           
-            'desc' => isset($this->data['category_info']['content'])? strip_tags($this->data['category_info']['content']): '', 
-        );
-
-        if($own_pages_seo!=''){
-            $pages_seo= $this->website_model->arrange_seo_data($own_pages_seo,$append,$this->data['_language']);
-        } elseif($default_seo!=''){
-            $pages_seo= $this->website_model->arrange_seo_data($default_seo,$append,$this->data['_language']);            
-        } else{
-            $pages_seo= $this->website_model->arrange_seo_data($this->data['_seo_data'],$append,$this->data['_language']); 
+        // 串接產品分類階層名稱
+        $category_name_map = "";
+        for($i=1; $i<= $max_level; $i++){
+            if(isset($this->data['category_list']['category_name'.$i]) && !empty($this->data['category_list']['category_name'.$i])){
+                $category_name_map.= '|'.$this->data['category_list']['category_name'.$i];
+            }
         }
-        $this->data['pages_seo']= $pages_seo;
+        
+        // 取得自定義頁面SEO
+        $own_pages_seo= $this->website_common->get_custom_seo($this->data['own_pages_url'],$this->data['_language']);
+
+        // 設定對應頁面預設資料
+        $page_info = [
+            'title' => '產品列表'.$category_name_map,
+            'meta_title'=> '產品列表'.$category_name_map,       
+            'desc' => isset($this->data['category_info']['content'])? htmlspecialchars($this->data['category_info']['content']): '', 
+        ];
+
+        // 整理頁面SEO
+        $pages_seo= $this->website_model->arrange_seo_data($this->data['_seo_data'],$own_pages_seo,$page_info);
+        $this->data['_seo_data'] = $pages_seo;
 
         // SEO結構化資料
         $structured_data['BreadcrumbList'] = array(
@@ -509,31 +513,19 @@ class Product extends WEBSITE_Controller {
 
 
         // SEO設定
-        $this->data['_seo_data']['title']=$product_detailed['product_name'].'|'.$this->data['_seo_data']['title'];
-        $this->data['_seo_data']['meta_title']=$product_detailed['product_name'].'|'.$this->data['_seo_data']['title'];
-        $this->data['_seo_data']['desc']= $this->data['_seo_data']['title'].$product_detailed['brief_description'].'|'.$this->data['_seo_data']['desc'];
+        $own_pages_seo= $this->website_common->get_custom_seo($this->data['own_pages_url'],$this->data['_language']);
 
-        $default_seo= $this->website_model->get_seo_list($seo_pages_url,$this->data['_language']);
-        $own_pages_seo= $this->website_model->get_seo_list($this->data['own_pages_url'],$this->data['_language']);
-
-        if($product_detailed['default_pic_src']!='' AND $default_seo!=''){
-            $default_seo['og_image']= isset($product_detailed['product_picture_data'][0]['pic'])? $product_detailed['product_picture_data'][0]['pic']: '';
-        }
-        $append = array(
-            'title' => $product_detailed['product_model']."-".$product_detailed['product_name'],
-            'meta_title' => $product_detailed['product_model']."-".$product_detailed['product_name'],       
-            'desc' => $product_detailed['product_name']."| ".strip_tags($product_detailed['brief_description']), 
+        // 設定對應頁面預設資料
+        $page_info = [
+            'title' => $product_detailed['product_name'],
+            'meta_title'=> $product_detailed['product_name'],       
+            'desc' => htmlspecialchars($product_detailed['desc']), 
             'og_image' => isset($product_detailed['product_picture_data'][0]['pic'])? $product_detailed['product_picture_data'][0]['pic']: ''
-        );
+        ];
 
-        if($own_pages_seo!=''){
-            $pages_seo= $this->website_model->arrange_seo_data($own_pages_seo,$append,$this->data['_language']);
-        } elseif($default_seo!=''){
-            $pages_seo= $this->website_model->arrange_seo_data($default_seo,$append,$this->data['_language']);            
-        } else{
-            $pages_seo= $this->website_model->arrange_seo_data($this->data['_seo_data'],$append,$this->data['_language']); 
-        }
-
+        // 整理頁面SEO
+        $pages_seo= $this->website_model->arrange_seo_data($this->data['_seo_data'],$own_pages_seo,$page_info);
+        $this->data['_seo_data'] = $pages_seo;
 
         // SEO結構化資料
         $structured_data['BreadcrumbList'] = array(

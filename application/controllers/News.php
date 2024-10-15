@@ -47,7 +47,7 @@ class News extends WEBSITE_Controller {
          *
          * own_pages_url : 定義自身頁面連結
          **/
-        $this->data['own_pages_url'] = "/{$this->data['uri_first']}/{$this->data['uri_second']}/{$category_id}";
+        $this->data['own_pages_url'] = "/{$this->data['uri_first']}/{$this->data['uri_second']}/{$path_name}";
 
 
         // 定義分頁需要的變數
@@ -75,36 +75,29 @@ class News extends WEBSITE_Controller {
         $this->data['pic_src'] = "{$this->data['_upload_path']}/{$this->data['_pic_size_list']['news_pic']}/";
 
         //SEO-----------------------------------------------------------
-        $seo_pages_url = "{$this->data['uri_first']}/{$this->data['uri_second']}/";
+        // 取得自定義頁面SEO
+        $own_pages_seo= $this->website_common->get_custom_seo($this->data['own_pages_url'],$this->data['_language']);
 
-        $default_seo= $this->website_model->get_seo_list($seo_pages_url,$this->data['_language']);
-        $own_pages_seo= $this->website_model->get_seo_list($this->data['own_pages_url'],$this->data['_language']);
-
+        // 設定對應頁面預設資料
         $news_title=""; $news_desc=""; $cnt=0;
         foreach($this->data['news'] as $value){
             if($cnt==0){
                 $news_title= strip_tags($value['title']);
             } else{
-                $news_title.= " ".strip_tags($value['title']);
+                $news_title.= "|".strip_tags($value['title']);
             }
             $cnt++;
         }
 
-        $append = array(
-            'title' => $news_title,
-            'meta_title' => $news_title,
-            'desc' => $news_desc,
-        );
+        $page_info = [
+            'title' => "最新消息",
+            'meta_title' => "最新消息",
+            'desc' =>  '',
+        ];
 
-        if($own_pages_seo!=''){
-            $pages_seo= $this->website_model->arrange_seo_data($own_pages_seo,$append,$this->data['_language']);
-        } elseif($default_seo!=''){
-            $pages_seo= $this->website_model->arrange_seo_data($default_seo,$append,$this->data['_language']);            
-        } else{
-            $pages_seo= $this->website_model->arrange_seo_data($this->data['_seo_data'],$append,$this->data['_language']); 
-        }
-
-        $this->data['pages_seo']= $pages_seo;
+        // 整理頁面SEO
+        $pages_seo= $this->website_model->arrange_seo_data($this->data['_seo_data'],$own_pages_seo,$page_info);
+        $this->data['_seo_data'] = $pages_seo;
 
         // SEO結構化資料
         $structured_data['BreadcrumbList'] = array(
@@ -143,28 +136,22 @@ class News extends WEBSITE_Controller {
 
 
         //SEO-----------------------------------------------------------
-        $this->data['own_pages_url'] = "/{$this->data['uri_first']}/{$this->data['uri_second']}/{$news_id}";
-        $seo_pages_url = "{$this->data['uri_first']}/{$this->data['uri_second']}/";
-        $default_seo= $this->website_model->get_seo_list($seo_pages_url,$this->data['_language']);
-        $own_pages_seo= $this->website_model->get_seo_list($this->data['own_pages_url'],$this->data['_language']);
+        $this->data['own_pages_url'] = "/{$this->data['uri_first']}/{$this->data['uri_second']}/{$path_name}";
 
-        $append = array(
-            'title' => $this->data['news_detailed']['title'],
-            'meta_title' =>  $this->data['news_detailed']['title'],
-            'desc' =>  !empty($this->data['news_detailed']['content'])? strip_tags($this->data['news_detailed']['content']): '',
-        );
-        if($this->data['news_detailed']['pic']!=''){
-            $append['og_image']= $this->data['news_detailed']['pic'];
-        }
+        // 取得自定義頁面SEO
+        $own_pages_seo= $this->website_common->get_custom_seo($this->data['own_pages_url'],$this->data['_language']);
 
-        if($own_pages_seo!=''){
-            $pages_seo= $this->website_model->arrange_seo_data($own_pages_seo,$append,$this->data['_language']);
-        } elseif($default_seo!=''){
-            $pages_seo= $this->website_model->arrange_seo_data($default_seo,$append,$this->data['_language']);            
-        } else{
-            $pages_seo= $this->website_model->arrange_seo_data($this->data['_seo_data'],$append,$this->data['_language']); 
-        }
-        $this->data['pages_seo']= $pages_seo;
+        // 設定對應頁面預設資料
+        $page_info = [
+            'title' => "最新消息|". $this->data['news_detailed']['title'],
+            'meta_title' => "最新消息|". $this->data['news_detailed']['title'],
+            'desc' =>  htmlspecialchars($this->data['news_detailed']['content']),
+            'og_image' => $this->data['news_detailed']['pic']
+        ];
+
+        // 整理頁面SEO
+        $pages_seo= $this->website_model->arrange_seo_data($this->data['_seo_data'],$own_pages_seo,$page_info);
+        $this->data['_seo_data'] = $pages_seo;
 
         // SEO結構化資料
         $structured_data['BreadcrumbList'] = array(

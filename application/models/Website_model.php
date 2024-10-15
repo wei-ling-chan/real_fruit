@@ -208,7 +208,7 @@ class Website_model extends CI_Model {
 //SEO------------------------------------------------------------------------------------------------------
 
     public function get_seo_list($url='',$lang=''){
-
+		
         // 同步$url規格
         if (strlen($url) > 1){
             // url格式 
@@ -241,18 +241,14 @@ class Website_model extends CI_Model {
             }
         } 
         
-        $res= $this->db->select('*')
-          ->from('seo')
-          ->where('url', $url_simple)
-          ->or_where('url', $url_start_w_slash)
-          ->or_where('url', $url_end_w_slash)
-          ->or_where('url', $url_both_w_slash);
+        $res= $this->db->select('*')->from('seo');
 
-        if($lang!=''){
-            $res= $this->db->where('language_code', $lang);
-        }
-          
-        $res= $this->db->limit(1)->get()->result_array();
+		if($lang!=''){
+			$res= $res->where('language_code', $lang);
+		}
+
+		$res= $res->where_in('url', [$url_simple,$url_start_w_slash,$url_end_w_slash,$url_both_w_slash]);
+        $res= $res->limit(1)->get()->result_array();
 
         if(isset($res[0])){
             $res= $res[0];
@@ -265,86 +261,38 @@ class Website_model extends CI_Model {
     /**
      * SEO資料整理
      *
-     * @param    array     $seo_data        SEO參數(title,meta_title,description,keyword,og_image)
-     * @param    array     $append          字數不足時附加的內容(title,meta_title,description,keyword)
-     * @param    array     $data            資料陣列('filed_data' => 欄位資料, 'cond' => 條件)
-     * @param    string    $function_name   要呼叫的function
-     * @return   boolean
+     * @param    array     $seo_data        系統全域預設,SEO參數(title,meta_title,description,keyword,og_image)
+     * @param    array     $own_pages_seo   本身頁面自定義SEO
+     * @param    array     $page_info       個別列表頁/資料頁對應頁面預設資料(title,meta_title,description,keyword)
+     * @return   array     $return_data     回傳處理過的SEO陣列
      */
-    public function arrange_seo_data($seo_data=array(), $append=array(),$lang='')
+    public function arrange_seo_data($seo_data=array(), $own_pages_seo=array(), $page_info=array())
     {
-        if($lang!=''){
-            $website_seo= $this->common->get_data_f1('content','system_conf','code= ? AND language_code = ? ',array('SEO_DATA',$lang));
-        } else{
-            $website_seo= $this->common->get_data_f1('content','system_conf','code= ?','SEO_DATA');
-        }
-        $website_seo= json_decode($website_seo,TRUE);
+        // 預設資料為全域SEO
+        $return_data = $seo_data;
 
+        // 如果沒有自定義SEO才用全域SEO串接對應頁面預設資料
         foreach($seo_data as $key => $value)
         {
-            $append[$key]= isset($append[$key])? $append[$key]:'';
-            $str= $value;            
-            if($key== "title"){
-                if(mb_strlen($value,"utf-8")<30 && !empty($append[$key]))
-                {
-                    $str.= $str=='' ? $append[$key]: ("-".$append[$key]); 
-                } 
-                if(mb_strlen($str,"utf-8")<30 && !empty($website_seo[$key]))
-                {
-                    $str.= $str==''? $website_seo[$key]: ("-".$website_seo[$key]);
-                } 
+            // 如果有自定義SEO則保留自定義SEO
+            if(isset($own_pages_seo[$key]) && !empty($own_pages_seo[$key])){
+                $return_data[$key] = $own_pages_seo[$key];
+                continue;
+            }
 
-
-                if(mb_strlen($str,"utf-8")>65){
-                    $return_data[$key] = mb_substr($str,0,62,"utf-8")."..."; 
+            // 如果對應頁面預設資料有內容就用全域SEO串接對應頁面預設資料
+            if(isset($page_info[$key]) && !empty($page_info[$key])){
+                // key是圖片則用替換的而不串接
+                if($key=='og_image'){
+                    $return_data[$key] = $page_info[$key];
                 } else{
-                    $return_data[$key] = $str;
+                    $return_data[$key] = $page_info[$key] . '|' . $value;
                 }
-            }
-            elseif($key== "meta_title"){
-                if(mb_strlen($value,"utf-8")<30 && !empty($append[$key]))
-                {
-                    $str.= $str=='' ? $append[$key]: ("-".$append[$key]); 
-                } 
-                if(mb_strlen($str,"utf-8")<30 && !empty($website_seo[$key]))
-                {
-                    $meta_title= isset($website_seo[$key])? $website_seo[$key]: $website_seo["title"];
-                    $str.= $str==''? $meta_title:("-".$meta_title);
-                } 
-
-                if(mb_strlen($str,"utf-8")>65){
-                    $return_data[$key] = mb_substr($str,0,62,"utf-8")."..."; 
-                } else{
-                    $return_data[$key] = $str;
-                }
-            }
-            elseif($key== "desc"){
-                if(mb_strlen($value,"utf-8")<120 && !empty($append[$key]))
-                {
-                    $str.= $str=='' ? $append[$key]: ("-".$append[$key]); 
-                } 
-                if(mb_strlen($str,"utf-8")<120 && !empty($website_seo[$key]))
-                {
-                    $str.= $str==''? $website_seo[$key]:("-".$website_seo[$key]);
-                } 
-
-                if(mb_strlen($str,"utf-8")>320){
-                    $return_data[$key] = mb_substr($str,0,317,"utf-8")."..."; 
-                } else{
-                    $return_data[$key] = $str;
-                }
-            }
-            elseif($key== "keyword"){
-                $return_data[$key] = $value;
-            }
-            elseif($key== "og_image"){
-                $return_data[$key] = $value;
-            } else{
-                $return_data[$key] ='';
             }
         }
         return $return_data;
     }
+
 
 
     /** 匯入範例資料

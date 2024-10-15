@@ -57,6 +57,22 @@ class Contact extends WEBSITE_Controller {
 		$this->data['captcha_v3_code'] = $_SERVER['HTTP_HOST']==$this->data['_phrase']['captcha_v3_code']['localvhost']? 
 			$this->data['_phrase']['captcha_v3_code']['front_end_local']: $this->data['_phrase']['captcha_v3_code']['front_end'];
 
+        $this->data['own_pages_url'] = "/contact";
+
+        // 取得自定義頁面SEO
+        $own_pages_seo= $this->website_common->get_custom_seo($this->data['own_pages_url'],$this->data['_language']);
+
+        // 設定對應頁面預設資料
+        $page_info = [
+            'title' => '聯絡我們',
+            'meta_title' => "聯絡我們",     
+            'desc' => "我們是".$this->data['connection_info']['company_name'].",位於".$this->data['connection_info']['address'].",連絡電話: ". $this->data['connection_info']['connection_tel'] .", 歡迎與我們聯繫", 
+        ];
+
+        // 整理頁面SEO
+        $pages_seo= $this->website_model->arrange_seo_data($this->data['_seo_data'],$own_pages_seo,$page_info);
+        $this->data['_seo_data'] = $pages_seo;
+
         $this->load->view('website/contact_us.html',$this->data);
     }
 

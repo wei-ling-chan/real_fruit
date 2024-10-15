@@ -21,23 +21,54 @@ class Website_common extends CI_Model {
 
 	public function get_custom_seo($url,$lang='')
 	{
-		$data = array();
+		
+        // 同步$url規格
+        if (strlen($url) > 1){
+            // url格式 
+            if($url[0] === '/' && $url[strlen($url) - 1] === '/'){
+                $url_simple = substr($url, 1);
+                $url_simple = substr($url_simple, 0, -1);
 
-		$sql = "SELECT url, title, keyword, `desc`, analysis_code, body_content
-				FROM seo
-				WHERE url = ? AND status = 1 ";
-		$filter_data = array('url' => $url);
+                $url_start_w_slash = '/'.$url_simple;
+                $url_end_w_slash = $url_simple.'/';
+                $url_both_w_slash = '/'.$url_simple.'/';
+
+            } elseif($url[0] === '/' && $url[strlen($url) - 1] != '/'){
+                $url_simple = substr($url, 1);
+
+                $url_start_w_slash = '/'.$url_simple;
+                $url_end_w_slash = $url_simple.'/';
+                $url_both_w_slash = '/'.$url_simple.'/';
+            } elseif($url[0] !== '/' && $url[strlen($url) - 1] === '/'){
+                $url_simple = substr($url, 0, -1);
+                
+                $url_start_w_slash = '/'.$url_simple;
+                $url_end_w_slash = $url_simple.'/';
+                $url_both_w_slash = '/'.$url_simple.'/';
+            } else{
+                $url_simple = $url;
+                
+                $url_start_w_slash = '/'.$url_simple;
+                $url_end_w_slash = $url_simple.'/';
+                $url_both_w_slash = '/'.$url_simple.'/';
+            }
+        } 
+        
+        $res= $this->db->select('*')->from('seo');
 
 		if($lang!=''){
-			$sql.= " AND language_code = ? ";
-			$filter_data[] = $lang;
-
+			$res= $res->where('language_code', $lang);
 		}
 
+		$res= $res->where_in('url', [$url_simple,$url_start_w_slash,$url_end_w_slash,$url_both_w_slash]);
+        $res= $res->limit(1)->get()->result_array();
 
-		$data = $this->common->get_data($sql,$filter_data,'SINGEL');
-
-		return $data;
+        if(isset($res[0])){
+            $res= $res[0];
+        } else{
+            $res='';
+        }
+        return $res;
 	}
 
 /**

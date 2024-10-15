@@ -56,27 +56,20 @@ class About extends WEBSITE_Controller {
         $connection_info = $this->common->get_data_f1('content','system_conf',"code = 'CONNECTION_INFO'");
         $connection_info = json_decode($connection_info,TRUE);
 
-        $this->data['own_pages_url'] = "/{$this->data['uri_first']}/{$this->data['uri_second']}/{$company_id}";
-        $seo_pages_url = "{$this->data['uri_first']}/{$this->data['uri_second']}/";
+        $this->data['own_pages_url'] = "/{$this->data['uri_first']}";
+        // 取得自定義頁面SEO
+        $own_pages_seo= $this->website_common->get_custom_seo($this->data['own_pages_url'],$this->data['_language']);
 
-        $default_seo= $this->website_model->get_seo_list($seo_pages_url,$this->data['_language']);
-        $own_pages_seo= $this->website_model->get_seo_list($this->data['own_pages_url'],$this->data['_language']);
+        // 設定對應頁面預設資料
+        $page_info = [
+            'title' => "關於我們",
+            'meta_title' => "關於我們",     
+            'desc' => "我們是".$connection_info['company_name']."，位於".$connection_info['address']."，歡迎與我們聯繫。", 
+        ];
 
-        $append = array(
-            'title' => isset($this->data['website_page']['about']['bread_second'])? $this->data['website_page']['about']['bread_second']: '',
-            'meta_title' => isset($this->data['website_page']['about']['bread_second'])? $this->data['website_page']['about']['bread_second']: '',
-            'desc' => '', 
-        );
-
-        if($own_pages_seo!=''){
-            $pages_seo= $this->website_model->arrange_seo_data($own_pages_seo,$append,$this->data['_language']);
-        } elseif($default_seo!=''){
-            $pages_seo= $this->website_model->arrange_seo_data($default_seo,$append,$this->data['_language']);            
-        } else{
-            $pages_seo= $this->website_model->arrange_seo_data($this->data['_seo_data'],$append,$this->data['_language']); 
-        }
-
-        $this->data['pages_seo']= $pages_seo;
+        // 整理頁面SEO
+        $pages_seo= $this->website_model->arrange_seo_data($this->data['_seo_data'],$own_pages_seo,$page_info);
+        $this->data['_seo_data'] = $pages_seo;
 
         // SEO結構化資料
         $structured_data['BreadcrumbList'] = array(

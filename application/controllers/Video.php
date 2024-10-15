@@ -141,27 +141,19 @@ class Video extends WEBSITE_Controller {
         }
 
         // SEO
-        $this->data['own_pages_url'] = "/{$this->data['uri_first']}/{$this->data['uri_second']}/{$category_id}";
-        $seo_pages_url = "{$this->data['uri_first']}/{$this->data['uri_second']}/";
+        // 取得自定義頁面SEO
+        $own_pages_seo= $this->website_common->get_custom_seo($this->data['own_pages_url'],$this->data['_language']);
 
-        $default_seo= $this->website_model->get_seo_list($seo_pages_url,$this->data['_language']);
-        $own_pages_seo= $this->website_model->get_seo_list($this->data['own_pages_url'],$this->data['_language']);
-
-        $append = array(
+        // 設定對應頁面預設資料
+        $page_info = [
             'title' => $this->data['selected_category']['title'],
             'meta_title' => $this->data['selected_category']['title'],
-            'desc' => !empty($this->data['selected_category']['content'])? strip_tags($this->data['selected_category']['content']): '', 
-        );
-        
-        if($own_pages_seo!=''){
-            $pages_seo= $this->website_model->arrange_seo_data($own_pages_seo,$append,$this->data['_language']);
-        } elseif($default_seo!=''){
-            $pages_seo= $this->website_model->arrange_seo_data($default_seo,$append,$this->data['_language']);            
-        } else{
-            $pages_seo= $this->website_model->arrange_seo_data($this->data['_seo_data'],$append,$this->data['_language']); 
-        }
+            'desc' => htmlspecialchars($this->data['selected_category']['content'])
+        ];
 
-        $this->data['pages_seo']= $pages_seo;
+        // 整理頁面SEO
+        $pages_seo= $this->website_model->arrange_seo_data($this->data['_seo_data'],$own_pages_seo,$page_info);
+        $this->data['_seo_data'] = $pages_seo;
 
         // SEO結構化資料
         $structured_data['BreadcrumbList'] = array(
@@ -222,27 +214,20 @@ class Video extends WEBSITE_Controller {
         // exit;
 
         // SEO
-        $this->data['own_pages_url'] = "/{$this->data['uri_first']}/{$this->data['uri_second']}/{$path_name}";
-        $seo_pages_url = "{$this->data['uri_first']}/{$this->data['uri_second']}/";
+        // 取得自定義頁面SEO
+        $own_pages_seo= $this->website_common->get_custom_seo($this->data['own_pages_url'],$this->data['_language']);
 
-        $default_seo= $this->website_model->get_seo_list($seo_pages_url,$this->data['_language']);
-        $own_pages_seo= $this->website_model->get_seo_list($this->data['own_pages_url'],$this->data['_language']);
-
-        $append = array(
+        // 設定對應頁面預設資料
+        $page_info = [
             'title' => $this->data['page_detailed']['title'],
             'meta_title' => $this->data['page_detailed']['title'],
-            'desc' => !empty($this->data['page_detailed']['brief_introduction'])? strip_tags($this->data['page_detailed']['brief_introduction']): '',  
-        );
-        
-        if($own_pages_seo!=''){
-            $pages_seo= $this->website_model->arrange_seo_data($own_pages_seo,$append,$this->data['_language']);
-        } elseif($default_seo!=''){
-            $pages_seo= $this->website_model->arrange_seo_data($default_seo,$append,$this->data['_language']);            
-        } else{
-            $pages_seo= $this->website_model->arrange_seo_data($this->data['_seo_data'],$append,$this->data['_language']); 
-        }
+            'desc' => htmlspecialchars($this->data['page_detailed']['brief_introduction']),
+            'og_image' => isset($this->data['page_detailed']['pic_pc'])? $this->data['page_detailed']['pic_pc']: ''
+        ];
 
-        $this->data['pages_seo']= $pages_seo;
+        // 整理頁面SEO
+        $pages_seo= $this->website_model->arrange_seo_data($this->data['_seo_data'],$own_pages_seo,$page_info);
+        $this->data['_seo_data'] = $pages_seo;
 
         // SEO結構化資料
         $structured_data['BreadcrumbList'] = array(
