@@ -370,7 +370,7 @@ class Ajax_cms extends AJAX_Controller {
         } elseif($nav_page_type=='album'){
 
             $sql = "SELECT al.id, CONCAT('/album/detailed/', al.path_name) as path_name, alt.album_name as page_name FROM album_list as al
-                    LEFT JOIN album_list_trans as alt ON al.id= alt.article_id
+                    LEFT JOIN album_list_trans as alt ON al.id= alt.album_id 
                     WHERE alt.language_code = ? AND al.status > 0 ";
             $res = $this->common->get_data($sql, $filter_data);
 

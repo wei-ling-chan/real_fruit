@@ -31,7 +31,7 @@ class Cms_navbar extends CMS_Controller
         // 選單對應列表頁
         $this->data['nav_page_list_type']= array('news_category','product_category','tech_list','article_category', 'news','product_list', 'album_category');
         // 選單對應單頁
-        $this->data['nav_page_single_type']= array('about','product','tech_block','contact', 'article');
+        $this->data['nav_page_single_type']= array('about','news','product','tech_block','contact', 'article','album');
 
         //定義主選單
         $_SESSION['left_list_main_class'] = 'cms_navbar';
