@@ -1,7 +1,16 @@
 <?php if ( ! defined('BASEPATH')) exit('No direct script access allowed');
 
+// 手動引入 JWT 庫
+require_once(APPPATH . 'third_party/php-jwt/JWTAutoload.php');
+
+use Firebase\JWT\JWT;
+use Firebase\JWT\Key;
+use Firebase\JWT\SignatureInvalidException;
+
 class Cms extends CMS_Controller
 {
+
+	private $jwt_secret = 'your_secret_key'; // 確保這行代碼存在
 
 	public function index()
 	{
@@ -465,6 +474,60 @@ class Cms extends CMS_Controller
 			
 		}
 	}
+
+	public function sso_login_check(){
+		// 輸入資料做XSS處理
+		$not_xss_clean_data = array();
+		$get_data = muki_data_xssclean($this->input->get(), $not_xss_clean_data);
+
+        if(isset($get_data['token'])){
+			$jwt = $get_data['token'];
+
+			// 解碼 JWT
+			try {
+				$jwt_decode = JWT::decode($jwt, new Key($this->jwt_secret, 'HS256'));
+
+				// 使用 SHA-256 對 IP 地址進行哈希處理 用於比對jwt的ip
+				$ipAddress = $this->input->ip_address();
+				$hashedIp = hash('sha256', $ipAddress);
+
+				if($hashedIp != $jwt_decode->ip){
+					$_SESSION['CMS_MESSAGE'] = '驗證異常，請確認使用相同裝置登入!';
+					//設定一次性SESSION
+					$this->session->mark_as_flash('CMS_MESSAGE');
+					redirect('cms/login');  	
+				}
+				if($jwt_decode->exp< time()){
+					$_SESSION['CMS_MESSAGE'] = '驗證狀態已過期，請重新登入。';
+					// 設定一次性SESSION
+					$this->session->mark_as_flash('CMS_MESSAGE');
+					redirect('cms/login');
+				}
+
+								//取得管理員資料
+								$sql = "SELECT * FROM admin_user WHERE account = ? AND status = '1'";
+								$filter_data = array($account,$password);
+								$res = $this->common->get_data($sql,$filter_data,'single');
+				
+
+				muki_printr($jwt_decode);
+			} catch (Exception $e) {
+
+				$_SESSION['CMS_MESSAGE'] = '登入驗證異常，請聯繫系統人員!';
+				//設定一次性SESSION
+				$this->session->mark_as_flash('CMS_MESSAGE');
+				redirect('cms/login');  	
+			}
+
+
+			 exit;
+
+		}
+
+
+		
+	}
+
 
 //登出---------------------------------------------------------------------------------
 
