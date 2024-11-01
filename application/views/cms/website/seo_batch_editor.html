@@ -31,7 +31,17 @@
 		transition: height 0.5s ease; /* 只對 expanded 類別應用過渡效果 */
 
 	}
+	@media (max-width:768px) {
+		.preview{
+			display: none;
+		}
+	}
 
+    .preview-open .container {
+        width: calc(100% - 375px);
+        margin-left: 0;
+		transition: width 0.5s ease; /* 添加過渡效果 */
+    }
 
 </style>
 
@@ -154,14 +164,14 @@
 														</label>
 													</div>
 												</th>
-												<th>url</th>
-												<th style="min-width: 100px">名稱</th>
-												<th style="min-width: 200px; width: 20%;">標題</th>
-												<th style="min-width: 300px; width: 30%;">描述</th>
+												<th style="min-width: 100px; width: 20%;">頁面名稱(url)</th>
+												<th style="min-width: 200px; width: 30%;">標題</th>
+												<th style="min-width: 300px; width: 40%;">描述</th>
 			
-												<th class=" text-center">啟用狀態</th>
-												<th class="">修改時間</th>
+												<!-- <th class=" text-center">啟用狀態</th>
+												<th class="">修改時間</th> -->
 												<th>操作</th>
+												<th class="preview">預覽</th>
 											</tr>
 										</thead>
 										<tbody>
@@ -179,9 +189,17 @@
 														</label>
 													</div>
 												</td>
-												<td><a href="<?= $value['url']; ?>" target="_blank"><?= $value['url']; ?></a></td>
-												<td>
-													<label for=""><?= ellipsize($value['name'],20);?></label>										
+												<td>													
+													<label for=""><?= $value['name']?></label>		
+													<br>
+													<a href="<?= $value['url']; ?>" target="_blank" 
+														style="display: inline-block; 
+														font-size: 14px;
+														max-width: 250px;
+														white-space: nowrap;
+														overflow: hidden;
+														text-overflow: ellipsis;">
+														<?= $value['url']; ?></a>
 												</td>
 
 												<td>
@@ -196,7 +214,7 @@
 														oninput="handleInput(this)" onfocus="setDefaultContent(this)"><?= $value['desc']; ?></textarea>												
 												</td>
 			
-												<td>
+												<!-- <td>
 													<span class="switch switch-outline switch-icon switch-success">
 														<label>
 															<input  class="ace ace-switch ace-switch-3" type="checkbox" value="1"
@@ -206,13 +224,17 @@
 														</label>
 													</span>
 												</td>
-												<td class=" nowrap"><?= $value['modify_time']; ?></td>
+												<td class=" nowrap"><?= $value['modify_time']; ?></td> -->
 												<td>
 													<div class=" btn-group">
 														<a href="<?= $value['edit_url']; ?>" class="btn btn-primary no-radius">
 															<i class="ace-icon fa fa-pencil-square-o bigger-100"></i>修改
 														</a>
 													</div>
+												</td>
+												<td class="preview">
+													<i class="fa fa-external-link" aria-hidden="true" data-toggle="modal" data-target="#imageModal" 
+													data-backdrop="static" data-iframe-url="<?= substr(base_url(),0,-1) . $value['url']; ?>"></i>
 												</td>
 											</tr>
 											<?php endforeach; ?>
@@ -234,6 +256,24 @@
 	</div>
 	<!--end::Entry-->
 </div>
+
+<div class="modal" id="imageModal" role="dialog" aria-labelledby="imageModalTitle" aria-hidden="true" style="width: 375px; transform: translateY(25px);">
+    <div class="modal-dialog  modal-lg" role="document" style="width: 375px; height: 90vh; border-radius: 15px;">
+        <div class="modal-content h-100" style="border-radius: 20px; border: 10px solid #1d1d2c; overflow: hidden;">
+            <div class="modal-header position-relative" style="background-color: #eef0f8;">
+                <button type="button" class="close position-absolute" style="top: 10px; right: 10px;" data-dismiss="modal" aria-label="Close">
+					<i class="fa fa-times" aria-hidden="true" style="font-size: 24px;"></i>
+                </button>
+                <h5 class="modal-title ml-5" id="imageModalTitle">前台預覽畫面</h5>
+            </div>
+            <div class="modal-body p-0">
+                <iframe width="100%" height="100%" frameborder="0" loading="lazy"></iframe>
+            </div>
+        </div>
+    </div>
+</div>
+
+
 <!-- 主內容 end -->
 <?php $this->load->view($_footer_page);?>
 
@@ -241,7 +281,42 @@
 
 <?php $this->load->view($_footer);?>
 
+<style>
+	/* 指定頁面客製化, 當點擊 #kt_content 時，調整 .table-responsive 的高度 */
+	.alert.alert-custom{
+		padding: 0.75rem 2rem;
+	}
+	
+	.header-hidden .table-responsive {
+		height: calc(100vh - 300px);
+	}
+	.modal{
+		right: 20px;
+		left: auto;
+		top: 0;
+	}
+	.modal-backdrop {
+		display: none; 
+	}
+
+</style>
+
+
 <script>
+
+$(document).ready(function() {	
+	$('#imageModal').on('show.bs.modal', function(e) {
+		var iframeUrl = $(e.relatedTarget).data('iframe-url');
+		$(this).find('iframe').attr('src', iframeUrl);
+
+		$('.flex-column-fluid').addClass('preview-open');
+    });
+
+	$('#imageModal').on('hidden.bs.modal', function() {
+        $('.flex-column-fluid').removeClass('preview-open');
+    });
+});
+
 // 提交確認
 function confirmAction(title, text, elem) {
     Swal.fire({
