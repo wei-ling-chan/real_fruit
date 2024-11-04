@@ -1,14 +1,20 @@
 <div class="pic-row" >
     <h3 class="section-title wow js-scroll-fade" style="visibility: visible;"><?= $data['title'] ?></h3> 
-    <h4 class="section-subtitle wow js-scroll-fade" style="visibility: visible;"><?= $data['sub_title'] ?></h4> 
+    <!-- <h4 class="section-subtitle wow js-scroll-fade" style="visibility: visible;"><?= $data['sub_title'] ?></h4>  -->
 
-    <div class="pic-text row <?= $data['style_type']=='pic_text_row_2'? 'flex-row-reverse': ''?>">
+    <a href="<?= !empty($data['ref_url'])? $data['ref_url']: 'javasciprt:;' ?>" 
+        class="pic-text wow js-scroll-fade-right row <?= $data['style_type']=='pic_text_row_2'? 'flex-row-reverse': ''?>">
 
         <div class="mb-2 <?= $data['style_type']=='pic_text_row_3'? 'col-12': 'col-md-6'?> ">
-            <img class="w-100 h-100" src="<?= $data['pic_pc']?>" class="my-auto" style="object-fit: cover;">
+            <div class="pic-row-img">
+                <img class="w-100 h-100 img" src="<?= $data['pic_pc']?>" class="my-auto" style="object-fit: cover;">
+            </div>
+            
         </div>
-        <div class="<?= $data['style_type']=='pic_text_row_3'? 'col-12': 'col-md-6'?> ">
+        <div class="pic-row-info <?= $data['style_type']=='pic_text_row_3'? 'col-12': 'col-md-6'?> ">
+            <h3 class="blog-title"><?= $data['sub_title']?></h3>            
             <?= $data['content']?>
         </div>
-    </div>
+    </a>
 </div>
+

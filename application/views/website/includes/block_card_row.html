@@ -3,13 +3,17 @@
     <p><?= $data['sub_title'] ?></p>
     <div class="row">
         <?php $row=0; foreach($data['group_row_data'] as $key => $block){ ?>
-            <div class=" col-xl-4 col-md-6 my-3 d-flex" style="border-left: 1em; border-right: 1em;">
+            <div class=" col-xl-4 col-md-6 my-3 d-flex wow js-scroll-fade" style="border-left: 1em; border-right: 1em;">
                 <div class="card w-100">
                     <div class="card-body d-flex flex-column">
                         <?php if($block['pic_pc_group_'.$key]!=""){ ?>
-                            <img src="<?= $block['pic_pc_group_'.$key]?>" class="my-auto">
+                            <a href="<?= $block['group_ref_url']!=''? $block['group_ref_url']: 'javascript:;'; ?>">
+                                <img src="<?= $block['pic_pc_group_'.$key]?>" class="my-auto">
+                            </a>                           
                         <?php } else{ ?>
-                            <img src="/assets/images/no_product.png" class="my-auto">
+                            <a href="<?= $block['group_ref_url']!=''? $block['group_ref_url']: 'javascript:;'; ?>">
+                                <img src="/assets/images/no_product.png" class="my-auto">
+                            </a>                            
                         <?php } ?>             
                     </div>
         
@@ -17,14 +21,14 @@
                         <h3 class="card-title mt-auto" style="text-align: center;font-weight: bold;">
                             <?= $block['group_title']; ?>
                         </h3>
-                        <h4 class="card-title mt-auto" style="text-align: center;font-weight: bold;">
+                        <h4 class="card-subtitle mt-auto" style="text-align: center;font-weight: bold;">
                             <?= $block['group_sub_title']; ?>
                         </h4>
                         <p class="card-text" style="text-align: center; font-size: 1.15rem;">
                             <?= $block['group_content']; ?>
                         </p>
                         
-                        <center> <a href="<?= $block['group_ref_url']!=''? $block['group_ref_url']: 'javascript:;'; ?>" class="btn btn-primary">
+                        <center> <a href="<?= $block['group_ref_url']!=''? $block['group_ref_url']: 'javascript:;'; ?>" class="card-btn btn btn-primary">
                             <?= $website_page['tech']['button_more']; ?></a> 
                         </center>                            
                     </div>

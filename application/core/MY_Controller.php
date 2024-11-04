@@ -310,7 +310,7 @@ class WEBSITE_Controller extends MY_Controller {
 
         //新版 上/下方選單導覽列
         $navbar_menu_data = $this->generate_navbar_menu(0, $this->data['_language']);
-        $nav_data['menu'] = $navbar_menu_data;
+        $nav_data['menu_root'] = $navbar_menu_data;
 
         // 傳到view
         $this->load->vars($nav_data);
