@@ -3,24 +3,20 @@
 <?php foreach ($menu_root as $key => $item): ?>
 
 <?php if ($item['has_child']){ ?>
-  <div class="accordion d-lg-none main-nav" id="accordionMobile<?= $key; ?>" style="width:100%;">
+<div class="accordion d-lg-none main-nav" id="accordionMobile<?= $key; ?>" style="width:100%;">
     <h2>
         <a class="nav-link nav-link-1 dropdown-toggle dropdown-toggle-split" type="button" 
-            data-toggle="collapse" data-target="#collapseMobile<?= $key; ?>"
-            aria-expanded="false" aria-controls="collapseMobile<?= $key; ?>">
-            <span><?= $item['title'] ?></span>
+            data-bs-toggle="collapse" data-bs-target="#collapseMobile<?= $key; ?>"
+            aria-expanded="true" aria-controls="collapseMobile" >
+            <span><?= $item['title'] ?>123</span>
         </a>
     </h2>
-    <div id="collapseMobile<?= $key; ?>" class="collapse mobile-collapse" aria-labelledby="heading<?= $key; ?>" data-parent="#accordionMobile<?= $key; ?>">
-        <div class="card-body">
-            <?php $this->load->view('/website/includes/navbar_submenu_mobile.html', [
-                'menu' => $item['submenu'], 
-                'current_level' => $current_level,
-                'data_parent' => $key
-            ]); ?>
-        </div>
-    </div>
-</div>   
+    <?php $this->load->view('/website/includes/navbar_submenu_mobile.html', [
+        'menu' => $item['submenu'], 
+        'current_level' => $current_level,
+        'data_parent' => $key
+    ]); ?>
+</div>    
 
 
 <?php } else{ ?>
@@ -35,3 +31,14 @@
 <?php endforeach; ?>
 
 
+<script>
+    function navigateAndCloseOffcanvas(url) {
+        // 在跳轉前關閉 offcanvas（假設 offcanvas 的 ID 為 offcanvasExample）
+        $('#offcanvasNavbar').offcanvas('hide');
+        
+        // 延遲一段時間後再執行跳轉，確保 offcanvas 有足夠時間關閉
+        setTimeout(function() {
+            window.location.href = url;
+        }, 200); // 這裡的 500 毫秒是延遲時間，可以依需求調整
+    }
+    </script>
