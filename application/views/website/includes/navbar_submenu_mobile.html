@@ -3,9 +3,9 @@
     <?php foreach ($menu as $submenu_item): ?>
     <li class="nav-item">
 
-        <a class="nav-link" href="javascript:void(0)" 
+        <a class="nav-link test" href="javascript:void(0)" 
             onclick="navigateAndCloseOffcanvas('<?= !empty($submenu_item['page_url']) ? $submenu_item['page_url'] : 'javascript:;' ?>');" >
-            <?= $item['title'] ?>
+            <?= $submenu_item['title'] ?>
         </a>        
 
 

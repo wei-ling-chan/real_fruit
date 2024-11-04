@@ -1,8 +1,8 @@
 <?php $this->load->view($_header);?>
 <style type="text/css">
-ul li {
+/* ul li {
     list-style-type: none;
-}
+} */
 
 .nav-link .bg:before {
     background: #e1e1e1 !important;
@@ -15,6 +15,11 @@ ul li {
 </style>
 
 <style>
+    h4{
+        font-weight: bold;    
+        font-size: 36px;
+        margin-bottom: 24px;
+    }
     #section-tech .container{
         max-width: 1200px !important;
     }
@@ -23,12 +28,12 @@ ul li {
         display: flex;
     }
     .main-wrap{
-        width: 75%;
-        margin-right: 80px;
+        width: 98%;
+        margin-right: 30px;
     }
     .aside-menu{
-        width: 25%;
-        min-width: 250px;
+        width: 2%;
+        min-width: 230px;
     }
 
     .blog-item{
@@ -194,7 +199,7 @@ ul li {
     
                             <?php if($page_detailed['style_type']== 'dynamic_block'){ ?>
                                 <?php foreach($page_detailed['list_data'] as $key =>$val){ ?>
-                                    <div class="dynamic_block" style="padding-bottom: 4vmax;" id="dynamic_block_<?= $val['id'];?>">
+                                    <div class="dynamic_block" style="padding-bottom: 2vmax;" id="dynamic_block_<?= $val['id'];?>">
                                     <?php if($val['style_type']=='text_block'){ //文字編輯器
                                         $this->load->view($_block_text_block,[
                                             'data' => $val

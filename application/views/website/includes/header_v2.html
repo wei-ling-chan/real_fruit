@@ -7,6 +7,7 @@
     <meta name="HandheldFriendly" content="true" />
     <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, shrink-to-fit=no" />
     <meta name="format-detection" content="telephone=no" />
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@700&display=swap" rel="stylesheet" />
@@ -15,8 +16,10 @@
     <link rel="stylesheet" href="/assets/icomoon/style.css" />
     <link rel="stylesheet" href="/assets/css/custom/style.css?version=<?= filemtime('assets/css/custom/style.css') ?>" />
     <!-- fontawesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
-
+    <link rel="stylesheet" href="/assets/fonts/font-awesome-4.7.0/css/font-awesome.min.css">
+    <!-- bootstrap -->
+    <!-- <link href="/assets/css/custom/bootstrap.min.css" rel="stylesheet">      -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.1/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-F3w7mX95PdgyTmZZMECAngseQB83DfGTowi0iMjiWaeVhAn4FJkqJByhZMI3AhiU" crossorigin="anonymous">
     <!-- <link href="<?= isset($_resource_base_url)? $_resource_base_url: '';?>/assets/css/font-awesome.css" rel="stylesheet">     -->
     <!-- ---------------------------------------- -->
     <title>
@@ -24,11 +27,11 @@
     </title>
     <!-- ---------------------------------------- -->
     <!-- META -->
-    <meta property="og:title" content="<?= isset($pages_seo['title'])? strip_tags($pages_seo['title']): strip_tags($_seo_data['title']);?>" />
-    <meta name="description" content="<?= isset($pages_seo['desc'])? strip_tags($pages_seo['desc']): strip_tags($_seo_data['desc']);?>" />
-    <meta property="og:description" content="<?= isset($pages_seo['desc'])? strip_tags($pages_seo['desc']): strip_tags($_seo_data['desc']);?>" />
-    <meta name="keywords" content="<?= isset($pages_seo['keyword'])? $pages_seo['keyword']: $_seo_data['keyword'];?>" />
-    <meta property="og:image" content="<?= rtrim(base_url(), '/'); ?><?= isset($pages_seo['og_image'])? $pages_seo['og_image']: $_SESSION['seo_array']['og_image'];?>" />
+    <meta property="og:title" content="<?= $_seo_data['title'];?>" />
+    <meta name="description" content="<?= $_seo_data['desc'];?>" />
+    <meta property="og:description" content="<?= $_seo_data['desc'];?>" />
+    <meta name="keywords" content="<?= $_seo_data['keyword'];?>" />
+    <meta property="og:image" content="<?= rtrim(base_url(), '/') . $_seo_data['og_image'];?>" />
     <!-- 結構化 -->
     <script type="application/ld+json">
     [<?= isset($encoded_structured_data)? $encoded_structured_data: ''; ?>]
@@ -41,108 +44,95 @@
 </head>
 
 <body>
-    <!-- <header id="header-top">
-        <div class="container" style="padding-left: 0px">
-            <div class="wrap-logo">
-                <h2 class="logo">
-                    <a title="logo-btn" href="/" class="logo-btn">
-                        <span style="position: absolute; font-size: 0;"><?=$connection_info['company_name']?></span>
+  <div class="d-none d-lg-block">
+    <header class="header d-flex align-items-center" id="header-top">
+        <div class="container header-content d-flex justify-content-between align-items-center">
+            <a href="/" class="d-block">
+                <img src="<?= $_logo; ?>" class="logo" >
+            </a>
+            <div class="header-right d-flex align-items-center">
 
-                        <img alt="<?= $connection_info['company_name']?>" src="<?= $_logo; ?>" />
-                    </a>            
-                </h2>
-            </div>
-            <input id="menu-7" type="checkbox" onchange="hiddenScroll(this)" />
-            <label for="menu-7">
-                <div class="menu">
-                    <div class="menu_part"></div>
-                    <div class="menu_part"></div>
-                </div>
-            </label>
-            <nav class="nav">
-                <div class="wrap-nav">
-                    
-                    <?php $this->load->view('/website/includes/navbar_menu.html'); ?>999
-
-                    <ul class="wrap-nav-list">
-
-
-
-                        <?php if($_language_count>1){ ?>
-                        <li class="list-item lang_list_pc">
-                            <select class="lang_select_pc text-center nav-btn no-arrow" onchange="selectLanguage(this.value)">
-                                <?php foreach($_language_all as $lang => $data){ ?>
-                                <option value="<?= $lang; ?>" class="text-primary" <?= $_language==$lang? 'selected': '' ;?> ><?= $data['name']; ?>aaa</option>
-                                <?php } ?>
-                            </select>
-                        </li>
-
-                        <?php } ?>
-                        <li class="text-center">
-                            <a title="search" href="javascript:;" class="search-btn nav-btn no-arrow" onclick="search_product( );">
-                                <img alt="search" src="/assets/images/icons/search.png" class="icon" style="min-width: 20px;">
-                            </a>                            
-                        </li>
-                        <li class="nav-icon-btn">
-                            <a title="cart_list" href="/website/cart_list" class="nav-btn no-arrow " data-txt="詢價">
-                                <div class="inquiry-gorup">
-                                    <img alt="inquiry" src="/assets/images/icons/inquiry.png" class="icon" style="max-width: 100%;"> 
-                                    <?php if(isset($_SESSION['buy_array'])){ ?>
-                                    <span id="num_rows">
-                                        <?= count($_SESSION['buy_array'])?></span>
-                                    <?php }else{ ?>
-                                    <span id="num_rows">0</span>
-                                    <?php } ?>      
-                                </div>
-   
-
-
-
-                                <span style="padding-left: 5px;"><?= $website_page['header']['nav_inquiry']; ?></span>       
-                            </a>    
-                        </li>
-                    
-                    </ul>
-                </div>
-            </nav>
-        </div>
-    </header> -->
-    <header class="header" role="banner">
+                <nav class="nav">
+                    <div class="wrap-nav">
+                        
     
-      <nav id="nav" class="nav" role="navigation">
+                        <?php $this->load->view('/website/includes/navbar_menu.html'); ?>
+                    </div>
+                </nav>
+            </div>
+            <ul class="wrap-nav-list">
+              <?php if($_language_count>1){ ?>
+              <li class="list-item lang_list_pc">
+                  <select class="lang_select_pc text-center nav-btn no-arrow my-0" onchange="selectLanguage(this.value)">
+                      <?php foreach($_language_all as $lang => $data){ ?>
+                      <option value="<?= $lang; ?>" class="text-primary" <?= $_language==$lang? 'selected': '' ;?> ><?= $data['name']; ?></option>
+                      <?php } ?>
+                  </select>
+              </li>
+            
+              <?php } ?>
+              <li class="text-center">
+                  <a title="search" href="javascript:;" class="search-btn nav-btn no-arrow my-0" onclick="search_product( );">
+                      <img alt="search" src="/assets/images/icons/search.png" class="icon" style="min-width: 20px;">
+                  </a>                            
+              </li>
+              <li class="nav-icon-btn">
+                  <a title="cart_list" href="/website/cart_list" class="nav-btn no-arrow my-0" data-txt="詢價">
+                      <div class="inquiry-gorup">
+                          <img alt="inquiry" src="/assets/images/icons/inquiry.png" class="icon" style="max-width: 100%;"> 
+                          <?php if(isset($_SESSION['buy_array'])){ ?>
+                          <span id="num_rows">
+                              <?= count($_SESSION['buy_array'])?></span>
+                          <?php }else{ ?>
+                          <span id="num_rows">0</span>
+                          <?php } ?>      
+                      </div>
+            
+            
+            
+            
+                      <span style="padding-left: 5px;"><?= $website_page['header']['nav_inquiry']; ?></span>       
+                  </a>    
+              </li>
+            
+            </ul>
+        </div>
         
-        <!-- ACTUAL NAVIGATION MENU -->
-        <ul class="nav__menu" id="menu" tabindex="-1" aria-label="main navigation" hidden>
-          <li class="nav__item"><a href="#" class="nav__link">Home</a></li>
-          <li class="nav__item"><a href="#" class="nav__link">Shop</a></li>
-          <li class="nav__item"><a href="#" class="nav__link">Blog</a></li>
-          <li class="nav__item"><a href="#" class="nav__link">About</a></li>
-          <li class="nav__item"><a href="#" class="nav__link">Contact</a></li>
-        </ul>
-        
-        <!-- MENU TOGGLE BUTTON -->
-        <a href="#nav" class="nav__toggle" role="button" aria-expanded="false" aria-controls="menu">
-          <svg class="menuicon" xmlns="http://www.w3.org/2000/svg" width="50" height="50" viewBox="0 0 50 50">
-            <title>Toggle Menu</title>
-            <g>
-              <line class="menuicon__bar" x1="13" y1="16.5" x2="37" y2="16.5"/>
-                          <line class="menuicon__bar" x1="13" y1="24.5" x2="37" y2="24.5"/>
-                          <line class="menuicon__bar" x1="13" y1="24.5" x2="37" y2="24.5"/>
-                          <line class="menuicon__bar" x1="13" y1="32.5" x2="37" y2="32.5"/> 
-                          <circle class="menuicon__circle" r="23" cx="25" cy="25" /> 
-                          
-            </g>
-          </svg>
-        </a>
-        
-        <!-- ANIMATED BACKGROUND ELEMENT -->
-        <div class="splash"></div>
-        
-      </nav>
-      
     </header>
-    <main class="<?= $uri_first==''? 'index-page': 'inner-page'; ?>">
+</div>
 
+<div class="d-block  d-lg-none mobile-nav">
+  <nav class="navbar fixed-top">
+      <div class="container-fluid">
+        <div class="d-flex align-items-center justify-content-between w-100">
+          <a class="navbar-brand" href="/">
+              <img src="<?= $_logo; ?>" class="logo-img">
+          </a>
+          <button class="navbar-toggler" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasNavbar" aria-controls="offcanvasNavbar" aria-label="Toggle navigation">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" class="bi" fill="currentColor" viewBox="0 0 16 16">
+                  <path fill-rule="evenodd" d="M2.5 11.5A.5.5 0 0 1 3 11h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5zm0-4A.5.5 0 0 1 3 7h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5zm0-4A.5.5 0 0 1 3 3h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5z"></path>
+                  </svg>
+          </button>
+        </div>
+          
+          <div class="offcanvas offcanvas-end" tabindex="-1" id="offcanvasNavbar" aria-labelledby="offcanvasNavbarLabel">
+              <div class="offcanvas-header" id="offcanvas-header">
+                  <div class="text-center w-100">
+                      <h5 class="offcanvas-title navbar_title" id="offcanvasNavbarLabel" style="text-align: left;font-size: 18px;">Demo</h5>
+                  </div>
+                  <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+              </div>
+              <div class="offcanvas-body">
+                  <?php $this->load->view('/website/includes/navbar_menu_mobile_v2.html'); ?>
+              </div>
+          </div>
+      </div>
+  </nav>
+</div>
+
+
+
+    <main class="<?= $uri_first==''? 'index-page': 'inner-page'; ?>">       
     <script type="text/javascript">
     function search_product(base_url) {
         Swal.fire({
@@ -178,258 +168,53 @@
         }
     }
 
-    /*地2版NAVBAR*/
-    const nav = document.querySelector('#nav');
-    const menu = document.querySelector('#menu');
-    const menuToggle = document.querySelector('.nav__toggle');
-    let isMenuOpen = false;
-
-
-    // TOGGLE MENU ACTIVE STATE
-    menuToggle.addEventListener('click', e => {
-      e.preventDefault();
-      isMenuOpen = !isMenuOpen;
-      
-      // toggle a11y attributes and active class
-      menuToggle.setAttribute('aria-expanded', String(isMenuOpen));
-      menu.hidden = !isMenuOpen;
-      nav.classList.toggle('nav--open');
-    });
-
-
-    // TRAP TAB INSIDE NAV WHEN OPEN
-    nav.addEventListener('keydown', e => {
-      // abort if menu isn't open or modifier keys are pressed
-      if (!isMenuOpen || e.ctrlKey || e.metaKey || e.altKey) {
-        return;
-      }
-      
-      // listen for tab press and move focus
-      // if we're on either end of the navigation
-      const menuLinks = menu.querySelectorAll('.nav__link');
-      if (e.keyCode === 9) {
-        if (e.shiftKey) {
-          if (document.activeElement === menuLinks[0]) {
-            menuToggle.focus();
-            e.preventDefault();
-          }
-        } else if (document.activeElement === menuToggle) {
-          menuLinks[0].focus();
-          e.preventDefault();
-        }
-      }
-    });
-
-
     </script>
+   
 
-   <style>
-    :root {
-  --screen-width:100vw; /*320px;*/
-  --screen-height:100vh /*560px;*/
-  --header-bg-color:white; /*#673ab7;*/
-  --splash-bg-color:#26b9d5; /*#368887;*/
-}
-.header{
-  background-color: white !important;
-}
-/* Main Navigation Menu */
-.nav__toggle {
-  display: inline-block;
-  position: absolute;
-  z-index: 30;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  outline: 0;
-  right: 15px;
-  top: 15px;
-  cursor: pointer;
-  border-radius: 50%;
-  transition: background-color 0.15s linear;
-}
-.nav__toggle:hover,
-.nav__toggle:focus {
-  background-color: rgba(0, 0, 0, 0.5);
-}
+    
 
-.nav__menu {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  height: var(--screen-height);
-  position: relative;
-  z-index:30;
-  visibility: hidden;
-  width: 100%;
-  height: 100vh;
-}
+<!-- 中文 搜尋 詢價 -->
+<!-- <ul class="wrap-nav-list">
+                        
 
-.nav__item {
-  opacity: 0;
-  transition: all 0.3s cubic-bezier(0.000, 0.995, 0.990, 1.000) 0.3s;
-}
-.nav__item:nth-child(1) {
-  transform: translateY(-40px * 1);
-}
-.nav__item:nth-child(2) {
-  transform: translateY(-40px * 2);
-}
-.nav__item:nth-child(3) {
-  transform: translateY(-40px * 3);
-}
-.nav__item:nth-child(4) {
-  transform: translateY(-40px * 4);
-}
-.nav__item:nth-child(5) {
-  transform: translateY(-40px * 5);
-}
 
-.nav__link {
-  color: white;
-  display: block;
-  text-align: center;
-  text-transform: uppercase;
-  letter-spacing: 5px;
-  font-size: 1.25rem;
-  text-decoration: none;
-  padding: 1rem;
-}
-.nav__link:hover,
-.nav__link:focus {
-  outline: 0;
-  background-color: rgba(0, 0, 0, 0.2);
-}
 
-/* SVG Menu Icon */
-.menuicon {
-  display: block;
-  cursor: pointer;
-  color: white;
-  transform: rotate(0deg);
-  transition: 0.3s cubic-bezier(0.165, 0.84, 0.44, 1);
-}
-.menuicon__bar,
-.menuicon__circle {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 3;
-  stroke-linecap: round;
-}
-.menuicon__bar {
-  transform: rotate(0deg);
-  transform-origin: 50% 50%;
-  transition: transform 0.25s ease-in-out;
-}
-.menuicon__circle {
-  transition: stroke-dashoffset 0.3s linear 0.1s;
-  stroke-dashoffset: 144.51; /* 23 * 2 * π */
-  stroke-dasharray: 144.51; /* 23 * 2 * π */
-}
 
-/* Circular Splash Background */
-.splash {
-  position: absolute;
-  top: 40px;
-  right: 40px;
-  width: 1px;
-  height: 1px;
-  z-index: 10;
-}
-.splash::after {
-  content: "";
-  display: block;
-  position: absolute;
-  border-radius: 50%;
-  background-color:var(--splash-bg-color);
-  width: 284vmax;
-  height: 284vmax;
-  top: -142vmax;
-  left: -142vmax;
-  transform: scale(0);
-  transform-origin: 50% 50%;
-  transition: transform 0.5s cubic-bezier(0.755, 0.050, 0.855, 0.060);
-  will-change: transform;
-}
 
-/* Active State */
-.nav:target,
-.nav--open {
-  /* scale the background circle to full size */
-  > .splash::after {
-    transform: scale(1);
-  }
 
-  /* animate the menu icon */
-  .menuicon {
-    color: white;
-    transform: rotate(180deg);
-  }
-  .menuicon__circle {
-    stroke-dashoffset: 0;
-  }
-  .menuicon__bar:nth-child(1),
-  .menuicon__bar:nth-child(4) {
-    opacity: 0;
-  }
-  .menuicon__bar:nth-child(2) {
-    transform: rotate(45deg);
-  }
-  .menuicon__bar:nth-child(3) {
-    transform: rotate(-45deg);
-  }
 
-  /* show the nav items */
-  .nav__menu {
-    visibility: visible;
-  }
-  .nav__item {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
+  <?php if($_language_count>1){ ?>
+  <li class="list-item lang_list_pc">
+      <select class="lang_select_pc text-center nav-btn no-arrow" onchange="selectLanguage(this.value)">
+          <?php foreach($_language_all as $lang => $data){ ?>
+          <option value="<?= $lang; ?>" class="text-primary" <?= $_language==$lang? 'selected': '' ;?> ><?= $data['name']; ?></option>
+          <?php } ?>
+      </select>
+  </li>
 
-/* Demo Stuff, Ignore */
-body {
-  background-color: #d7d7d7;
-  font-family: 'Roboto';
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-}
+  <?php } ?>
+  <li class="text-center">
+      <a title="search" href="javascript:;" class="search-btn nav-btn no-arrow" onclick="search_product( );">
+          <img alt="search" src="/assets/images/icons/search.png" class="icon" style="min-width: 20px;">
+      </a>                            
+  </li>
+  <li class="nav-icon-btn">
+      <a title="cart_list" href="/website/cart_list" class="nav-btn no-arrow " data-txt="詢價">
+          <div class="inquiry-gorup">
+              <img alt="inquiry" src="/assets/images/icons/inquiry.png" class="icon" style="max-width: 100%;"> 
+              <?php if(isset($_SESSION['buy_array'])){ ?>
+              <span id="num_rows">
+                  <?= count($_SESSION['buy_array'])?></span>
+              <?php }else{ ?>
+              <span id="num_rows">0</span>
+              <?php } ?>      
+          </div>
 
-.viewport {
-  width: var(--screen-width);
-  height: var(--screen-height);
-  margin: 0 auto;
-  position: relative;
-  overflow: hidden;
-  background-color: white;
-}
 
-.header {
-  height: 5rem;
-  background-color: var(--header-bg-color);
-}
 
-.main {
-  padding: 20px;
-}
 
-.gallery {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
-  grid-auto-rows: 130px;
-  grid-gap: 20px;
-}
-.gallery__item {
-  height: 100%;
-  background-color: #d8d8d8;
-}
-.gallery__item:hover,
-.gallery__item:focus {
-  background-color: #a4a4a4;
-}
+          <span style="padding-left: 5px;"><?= $website_page['header']['nav_inquiry']; ?></span>       
+      </a>    
+  </li>
 
-   </style>
+</ul> -->

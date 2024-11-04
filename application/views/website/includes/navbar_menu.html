@@ -1,11 +1,11 @@
 
 <ul class="wrap-nav-list">
     <?php $current_level = 1; ?>
-    <?php foreach ($menu as $item): ?>
+    <?php foreach ($menu_root as $item): ?>
         <li class="list-item <?= $item['has_child']? 'has-sub-item': '';?>">
-            <a class="nav-btn no-arrow pc-nav-btn" href="<?= $item['page_url'] ?>" title="<?= $item['title'] ?>">
+            <a class="nav-btn no-arrow pc-nav-btn" href="<?= $item['page_url'] ?>" title="<?= $item['title'] ?>" style="height: 50px;">
                 <span><?= $item['title'] ?></span>
-            </a>
+            </a>            
             <a class="nav-btn no-arrow mobile-nav-btn" href="<?= $item['page_url'] ?>" title="<?= $item['title'] ?>">
                 <span><?= $item['title'] ?></span>
             </a>
