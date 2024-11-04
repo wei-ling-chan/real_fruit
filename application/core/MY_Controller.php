@@ -235,7 +235,7 @@ class WEBSITE_Controller extends MY_Controller {
         // 讀取購物車程式庫
         $this->load->library('shopping/shopping_cart');
 
-        $this->data['_header'] = '/website/includes/header_v2.html';		                         // 定義標頭
+        $this->data['_header'] = '/website/includes/header.html';		                         // 定義標頭
         $this->data['_head_setting'] = '/website/includes/head_setting.html';                    // 定義標頭設定
         $this->data['navbar_menu'] = '/website/includes/navbar_menu.html';                      // 選單
 
