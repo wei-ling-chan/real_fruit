@@ -21,27 +21,14 @@
 	}
 
 	textarea[name="title[]"], textarea[name="desc[]"] {
-		height: 42px; /* 原本高度 */
+		height: 60px; /* 原本高度 */
 	}
-	textarea[name="title[]"].has-content, textarea[name="desc[]"].has-content {
-		height: 100px; /* 有內容時的基本高度 */
-	}
+
 	textarea[name="title[]"].expanded, textarea[name="desc[]"].expanded {
 		height: 200px; /* 展開後的高度 */
 		transition: height 0.5s ease; /* 只對 expanded 類別應用過渡效果 */
 
 	}
-	@media (max-width:768px) {
-		.preview{
-			display: none;
-		}
-	}
-
-    .preview-open .container {
-        width: calc(100% - 375px);
-        margin-left: 0;
-		transition: width 0.5s ease; /* 添加過渡效果 */
-    }
 
 </style>
 
@@ -118,138 +105,154 @@
 			</form>
 			<!-- 搜尋列結束 -->
 
-			<div class="card card-custom">
-				<div class="card-body py-0">
-					<!--begin::Table-->
-					<form action="<?= $check_pages_url; ?>" method="POST" class="form-horizontal" role="form" id="validation-form">
-						<?php $this->load->view($_csrf);?>
-
-						<div class="d-flex justify-content-between align-items-center">
-							<ul class="nav nav-tabs" role="tablist" style=" ">
-								<?php foreach($page_type_label AS $key=>$val):?>
-								<li class="nav-item <?=($key=='all')?'active':'';?>">
-									<a class="nav-link <?=($key=='all')?'active':'';?>" data-toggle="tab" href="#<?=$key;?>">
-										<?=$val;?></a>
-								</li>
-								<?php endforeach; ?>
-							</ul>
-		
-							<button type="submit" id="send"
-								class="btn btn-primary font-weight-bolder btn-kt-form-submit">
-								<!-- <i class="ki ki-check icon-sm"></i> -->
-								<i class="fa fa-floppy-o" aria-hidden="true"></i>
-								儲存修改
-							</button>
-						</div>
-						<p>SEO標題建議 30-65 字元，敘述建議 120-320 字元（中文一字為兩字元）。
-							<span class="invalid-length-short"><u>字元數不足</u></span>: 建議補充內容；
-							<span class="invalid-length-long"><u>字元數過多</u></span>: 會被瀏覽器省略建議簡化內容。
-						</p>
-
-
-						<!-- Tab panes -->
-						<div class="tab-content" >
-							<?php foreach($table_list as $key=>$page_data):?>
-							<div id="<?=$key;?>" class="tab-pane <?=($key=='all')?'active':'';?>">
-								<div class="table-responsive">
-									<table class="table table-head-custom table-vertical-center" id="kt_advance_table_widget_3">
-										<thead>
-											<tr class="text-left text-uppercase">
-												<th class="text-center">
-													<div class="checkbox">
-														<label>
-															<input type="checkbox" name="check_all" class="ace"
-																onchange="check_all(this,'<?= $uri_second; ?>');">
-															<span class="lbl"></span>
-														</label>
-													</div>
-												</th>
-												<th style="min-width: 100px; width: 20%;">頁面名稱(url)</th>
-												<th style="min-width: 200px; width: 30%;">標題</th>
-												<th style="min-width: 300px; width: 40%;">描述</th>
+			<div class="d-flex">
+				<div class="card card-custom w-100">
+					<div class="card-body py-0">
+						<!--begin::Table-->
+						<form action="<?= $check_pages_url; ?>" method="POST" class="form-horizontal" role="form" id="validation-form">
+							<?php $this->load->view($_csrf);?>
+	
+							<div class="d-flex justify-content-between align-items-center">
+								<ul class="nav nav-tabs" role="tablist" style=" ">
+									<?php foreach($page_type_label AS $key=>$val):?>
+									<li class="nav-item <?=($key=='all')?'active':'';?>">
+										<a class="nav-link <?=($key=='all')?'active':'';?>" data-toggle="tab" href="#<?=$key;?>">
+											<?=$val;?></a>
+									</li>
+									<?php endforeach; ?>
+								</ul>
 			
-												<!-- <th class=" text-center">啟用狀態</th>
-												<th class="">修改時間</th> -->
-												<th>操作</th>
-												<th class="preview">預覽</th>
-											</tr>
-										</thead>
-										<tbody>
-											 <?php foreach($page_data as $value) : ?>
-											<tr>
-												<input type="hidden" name="edited_col[]" value="0" >
-												<input type="hidden" name="id[]" value="<?= $value['id']; ?>" >
-												<td>
-													<div class="checkbox">
-														<label>
-															<input type="checkbox" name="check_col[]" value="<?= $value['id']; ?>" class="ace"
-																<?php if ($value['is_check'] == 1) echo 'checked'; ?>
-																onchange="save_check_list('<?= $uri_second; ?>',this.value,$(this).is(':checked'));">
-															<span class="lbl"></span>
-														</label>
-													</div>
-												</td>
-												<td>													
-													<label for=""><?= $value['name']?></label>		
-													<br>
-													<a href="<?= $value['url']; ?>" target="_blank" 
-														style="display: inline-block; 
-														font-size: 14px;
-														max-width: 250px;
-														white-space: nowrap;
-														overflow: hidden;
-														text-overflow: ellipsis;">
-														<?= $value['url']; ?></a>
-												</td>
-
-												<td>
-													<textarea class="form-control" name="title[]" placeholder="<?= $default_seo['title']; ?>"
-														oninput="handleInput(this)" onfocus="setDefaultContent(this)"><?= $value['title']; ?></textarea>		
-												</td>
-												<td>
-													<!-- <input type="text" class="form-control" name="desc[]" placeholder="<?= $default_seo['desc']; ?>"
-														value="<?= $value['desc']; ?>"
-														oninput="handleInput(this)" onfocus="setDefaultContent(this)"> -->
-													<textarea class="form-control" name="desc[]" placeholder="<?= $default_seo['desc']; ?>"
-														oninput="handleInput(this)" onfocus="setDefaultContent(this)"><?= $value['desc']; ?></textarea>												
-												</td>
-			
-												<!-- <td>
-													<span class="switch switch-outline switch-icon switch-success">
-														<label>
-															<input  class="ace ace-switch ace-switch-3" type="checkbox" value="1"
-																<?php if($value['status'] == "1") { echo "checked"; } ?>
-																onclick="ajax_database_data_update('<?= $ajax_table_name; ?>', 'status', this, <?= $value['id']; ?>);">
-															<span class="lbl"></span>
-														</label>
-													</span>
-												</td>
-												<td class=" nowrap"><?= $value['modify_time']; ?></td> -->
-												<td>
-													<div class=" btn-group">
-														<a href="<?= $value['edit_url']; ?>" class="btn btn-primary no-radius">
-															<i class="ace-icon fa fa-pencil-square-o bigger-100"></i>修改
-														</a>
-													</div>
-												</td>
-												<td class="preview">
-													<i class="fa fa-external-link" aria-hidden="true" data-toggle="modal" data-target="#imageModal" 
-													data-backdrop="static" data-iframe-url="<?= substr(base_url(),0,-1) . $value['url']; ?>"></i>
-												</td>
-											</tr>
-											<?php endforeach; ?>
-										</tbody>
-									</table>
-								</div>
+								<button type="submit" id="send"
+									class="btn btn-primary font-weight-bolder btn-kt-form-submit">
+									<!-- <i class="ki ki-check icon-sm"></i> -->
+									<i class="fa fa-floppy-o" aria-hidden="true"></i>
+									儲存修改
+								</button>
 							</div>
-							<?php endforeach; ?>
-						</div>
-					</form>
-					<!--end::Table-->
+							<p>SEO標題建議 30-65 字元，敘述建議 120-320 字元（中文一字為兩字元）。
+								<span class="invalid-length-short"><u>字元數不足</u></span>: 建議補充內容；
+								<span class="invalid-length-long"><u>字元數過多</u></span>: 會被瀏覽器省略建議簡化內容。
+							</p>
+	
+	
+							<!-- Tab panes -->
+							<div class="tab-content" >
+								<?php foreach($table_list as $key=>$page_data):?>
+								<div id="<?=$key;?>" class="tab-pane <?=($key=='all')?'active':'';?>">
+									<div class="table-responsive">
+										<table class="table table-head-custom table-vertical-center" id="kt_advance_table_widget_3">
+											<thead>
+												<tr class="text-left text-uppercase">
+													<th class="text-center">
+														<div class="checkbox">
+															<label>
+																<input type="checkbox" name="check_all" class="ace"
+																	onchange="check_all(this,'<?= $uri_second; ?>');">
+																<span class="lbl"></span>
+															</label>
+														</div>
+													</th>
+													<th style="min-width: 100px; width: 20%;">頁面名稱(url)</th>
+													<th style="min-width: 200px; width: 30%;">標題</th>
+													<th style="min-width: 300px; width: 40%;">描述</th>
+				
+													<!-- <th class=" text-center">啟用狀態</th>
+													<th class="">修改時間</th> -->
+													<th>操作</th>
+												</tr>
+											</thead>
+											<tbody>
+												 <?php foreach($page_data as $value) : ?>
+												<tr>
+													<input type="hidden" name="edited_col[]" value="0" >
+													<input type="hidden" name="id[]" value="<?= $value['id']; ?>" >
+													<td>
+														<div class="checkbox">
+															<label>
+																<input type="checkbox" name="check_col[]" value="<?= $value['id']; ?>" class="ace"
+																	<?php if ($value['is_check'] == 1) echo 'checked'; ?>
+																	onchange="save_check_list('<?= $uri_second; ?>',this.value,$(this).is(':checked'));">
+																<span class="lbl"></span>
+															</label>
+														</div>
+													</td>
+													<td>													
+														<label for=""><?= $value['name']?></label>		
+														<br>
+														<a  href="<?= $value['url']; ?>" target="_blank" class="page_url"
+															style="display: inline-block; 
+															font-size: 14px;
+															max-width: 250px;
+															white-space: nowrap;
+															overflow: hidden;
+															text-overflow: ellipsis;">
+															<?= $value['url']; ?></a>
+													</td>
+	
+													<td>
+														<textarea class="form-control" name="title[]" placeholder="<?= $default_seo['title']; ?>"
+															oninput="handleInput(this)" onfocus="setDefaultContent(this)"><?= $value['title']; ?></textarea>		
+													</td>
+													<td>
+														<!-- <input type="text" class="form-control" name="desc[]" placeholder="<?= $default_seo['desc']; ?>"
+															value="<?= $value['desc']; ?>"
+															oninput="handleInput(this)" onfocus="setDefaultContent(this)"> -->
+														<textarea class="form-control" name="desc[]" placeholder="<?= $default_seo['desc']; ?>"
+															oninput="handleInput(this)" onfocus="setDefaultContent(this)"><?= $value['desc']; ?></textarea>												
+													</td>
+				
+													<!-- <td>
+														<span class="switch switch-outline switch-icon switch-success">
+															<label>
+																<input  class="ace ace-switch ace-switch-3" type="checkbox" value="1"
+																	<?php if($value['status'] == "1") { echo "checked"; } ?>
+																	onclick="ajax_database_data_update('<?= $ajax_table_name; ?>', 'status', this, <?= $value['id']; ?>);">
+																<span class="lbl"></span>
+															</label>
+														</span>
+													</td>
+													<td class=" nowrap"><?= $value['modify_time']; ?></td> -->
+													<td>
+														<div class=" btn-group">
+															<a href="<?= $value['edit_url']; ?>" class="btn btn-primary no-radius">
+																<i class="ace-icon fa fa-pencil-square-o bigger-100"></i>修改
+															</a>
+														</div>
+													</td>
+	
+												</tr>
+												<?php endforeach; ?>
+											</tbody>
+										</table>
+									</div>
+								</div>
+								<?php endforeach; ?>
+							</div>
+						</form>
+						<!--end::Table-->
+					</div>
 				</div>
+				<!-- 表格 結束 -->
+
+				<div class="iframe-wrap ml-3" style="min-width: 375px; border-radius: 20px; border:  2px solid #9799a6; overflow: hidden;">
+					<div class="preview-head px-4 py-3">
+						<h3 style="font-weight: 900;">前台預覽畫面</h3>					
+
+						<label class="preview-label font-weight-bold">頁面名稱: </label><span class="page_name ml-2">頁面名稱</span><br>
+						<label class="preview-label font-weight-bold">頁面URL: </label><span class="page_url ml-2">頁面URL</span>
+					</div>
+
+	
+	
+					<iframe src="" width="100%" frameborder="0" 
+						style="background-color: #FFF; height: calc(100% - 50px);"></iframe>
+				</div>
+
 			</div>
 
-			<!-- 表格 結束 -->
+
+
+
 
 		</div>
 		<!--end::Container-->
@@ -257,22 +260,16 @@
 	<!--end::Entry-->
 </div>
 
-<div class="modal" id="imageModal" role="dialog" aria-labelledby="imageModalTitle" aria-hidden="true" style="width: 375px; transform: translateY(25px);">
-    <div class="modal-dialog  modal-lg" role="document" style="width: 375px; height: 90vh; border-radius: 15px;">
-        <div class="modal-content h-100" style="border-radius: 20px; border: 10px solid #1d1d2c; overflow: hidden;">
-            <div class="modal-header position-relative" style="background-color: #eef0f8;">
-                <button type="button" class="close position-absolute" style="top: 10px; right: 10px;" data-dismiss="modal" aria-label="Close">
-					<i class="fa fa-times" aria-hidden="true" style="font-size: 24px;"></i>
-                </button>
-                <h5 class="modal-title ml-5" id="imageModalTitle">前台預覽畫面</h5>
-            </div>
-            <div class="modal-body p-0">
-                <iframe width="100%" height="100%" frameborder="0" loading="lazy"></iframe>
-            </div>
-        </div>
-    </div>
-</div>
 
+<script>
+	// 由於footer aside	變數, 需要提前加上類別隱藏
+	document.addEventListener('DOMContentLoaded', function() {
+		document.getElementById('kt_wrapper').classList.add('header-hidden');
+		document.getElementById('kt_subheader').style.display = 'none';
+		document.getElementById('kt_header').style.display = 'none';
+		document.body.classList.add('aside-minimize');
+	});
+</script>
 
 <!-- 主內容 end -->
 <?php $this->load->view($_footer_page);?>
@@ -304,18 +301,6 @@
 
 <script>
 
-$(document).ready(function() {	
-	$('#imageModal').on('show.bs.modal', function(e) {
-		var iframeUrl = $(e.relatedTarget).data('iframe-url');
-		$(this).find('iframe').attr('src', iframeUrl);
-
-		$('.flex-column-fluid').addClass('preview-open');
-    });
-
-	$('#imageModal').on('hidden.bs.modal', function() {
-        $('.flex-column-fluid').removeClass('preview-open');
-    });
-});
 
 // 提交確認
 function confirmAction(title, text, elem) {
@@ -354,13 +339,17 @@ function selectLanguage(language){
 
 // 在文檔就緒時執行
 $(document).ready(function() {
+
+    // 在頁面加載時預設選中第一行的數據行
+    let firstDataRow = $('tbody tr').first(); // 跳過標題列，選擇第一個數據行
+    // 更新 iframe 的內容
+    updateIframe(firstDataRow);
+
 	// 遍歷所有相關的輸入框和文本域並執行 validateLength 函數
     $('textarea[name="title[]"], textarea[name="desc[]"]').each(function() {
         validateLength(this);
 
-		if ($(this).val().trim() !== '') {
-            $(this).addClass('has-content');
-        }
+
     });
 
 	// 只提交有修改的資料列
@@ -457,14 +446,56 @@ function validateLength(element) {
 $(document).on('focus', 'textarea[name="desc[]"], textarea[name="title[]"]', function() {
     // 收回當前行的所有 textarea
     $(this).closest('tr').find('textarea[name="desc[]"], textarea[name="title[]"]').addClass('expanded');
+
+	let currentRow = $(this).closest('tr');
+
+	// 更新 iframe 的內容
+	updateIframe(currentRow);
+
+
 });
 
 // 事件委派，用於監聽 blur 事件
 $(document).on('blur', 'textarea[name="desc[]"], textarea[name="title[]"]', function() {
     // 收回當前行的所有 textarea
     $(this).closest('tr').find('textarea[name="desc[]"], textarea[name="title[]"]').removeClass('expanded');
+
+
 });
 
+function updateIframe(row) {
 
+	// 移除其他行的 current-row 類別
+	$('tr.current-row').removeClass('current-row');
+    // 為當前行添加 current-row 類別
+    row.addClass('current-row');
+
+    // 獲取該行的 URL，使用類別選擇器
+    var url = row.find('.page_url').attr('href');
+    // 更新 iframe 的 src
+    $('.iframe-wrap iframe').attr('src', url);
+    // 更新頁面名稱和 URL 顯示
+    $('.page_name').text(row.find('label').text());
+    $('.page_url').text(url);
+
+    // 確保 iframe 加載完成後執行
+    $('.iframe-wrap iframe').on('load', function() {
+        var iframeDocument = $(this).contents();
+
+        // 防止 iframe 中的所有連結被點擊後跳轉
+        iframeDocument.on('click', 'a', function(event) {
+            event.preventDefault(); // 阻止默認的跳轉行為
+            // 可以在這裡添加其他操作，例如顯示提示或記錄日誌
+        });
+    });
+
+
+}
 
 </script>
+
+<style>
+.current-row {
+    background: #e1f0ff; /* 使用 current-row 類別來控制背景顏色 */
+}
+</style>
