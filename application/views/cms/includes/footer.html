@@ -103,7 +103,11 @@
                 }
             }
         });
-        var aside = 0;
+        let aside = 0;
+        if ($('body').hasClass('aside-minimize')) {
+            aside = 1;
+        }
+
         $('#kt_aside_toggle').on('click', function () {
             if($('body').hasClass('aside-minimize') || $('body').hasClass('aside-minimize-hover')){
                 aside = 0;

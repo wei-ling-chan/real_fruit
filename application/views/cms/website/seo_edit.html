@@ -29,7 +29,7 @@
 								<div class="card-body">
 									<!-- #form -->
 									<div class="form-group row">
-										<label class="col-3 required">url</label>
+										<label class="col-3 required">頁面url</label>
 										<div class="col-9">
 											<div class="clearfix">
 												<!-- 修改頁不提供客戶更改URL -->
@@ -41,7 +41,7 @@
 										</div>
 									</div>
 									<div class="form-group row">
-										<label class="col-3 required">名稱</label>
+										<label class="col-3 required">頁面名稱</label>
 										<div class="col-9">
 											<div class="clearfix">
 												<input type="text" name="name" class="form-control" value="<?= $form_list['name']; ?>" />
@@ -73,7 +73,19 @@
 										</div>
 									</div>
 									<div class="form-group row">
-										<label class="col-3">分析代碼</label>
+										<label class="col-3">seo分析代碼 設定說明</label>
+										<div class="col-9">
+											<div class="clearfix">
+												<label class="mb-0">
+													<span class="font-weight-bolder text-primary">一般分析代碼應貼入在&lt;head&gt;區塊。</span>
+													然而，
+													<span class="text-danger">實際的放置位置（&lt;head&gt;/&lt;body&gt;）應依據提供代碼的平台指示設定</span>（如Google、Facebook、SEO工具提供商等）。
+												</label>
+											</div>
+										</div>
+									</div>
+									<div class="form-group row">
+										<label class="col-3">SEO代碼 &lt;head&gt;</label>
 										<div class="col-9">
 											<div class="clearfix">
 												<textarea class="form-control" name="analysis_code" rows="5"><?= $form_list['analysis_code']; ?></textarea>
@@ -81,7 +93,7 @@
 										</div>
 									</div>
 									<div class="form-group row">
-										<label class="col-3">body區塊</label>
+										<label class="col-3">SEO代碼 &lt;body&gt;</label>
 										<div class="col-9">
 											<div class="clearfix">
 												<textarea class="form-control" name="body_content" rows="5"><?= $form_list['body_content']; ?></textarea>
@@ -129,9 +141,14 @@
 					</div>
 					<div class="d-none d-md-block col-md-6 col-xl-4">
 						<div class="iframe-wrap" style="height: 100%; border-radius: 20px; border:  2px solid #9799a6; overflow: hidden;">
-							<h3 class="px-4 py-3">前台預覽畫面</h3>
+							<div class="preview-head px-4 py-3">
+								<h3 style="font-weight: 900;">前台預覽畫面</h3>					
+		
+								<label class="preview-label font-weight-bold">頁面名稱: </label><span class="page_name ml-2"><?= $form_list['name']; ?></span><br>
+								<label class="preview-label font-weight-bold">頁面URL: </label><span class="page_url ml-2"><?= $form_list['url']; ?></span>
+							</div>
 							<iframe src="<?= substr(base_url(),0,-1) . $form_list['url']; ?>" width="100%" frameborder="0" 
-								style="background-color: #FFF; height: calc(100% - 50px);"></iframe>
+								style="background-color: #FFF; height: calc(100% - 110px);"></iframe>
 						</div>
 					</div>
 				</div>
@@ -144,10 +161,38 @@
 	<!-- 主內容 end -->
 
 </div>
+
+<script>
+	// 由於footer aside	變數, 需要提前加上類別隱藏
+	document.addEventListener('DOMContentLoaded', function() {
+		document.getElementById('kt_wrapper').classList.add('header-hidden');
+		document.getElementById('kt_subheader').style.display = 'none';
+		document.getElementById('kt_header').style.display = 'none';
+		document.body.classList.add('aside-minimize');
+	});
+</script>
+
 <?php $this->load->view($_footer_page);?>
 <?php $this->load->view($_footer);?>
 <script>
+	$(document).ready(function() {
+
+
+		// 確保 iframe 加載完成後執行
+		$('.iframe-wrap iframe').on('load', function() {
+			var iframeDocument = $(this).contents();
+
+			// 防止 iframe 中的所有連結被點擊後跳轉
+			iframeDocument.on('click', 'a', function(event) {
+				event.preventDefault(); // 阻止默認的跳轉行為
+				// 可以在這裡添加其他操作，例如顯示提示或記錄日誌
+			});
+		});
+	});
+
 	$(function () {
+
+
 		// 表單驗證
 		$('#validation-form').validate({
 			errorElement: 'div',
