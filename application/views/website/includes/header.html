@@ -47,60 +47,26 @@
 
 </head>
 
-<style>
-    .offcanvas-body{
-        overflow-x: hidden;
-    }
-    #header-top .mobile-nav .main-nav{
-        position: relative;
-
-    }
-
-    #header-top .mobile-nav .nav-link{
-        color: #a0a0a0;
-        font-size: 16px;
-    }
-
-    #header-top .mobile-nav .nav-link-1{
-        font-weight: 500;
-        color: black;
-        font-size: 16px;
-
-    }
-
-    #header-top .mobile-nav .main-nav::after{
-        content: "";
-        position: absolute;
-        background-color: #d8d8d8;
-        height: 1px;
-        bottom: 0;
-        left: -16px;
-        width: calc(100% + 48px);
-    }
-
-    #header-top .pc-nav p{
-        margin-bottom: 0px;
-    }
-
-</style>
-
 <body>
   <div class="d-none d-lg-block">
     <header class="header d-flex align-items-center" id="header-top">
         <div class="container header-content d-flex justify-content-between align-items-center">
-            <a href="/" class="d-block">
-                <img src="<?= $_logo; ?>" class="logo" >
-            </a>
-            <div class="header-right d-flex align-items-center">
-
-                <nav class="nav">
-                    <div class="wrap-nav">
-                        
+            <div class="d-flex">
+                <a href="/" class="d-block">
+                    <img src="<?= $_logo; ?>" class="logo" >
+                </a>
+                <div class="header-right d-flex align-items-center">
     
-                        <?php $this->load->view('/website/includes/navbar_menu.html'); ?>
-                    </div>
-                </nav>
+                    <nav class="nav">
+                        <div class="wrap-nav">
+                            
+        
+                            <?php $this->load->view('/website/includes/navbar_menu.html'); ?>
+                        </div>
+                    </nav>
+                </div>
             </div>
+           
             <ul class="wrap-nav-list">
               <?php if($_language_count>1){ ?>
               <li class="list-item lang_list_pc">
@@ -143,7 +109,7 @@
 </div>
 
 <div class="d-block  d-lg-none mobile-nav">
-  <nav class="navbar fixed-top">
+  <nav class="navbar fixed-top" style="background-color: white;">
       <div class="container-fluid">
         <div class="d-flex align-items-center justify-content-between w-100">
           <a class="navbar-brand" href="/">
@@ -163,7 +129,7 @@
                   </div>
                   <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
               </div>
-              <div class="offcanvas-body">
+              <div class="offcanvas-body" style="overflow-x: hidden;">
                   <?php $this->load->view('/website/includes/navbar_menu_mobile.html'); ?>
               </div>
           </div>

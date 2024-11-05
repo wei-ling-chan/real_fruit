@@ -11401,7 +11401,7 @@ main {
 }
 @media (max-width: 1369.98px) {
   main {
-    padding-top: 87px;
+    padding-top: 100px;
   }
 }
 @media (max-width: 768px) {
@@ -12154,7 +12154,6 @@ main .paginations-simple .mk-pagination ol li a.active {
 /* 由既有版型做調整 */
 a {
   text-decoration: none !important;
-  color: #323232 !important;
 }
 
 #header-top .nav {
@@ -12193,6 +12192,19 @@ a {
   #header-top .container .logo img {
     max-width: 40vw;
   }
+}
+
+.scrolling #header-top {
+  background-color: white;
+  opacity: 0.9;
+}
+
+.nav-item {
+  list-style-type: none;
+}
+
+.offcanvas-backdrop.show {
+  opacity: 0.5;
 }
 
 .main-nav .mobile-collapse {
@@ -12440,6 +12452,9 @@ main #section-about .about-block .text-wrap .text-block {
   height: 100%;
   padding: 24px 5% 24px 15%;
   justify-content: center;
+}
+main #section-about .about-block .text-wrap .text-block a {
+  text-decoration: underline;
 }
 main #section-about .about-block .text-wrap .text-block .about-title {
   color: #FFF;
