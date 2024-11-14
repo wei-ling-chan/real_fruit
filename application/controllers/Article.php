@@ -91,7 +91,7 @@ class Article extends WEBSITE_Controller {
         $banner = $this->website_model->get_banner_list($this->function_folder);
         $this->data['banner'] = isset($banner['banner'])?$banner:'';
 
-        $this->data['own_pages_url'] = "/{$this->data['uri_first']}/{$this->data['uri_second']}/$path_name";
+        $this->data['own_pages_url'] = "/{$this->data['uri_first']}/{$this->data['uri_second']}/{$path_name}";
 
         //未選定則會導流至最小排序
         $category_id = $this->Website_article_model->get_id($this->category_table,$path_name);
@@ -145,7 +145,7 @@ class Article extends WEBSITE_Controller {
         $page_info = [
             'title' => $this->data['selected_category']['title'],
             'meta_title' => $this->data['selected_category']['title'],
-            'desc' => htmlspecialchars($this->data['selected_category']['content']), 
+            'desc' => $this->data['selected_category']['content'], 
         ];
 
         // 整理頁面SEO
@@ -218,7 +218,7 @@ class Article extends WEBSITE_Controller {
         $page_info = [
             'title' => $this->data['page_detailed']['title'],
             'meta_title' => $this->data['page_detailed']['title'],
-            'desc' => htmlspecialchars($this->data['page_detailed']['content']),
+            'desc' => $this->data['page_detailed']['content'],
             'og_image' => isset($this->data['page_detailed']['pic_pc'])? $this->data['page_detailed']['pic_pc']: ''
         ];
 

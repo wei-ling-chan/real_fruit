@@ -47,7 +47,7 @@ class News extends WEBSITE_Controller {
          *
          * own_pages_url : 定義自身頁面連結
          **/
-        $this->data['own_pages_url'] = "/{$this->data['uri_first']}/{$this->data['uri_second']}/{$path_name}";
+        $this->data['own_pages_url'] = "/{$this->data['uri_first']}/{$this->data['uri_second']}/{$path_name}/";
 
 
         // 定義分頁需要的變數
@@ -77,17 +77,6 @@ class News extends WEBSITE_Controller {
         //SEO-----------------------------------------------------------
         // 取得自定義頁面SEO
         $own_pages_seo= $this->website_common->get_custom_seo($this->data['own_pages_url'],$this->data['_language']);
-
-        // 設定對應頁面預設資料
-        $news_title=""; $news_desc=""; $cnt=0;
-        foreach($this->data['news'] as $value){
-            if($cnt==0){
-                $news_title= strip_tags($value['title']);
-            } else{
-                $news_title.= "|".strip_tags($value['title']);
-            }
-            $cnt++;
-        }
 
         $page_info = [
             'title' => "最新消息",
@@ -145,7 +134,7 @@ class News extends WEBSITE_Controller {
         $page_info = [
             'title' => "最新消息|". $this->data['news_detailed']['title'],
             'meta_title' => "最新消息|". $this->data['news_detailed']['title'],
-            'desc' =>  htmlspecialchars($this->data['news_detailed']['content']),
+            'desc' =>  $this->data['news_detailed']['content'],
             'og_image' => $this->data['news_detailed']['pic']
         ];
 

@@ -516,9 +516,9 @@ class WEBSITE_Controller extends MY_Controller {
 
             $data = $custom_seo_res;
 
-            $data['title'] = !empty($data['title'])? $data['title']: $define_data['title'];
-            $data['keyword'] = !empty($data['keyword'])? $data['keyword']: $define_data['keyword'];
-            $data['desc'] = !empty($data['desc'])? $data['desc']: $define_data['desc'];
+            $data['title'] = !empty($data['title'])? strip_tags($data['title']): strip_tags($define_data['title']);
+            $data['keyword'] = !empty($data['keyword'])? strip_tags($data['keyword']): strip_tags($define_data['keyword']);
+            $data['desc'] = !empty($data['desc'])? strip_tags($data['desc']): strip_tags($define_data['desc']);
             $data['og_image'] = $define_data['og_image'];
 
             // 處理分析代碼、body區塊將代碼累加

@@ -60,7 +60,7 @@ class Support extends WEBSITE_Controller {
         $banner = $this->website_model->get_banner_list('tech');
         $this->data['banner'] = isset($banner['banner'])?$banner:'';
 
-        $this->data['own_pages_url'] = "/{$this->data['uri_first']}/{$this->data['uri_second']}/$path_name";
+        $this->data['own_pages_url'] = "/{$this->data['uri_first']}/{$this->data['uri_second']}/{$path_name}";
 
          //定義所選資料id
         $tech_id = $this->common->get_data_f1("id", "tech_list", "path_name = ? AND status = 1", $path_name);
@@ -126,7 +126,7 @@ class Support extends WEBSITE_Controller {
         $page_info = [
             'title' => $this->data['tech_detailed']['title'],
             'meta_title' => $this->data['tech_detailed']['title'],
-            'desc' =>  htmlspecialchars($this->data['tech_detailed']['content']),
+            'desc' =>  ($this->data['tech_detailed']['content']),
         ];
 
         // 整理頁面SEO
@@ -248,7 +248,7 @@ class Support extends WEBSITE_Controller {
         $page_info = [
             'title' => $this->data['tech_detailed']['title'],
             'meta_title' => $this->data['tech_detailed']['title'],
-            'desc' => htmlspecialchars($this->data['tech_detailed']['content']), 
+            'desc' => ($this->data['tech_detailed']['content']), 
         ];
 
         // 整理頁面SEO

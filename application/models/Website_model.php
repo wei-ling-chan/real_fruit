@@ -248,6 +248,7 @@ class Website_model extends CI_Model {
 		}
 
 		$res= $res->where_in('url', [$url_simple,$url_start_w_slash,$url_end_w_slash,$url_both_w_slash]);
+        $res= $res->where('status > 0');
         $res= $res->limit(1)->get()->result_array();
 
         if(isset($res[0])){
@@ -276,7 +277,7 @@ class Website_model extends CI_Model {
         {
             // 如果有自定義SEO則保留自定義SEO
             if(isset($own_pages_seo[$key]) && !empty($own_pages_seo[$key])){
-                $return_data[$key] = $own_pages_seo[$key];
+                $return_data[$key] = strip_tags($own_pages_seo[$key]);
                 continue;
             }
 
@@ -286,7 +287,7 @@ class Website_model extends CI_Model {
                 if($key=='og_image'){
                     $return_data[$key] = $page_info[$key];
                 } else{
-                    $return_data[$key] = $page_info[$key] . '|' . $value;
+                    $return_data[$key] = strip_tags($page_info[$key]) . '|' . strip_tags($value);
                 }
             }
         }

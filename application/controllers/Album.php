@@ -66,7 +66,7 @@ class Album extends WEBSITE_Controller {
         $banner = $this->website_model->get_banner_list($this->function_folder);
         $this->data['banner'] = isset($banner['banner'])?$banner:'';
 
-        $this->data['own_pages_url'] = "/{$this->data['uri_first']}/{$this->data['uri_second']}/$path_name";
+        $this->data['own_pages_url'] = "/{$this->data['uri_first']}/{$this->data['uri_second']}/{$path_name}";
 
         //未選定則會導流至最小排序
         $category_id = $this->Website_album_model->get_id($this->category_table,$path_name);
@@ -120,7 +120,7 @@ class Album extends WEBSITE_Controller {
         $page_info = [
             'title' => $this->data['selected_category']['title'],
             'meta_title' => $this->data['selected_category']['title'],
-            'desc' => htmlspecialchars($this->data['selected_category']['content']), 
+            'desc' => $this->data['selected_category']['content'], 
         ];
 
         // 整理頁面SEO
@@ -196,6 +196,9 @@ class Album extends WEBSITE_Controller {
             'desc' => $this->data['page_detailed']['brief_introduction'], 
             'og_image' => isset($this->data['page_detailed']['pic_pc'])? $this->data['page_detailed']['pic_pc']: ''
         ];
+
+        $pages_seo= $this->website_model->arrange_seo_data($this->data['_seo_data'],$own_pages_seo,$page_info);
+        $this->data['_seo_data'] = $pages_seo;
 
         // SEO結構化資料
         $structured_data['BreadcrumbList'] = array(

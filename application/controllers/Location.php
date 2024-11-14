@@ -144,7 +144,7 @@ class Location extends WEBSITE_Controller {
         $page_info = [
             'title' => $this->data['page_detailed']['title'],
             'meta_title' => $this->data['page_detailed']['title'],
-            'desc' => htmlspecialchars($this->data['page_detailed']['content']), 
+            'desc' => $this->data['page_detailed']['content'], 
         ];
 
         // SEO結構化資料

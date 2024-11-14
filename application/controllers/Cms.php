@@ -12,6 +12,18 @@ class Cms extends CMS_Controller
 
 	private $jwt_secret = 'your_secret_key'; // 確保這行代碼存在
 
+	public function __construct()
+	{
+		parent::__construct();
+
+        // 取得SEO
+        $sql = "SELECT content FROM system_conf
+                WHERE code = 'SEO_DATA'";
+
+        $seo = $this->common->get_data($sql, [], 'SINGLE');
+        $_SESSION['seo_array'] = json_decode($seo['result_data']['content'], TRUE);
+	}
+
 	public function index()
 	{
 		// 驗證是否有登入
@@ -62,13 +74,6 @@ class Cms extends CMS_Controller
 
 		// 取得LOGO圖
 		$this->data['logo'] = $this->common->get_data_f1('content','system_conf',"code = 'LOGO'");
-
-        // 取得SEO
-        $sql = "SELECT content FROM system_conf
-                WHERE code = 'SEO_DATA'";
-
-        $seo = $this->common->get_data($sql, [], 'SINGLE');
-        $_SESSION['seo_array'] = json_decode($seo['result_data']['content'], TRUE);
 		
 		// 取得CSRF資訊
 		$this->data['csrf'] = muki_get_csrf();
@@ -463,14 +468,6 @@ class Cms extends CMS_Controller
 				redirect('cms/login');
 			}
 
-
-
-
-
-
-
-
-
 			
 		}
 	}
@@ -504,13 +501,70 @@ class Cms extends CMS_Controller
 					redirect('cms/login');
 				}
 
-								//取得管理員資料
-								$sql = "SELECT * FROM admin_user WHERE account = ? AND status = '1'";
-								$filter_data = array($account,$password);
-								$res = $this->common->get_data($sql,$filter_data,'single');
-				
+				//取得管理員資料
+				$sql = "SELECT * FROM admin_user WHERE account = ? AND status = '1'";
+				$filter_data = array($jwt_decode->account);
+				$res = $this->common->get_data($sql,$filter_data,'single');
 
-				muki_printr($jwt_decode);
+				if($res['num_rows'] == 1) {
+					$admin_data = $res['result_data'];
+	
+					$_SESSION['admin_info'] = array(
+						'id' => $admin_data['id'],
+						'name' => $admin_data['name'],
+						'account' => $admin_data['account'],
+						'competence' => $admin_data['competence'],
+						'is_company' => $admin_data['is_company']
+					);
+	
+					$_SESSION['SYSTEM_CODE'] = '1';
+					$_SESSION['SYSTEM_MESSAGE'] = '登入成功';
+					//增加登陸後的COOKIE供ckfinder後台使用驗證，防止非權限上傳。
+					$this->input->set_cookie("admin_name",$admin_data['name'],86500);
+	
+					//設定一次性SESSION
+					$this->session->mark_as_flash('SYSTEM_MESSAGE');
+	
+					// 選單生成
+					$this->cms_menu_generate->get_menu_data($_SESSION['admin_info']['id']);
+					$menu_list = $this->cms_menu_generate->analysis_data($_SESSION['menu_list']);
+	
+					if(count($menu_list) == 0) {
+						$_SESSION['SYSTEM_CODE'] = '1';
+						$_SESSION['SYSTEM_MESSAGE'] = '該帳號尚未設定權限，登入失敗!';
+						$this->session->mark_as_flash(array('SYSTEM_CODE','SYSTEM_MESSAGE'));		//設定一次性SESSION
+	
+						// 寫後台logs
+						muki_logs('admin_logs',0,'LOGIN_ERROR',"登入失敗! ({$account})");
+	
+						if(isset($_SESSION['admin_info'])) {
+							//定義要刪除的SESSION
+							$unset_session_item = array('admin_info','past_page');
+	
+							//一次刪除多個SESSION
+							$this->session->unset_userdata($unset_session_item);
+						}
+	
+						redirect('cms/login');
+					}
+	
+					// 寫後台logs
+					muki_logs('admin_logs',$_SESSION['admin_info']['id'],'LOGIN_SUCCESS',"登入成功! ({$account})");
+	
+					redirect('/cms/index');
+				} else {
+					// 寫入驗證碼顯示紀錄值(寫入錯誤次數)
+					$this->captcha_input_show->write_record_value('cms_login_captcha_input_num');
+	
+					$_SESSION['CMS_MESSAGE'] = '該帳號尚未設定快捷登入權限，登入失敗!';
+
+					//設定一次性SESSION
+					$this->session->mark_as_flash('CMS_MESSAGE');
+	
+	
+					redirect('cms/login');
+				}
+
 			} catch (Exception $e) {
 
 				$_SESSION['CMS_MESSAGE'] = '登入驗證異常，請聯繫系統人員!';

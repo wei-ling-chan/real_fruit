@@ -61,6 +61,7 @@ class Website_common extends CI_Model {
 		}
 
 		$res= $res->where_in('url', [$url_simple,$url_start_w_slash,$url_end_w_slash,$url_both_w_slash]);
+		$res= $res->where('status > 0');
         $res= $res->limit(1)->get()->result_array();
 
         if(isset($res[0])){

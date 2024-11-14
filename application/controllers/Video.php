@@ -71,7 +71,7 @@ class Video extends WEBSITE_Controller {
         $banner = $this->website_model->get_banner_list($this->function_folder);
         $this->data['banner'] = isset($banner['banner'])?$banner:'';
 
-        $this->data['own_pages_url'] = "/{$this->data['uri_first']}/{$this->data['uri_second']}/$path_name";
+        $this->data['own_pages_url'] = "/{$this->data['uri_first']}/{$this->data['uri_second']}/{$path_name}/";
 
         //未選定則顯示所有
         if($path_name!=''){
@@ -148,7 +148,7 @@ class Video extends WEBSITE_Controller {
         $page_info = [
             'title' => $this->data['selected_category']['title'],
             'meta_title' => $this->data['selected_category']['title'],
-            'desc' => htmlspecialchars($this->data['selected_category']['content'])
+            'desc' => ($this->data['selected_category']['content'])
         ];
 
         // 整理頁面SEO
@@ -215,13 +215,14 @@ class Video extends WEBSITE_Controller {
 
         // SEO
         // 取得自定義頁面SEO
+        $this->data['own_pages_url'] = "/{$this->data['uri_first']}/{$this->data['uri_second']}/{$path_name}";
         $own_pages_seo= $this->website_common->get_custom_seo($this->data['own_pages_url'],$this->data['_language']);
 
         // 設定對應頁面預設資料
         $page_info = [
             'title' => $this->data['page_detailed']['title'],
             'meta_title' => $this->data['page_detailed']['title'],
-            'desc' => htmlspecialchars($this->data['page_detailed']['brief_introduction']),
+            'desc' => ($this->data['page_detailed']['brief_introduction']),
             'og_image' => isset($this->data['page_detailed']['pic_pc'])? $this->data['page_detailed']['pic_pc']: ''
         ];
 

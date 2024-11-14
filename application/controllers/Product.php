@@ -192,7 +192,7 @@ class Product extends WEBSITE_Controller {
          *
          * own_pages_url : 定義自身頁面連結
         **/
-        $this->data['own_pages_url'] = "/{$this->data['uri_first']}/{$this->data['uri_second']}/$path_name/";
+        $this->data['own_pages_url'] = "/{$this->data['uri_first']}/{$this->data['uri_second']}/{$path_name}/";
 
         $res= $this->common->get_data_f1('level', 'product_category',"id={$category_id}");
         $level= !empty($res)? $res: 0;
@@ -306,7 +306,7 @@ class Product extends WEBSITE_Controller {
         $page_info = [
             'title' => '產品列表'.$category_name_map,
             'meta_title'=> '產品列表'.$category_name_map,       
-            'desc' => isset($this->data['category_info']['content'])? htmlspecialchars($this->data['category_info']['content']): '', 
+            'desc' => isset($this->data['category_info']['content'])? $this->data['category_info']['content']: '', 
         ];
 
         // 整理頁面SEO
@@ -354,7 +354,7 @@ class Product extends WEBSITE_Controller {
          * search_url : 定義搜尋頁面連結
          * seo_pages_url : 定義SEO頁面群組連結                  
          **/
-        $this->data['own_pages_url'] = "/{$this->data['uri_first']}/{$this->data['uri_second']}/$path_name";
+        $this->data['own_pages_url'] = "/{$this->data['uri_first']}/{$this->data['uri_second']}/{$path_name}";
         $this->data['search_url'] = "/{$this->data['uri_first']}/product_list_search";
         $seo_pages_url = "{$this->data['uri_first']}/{$this->data['uri_second']}/";
 
@@ -519,7 +519,7 @@ class Product extends WEBSITE_Controller {
         $page_info = [
             'title' => $product_detailed['product_name'],
             'meta_title'=> $product_detailed['product_name'],       
-            'desc' => htmlspecialchars($product_detailed['brief_description']), 
+            'desc' => $product_detailed['brief_description'], 
             'og_image' => isset($product_detailed['product_picture_data'][0]['pic'])? $product_detailed['product_picture_data'][0]['pic']: ''
         ];
 
