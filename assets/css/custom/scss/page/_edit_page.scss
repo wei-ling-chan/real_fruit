@@ -3,8 +3,7 @@
 
 
 a{
-    text-decoration:none !important;
-    color: #323232 !important;
+    text-decoration:none !important;    
 }
 // header
 #header-top{
@@ -15,7 +14,7 @@ a{
         padding-bottom: 0px;
         padding: 0.375rem 0.75rem; 
 
-    }    
+    }  
 
     //詢價
     .inquiry-gorup{
@@ -53,6 +52,18 @@ a{
     }
 
 } 
+.scrolling{
+    #header-top{
+        background-color: white;
+        opacity: 0.9;
+    }
+}
+.nav-item{
+    list-style-type: none;
+}
+.offcanvas-backdrop.show{
+    opacity: 0.5;
+}
 .main-nav{   
     .mobile-collapse{      
         font-size: 16px;        
@@ -329,6 +340,10 @@ main {
                 height: 100%;
                 
                 .text-block{
+                    a{
+                        text-decoration:underline;
+                        
+                    }
                     height: 100%;
 
                     padding: 24px 5% 24px 15%;
@@ -780,7 +795,6 @@ main {
 }
 
 // 上選單設定
-
 #header-top .nav{
 
     /* 第一層hover時，第2層顯示在下方 */
@@ -792,7 +806,7 @@ main {
     
     /* 第2層以後的hover時，下一層顯示在右方 */
     .sub-item-1 li:hover > .sub-item-2 {
-        display: block;
+        display: block;        
     }
     
     /* 第2層以後的hover時，下一層顯示在右方 */
@@ -875,38 +889,38 @@ main {
         margin: 0px;
     }         
 }    
-    #header-top .nav-btn{
-        text-wrap: nowrap;
-        font-size: 20px;
-        height: 70px;
+#header-top .nav-btn{
+    text-wrap: nowrap;
+    font-size: 20px;
+    height: 70px;
+}
+.mobile-nav{
+    .logo-img{
+        width: 300px;
     }
-    .mobile-nav{
-        .logo-img{
-            width: 300px;
-        }
+}
+@media (max-width:1368px) {
+    #header-top .logo{
+        width: 250px;
     }
-    @media (max-width:1368px) {
-        #header-top .logo{
-            width: 250px;
-        }
-        #header-top .wrap-nav-list{
-            padding-left: 0;
-            .nav-btn{
-                margin: 0;
-            }
-        }
-        .lang_select_pc,.search-btn,.no-arrow{
-            padding: 8px !important;
-        }
-        
-    }
-    @media (max-width:992px){
-        .sub-item{
-            .pc-nav-btn{
-                display: none !important;
-            }
+    #header-top .wrap-nav-list{
+        padding-left: 0;
+        .nav-btn{
+            margin: 0;
         }
     }
+    .lang_select_pc,.search-btn,.no-arrow{
+        padding: 8px !important;
+    }
+    
+}
+@media (max-width:992px){
+    .sub-item{
+        .pc-nav-btn{
+            display: none !important;
+        }
+    }
+}
 
 // 修正產品內頁的樣式衝突
 #product_content .text-block ol li {
@@ -973,7 +987,7 @@ figure.table{
         margin-bottom: 8px;               
     }
     .title-menu-li::marker {
-        font-size: 1rem; /* 調整標記的大小 */
+        font-size: 1rem; /* 調整標記的大小 */        
       }
     .list-text{        
         font-size: 16px;
@@ -994,7 +1008,6 @@ figure.table{
     .subtitle-5{
         margin-left: 4rem;
 
-    }
-
+    }   
 }
 

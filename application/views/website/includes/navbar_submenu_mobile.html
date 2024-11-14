@@ -15,3 +15,35 @@
     <?php endforeach; ?>
 </div>
 
+<style>
+    .mobile-nav .main-nav{
+       position: relative;
+
+   }
+
+   .mobile-nav .nav-link{
+       color: #a0a0a0;
+       font-size: 16px;
+   }
+
+   .mobile-nav .nav-link-1{
+       font-weight: 500;
+       color: black;
+       font-size: 16px;
+
+   }
+
+   .mobile-nav .main-nav::after{
+       content: "";
+       position: absolute;
+       background-color: #d8d8d8;
+       height: 1px;
+       bottom: 0;
+       left: -16px;
+       width: calc(100% + 48px);
+   }
+
+   .pc-nav p{
+       margin-bottom: 0px;
+   }
+</style>
