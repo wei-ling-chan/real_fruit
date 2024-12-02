@@ -48,6 +48,7 @@
 </head>
 
 <body>
+<?= isset($pages_seo['body_content'])? $pages_seo['body_content']: $_seo_data['body_content'];?>
   <div class="d-none d-lg-block">
     <header class="header d-flex align-items-center" id="header-top">
         <div class="container header-content d-flex justify-content-between align-items-center">
