@@ -2105,8 +2105,17 @@ class Cms_index extends CMS_Controller
     //區塊橫幅列表-----------------------------------------------------------------------------------------------------------
 
 
-	public function home_block_pic_list($home_block_id, $lang_code='tw', $page=1)
+	public function home_block_pic_list($home_block_id, $lang_code='', $page=1)
     {
+
+        $lang_code = empty($lang_code)? $this->data['_default_lang'] : $lang_code;
+
+        // 非主語系則改套用其他語系的資料id
+        if($lang_code!= $this->data['_default_lang']){
+            $code = $this->common->get_data_f1('code','home_block',"id={$home_block_id}");
+            $home_block_id = $this->common->get_data_f1('id','home_block',"code='{$code}' AND language_code = '{$lang_code}' ");
+        }
+
 		// 定義選單
 		$_SESSION['left_list_main_class'] = 'cms_index';
 		$_SESSION['left_list_sub_class'] = 'home_block_list';
@@ -2237,8 +2246,10 @@ class Cms_index extends CMS_Controller
 		$this->load->view('/cms/index/home_block_pic_list.html',$this->data);
 	}
 
-	public function home_block_pic_list_add($home_block_id, $lang_code='tw')
+	public function home_block_pic_list_add($home_block_id, $lang_code='')
     {
+        $lang_code = empty($lang_code)? $this->data['_default_lang'] : $lang_code;
+
 		$this->data['home_block_id'] = $home_block_id;
 		$this->data['lang_code'] = $lang_code;
 
@@ -2622,11 +2633,11 @@ class Cms_index extends CMS_Controller
 
                 // 定義圖片位置
                 $del_file_data[] = "./assets/uploads/ori/{$value['pic_pc']}";
-                $del_file_data[] = "./assets/uploads/{$pic_size_pc}/{$value['pic_pc']}";
+                $del_file_data[] = "./assets/uploads/home_block/{$value['pic_pc']}";
 
                 if($value['pic_mobile'] != '') {
                     $del_file_data[] = "./assets/uploads/ori/{$value['pic_mobile']}";
-                    $del_file_data[] = "./assets/uploads/{$pic_size_mobile}/{$value['pic_mobile']}";
+                    $del_file_data[] = "./assets/uploads/home_block/{$value['pic_mobile']}";
                 }
 
                 // 不存在選單名稱就取得選單名稱
