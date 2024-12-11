@@ -246,9 +246,9 @@ $config['phrase'] = array(
     //　圖片尺寸===============================================================================
     'pic_size_list' => array(
         'cms_thumb' => '60x60',                     // 後台縮圖
-        'index_banner_pc' => '1920x750',            // 首頁橫幅 - pc
-        'banner_pc' => '1920x750',
-        'index_banner_mobile' => '1920x750',        // 首頁橫幅 - mobile
+        'index_banner_pc' => '1920x1080',            // 首頁橫幅 - pc
+        'banner_pc' => '1920x1080',
+        'index_banner_mobile' => '1920x1080',        // 首頁橫幅 - mobile
         'news_list_pic' => '200x200',               // 最新消息(有分類)
         'news_pic' => '600x400',                    // 最新消息(無分類)
         'member_pic' => '200x200',                  // 會員
@@ -265,7 +265,8 @@ $config['phrase'] = array(
         'album_pic' => '1920x1280',                  //作品圖庫
 
         'default_icon' => '75x75',                // 預設icon尺寸
-        
+
+        'default_hd_pic' => '1920x1080',          // 預設HD尺寸
         'default_md_pic' => '600x500',            // 預設md尺寸
         'default_sm_pic' => '400x400'             // 預設sm尺寸
 
