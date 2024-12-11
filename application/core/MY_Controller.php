@@ -120,6 +120,36 @@ class MY_Controller extends CI_Controller {
         }*/
 
     }
+
+    // Telegram Bot通知
+    /*
+     
+    * @param   array       $settings     [chatId,botToken]
+    * @return  array       $message
+    */
+    protected function sendTelegramMessage($settings, $message) {
+
+        // 使用示例
+        $chatId = '-4717074138';
+        $botToken = '7847830728:AAGPkMuCbq1C0ppDRsRrxGBB_7DheRN1vdA';
+        $url = "https://api.telegram.org/bot".$botToken."/sendMessage";
+        
+        $postFields = array(
+            'chat_id' => $chatId,
+            'text' => $message,
+            "parse_mode"=> "HTML"
+        );
+
+        $ch = curl_init();
+        curl_setopt($ch, CURLOPT_URL, $url);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
+        curl_setopt($ch, CURLOPT_POSTFIELDS, $postFields);
+        $output = curl_exec($ch);
+        curl_close($ch);
+
+        return $output;
+    }
+
 }
 
 //ajax類別-----------------------------------------------------------------------------------------

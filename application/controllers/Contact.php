@@ -297,6 +297,10 @@ class Contact extends WEBSITE_Controller {
             'subject'=>$post_data['subject']
         );
         $this->email_message->contact_us_notice($send_data, $post_data['content']);
+
+        // $this->sendTelegramMessage('',"<a href='https://www.google.com/'>連到GOOGLE</a>");
+
+
         $_SESSION['WEBSITE_MESSAGE'] = $this->data['website_alert']['contact_us_check_send_mail']['contact_successfully'];
         //設定一次性SESSION
         $this->session->mark_as_flash('WEBSITE_MESSAGE');
