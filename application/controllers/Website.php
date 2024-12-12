@@ -561,6 +561,45 @@ class Website extends WEBSITE_Controller {
             $this->email_message->inquiry_notice($send_data, $post_data['content']);   
         }
 
+        // 統一處理輸入資料，防止telegram訊息結構不被破壞
+        $processed_data = [
+            'subject' => htmlspecialchars($post_data['subject'], ENT_QUOTES, 'UTF-8'),
+            'content' => htmlspecialchars($post_data['content'], ENT_QUOTES, 'UTF-8'),
+            'username' => htmlspecialchars($post_data['username'], ENT_QUOTES, 'UTF-8'),
+            'company' => htmlspecialchars($post_data['company'], ENT_QUOTES, 'UTF-8'),
+            'tel' => htmlspecialchars($post_data['tel'], ENT_QUOTES, 'UTF-8'),
+            'email' => htmlspecialchars($post_data['email'], ENT_QUOTES, 'UTF-8'),
+        ];
+
+        $telegram_notify = $this->config->item('telegram');
+        $sys_name = $this->config->item('sys_name');
+        $cms_url = base_url().'cms_inquire/inquire_list_edit/'.$connection_id;
+
+        // 整理詢價商品列表文字訊息
+        $product_list_text_format = '';
+        foreach($post_data['product_id'] as $key => $product_id){
+            $product_list_text_format.= "{$post_data['product_name'][$key]}, "; 
+        }
+
+        $notify_message = "
+        <b>{$sys_name} 您有新的[詢價]訊息：</b>\n
+        信件主旨：{$processed_data['subject']}\n
+        信件內容：{$processed_data['content']}\n
+        詢價產品：{$product_list_text_format}\n
+        \n
+        客戶姓名：{$processed_data['username']}\n
+        公司名稱：{$processed_data['company']}\n
+        聯絡電話：{$processed_data['tel']}\n
+        電子信箱：\n 
+        {$processed_data['email']}\n   
+        \n 
+        您可以<a href='{$cms_url}'>進入後台</a>確認訊息。
+        ";
+
+        $res = $this->sendTelegramMessage($telegram_notify['contact_form'],$notify_message);
+
+
+
          unset($_SESSION['buy_array']);
         // 黑名單後續不處理, 顯示詢問成功
         $_SESSION['WEBSITE_MESSAGE'] = $this->data['website_alert']['cart_check_send_mail']['inquiry_succeeded'];

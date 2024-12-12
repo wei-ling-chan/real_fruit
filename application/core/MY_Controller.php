@@ -124,31 +124,66 @@ class MY_Controller extends CI_Controller {
     // Telegram Bot通知
     /*
      
-    * @param   array       $settings     [chatId,botToken]
+    * @param   array       $settings     [chatId(array or string),botToken]
     * @return  array       $message
     */
     protected function sendTelegramMessage($settings, $message) {
-
-        // 使用示例
-        $chatId = '-4717074138';
-        $botToken = '7847830728:AAGPkMuCbq1C0ppDRsRrxGBB_7DheRN1vdA';
-        $url = "https://api.telegram.org/bot".$botToken."/sendMessage";
-        
-        $postFields = array(
-            'chat_id' => $chatId,
-            'text' => $message,
-            "parse_mode"=> "HTML"
-        );
-
-        $ch = curl_init();
-        curl_setopt($ch, CURLOPT_URL, $url);
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
-        curl_setopt($ch, CURLOPT_POSTFIELDS, $postFields);
-        $output = curl_exec($ch);
-        curl_close($ch);
-
-        return $output;
+        // 檢查必要的設定是否存在且不為空
+        if (!isset($settings['chatId']) || empty($settings['chatId']) || 
+            !isset($settings['botToken']) || empty($settings['botToken'])) {
+            // 組態設定錯誤
+            return false;
+        }
+    
+        $chatId = $settings['chatId'];
+        $botToken = $settings['botToken'];
+        $url = "https://api.telegram.org/bot" . $botToken . "/sendMessage";
+    
+        // 定義一個變數來記錄 API 回應
+        $responses = [];
+    
+        // 如果 chatId 是陣列，遍歷每個 chatId 並逐一發送
+        if (is_array($chatId)) {
+            foreach ($chatId as $id) {
+                $postFields = [
+                    'chat_id' => $id,
+                    'text' => $message,
+                    'parse_mode' => 'HTML'
+                ];
+    
+                $ch = curl_init();
+                curl_setopt($ch, CURLOPT_URL, $url);
+                curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
+                curl_setopt($ch, CURLOPT_POSTFIELDS, $postFields);
+                $output = curl_exec($ch);
+                curl_close($ch);
+    
+                // 將每次的回應存入陣列
+                $responses[] = $output;
+            }
+        } else {
+            // 如果 chatId 是單筆，直接發送
+            $postFields = [
+                'chat_id' => $chatId,
+                'text' => $message,
+                'parse_mode' => 'HTML'
+            ];
+    
+            $ch = curl_init();
+            curl_setopt($ch, CURLOPT_URL, $url);
+            curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
+            curl_setopt($ch, CURLOPT_POSTFIELDS, $postFields);
+            $output = curl_exec($ch);
+            curl_close($ch);
+    
+            // 將回應存入陣列
+            $responses[] = $output;
+        }
+    
+        // 返回所有回應
+        return $responses;
     }
+    
 
 }
 
