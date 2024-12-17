@@ -151,11 +151,9 @@ class Phpemailer extends PHPMailer {
  * @return  PHPExcel
  */
 
-    public function send_mail($mail_list,$subject,$content)
-    {
+    public function send_mail($mail_list,$subject,$content) {
         // 定義信件主旨
         $this->Subject = $subject;
-
         // 判斷是寄群發還是單發
         if(is_array($mail_list)) {
             // 群發信件處理
@@ -165,26 +163,31 @@ class Phpemailer extends PHPMailer {
 
                 // 定義信件內容
                 $this->Body =  $this->msgHTML($content);
-
-                // 寄信
-                $this->Send();
+                // 寄信並檢查是否成功
+                if (!$this->Send()) {
+                    return 'Phpemailer Error: ' . $this->ErrorInfo;
+                }
 
                 // 清除使用者欄位，為下一封信做準備
                 $this->ClearAddresses();
             }
-
+            
         } else {
             // 增加寄件者地址
             $this->AddAddress($mail_list);
 
             // 定義信件內容
             $this->Body = $this->msgHTML($content);
-
-            // 寄信
-            $this->Send();
+            
+            // 寄信並檢查是否成功
+            if (!$this->Send()) {
+                return 'Phpemailer Error: ' . $this->ErrorInfo;
+            }
 
             // 清除使用者欄位，為下一封信做準備
             $this->ClearAddresses();
         }
+        // 成功時直接返回
+        return;
     }
 }

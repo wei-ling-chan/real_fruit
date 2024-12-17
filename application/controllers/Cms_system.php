@@ -760,6 +760,105 @@ class Cms_system extends CMS_Controller
         $this->load->view('/cms/system/operation_logs.html',$this->data);
     }
 
+    public function error_logs($resolved='', $page=1)
+    {
+        // 定義選單
+        $_SESSION['left_list_main_class'] = 'cms_system';
+        $_SESSION['left_list_sub_class'] = 'error_logs';
+
+        // 權限判斷
+        auth_check($_SESSION['left_list_sub_class']);
+
+        // 取得選單名稱
+        $menu_name_list = $this->cms_menu_generate->analysis_data($_SESSION['menu_name_list']);
+        $menu_topic = $menu_name_list[$_SESSION['left_list_main_class']][$_SESSION['left_list_sub_class']]['topic'];
+
+        // 輸入資料做XSS處理
+        $not_xss_clean_data = array();
+        $post_data = muki_data_xssclean($this->input->post(), $not_xss_clean_data);
+
+        // 定義頁面參數
+        $this->data['own_pages_url'] = "/{$this->data['uri_first']}/{$this->data['uri_second']}";
+        $this->data['table_list'] = array();
+
+        // 定義返回上頁網址
+        $this->history_page->clearHistory();
+        $this->history_page->pushPage('/' . $this->uri->uri_string(), $menu_topic);
+
+        /**
+         * 定義通報/解決 狀態參數
+         *
+         * status_label : 定義處理狀態名稱
+        **/
+        $this->data['whether_label'] = $this->data['_phrase']['whether'];
+        $this->data['process_status_label'] = $this->data['_phrase']['process_status'];
+
+
+        // 取得麵包屑
+        $this->data['bread_html'] = $this->history_page->getHistoryToBreadHTML();
+
+        // 清除搜尋資料
+        $this->search_session->clearSearch($this->data['uri_second']);
+
+        // 定義搜尋陣列
+        $search_data = array('keyword' => '');
+        $this->data = $this->search_session->initSearch($search_data,$this->data,$post_data);
+
+        // 定義資料庫搜尋
+        $sql = "SELECT * FROM error_logs WHERE 1 ";
+
+        $filter_data = array();
+
+        // 定義關鍵字搜尋
+        if($this->data['keyword'] != "") {
+            $sql.= "AND (error_logs.error_code like ? OR error_logs.error_message like ? OR error_logs.related_info like ? ) ";
+            $keyword_data = array(
+                "%{$this->data["keyword"]}%",
+                "%{$this->data["keyword"]}%",
+                "%{$this->data["keyword"]}%"
+            );
+            $filter_data = array_merge($filter_data,$keyword_data);
+        }
+
+        if($resolved != "") {
+            $sql.= "AND error_logs.resolved = ? ";
+            $filter_data[] = $resolved;
+        }
+
+        $sql.= "ORDER BY resolved asc, error_logs.create_time desc ";
+
+        // 定義分頁需要的變數
+        $page_variable = array(
+            'page' => $page,                                //當前頁數
+            'base_url' => $this->data['own_pages_url'],     //分頁URL
+            'per_page' => 100,                               //每頁顯示筆數
+            'uri_segment' => 4,                             //URI哪一段為頁數
+            'num_links' => 3,                               //頁碼前後連結頁數
+        );
+
+        // 取得資料
+        $return_data = $this->common->select_pages($sql,$filter_data,$page_variable);
+        $this->data['table_list'] = $return_data['table_list'];
+        $this->data['total_rows'] = $return_data['total_rows'];
+        $this->data['total_page'] = $return_data['total_page'];
+
+        // 整理資料
+        foreach ($this->data['table_list'] as $key => $value) {
+
+            // 定義 通報/解決 狀態
+            $value['notified_class'] = $this->data['_phrase']['whether_class'][$value['notified']];
+            $value['notified_str'] = $this->data['whether_label'][$value['notified']];
+
+            $value['resolved_class'] = $this->data['_phrase']['process_status_class'][$value['resolved']];
+            $value['resolved_str'] = $this->data['process_status_label'][$value['resolved']];
+
+            $this->data['table_list'][$key] = $value;
+        }
+
+
+        $this->load->view('/cms/system/error_logs.html',$this->data);
+    }
+
 //管理員帳號列表-----------------------------------------------------------------------------------------------------------
 
     public function admin_list($page=1)

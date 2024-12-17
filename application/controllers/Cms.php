@@ -38,6 +38,28 @@ class Cms extends CMS_Controller
 			break;
 		}
 
+		// 如果是admin 且 系統有觸發錯誤訊息則跳出通知
+		if($_SESSION['admin_info']['account']=='admin'){
+
+			$count = $this->db->from('error_logs')
+			->where('notified', 0)
+			->count_all_results();
+
+			// 存在未通知的錯誤記錄則跳出通知
+			if($count > 0){
+				$_SESSION['CMS_MESSAGE'] = [
+					'title' => '系統偵測到錯誤',
+					'message' => "您有尚未查看的錯誤訊息，請立即前往查看。"
+				];
+				//設定一次性SESSION
+				$this->session->mark_as_flash('CMS_MESSAGE');
+				// 修改狀態為已通報
+				$this->db->where('notified', 0)->update('error_logs', ['notified' => 1]);
+				//導向到尚未處理的error_logs頁面
+				redirect('cms_system/error_logs/0');
+			} 
+		}
+
 		redirect($url);
 	}
 

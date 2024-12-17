@@ -132,39 +132,27 @@ class MY_Controller extends CI_Controller {
         if (!isset($settings['chatId']) || empty($settings['chatId']) || 
             !isset($settings['botToken']) || empty($settings['botToken'])) {
             // 組態設定錯誤
-            return false;
+            $errorCode = 'TG_CONFIG_ERROR';
+            $errorMessage = 'Telegram 的 chatId 或 botToken 未提供。';
+            $relatedInfo = "請檢查設定檔案(settings 參數, config['telegram'])，確保所有必需的參數都已正確配置。";
+            $this->logError($errorCode, $errorMessage, $relatedInfo);
+            
+            return;
         }
     
-        $chatId = $settings['chatId'];
+        $chatIds = is_array($settings['chatId']) ? $settings['chatId'] : [$settings['chatId']];
         $botToken = $settings['botToken'];
         $url = "https://api.telegram.org/bot" . $botToken . "/sendMessage";
     
-        // 定義一個變數來記錄 API 回應
+        // 定義一個變數來記錄 API 回應和錯誤
         $responses = [];
+        $failedChatIds = [];
+        $errorMessages = [];
     
-        // 如果 chatId 是陣列，遍歷每個 chatId 並逐一發送
-        if (is_array($chatId)) {
-            foreach ($chatId as $id) {
-                $postFields = [
-                    'chat_id' => $id,
-                    'text' => $message,
-                    'parse_mode' => 'HTML'
-                ];
-    
-                $ch = curl_init();
-                curl_setopt($ch, CURLOPT_URL, $url);
-                curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
-                curl_setopt($ch, CURLOPT_POSTFIELDS, $postFields);
-                $output = curl_exec($ch);
-                curl_close($ch);
-    
-                // 將每次的回應存入陣列
-                $responses[] = $output;
-            }
-        } else {
-            // 如果 chatId 是單筆，直接發送
+        // 遍歷每個 chatId 並逐一發送
+        foreach ($chatIds as $id) {
             $postFields = [
-                'chat_id' => $chatId,
+                'chat_id' => $id,
                 'text' => $message,
                 'parse_mode' => 'HTML'
             ];
@@ -176,14 +164,63 @@ class MY_Controller extends CI_Controller {
             $output = curl_exec($ch);
             curl_close($ch);
     
-            // 將回應存入陣列
+            // 檢查 API 回應是否有錯誤
+            $responseArray = json_decode($output, true);
+            if (isset($responseArray['ok']) && !$responseArray['ok']) {
+                $failedChatIds[] = $id;
+                $errorMessages[] = "chatId: $id, 錯誤代碼: " . $responseArray['error_code'] . ", 描述: " . $responseArray['description'];
+            }
+    
+            // 將每次的回應存入陣列
             $responses[] = $output;
+        }
+    
+        // 如果有失敗的 chatId，記錄所有錯誤
+        if (!empty($failedChatIds)) {
+            $errorCode = 'TG_API_ERROR';
+            $errorMessage = 'Telegram 的 API CURL執行錯誤發生。';
+            $relatedInfo = "錯誤訊息: " . implode('; ', $errorMessages);
+            $this->logError($errorCode, $errorMessage, $relatedInfo);
         }
     
         // 返回所有回應
         return $responses;
     }
     
+
+    /* 紀錄錯誤內容
+     
+    * @param   array       $settings     [chatId(array or string),botToken]
+    * @return  array       $message
+    */
+    protected function logError($errorCode='', $errorMessage='', $relatedInfo='') {
+
+        $count = $this->db->from('error_logs')
+        ->where('error_code', $errorCode)
+        ->where('notified', 0)
+        ->count_all_results();
+
+        if($count > 0){
+            // 存在相同未通知的錯誤記錄則跳過
+            return;
+        } 
+
+        // 新增資料
+        $data = array(
+            'filed_data' => array(
+                'error_code' => $errorCode,
+                'error_message' => $errorMessage,
+                'related_info' => $relatedInfo,
+                'notified' => 0,
+                'resolved' => 0,
+                'create_time' => date('Y-m-d H:i:s')
+            ),
+            'cond' => array()
+        );
+
+        $res = $this->common->command('insert','error_logs',$data);
+        
+    }    
 
 }
 

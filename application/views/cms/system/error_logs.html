@@ -1,0 +1,188 @@
+<?php $this->load->view($_header);?>
+<!-- #左側選單 -->
+<?php $this->load->view($_menu);?>
+<div class="d-flex flex-column flex-row-fluid wrapper" id="kt_wrapper">
+	<!-- 頁首 -->
+
+
+	<?= $bread_html; ?>
+
+
+
+	<!--begin::Entry-->
+	<div class="d-flex flex-column-fluid">
+		<!--begin::Container-->
+		<div class="container">
+			<!-- 搜尋列 -->
+			<form action="<?= $own_pages_url;?>" method="POST" id="search_form">
+				<?php $this->load->view($_csrf);?>
+				<div class="card card-custom alert alert-custom alert-white">
+					<div class="row align-items-center">
+						<div class="items">
+							<div class="input-icon">
+								<input type="text" class="form-control" placeholder="請輸入任意欄位資料" id="keyword"
+									name="keyword" value="<?= $keyword; ?>">
+								<span><i class="flaticon2-search-1 text-muted"></i></span>
+							</div>
+						</div>
+
+						<div class="items">
+							<button type="submit" class="btn btn-light-primary px-6 font-weight-bold">
+								<span class="ace-icon fa fa-search icon-on-right bigger-110"></span>
+								搜尋
+							</button>
+							<button type="button" class="btn btn-light-primary px-6 font-weight-bold"
+								onclick="clearfilter(this);">
+								<span class="ace-icon fa fa-filter icon-on-right bigger-110"></span>
+								清除
+							</button>
+						</div>
+					</div>
+				</div>
+			</form>
+			<!-- 搜尋列結束 -->
+			<!-- 表格 -->
+			<div class="card card-custom">
+				<div class="card-body py-0">
+					<!--begin::Table-->
+					<div class="table-responsive">
+						<table class="table table-head-custom table-vertical-center" id="kt_advance_table_widget_3">
+							<thead>
+								<tr>
+									<th class="">#</th>
+									<th class="">錯誤代碼</th>
+									<th class="">錯誤訊息</th>
+									<th class="">相關訊息</th>
+									<th class="" style="width: 30%; min-width: 200px;">處理備註</th>
+									<th class="">已解決?</th>
+									<th class="">建立時間</th>
+								</tr>
+							</thead>
+							<tbody>
+								<?php foreach($table_list as $value) : ?>
+								<tr>
+									<td><?= $value['id']; ?></td>
+									<td><?= $value['error_code']; ?></td>
+									<td><?= $value['error_message']; ?></td>
+									<td class="hidden-sm hidden-xs"><?= $value['related_info']; ?></td>
+									<td>
+										<!-- <?= $value['remarks']; ?> -->
+										 <textarea name="remarks" class="form-control" onchange="ajax_database_textdata_update('error_logs', 'remarks', this.value, <?= $value['id']; ?>);"
+											><?= $value['remarks']; ?></textarea>
+										<!-- <input name="remarks" value="<?= $value['remarks']; ?>" class="form-control" type="text"
+										onchange="ajax_database_textdata_update('error_logs', 'remarks', this.value, <?= $value['id']; ?>);"> 									 -->
+									</td>
+
+									<td>
+										<?php if($value['resolved']==0): ?>
+											<span class="label label-inline label-lg label-inline <?= $value['resolved_class']; ?>"><?= $value['resolved_str']; ?></span>
+
+											<button type="button" class="btn mt-2 btn-light-primary" onclick="confirmResolve(<?= $value['id']; ?>)">確認結案</button>
+										<?php else: ?>
+											<span class="label label-inline label-lg label-inline <?= $value['resolved_class']; ?>"><?= $value['resolved_str']; ?></span>
+										<?php endif; ?>
+									</td>
+
+									<td class="hidden-sm hidden-xs"><?= $value['create_time']; ?></td>
+								</tr>
+								<?php endforeach; ?>
+							</tbody>
+						</table>
+					</div>
+					<!--end::Table-->
+				</div>
+			</div>
+			<div class="row mt-3">
+				<div class="col-sm-6">
+					<div class="dataTables_info" id="DataTables_Table_0_info">
+						共計<span><?= $total_rows; ?></span>筆，共<span><?= $total_page; ?></span>頁
+					</div>
+				</div>
+				<div class="col-sm-6">
+					<div class="dataTables_paginate">
+						<ul class="pagination">
+							<?= $this->pagination->create_links(); ?>
+						</ul>
+					</div>
+				</div>
+			</div>
+			<!-- 表格 結束 -->
+
+		</div>
+		<!--end::Container-->
+	</div>
+	<!--end::Entry-->
+</div>
+
+<!-- 主內容 end -->
+<?php $this->load->view($_footer_page);?>
+
+</div>
+
+<?php $this->load->view($_footer);?>
+<!-- <style>
+.table-responsive th:not(:nth-child(4)),
+.table-responsive td:not(:nth-child(4)){
+    white-space: nowrap;
+}
+</style> -->
+<style>
+	.swal2-icon {
+		margin: 0 auto !important; /* 確保圖示置中 */
+	}
+</style>
+
+<!-- 日期選擇器JS -->
+<script src="/assets/js/ace_backstage/date-time/bootstrap-datepicker.js"></script>
+
+<script>
+	function confirmResolve(id) {
+		Swal.fire({
+			title: '確認要結案嗎?',
+			text: '請確認錯誤是否已解決',
+			showCancelButton: true,
+			confirmButtonText: '確認',
+			cancelButtonText: '取消'
+			}).then((result) => {
+			if (result.isConfirmed) {
+				// 使用你的自定義函數來更新資料庫
+				ajax_database_data_update('error_logs', 'resolved', 1, id);
+				
+				// 成功提示
+				Swal.fire({
+					title: '結案成功',
+					icon: 'success',
+					showConfirmButton: false, // 隱藏確認按鈕
+					timer: 1000 // 2 秒後自動關閉
+				});
+				setTimeout(() => {
+				location.reload();
+				}, 1000); // 1000 毫秒
+
+			}
+		});
+	}
+
+	function ajax_database_textdata_update(table, field, val, id)
+	{
+		var value= val;
+		var csrf_test_name = $('.csrf_test_name').val();
+		// var value = $(obj);
+
+		$.post('/ajax/ajax_common/database_textdata_update',{'table':table,'field':field,'value':value,'id':id, 'csrf_test_name':csrf_test_name},function(res) {
+			if(res['result'] == 1) {        //刪除後重新整理
+				$('.csrf_test_name').val(res['csrf_data']['hash']);
+			}
+		},'json').fail(function(res) { console.log('err', res); });
+	}
+</script>
+
+<script type="text/javascript">
+	$(function () {
+		//定義日期範圍選擇器
+		$('.input-daterange').datepicker({
+			autoclose: true,
+			format: 'yyyy-mm-dd'
+		});
+	});
+</script>

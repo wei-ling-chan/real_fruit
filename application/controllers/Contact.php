@@ -296,7 +296,14 @@ class Contact extends WEBSITE_Controller {
             'create_time'=>date("Y-m-d H:i:s"),
             'subject'=>$post_data['subject']
         );
-        $this->email_message->contact_us_notice($send_data, $post_data['content']);
+        $res = $this->email_message->contact_us_notice($send_data, $post_data['content']);
+        // 如果有回傳執行錯誤訊息, 則
+        if(!empty($res)){
+            $errorCode = 'MAIL_SEND_ERROR';
+            $errorMessage = $res;
+            $relatedInfo = "系統 SMTP 發信失敗，郵件未成功發送。請檢查 SMTP 設定（位於 application\config\common\config.php）或 Email_message 類別（位於 application\libraries\auto_message\Email_message.php）是否配置正確。";
+            $this->logError($errorCode, $errorMessage, $relatedInfo);
+        }
 
         // 統一處理輸入資料，防止telegram訊息結構不被破壞
         $processed_data = [

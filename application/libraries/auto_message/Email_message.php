@@ -182,7 +182,7 @@ class Email_message extends CI_Model
 			$content.= $this->mail_footer();
 
             // 寄送處理
-            $this->send_action($member_data['email'], $sending_info['name'], $subject, $content, $is_send_admin);
+            return $this->send_action($member_data['email'], $sending_info['name'], $subject, $content, $is_send_admin);
 		}
 	}
 
@@ -249,7 +249,7 @@ class Email_message extends CI_Model
 			$content.= $this->mail_footer();
 
 			// 寄送處理
-            $this->send_action($member_data['email'], $sending_info['name'], $subject, $content, $is_send_admin);
+            return $this->send_action($member_data['email'], $sending_info['name'], $subject, $content, $is_send_admin);
 		}
 	}
 
@@ -384,7 +384,7 @@ class Email_message extends CI_Model
 				$content.= $this->mail_footer();
 
 				// 寄送處理
-                $this->send_action($orders_member_info_data['member_email'], $sending_info['name'], $subject, $content, $is_send_admin);
+                return $this->send_action($orders_member_info_data['member_email'], $sending_info['name'], $subject, $content, $is_send_admin);
 			}
 		}
 	}
@@ -454,7 +454,7 @@ class Email_message extends CI_Model
 			$content.= $this->mail_footer();
 
 			// 寄送處理
-            $this->send_action($orders_data['email'], $sending_info['name'], $subject, $content, $is_send_admin);
+            return $this->send_action($orders_data['email'], $sending_info['name'], $subject, $content, $is_send_admin);
 		}
 	}
 
@@ -523,7 +523,7 @@ class Email_message extends CI_Model
 			$content.= $this->mail_footer();
 
 			// 寄送處理
-            $this->send_action($orders_data['email'], $sending_info['name'], $subject, $content, $is_send_admin);
+            return $this->send_action($orders_data['email'], $sending_info['name'], $subject, $content, $is_send_admin);
 		}
 	}
 
@@ -590,7 +590,7 @@ class Email_message extends CI_Model
 			$content.= $this->mail_footer();
 
 			// 寄送處理
-            $this->send_action($orders_data['email'], $sending_info['name'], $subject, $content, $is_send_admin);
+            return $this->send_action($orders_data['email'], $sending_info['name'], $subject, $content, $is_send_admin);
 		}
 	}
 
@@ -676,7 +676,7 @@ class Email_message extends CI_Model
  			$admin_subject= '[與我們聯絡]-'.$send_data['subject']."-".$send_data['name'];
 
             // 寄送處理
-            $this->send_action($send_data['email'], $sending_info['name'], $subject, $content, $is_send_admin,$admin_subject,$admin_content);
+            return $this->send_action($send_data['email'], $sending_info['name'], $subject, $content, $is_send_admin,$admin_subject,$admin_content);
         }
     }
 
@@ -763,7 +763,7 @@ class Email_message extends CI_Model
  			$admin_subject= '[與我們詢價]-'.$send_data['subject']."-".$send_data['name'];
 
             // 寄送處理
-            $this->send_action($send_data['email'], $sending_info['name'], $subject, $content, $is_send_admin,$admin_subject,$admin_content);
+            return $this->send_action($send_data['email'], $sending_info['name'], $subject, $content, $is_send_admin,$admin_subject,$admin_content);
         }
     }
 /**
@@ -830,7 +830,7 @@ class Email_message extends CI_Model
             $content.= $this->mail_footer();
 
             // 寄送處理
-            $this->send_action($send_data['email'], $sending_info['name'], $subject, $content, $is_send_admin);
+            return $this->send_action($send_data['email'], $sending_info['name'], $subject, $content, $is_send_admin);
         }
     }
 
@@ -901,7 +901,7 @@ class Email_message extends CI_Model
             $content.= $this->mail_footer();
 
             // 寄送處理
-            $this->send_action($send_data['email'], $sending_info['name'], $subject, $content, $is_send_admin);
+            return $this->send_action($send_data['email'], $sending_info['name'], $subject, $content, $is_send_admin);
         }
     }
 
@@ -940,27 +940,47 @@ class Email_message extends CI_Model
  * @param  int          $is_send_admin          是否發送給管理員(0:不發送，1:發送)
  * @return
  */
-    public function send_action($mail, $mail_name, $subject, $content, $is_send_admin, $admin_subject='', $admin_content='')
-    {
+    public function send_action($mail, $mail_name, $subject, $content, $is_send_admin, $admin_subject='', $admin_content='') {
+        $errors = [];
+        
         // 固定顯示為TRUE或是否開啟測試模式為TRUE，就直接顯示信件內容，反之做寄信處理
         if ($this->display_show OR $this->debug_mode) {
             echo $content;
             exit;
-        } else{
+        } else {
             // 寄送郵件
-            $this->phpemailer->send_mail($mail, $subject, $content);
+            $res = $this->phpemailer->send_mail($mail, $subject, $content);
+            
+            // 如果返回值不是空值，則表示有錯誤，將錯誤訊息加入到錯誤陣列中
+            if (!empty($res)) {
+                $errors[] = $res;
+            }
 
             if ($is_send_admin == 1) {
-            
                 // 寄送管理員信件            
-            	if(!empty($admin_subject) && !empty($admin_content)){
-	                $this->_send_admin_mail($mail_name, $admin_subject, $admin_content);
-            	} else{
-	                $this->_send_admin_mail($mail_name, $subject, $content);
-            	}
+                if (!empty($admin_subject) && !empty($admin_content)) {
+                    $adminRes = $this->_send_admin_mail($mail_name, $admin_subject, $admin_content);
+                } else {
+                    $adminRes = $this->_send_admin_mail($mail_name, $subject, $content);
+                }
+
+                // 如果管理員信件返回值不是空值，則表示有錯誤，將錯誤訊息加入到錯誤陣列中
+                if (!empty($adminRes)) {
+                    $errors[] = $adminRes;
+                }
             }
         }
+        
+        // 處理錯誤訊息
+        if (!empty($errors)) {
+            // 你可以在這裡記錄錯誤或返回錯誤訊息
+            return implode('; ', $errors);
+        }
+        
+        // 成功時可以選擇返回 true 或不返回任何值
+        return;
     }
+
 
 /**
  * 寄送管理員信件
@@ -990,9 +1010,10 @@ class Email_message extends CI_Model
 	        // 如果有資料存在才寄送
 	        if($receiving_data) {
 		        // 寄送郵件
-				$this->phpemailer->send_mail($receiving_data, $subject, $content);
+                return $this->phpemailer->send_mail($receiving_data, $subject, $content);
 	        }
 	    }
+        return '未取得管理員郵件地址，無法寄送郵件。請檢查 全站設定>收信管理 的郵件設定。';
 	}
 
 /**
