@@ -19,9 +19,11 @@
 								<form action="<?= $check_pages_url; ?>" method="POST" class="form-horizontal" role="form" id="validation-form">
 									<?php $this->load->view($_csrf);?>
 									<input type="hidden" name="product_id" value="<?= $product_id; ?>">
+									<input type="hidden" name="language_code" value="<?= $language_code; ?>">
+
 									<!-- #form -->
 									<div class="form-group row">
-										<label class="col-3 required">標題11</label>
+										<label class="col-3 required">標題</label>
 										<div class="col-9">
 											<div class="clearfix">
 												<input type="text" name="topic" class="form-control" />
@@ -29,10 +31,39 @@
 										</div>
 									</div>
 									<div class="form-group row">
+										<label class="col-3">Icon圖示</label>
+										<div class="col-9">
+											<div class="clearfix">
+												<?php $this->load->view( '/cms/includes/ckfinder_pic_with_js.html', [
+													'ele_name' => 'pic_icon',
+													'pic_size' => '',
+													'data' => ''
+												]);?>
+											</div>
+										</div>
+									</div>
+									<div class="form-group row">
+										<label class="col-3">描述圖示</label>
+										<div class="col-9">
+											<div class="clearfix">
+												<?php $this->load->view( '/cms/includes/ckfinder_pic_with_js.html', [
+													'ele_name' => 'pic',
+													'pic_size' => '',
+													'data' => ''
+												]);?>
+											</div>
+										</div>
+									</div>
+
+									<div class="form-group row">
 										<label class="col-3">內容</label>
 										<div class="col-9">
 											<div class="clearfix">
-												<textarea name="content" id="content" class="ce1 form-control" rows="16"></textarea>
+												<!-- <textarea name="content" id="content" class="ce1 form-control" rows="16"></textarea> -->
+												<?php $this->load->view( '/cms/includes/ckeditor_with_js.html', [
+													'ele_name' => 'content',
+													'data' => ''
+												]);?>
 											</div>
 										</div>
 									</div>
@@ -99,7 +130,7 @@
 		<?php $this->load->view($_footer);?>
 		<!-- basic scripts -->
 		<!-- 編輯器 -->
-		<script src="/plugin/ce1/ce1.js"></script>
+		<!-- <script src="/plugin/ce1/ce1.js"></script> -->
 		<script>
 			$(function(){
 			   	// 表單驗證

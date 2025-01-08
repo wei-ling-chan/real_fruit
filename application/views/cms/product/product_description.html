@@ -40,7 +40,11 @@
 									<table id="simple-table" class="table table-striped table-bordered table-hover">
 										<thead>
 											<tr>
-												<th style="width:30%">標題111</th>
+												<th>標題</th>
+												<th>Icon圖示</th>
+												<th>描述圖示</th>
+												<th>內容</th>
+
 												<th class="text-center">順序</th>
 												<th class="text-center">啟用狀態</th>
 												<th>修改時間</th>
@@ -51,6 +55,10 @@
 											<?php foreach($description_data as $value) : ?>
 											<tr>
 												<td><?= $value['topic']; ?></td>
+												<td><img src="<?= $value['pic_icon']; ?>" alt="" style="max-height: 150px;"></td>
+												<td><img src="<?= $value['pic']; ?>" alt="" style="max-height: 150px;"></td>
+												<td><?= $value['content']; ?></td>
+
 												<td class="text-center">
 													<a href="javascript:;" class="sort-btn" onclick="ajax_sort('up', '<?= $ajax_table_name; ?>', <?= $value['id']; ?>, '<?= $ajax_sort_cond; ?>')">↑</a> <?= $value['sort_id']; ?> <a href="javascript:;" class="sort-btn" onclick="ajax_sort('down', '<?= $ajax_table_name; ?>', <?= $value['id']; ?>, '<?= $ajax_sort_cond; ?>')">↓</a>
 												</td>
@@ -87,6 +95,7 @@
 								<form action="<?= $check_pages_url; ?>" method="POST" class="form-horizontal" role="form" id="validation-form">
 										<?php $this->load->view($_csrf);?>
 										<input type="hidden" name="product_id" value="<?= $product_id; ?>" />
+										<input type="hidden" name="lang_code" value="<?= $lang_code; ?>" />
 										<input type="hidden" name="finish_step" value="<?= $step; ?>" />
 										<input type="hidden" name="is_finish" value="<?= $is_finish; ?>" />
 										<?php if ($_SESSION['go_back_page']['url'] != ''): ?>

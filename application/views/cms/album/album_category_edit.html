@@ -41,6 +41,22 @@
 									</div>
 								</div>
 							</div>
+							<div class="form-group row">
+								<label class="col-3 required">列表顯示標題</label>
+								<div class="col-9">
+									<div class="clearfix">
+										<input type="text" name="title" class="form-control" value="<?= $form_list['title']; ?>" />
+									</div>
+								</div>
+							</div>
+							<div class="form-group row">
+								<label class="col-3 required">列表顯示子標題</label>
+								<div class="col-9">
+									<div class="clearfix">
+										<input type="text" name="sub_title" class="form-control" value="<?= $form_list['sub_title']; ?>" />
+									</div>
+								</div>
+							</div>
 							<?php if($form_list['lang_code']=='tw'){?> 
 							<div class="form-group row">
 								<label class="col-3">開啟修改路徑</label>
@@ -103,6 +119,19 @@
 											'pic_size' => $pic_mobile_size,
 											'data' => $form_list['pic_mobile']
 										]);?>
+									</div>
+								</div>
+							</div>
+							<!-- #form -->
+							<div class="form-group row">
+								<label class="col-3 ">圖片列表格式</label>
+								<div class="col-9">
+									<div class="clearfix">
+										<select name="pic_style" class="chosen-select form-control" id="pic_style">
+											<?php foreach($list_pic_style_label as $key => $val){ ?>
+												<option value="<?= $key; ?>" <?= $key==$form_list['pic_style']? 'selected':''; ?> ><?= $val; ?></option>
+											<?php } ?>
+										</select>
 									</div>
 								</div>
 							</div>

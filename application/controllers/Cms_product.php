@@ -6,6 +6,13 @@ class Cms_product extends CMS_Controller
 	{
 		parent::__construct();
 
+        //取得所有分類標籤
+        $sql="SELECT tag.*, tag_trans.title, tag_trans.description, tag_trans.icon FROM product_tag as tag 
+                LEFT JOIN product_tag_trans as tag_trans ON tag.id = tag_trans.tag_id
+                WHERE tag_trans.language_code = ? ORDER BY tag.sort_id";        
+        $res = $this->common->get_data($sql, array($this->data['_default_lang']),'MULTIPLE');
+        $this->data['topic_tags'] = $res['result_data'];
+
 		// 驗證是否有登入
 		$this->is_login('cms/login');
 	}
@@ -2369,8 +2376,9 @@ class Cms_product extends CMS_Controller
         $this->data['bread_html'] = $this->history_page->getHistoryToBreadHTML();
 
         if($product_id > 0) {
-        	$sql = "SELECT finish_step, is_finish FROM product_list_trans WHERE product_id = ? ";
-        	$filter_data = array($product_id);
+            $sql = "SELECT finish_step, is_finish FROM product_list_trans WHERE product_id = ?  AND language_code = ? ";
+            $filter_data[] = $product_id;               
+            $filter_data[] = $lang_code;      
         	$res = $this->common->get_data($sql, $filter_data, 'SINGLE');
 
             $finish_step = $res['result_data']['finish_step'];
@@ -2879,8 +2887,10 @@ class Cms_product extends CMS_Controller
          * temperature_level_label : 定義溫層名稱
         **/
         // $this->data['temperature_level_label'] = $this->data['_phrase']['temperature_level'];
+        //定義產品檔案類型
         $product_files_type = $this->data['_phrase']['product_files_type'];
         $this->data['product_files_type'] = $product_files_type;
+
         $product_block_position = $this->data['_phrase']['product_block_position'];
         $this->data['product_block_position'] = $product_block_position;
 
@@ -2903,7 +2913,7 @@ class Cms_product extends CMS_Controller
         //已有產品資料
         if($this->data['product_id'] > 0) {
             // 取得產品資訊
-            $sql = "SELECT product_list_trans.*, pl.path_name, pl.product_model, pl.stock, pl.price, pl.hot, pl.status, pl.status, pl.sort_id FROM product_list AS pl 
+            $sql = "SELECT product_list_trans.*, pl.path_name, pl.product_model, pl.stock, pl.price, pl.hot, pl.status, pl.status, pl.sort_id, pl.topic_tags FROM product_list AS pl 
                         LEFT JOIN product_list_trans ON pl.id= product_list_trans.product_id AND language_code= ? WHERE pl.id = ?  ";
 
 
@@ -2955,22 +2965,16 @@ class Cms_product extends CMS_Controller
                 $this->data['form_list']['path_name']= '';
             }
             // 取得檔案資訊
-            if($this->data['lang_code']!= $this->data['_default_lang'] ){
-                $res= $this->db->select('file_type,name,file_url')->from('product_files')
-                    ->where('product_id', $this->data['product_id'])
-                    ->where('language_code',$this->data['lang_code'])                    
-                    ->get()->result_array();                
-            } else{
-                $res= $this->db->select('file_type,name,file_url')->from('product_files')
-                    ->where('product_id', $this->data['product_id'])
-                    ->get()->result_array();                        
-            }
+            $res= $this->db->select('id,file_type,name,file_url')->from('product_files')
+                ->where('product_id', $this->data['product_id'])
+                ->where('language_code',$this->data['lang_code'])                    
+                ->get()->result_array();                
 
-
+            $this->data['form_list']['product_files']=[];
             foreach($res as $file_type => $value){
-                $this->data['form_list']['product_files_type'][$value['file_type']]= $value;
+                $this->data['form_list']['product_files'][]= $value;
             }
-
+            // muki_printr($this->data['form_list']['product_files']);exit;
             //編輯產品內容
             if(!isset($this->data['form_list']['product_content']) OR $this->data['form_list']['product_content']==''){
                 $this->data['form_list']['product_content'] = array(
@@ -2994,6 +2998,7 @@ class Cms_product extends CMS_Controller
             $this->data['form_list']['product_category_map'] = $product_category_map;
 
 
+            $this->data['form_list']['topic_tags_array'] = json_decode($result_data['topic_tags'],TRUE);
 
 
             // $this->data['form_list']['brief_description'] = nl2br($this->data['form_list']['brief_description']);
@@ -3039,6 +3044,10 @@ class Cms_product extends CMS_Controller
                         'content' =>''
                     )
                 ),
+                'product_files'=>[],
+                'topic_tags'=>[],
+                'topic_tags_array'=>'',
+
                 // 'temperature_level' => 1,
                 'sort_id' => 0,
                 'status' => 1
@@ -3250,65 +3259,126 @@ class Cms_product extends CMS_Controller
 
 
         // 取既有product_files資料
-         $res= $this->common->get_data("SELECT * FROM product_files where product_id = ?",$product_id);
+         $res= $this->common->get_data("SELECT * FROM product_files where product_id = ? AND language_code = ?", [$product_id,$post_data['lang_code']] );
          foreach($res['result_data'] as $val){
-            $product_files_config[$val['file_type']]= $val;
-            $product_files[$val['file_type']]= $val['files'];
+            // $product_files_exist[]= $val;
+            $product_files[]= $val['files'];
          }
 
-        // 處理product_files上傳
-        for($i=1; $i<=count($product_files_type); $i++)
-        {
-            // 設定目前的檔案
-            $current_file = "product_file{$i}";
-            $product_file_dir[$current_file] = isset($product_file[$current_file]) ? "{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['files']}" : '';
+         // 處理product_files上傳
+        if (!empty($_FILES["product_file"]["tmp_name"])) {
 
             // 記錄上傳資料
-            $files_elem_name = "product_file{$i}";                          // 上傳元素名稱
-            $files_tmp_name = isset($_FILES[$current_file]["tmp_name"])? $_FILES[$current_file]["tmp_name"]: '';      // 上傳檔案暫存檔名   
+            $files_elem_name = 'product_file'; // 上傳元素名稱
+        
+            // 記錄上傳路徑
+            $save_path = ".{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['files']}";
 
-            if (!empty($files_tmp_name))
-            {
-                /** 定義上傳設定
-                 * upload_path: 上傳路徑
-                 * file_name: 定義檔案名稱
-                 * allowed_types: 允許上傳檔類型
-                 * max_size: 檔案大小限制
-                 *
-                **/
-                $upload_config = array(
-                    'upload_path' => ".{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['files']}",
-                    'file_name' => "pf_{$post_data['product_id']}_{$product_files_type[$i]}_".date('YmdHis'.rand(1,999999)),
-                    'allowed_types' => '*',
-                    'max_size' => '102400000'
-                );
+            // 定義上傳設定
+            $upload_config = array(
+                'upload_path' => $save_path,
+                'allowed_types' => '*',
+                'max_size' => '102400000',
+            );
 
-                // 處理檔案上傳
-                $result_data = muki_files_upload($files_elem_name,$files_tmp_name,$upload_config,$product_file_dir[$current_file],'1');  
+            // 以原始檔案名稱上傳
+            $result_data =  yc_files_oriname_upload($files_elem_name,$upload_config);
 
-                // 處理存檔資訊
-                $save_path = "{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['files']}";
-                $files_name = $_FILES[$current_file]["name"];
+            $sort_id = $this->common->get_data_f1('max(sort_id) + 1', 'product_files',"product_id = ?", $post_data['product_id']);
 
-                $product_files[$product_files_type[$i]]= $result_data['file_name'];
-                /*
-                * files: 儲入真實檔名
-                * name: 使用者存入的黨名
-                * file_url: 檔案儲存路徑
-                */                
-                $product_files_config[$product_files_type[$i]]= array(
-                    'files' => isset($result_data) ? $result_data['file_name'] : '',
-                    'file_type' => $product_files_type[$i],
+            foreach ($result_data as $key => $value) {
+                //如果沒有上船的就跳過
+                if (empty($value)) {
+                    continue;
+                }
+                $product_files_config[$key] = array(
+                    'product_id' => $post_data['product_id'],
                     'language_code' => $post_data['lang_code'],
-                    'name' => isset($files_name)? $files_name:'',
-                    'files_ext' => isset($_FILES[$current_file]["type"])? $_FILES[$current_file]["type"]: '',
-                    'files_size' => isset($_FILES[$current_file]["size"])? $_FILES[$current_file]["size"]/1024: '',
-                    'file_url' => isset($result_data) ? $save_path.'/'.$result_data['file_name']:'',
-                    'modify_time' => date('Y-m-d H:i:s'),
-                    'modifier' => $_SESSION['admin_info']['account']     
+
+                    'file_type' => $post_data['file_type'][$key],
+                    'name' => isset($post_data['file_display_name'][$key])? $post_data['file_display_name'][$key]:'',
+
+                    'file_url' => isset($value) ? $this->data['_upload_path'] . '/' .$this->data['_upload_dir_list']['files'] .'/'.$value['file_name']:'',
+                    'files' => isset($value) ? $value['file_name'] : '',
+                    
+                    'files_ext' => $value['file_ext'],
+                    'files_size' => !empty($value['file_size'])? $value['file_size']/1024: '',                    
+
+                    'modifier' => $_SESSION['admin_info']['account'],
+                    'modify_time' => date('Y-m-d H:i:s')
+                    
                 );
             }
         }
+
+        
+        // for($i=0; $i<count($post_data['product_file_id']); $i++)
+        // {
+        //     // 設定目前的檔案
+        //     $current_file = "product_file";
+
+        //     // 記錄上傳資料
+        //     $files_elem_name = "product_file";                          // 上傳元素名稱
+        //     $files_tmp_name = isset($_FILES[$current_file]["tmp_name"][$i])? $_FILES[$current_file]["tmp_name"][$i]: '';      // 上傳檔案暫存檔名   
+
+        //     if (!empty($files_tmp_name))
+        //     {                
+        //         // 取得檔案原始資訊
+        //         $files_ori_name = isset($_FILES[$current_file]["name"][$i])? $_FILES[$current_file]["name"][$i]: '';      // 上傳檔案暫存檔名
+        //         $files_ext = isset($_FILES[$current_file]["type"][$i])? $_FILES[$current_file]["type"][$i]: '';      // 上傳檔案暫存檔名
+        //         $files_size = isset($_FILES[$current_file]["size"][$i])? $_FILES[$current_file]["size"][$i]: '';      // 上傳檔案暫存檔名
+
+        //         /** 定義上傳設定
+        //          * upload_path: 上傳路徑
+        //          * file_name: 定義檔案名稱
+        //          * allowed_types: 允許上傳檔類型
+        //          * max_size: 檔案大小限制
+        //          *
+        //         **/                
+        //         $upload_config = array(
+        //             'upload_path' => ".{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['files']}",
+        //             'file_name' => "pf_{$post_data['product_id']}_{$files_ori_name}_".date('YmdHis'.rand(1,999999)),
+        //             'allowed_types' => '*',
+        //             'max_size' => '102400000'
+        //         );
+        //         $upload_config = array(
+        //             'upload_path' => $save_path,
+        //             'allowed_types' => '*',
+        //             'max_size' => '102400000',
+        //         );
+
+        //         // 處理檔案上傳
+        //         $result_data = muki_files_upload($files_elem_name,$files_tmp_name,$upload_config);  
+        //         muki_printr($result_data);
+
+        //         // 處理存檔資訊
+        //         $save_path = "{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['files']}";
+
+        //         $product_files[$i]= $result_data['file_name'];
+        //         /*
+        //         * files: 儲入真實檔名
+        //         * name: 使用者存入的黨名
+        //         * file_url: 檔案儲存路徑
+        //         */                
+        //         $product_files_config[$i]= array(
+        //             'files' => isset($result_data) ? $result_data['file_name'] : '',
+        //             'file_type' => $post_data['file_type'][$i],
+        //             'language_code' => $post_data['lang_code'],
+        //             'name' => isset($files_ori_name)? $files_ori_name:'',
+        //             'files_ext' => $files_ext,
+        //             'files_size' => !empty($files_size)? $files_size/1024: '',
+        //             'file_url' => isset($result_data) ? $save_path.'/'.$result_data['file_name']:'',
+        //             'modify_time' => date('Y-m-d H:i:s'),
+        //             'modifier' => $_SESSION['admin_info']['account']     
+        //         );
+        //     }
+        // }
+        // muki_printr($post_data);
+
+        // muki_printr(count($post_data['product_file_id']));
+
+        // muki_printr($product_files_config);
+        // exit;
 
 
         /* 新增 */
@@ -3320,6 +3390,7 @@ class Cms_product extends CMS_Controller
 
         	// 整理輸入資料
 	        $append_data = array(
+                'topic_tags' => isset($post_data['topic_tags'])? json_encode($post_data['topic_tags'],JSON_UNESCAPED_UNICODE): '',            
                 'inner_pic' => $inner_pic,
                 'digital_spec' => $inner_pic_position,
                 'sort_id' => $sort_id,
@@ -3334,9 +3405,6 @@ class Cms_product extends CMS_Controller
             $res= $this->cms_common->arrange_db_sort('product_list',$input_data_all['sort_id']);
 
             $input_data_main = $this->cms_common->unset_unused_postcolumn('product_list',$input_data_all);
-
-
-
 
 
 	        // 新增資料
@@ -3373,19 +3441,21 @@ class Cms_product extends CMS_Controller
                 );                
                 $res = $this->common->command('insert','product_list_trans',$data);
 
-            }
-        
-            if(isset($product_files)){
-                foreach($product_files as $type => $file_name){
+                if(isset($product_files_config)){
+                    foreach($product_files_config as $file => $file_name){
+    
+                        $input_data_file= muki_data_arrange($product_files_config[$file],array('product_id' => $product_id));
+                        $input_data_file['language_code']= $code;
+                        // 新增資料
+                        $file_data = array(
+                            'filed_data' => $input_data_file,
+                            'cond' => array()
+                        );
+                        $res = $this->common->command('insert','product_files',$file_data);
+                    }                
+                }
 
-                    $input_data_file= muki_data_arrange($product_files_config[$type],array('product_id' => $product_id));
-                    // 新增資料
-                    $file_data = array(
-                        'filed_data' => $input_data_file,
-                        'cond' => array()
-                    );
-                    $res = $this->common->command('insert','product_files',$file_data);
-                }                
+
             }
 
 
@@ -3403,29 +3473,95 @@ class Cms_product extends CMS_Controller
 
 
 
-            if(isset($product_files)){
 
-                // 先刪除既有資料
-                $del_data = array(
-                    'filed_data' => array(),
-                    'cond' => array('product_id'=> $product_id,'language_code'=>$post_data['lang_code'])
-                );
-                $res = $this->common->command('delete', 'product_files', $del_data);
+        // ==========================================================
 
-                foreach($product_files as $type => $file_name){
 
-                    $unset_data = array('id');
-                    $input_data_file= muki_data_arrange($product_files_config[$type],array('product_id' => $product_id),$unset_data);
-                    // 新增資料
-                    $file_data = array(
-                        'filed_data' => $input_data_file,
-                        'cond' => array()
-                    );
-                    $res = $this->common->command('insert','product_files',$file_data);
-                } 
+            // 初始化資料
+            $product_file_ids = $post_data['product_file_id']; // 從 POST 接收的檔案 ID
+            $file_display_names = $post_data['file_display_name']; // 檔案顯示名稱
+            $file_types = $post_data['file_type']; // 檔案類型
+
+            foreach ($product_file_ids as $key => $file_id) {
+
+
+                if (isset($product_files_config[$key]) && !empty($product_files_config[$key])) {
+                    // 如果有上傳檔案，且有對應的 product_file_id，執行更新
+                    if (!empty($file_id)) {
+                        $data = array(
+                            'filed_data' => $product_files_config[$key],
+                            'cond' => array('id' => $file_id)
+                        );
+                        $res= $this->common->command('update','product_files',$data);
+
+                    } else {
+                        // 如果沒有 product_file_id，表示是新增
+
+                        if($post_data['lang_code']==$this->data['_default_lang']){
+                            $input_data_file= $product_files_config[$key];
+
+                            foreach($language_code as $code){
+                                $input_data_file['language_code']= $code;
+                                // 新增資料
+                                $file_data = array(
+                                    'filed_data' => $input_data_file,
+                                    'cond' => array()
+                                );
+                                $res = $this->common->command('insert','product_files',$file_data);            
+                            }
+                        } else{
+                            // 新增資料
+                            $file_data = array(
+                                'filed_data' => $input_data_file,
+                                'cond' => array()
+                            );
+                            $res = $this->common->command('insert','product_files',$file_data);    
+                        }
+                        
+                    }
+                } else {
+                    // 如果沒有上傳檔案，但有 product_file_id，僅更新非檔案的欄位
+                    if (!empty($file_id)) {
+
+                        $data = array(
+                            'filed_data' => [
+                                'file_type' => $file_types[$key],
+                                'name' => $file_display_names[$key],
+                                'modifier' => $_SESSION['admin_info']['account'],
+                                'modify_time' => date('Y-m-d H:i:s')
+                            ],
+                            'cond' => array('id' => $file_id)
+                        );
+                        $res = $this->common->command('update','product_files',$data);
+
+                    } else {
+                        // 如果沒有 product_file_id 且沒有上傳檔案，跳過處理
+                        continue;
+                    }
+                }
             }
+        // ==========================================================
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
             $append_data = array(
+                'topic_tags' => isset($post_data['topic_tags'])? json_encode($post_data['topic_tags'],JSON_UNESCAPED_UNICODE): '',            
+
                 'inner_pic' => $inner_pic,
                 'digital_spec' => $inner_pic_position,                
                 'sort_id' => $sort_id,
@@ -3565,7 +3701,7 @@ class Cms_product extends CMS_Controller
         	$value['pic_src'] = "{$this->data['_upload_path']}/{$this->data['_phrase']['pic_size_list']['product_picture_pic']}/{$value['pic']}";
 
         	// 定義每筆資料的操作連結
-        	$value['set_list_show_url'] = "/{$this->data['uri_first']}/product_picture_set_list_show/{$value['product_id']}/{$value['id']}";
+        	$value['set_list_show_url'] = "/{$this->data['uri_first']}/product_picture_set_list_show/{$value['product_id']}/{$value['id']}/{$this->data['lang_code']}";
         	$value['del_url'] = "/{$this->data['uri_first']}/product_picture_del/{$value['id']}";
 
         	$this->data['picture_data'][$key] = $value;
@@ -3690,7 +3826,8 @@ class Cms_product extends CMS_Controller
 	}
 
 	// 設定圖片顯示於列表
-	public function product_picture_set_list_show($product_id, $id)
+	// 設定圖片顯示於列表
+	public function product_picture_set_list_show($product_id, $id, $lang_code)
 	{
 		// 取得選單資料
         $menu_name_list = $this->cms_menu_generate->analysis_data($_SESSION['menu_name_list']);
@@ -3711,7 +3848,7 @@ class Cms_product extends CMS_Controller
 			'filed_data' => array(
 				'list_show' => 0
 			),
-			'cond' => array('product_id' => $product_id)
+			'cond' => array('product_id' => $product_id, 'language_code' => $lang_code)
 		);
 
 		$this->db->trans_start();
@@ -4257,11 +4394,16 @@ class Cms_product extends CMS_Controller
 
 	private function product_description($send_data)
 	{
+        
 		$this->data['product_id'] = $send_data['product_id'];
 		$this->data['finish_step'] = $send_data['finish_step'];
 		$this->data['is_finish'] = $send_data['is_finish'];
+        $this->data['lang_code'] = $send_data['lang_code'];
 
-		/**
+        // //沒有就用預設語系
+        // $lang_code = $lang_code!=''? $lang_code: $this->data['_default_lang'];
+
+        /**
 		 * 定義頁面參數
 		 *
 		 * add_pages_url : 定義新增連結
@@ -4269,20 +4411,21 @@ class Cms_product extends CMS_Controller
 		 * ajax_table_name : 定義ajax要處理的資料表名稱
          * ajax_sort_cond : 定義ajax排序條件
 		**/
-		$this->data['add_pages_url'] = "/{$this->data['uri_first']}/product_description_add/{$this->data['product_id']}";
+		$this->data['add_pages_url'] = "/{$this->data['uri_first']}/product_description_add/{$this->data['product_id']}/{$this->data['lang_code']}";
 		$this->data['check_pages_url'] = "/{$this->data['uri_first']}/product_description_check";
 		$this->data['ajax_table_name'] = "product_description";
         $this->data['ajax_sort_cond'] = "product_id = {$this->data['product_id']} ";
 
 		// 取得產品描述
         $sql = "SELECT product_description.id, product_description.product_id, product_description.topic,
+                       product_description.pic, product_description.pic_icon,
         			   product_description.content, product_description.sort_id, product_description.status,
         			   IF(product_description.modify_time != '0000-00-00 00:00:00', product_description.create_time, product_description.modify_time) AS modify_time
         		FROM product_list AS product_list
         			INNER JOIN product_description AS product_description ON product_list.id = product_description.product_id
-        		WHERE product_list.id = ?
+        		WHERE product_list.id = ? AND product_description.language_code = ? 
         		ORDER BY product_description.sort_id ";
-        $filter_data = array($this->data['product_id']);
+        $filter_data = array($this->data['product_id'],$this->data['lang_code']);
         $res = $this->common->get_data($sql, $filter_data);
         $this->data['description_num'] = $res['num_rows'];
         $this->data['description_data'] = $res['result_data'];
@@ -4290,7 +4433,7 @@ class Cms_product extends CMS_Controller
         // 整理資料
         foreach ($this->data['description_data'] as $key => $value) {
         	// 定義每筆資料的操作連結
-        	$value['edit_url'] = "/{$this->data['uri_first']}/product_description_edit/{$value['id']}";
+        	$value['edit_url'] = "/{$this->data['uri_first']}/product_description_edit/{$value['id']}/{$this->data['lang_code']}";
         	$value['del_url'] = "/{$this->data['uri_first']}/product_description_del/{$value['id']}";
 
         	$this->data['description_data'][$key] = $value;
@@ -4308,8 +4451,10 @@ class Cms_product extends CMS_Controller
 	}
 
 	// 新增產品描述
-	public function product_description_add($product_id)
+	public function product_description_add($product_id,$lang_code='')
 	{
+        //沒有就用預設語系
+        $lang_code = $lang_code!=''? $lang_code: $this->data['_default_lang'];
 		$table_name = 'product_description';
 
 		/**
@@ -4323,6 +4468,8 @@ class Cms_product extends CMS_Controller
 
 		// 紀錄產品ID
 		$this->data['product_id'] = $product_id;
+        // 將語言代碼傳遞到頁面
+        $this->data['language_code'] = $lang_code; // 語言代碼
 
 		// 取得最大排序
 		$filter_data = array($product_id);
@@ -4349,37 +4496,79 @@ class Cms_product extends CMS_Controller
 
         // 紀錄產品ID
         $product_id = $post_data['product_id'];
-
+        
         // 資料排序
         $sort_radio = $post_data['sort'];               //排序類型
         $sort_value = $post_data['sort_value'];         //排序值
         $sort_id = $this->sort->sort_add_cond($table_name, 'product_id', $post_data['product_id'], $sort_radio, $sort_value);
 
-    	// 整理輸入資料
-        $append_data = array(
-        	'sort_id' => $sort_id,
-            'status' => isset($post_data['status']) ? $post_data['status'] : 0,
-            'create_time' => date('Y-m-d H:i:s'),
-            'modifier' => $_SESSION['admin_info']['account']
-        );
-        $unset_data = array('sort', 'sort_value');
-        $input_data = muki_data_arrange($post_data,$append_data,$unset_data);
+        // 是在主語系新增則同時幫其他語系建立對應預設資料
+        if($post_data['language_code']==$this->data['_default_lang']){
 
-        // 新增資料
-        $data = array(
-            'filed_data' => $input_data,
-            'cond' => array()
-        );
+            //取現有多語系
+            $language_code= !empty($this->data['_language_all'])? array_keys($this->data['_language_all']): array();         
 
-        $res = $this->common->command('insert',$table_name,$data,'cms_insert_after',array("{$menu_data['short_name']}_DESCRIPTION_ADD","新增{$product_step_topic} 產品ID: ({$product_id})"));
+            foreach($language_code as $lang){
+                // 整理輸入資料
+                $append_data = array(
+                    'language_code' => $lang,
+                    'sort_id' => $sort_id,
+                    'status' => isset($post_data['status']) ? $post_data['status'] : 0,
+                    'create_time' => date('Y-m-d H:i:s'),
+                    'modifier' => $_SESSION['admin_info']['account']
+                );
+                $unset_data = array('sort', 'sort_value');
+                $input_data = muki_data_arrange($post_data,$append_data,$unset_data);
+
+                // 新增資料
+                $data = array(
+                    'filed_data' => $input_data,
+                    'cond' => array()
+                );
+
+                $res = $this->common->command('insert',$table_name,$data,'cms_insert_after',array("{$menu_data['short_name']}_DESCRIPTION_ADD","新增{$product_step_topic}_{$lang} 產品ID: ({$product_id})"));
+
+            }
+        } else{
+            // 整理輸入資料
+            $append_data = array(
+                'sort_id' => $sort_id,
+                'status' => isset($post_data['status']) ? $post_data['status'] : 0,
+                'create_time' => date('Y-m-d H:i:s'),
+                'modifier' => $_SESSION['admin_info']['account']
+            );
+            $unset_data = array('sort', 'sort_value');
+            $input_data = muki_data_arrange($post_data,$append_data,$unset_data);
+
+            // 新增資料
+            $data = array(
+                'filed_data' => $input_data,
+                'cond' => array()
+            );
+
+            $res = $this->common->command('insert',$table_name,$data,'cms_insert_after',array("{$menu_data['short_name']}_DESCRIPTION_ADD","新增{$product_step_topic} 產品ID: ({$product_id})"));
+        }
 
         echo '<script>parent.$.fancybox.close(); parent.location.reload();</script>';
 	}
 
 	// 修改產品描述
-	public function product_description_edit($id)
+	public function product_description_edit($id,$lang_code='')
 	{
+
+        $lang_code = $lang_code!=''? $lang_code: $this->data['_default_lang'];
+
 		$table_name = 'product_description';
+
+        // 確認是否有對應資料, 沒有則對應新增
+        // $query = $this->db->get_where($table_name, ['id' => $id, 'language_code' => $lang_code]);
+
+        // if ($query->num_rows() == 0) {
+        //     // 如果資料不存在，使用 GET 方法帶參數跳轉到新增頁面
+        //     $add_url = "/{$this->data['uri_first']}/product_description_add/{$id}/{$lang_code}";
+        //     // muki_printr($add_url);exit;
+        //     redirect($add_url); 
+        // }
 
 		/**
          * 定義頁面參數
@@ -4391,8 +4580,8 @@ class Cms_product extends CMS_Controller
 		$this->data['check_pages_url'] = "/{$this->data['uri_first']}/product_description_edit_check";
 
 		// 顯示資料
-		$sql = "SELECT * FROM {$table_name} WHERE id = ? ";
-		$filter_data = array($id);
+		$sql = "SELECT * FROM {$table_name} WHERE id = ? AND language_code = ?";
+		$filter_data = array($id,$lang_code);
 		$result_data = $this->common->select_edit($sql,$filter_data);
 		$this->data['form_list'] = $result_data;
 
@@ -4490,7 +4679,7 @@ class Cms_product extends CMS_Controller
 	// 產品描述送出處理
 	public function product_description_check()
 	{
-		$table_name = 'product_list';
+		$table_name = 'product_list_trans';
 
 		// 輸入資料做XSS處理
         $not_xss_clean_data = array();
@@ -4510,6 +4699,7 @@ class Cms_product extends CMS_Controller
         // 產品儲存步驟
         $save_step_data = array(
             'product_id' => $product_id,
+            'lang_code' => $post_data['lang_code'],            
             'finish_step' => $post_data['finish_step'],
             'is_finish' => $post_data['is_finish'],
             'admin_logs_data' => array("{$menu_data['short_name']}_DESCRIPTION_EDIT","修改{$product_step_topic} ID: ({$product_id})")
@@ -4517,7 +4707,7 @@ class Cms_product extends CMS_Controller
         $this->_product_save_step($save_step_data);
 
         // 取得產品下一步驟網址
-        $next_step_url = $this->_get_product_next_step('product_description', $product_id, 'edit');
+        $next_step_url = $this->_get_product_next_step('product_description', $product_id, 'edit', $post_data['lang_code']);
 
         redirect($next_step_url);
 	}
@@ -6089,7 +6279,7 @@ class Cms_product extends CMS_Controller
 		**/
         $this->category_name = '';
         $this->level = 1;
-        $this->category_max_level = 4;
+        $this->category_max_level = 5;
         $this->show_features = 1;
 
         // 取得預設分類最大層數
@@ -6364,7 +6554,10 @@ class Cms_product extends CMS_Controller
             'cond' => array('product_id' => $send_data['product_id'], 'language_code' => $send_data['lang_code'])
         );
         $res = $this->common->command('update','product_list_trans',$data,'cms_update_after',$send_data['admin_logs_data']);
+        // muki_printr($data);
 
+        // muki_printr($res);
+        // muki_printr($res);exit;
     }
 
 }

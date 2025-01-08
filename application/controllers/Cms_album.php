@@ -44,6 +44,9 @@ class Cms_album extends CMS_Controller
         
         // 定義單一頁面類型
         $this->data['page_style_type_label'] = $this->data['_phrase']['page_style_type'];
+        
+        // list_pic_style_label 圖片列表格式
+        $this->data['list_pic_style_label']   = isset($this->data['_phrase']['pic_style_type'])? $this->data['_phrase']['pic_style_type'] : '' ;
 
         //定義後臺資料夾名稱
         $this->function_folder= "album";
