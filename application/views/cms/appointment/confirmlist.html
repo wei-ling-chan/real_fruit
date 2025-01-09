@@ -1,0 +1,136 @@
+<?php $this->load->view($_header);?>
+<link rel="stylesheet" href="<?= isset($_resource_base_url)? $_resource_base_url: '';?>/assets/js/fullcalendar/main.min.css">
+<!-- #左側選單 -->
+<?php $this->load->view($_menu);?>
+<div class="d-flex flex-column flex-row-fluid wrapper" id="kt_wrapper">
+	<!-- 頁首 -->
+	<?= $bread_html; ?>
+	<!--begin::Entry-->
+	<div class="d-flex flex-column-fluid">
+		<!--begin::Container-->
+		<div class="container">
+			
+			<div class="container-fluid">
+                <!-- Start::row-1 -->
+                <div class="row">
+                    <div class="col-xl-3">
+                        <div class="card custom-card">
+                            <div class="card-body p-0">
+                                <div class="p-3">
+                                  <div class="d-flex align-items-center justify-content-between">
+                                    <h6 class="fw-semibold">
+                                      預訂行程單 :
+                                    </h6>
+                                    <button class="btn btn-primary-light btn-sm btn-wave" id="list_show" style="display:none">詳情</button>
+                                    <button class="btn btn-primary-light btn-sm btn-wave" id="list_hide">隱藏</button>
+                                  </div>
+                                </div>
+                                <div class="p-3 border-bottom" id="full-calendar-activity">
+                                  <ul class="list-unstyled mb-0 fullcalendar-events-activity" id="list_content">
+                                    <?php foreach($contact_list as $value) : ?>
+									<li>
+                                      
+									  <div class="d-flex align-items-center justify-content-between flex-wrap">
+                                        <p class="mb-1 fw-semibold">
+
+										  <a href="/cms_appointment/appointment_handle/<?=$value['id']?>"><?= $value['date']; ?> <?= date('H:iA',strtotime($value['time'])); ?></a>
+
+                                        </p>
+                                        <span class="badge bg-light text-default mb-1"><?= $status[$value['status']]; ?></span>
+                                      </div>
+                                      <p class="mb-0 text-muted fs-12">
+                                        <?= $value['linkman']; ?>預訂<?= $value['numbers']; ?>人
+                                      </p>
+									  
+                                    </li>
+									<?php endforeach; ?>
+                                  </ul>
+                                </div>
+                                <div class="p-3">
+                                  <img src="../assets/images/media/media-83.svg" alt="">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-9">
+                        <div class="card custom-card">
+                            <div class="card-body">
+                                <div id='calendar2'></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!--End::row-1 -->
+
+            </div>
+        
+        
+
+		</div>
+		<!--end::Container-->
+	</div>
+	<!--end::Entry-->
+</div>
+<?php $this->load->view($_footer_page);?>
+
+</div>
+
+<?php $this->load->view($_footer);?>
+<!-- Fullcalendar JS -->
+<script src="<?= isset($_resource_base_url)? $_resource_base_url: '';?>/assets/js/fullcalendar/moment.js"></script>
+<script src="<?= isset($_resource_base_url)? $_resource_base_url: '';?>/assets/js/fullcalendar/main.min.js"></script>
+<script src="<?= isset($_resource_base_url)? $_resource_base_url: '';?>/assets/js/fullcalendar/zh-tw.global.js"></script>
+<script>
+(function () {
+    var curYear = moment().format('YYYY');
+    var curMonth = moment().format('MM');
+    // Calendar Event Source
+    var sptCalendarEvents = {
+      id: 1,
+      events: <?php echo json_encode($json); ?>
+    };
+    
+    var calendarEl = document.getElementById('calendar2');
+  
+    var calendar = new FullCalendar.Calendar(calendarEl, {
+      locale: 'zh-tw',
+	  headerToolbar: {
+        left: 'prev,next today',
+        center: 'title',
+        right: 'dayGridMonth,timeGridWeek,timeGridDay,listWeek'
+      },
+      initialView: 'dayGridMonth',
+      navLinks: true, // can click day/week names to navigate views
+      businessHours: true, // display business hours
+      editable: false,
+      selectable: true,
+      selectMirror: true,
+      droppable: false, // this allows things to be dropped onto the calendar
+      dayMaxEvents: true, // allow "more" link when too many events
+      eventSources: [sptCalendarEvents],
+    });
+    calendar.render();
+
+    // for activity scroll
+    var myElement1 = document.getElementById('full-calendar-activity');  
+  })();
+  
+$(document).ready(function(){
+  //顯示與隱藏
+  $("#list_show").click(function(){
+    $("#list_content").show(2000);
+    $("#list_hide").show();
+    $("#list_show").hide();
+  });
+  $("#list_hide").click(function(){
+    $("#list_content").hide(2000);
+    $("#list_hide").hide();
+    $("#list_show").show();
+  });
+});
+function dateReplace(str){
+	str=str.replace('+08:00','');
+	str=str.replace('T',' ');
+	return str;
+}
+</script>
