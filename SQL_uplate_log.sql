@@ -39,3 +39,56 @@ ALTER TABLE `error_logs`
 
 INSERT INTO `menu_sub` (`id`, `menu_id`, `name`, `short_name`, `topic`, `short_topic`, `url`, `is_company`, `admin_access_only`, `status`, `sort_id`, `modifier`, `create_time`, `modify_time`) VALUES
 (117, 1, 'error_logs', 'error_logs', '系統錯誤紀錄', '系統錯誤紀錄', '/cms_system/error_logs', 0, 1, 1, 10, 'admin', '2015-07-08 13:01:37', '2018-04-26 09:29:10');
+
+/* 2025-01-08 更新產品敘述及檔案*/
+/* 2024-12-18 */
+ALTER TABLE `product_description` ADD `pic_icon` VARCHAR(200) NULL AFTER `topic`, ADD `pic` VARCHAR(200) NULL AFTER `pic_icon`;
+ALTER TABLE `product_description` ADD `language_code` VARCHAR(50) NOT NULL AFTER `product_id`;
+
+ALTER TABLE `product_description` DROP FOREIGN KEY `product_description_ibfk_1`; ALTER TABLE `product_description` 
+    ADD CONSTRAINT `product_description_ibfk_1` FOREIGN KEY (`product_id`) REFERENCES `product_list`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+ALTER TABLE `product_files` DROP COLUMN `col1`, DROP COLUMN `col2`, DROP COLUMN `col3`, DROP COLUMN `col4`, DROP COLUMN `col5`, DROP COLUMN `col6`, DROP COLUMN `col7`, DROP COLUMN `col8`, DROP COLUMN `col9`, DROP COLUMN `col10`, DROP COLUMN `col11`, DROP COLUMN `col12`, DROP COLUMN `col13`, DROP COLUMN `col14`, DROP COLUMN `col15`, DROP COLUMN `col16`, DROP COLUMN `col17`, DROP COLUMN `col18`, DROP COLUMN `col19`, DROP COLUMN `col20`, DROP COLUMN `col21`, DROP COLUMN `col22`, DROP COLUMN `col23`, DROP COLUMN `col24`, DROP COLUMN `col25`, DROP COLUMN `col26`, DROP COLUMN `col27`, DROP COLUMN `col28`, DROP COLUMN `col29`, DROP COLUMN `col30`, DROP COLUMN `col31`, DROP COLUMN `col32`, DROP COLUMN `col33`, DROP COLUMN `col34`, DROP COLUMN `col35`, DROP COLUMN `col36`, DROP COLUMN `col37`, DROP COLUMN `col38`, DROP COLUMN `col39`, DROP COLUMN `col40`, DROP COLUMN `col41`, DROP COLUMN `col42`, DROP COLUMN `col43`, DROP COLUMN `col44`, DROP COLUMN `col45`, DROP COLUMN `col46`, DROP COLUMN `col47`, DROP COLUMN `col48`, DROP COLUMN `col49`, DROP COLUMN `col50`;
+
+
+/* 2025-01-08 新增產品標籤(保留功能) */
+CREATE TABLE `product_tag` (
+  `id` int(11) NOT NULL,
+  `sort_id` int(11) NOT NULL COMMENT '排序',
+  `status` tinyint(4) NOT NULL COMMENT '狀態(0:關閉1:開啟)',
+  `create_time` datetime NOT NULL,
+  `modify_time` datetime NOT NULL,
+  `modifier` varchar(100) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+ALTER TABLE `product_tag`
+  ADD PRIMARY KEY (`id`);
+
+ALTER TABLE `product_tag`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+COMMIT;
+
+CREATE TABLE `product_tag_trans` (
+  `id` int(11) NOT NULL,
+  `tag_id` int(11) NOT NULL COMMENT '標籤id',
+  `language_code` varchar(100) NOT NULL COMMENT '語系',
+  `title` varchar(100) NOT NULL COMMENT '標籤標題',
+  `description` text DEFAULT NULL COMMENT '標籤描述',
+  `icon` varchar(100) DEFAULT NULL COMMENT '標籤圖示',
+  `modifier` varchar(100) NOT NULL,
+  `create_time` datetime NOT NULL,
+  `modify_time` datetime NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+ALTER TABLE `product_tag_trans`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `product_ibfk_1` (`tag_id`);
+
+ALTER TABLE `product_tag_trans`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+
+ALTER TABLE `product_tag_trans`
+  ADD CONSTRAINT `product_tag_ibfk_1` FOREIGN KEY (`tag_id`) REFERENCES `product_tag` (`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+
+ALTER TABLE `product_list` ADD `topic_tags` VARCHAR(200) NULL AFTER `hot`;
