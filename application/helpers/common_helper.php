@@ -561,6 +561,99 @@ if ( ! function_exists('muki_files_upload')) {
 }
 
 /**
+ * 使用原檔案名稱進行檔案上傳，並在重複時添加時間戳和唯一ID
+ *
+ * @param	string	$files_elem_name	上傳元素名稱
+ * @param	array	$config 			上傳參數
+ * 刪除檔案: 單一檔案適用
+ * @param	string	$files 				前一個檔案的路徑 
+ * @param	int		$del_prev 			刪除狀態:0:不刪除 1:刪除 
+ * @return	array     					回傳上傳檔案的資訊陣列
+ */
+
+ if ( ! function_exists('yc_files_oriname_upload')) {
+    function yc_files_oriname_upload($files_elem_name, $config, $files = "", $del_prev = '0') {
+        $CI =& get_instance();
+        $CI->load->library('upload');
+        
+		// 判斷上傳資料夾是否存在，不存在就建立
+		$CI->load->helper('file');
+		muki_produced_dir($config['upload_path']);
+
+        $uploaded_files = [];
+
+        // 檢查是否為多文件上傳
+        $is_multiple = is_array($_FILES[$files_elem_name]['name']);
+
+        // 統一處理為多文件形式
+        $file_names = $is_multiple ? $_FILES[$files_elem_name]['name'] : [$_FILES[$files_elem_name]['name']];
+        $file_tmp_names = $is_multiple ? $_FILES[$files_elem_name]['tmp_name'] : [$_FILES[$files_elem_name]['tmp_name']];
+        $file_types = $is_multiple ? $_FILES[$files_elem_name]['type'] : [$_FILES[$files_elem_name]['type']];
+        $file_errors = $is_multiple ? $_FILES[$files_elem_name]['error'] : [$_FILES[$files_elem_name]['error']];
+        $file_sizes = $is_multiple ? $_FILES[$files_elem_name]['size'] : [$_FILES[$files_elem_name]['size']];
+
+        foreach ($file_names as $index => $original_file_name) {
+            // 準備每個文件的數據
+            $_FILES['file']['name'] = $file_names[$index];
+            $_FILES['file']['type'] = $file_types[$index];
+            $_FILES['file']['tmp_name'] = $file_tmp_names[$index];
+            $_FILES['file']['error'] = $file_errors[$index];
+            $_FILES['file']['size'] = $file_sizes[$index];
+
+            // 解析檔案名稱和副檔名
+            $path_info = pathinfo($original_file_name);
+            $base_name = $path_info['filename'];
+            $extension = isset($path_info['extension']) ? '.' . $path_info['extension'] : '';
+
+            // 設定儲存路徑
+            $save_path = $config['upload_path'];
+            muki_produced_dir($save_path);
+
+            // 使用原始文件名，檢查是否存在重複
+			$unique_base_name = $base_name;
+			$full_file_path = $save_path . '/' . $unique_base_name . $extension;
+			$index = 1;
+			
+			// 使用 while 迴圈檢查文件是否重複
+			while (file_exists($full_file_path)) {
+				$unique_base_name = $base_name . '_' . $index;
+				$full_file_path = $save_path . '/' . $unique_base_name . $extension;
+				$index++;
+			}
+
+
+            // 設置文件名
+            $config['file_name'] = $unique_base_name;
+
+            // 初始化上傳配置
+            $CI->upload->initialize($config);
+
+            // 上傳文件
+            if ($CI->upload->do_upload('file')) {
+                $upload_data = $CI->upload->data();
+                $uploaded_files[] = $upload_data;
+
+                // 刪除之前的檔案，僅在單一檔案上傳時進行
+                if ($del_prev == '1' && !$is_multiple) {
+                    muki_file_del($files);
+                }
+            } else {
+                // 處理上傳錯誤
+                $error = $CI->upload->display_errors();
+                // 可以選擇記錄錯誤或顯示給用戶
+                $_SESSION["SYSTEM_CODE"] = "0";
+                $_SESSION["SYSTEM_MESSAGE"] = "檔案上傳失敗: " . $error;
+                $CI->session->mark_as_flash(array('SYSTEM_CODE', 'SYSTEM_MESSAGE'));
+
+                redirect($_SESSION['go_back_page']['url']);
+            }
+        }
+        
+        return $uploaded_files;
+    }
+}
+
+/**
  * 檔案下載
  *
  * @param	string	$files_path		檔案路徑

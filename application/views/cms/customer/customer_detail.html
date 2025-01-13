@@ -1,0 +1,473 @@
+<?php $this->load->view($_header);?>
+<!-- #左側選單 -->
+<?php $this->load->view($_menu);?>
+<style>
+.clearfix{
+	line-height: calc(1.5em + 1.3rem + 2px);
+}
+label{
+	color:red!important;
+	font-weight:bold!important;
+}
+.card-toolbar{
+	margin-left:10px;
+}
+.card-toolbar button{
+	margin-left:10px;
+}
+.card-body .table-responsive{
+	width:100%!important;
+	margin: 0 2.25rem!important;
+}
+</style>
+<div class="d-flex flex-column flex-row-fluid wrapper p-logo_set" id="kt_wrapper">
+	<!-- 頁首 -->
+	<?= $bread_html; ?>
+	<!--begin::Entry-->
+	<div class="d-flex flex-column-fluid">
+		<!--begin::Container-->
+		<div class="container">
+			<div class="page-content">
+					<div class="card card-custom example example-compact">
+						<div class="card-header">
+							<div class="card-title">
+								<h3 class="card-label">
+									<?= $own_pages_title; ?>
+								</h3>
+							</div>
+							<div class="card-toolbar">
+							</div>
+						</div>
+						<div class="card-body">
+							<!-- #form -->
+							<div class="form-group row">
+								<div class="col-6">
+									<div class="form-group row">
+										<label class="col-3">客戶名稱</label>
+										<div class="col-9">
+											<div class="clearfix">
+												<?= $form_list['customer_name']; ?>
+											</div>
+										</div>
+									</div>
+								</div>
+								<div class="col-6">
+									<div class="form-group row">
+										<label class="col-3">客戶來源</label>
+										<div class="col-9">
+											<div class="clearfix">
+												<?=$customer_source[$form_list['customer_source']] ?>
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+							<div class="form-group row">
+                                <div class="col-6">
+									<div class="form-group row">
+										<label class="col-3">客戶等級</label>
+										<div class="col-9">
+											<div class="clearfix">
+												<?=$customer_level[$form_list['customer_level']] ?>
+											</div>
+										</div>
+									</div>
+								</div>
+								<div class="col-6">
+									<div class="form-group row">
+										<label class="col-3">業務擁有者</label>
+										<div class="col-9">
+											<div class="clearfix">
+												<?php foreach ($admin_user_list as $key => $val) : ?>
+												<?=($form_list['customer_admin_id']==$val['id'])? $val['name'] :''?>
+												<?php endforeach; ?>
+											</div>
+										</div>
+									</div>
+								</div>
+                            </div>
+							<div class="form-group row">
+                                <div class="col-6">
+									<div class="form-group row">
+										<label class="col-3">窗口稱謂</label>
+										<div class="col-9">
+											<div class="clearfix">
+												<?= $form_list['customer_window_name']; ?>
+											</div>
+										</div>
+									</div>
+								</div>
+								<div class="col-6">
+									<div class="form-group row">
+										<label class="col-3">Email</label>
+										<div class="col-9">
+											<div class="clearfix">
+												<?= $form_list['customer_email']; ?>
+											</div>
+										</div>
+									</div>
+								</div>
+                            </div>
+							<div class="form-group row">
+								<div class="col-6">
+									<div class="form-group row">
+										<label class="col-3">電話</label>
+										<div class="col-9">
+											<div class="clearfix">
+												<?= $form_list['customer_phone']; ?>
+											</div>
+										</div>
+									</div>
+								</div>
+								<div class="col-6">
+									<div class="form-group row">
+										<label class="col-3">分機號碼</label>
+										<div class="col-9">
+											<div class="clearfix">
+												<?= $form_list['customer_extension_number']; ?>
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+							
+							<div class="form-group row">
+								<div class="col-6">
+									<div class="form-group row">
+										<label class="col-3">地址</label>
+										<div class="col-9">
+											<div class="clearfix">
+												<?= $form_list['customer_address']; ?>
+											</div>
+										</div>
+									</div>
+								</div>
+								<div class="col-6">
+									<div class="form-group row">
+										<label class="col-3">想了解的產品</label>
+										<div class="col-9">
+											<div class="clearfix">
+												<?=$customer_want_product[$form_list['customer_want_product']] ?>
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+						
+						<div class="card-header">
+							<div class="card-title">
+								<h3 class="card-label">
+									電訪記錄(<?= $contact_count; ?>條)
+								</h3>
+							</div>
+							<div class="card-toolbar">
+								<a href="/cms_customer/contact_add/<?=$id ?>" target="_blank">
+								<button class="btn btn-light-primary">
+                                  <i class="fa fa-pencil"></i>增加一條
+                                </button>
+								</a>
+								<button class="btn btn-light-primary" id="contact_show">
+                                  <i class="fa fa-arrow-down"></i>顯示
+                                </button>
+								<button class="btn btn-light-primary" id="contact_hide" style="display:none">
+                                  <i class="fa fa-arrow-up"></i>隱藏
+                                </button>
+								
+							</div>
+						</div>
+						<div class="card-body">
+							<div class="form-group row" id="contact_table" style="display:none">
+								<div class="table-responsive1">
+                                    <table class="table text-nowrap table-bordered">
+                                        <thead>
+                                            <tr>
+                                                <th scope="col">ID</th>
+                                                <th scope="col">日期</th>
+                                                <th scope="col">時間</th>
+                                                <th scope="col">記錄</th>
+                                                <th scope="col">狀態</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <?php foreach($contact_list as $value) : ?>
+											<tr class="contact-list">
+                                                <td>
+                                                    <span class="fw-semibold"><?= $value['id']; ?></span>
+                                                </td>
+                                                <td>
+                                                    <span class="fw-semibold"><?= date("Y-m-d",$value['contact_time']); ?></span>
+                                                </td>
+                                                <td>
+                                                    <?= date("H:i:s",$value['contact_time']); ?> 至 <?= date("H:i:s",$value['end_time']); ?>
+                                                </td>
+                                                <td>
+                                                    <span class="fw-semibold text-primary"><?= $value['content']; ?></span>
+                                                </td>
+                                                <td>
+                                                    <?= $customer_contact_status[$value['status']]; ?>
+                                                </td>
+                                            </tr>
+											<?php endforeach; ?>
+                                        </tbody>
+                                    </table>
+                                </div>
+							</div>
+						</div>
+						
+						<div class="card-header">
+							<div class="card-title">
+								<h3 class="card-label">
+									拜訪記錄(<?= $visit_count; ?>條)
+								</h3>
+							</div>
+							<div class="card-toolbar">
+								<a href="/cms_customer/visit_add/<?=$id ?>" target="_blank">
+								<button class="btn btn-light-primary">
+                                  <i class="fa fa-pencil"></i>增加一條
+                                </button>
+								</a>
+								<button class="btn btn-light-primary" id="visit_show">
+                                  <i class="fa fa-arrow-down"></i>顯示
+                                </button>
+								<button class="btn btn-light-primary" id="visit_hide" style="display:none">
+                                  <i class="fa fa-arrow-up"></i>隱藏
+                                </button>
+								
+							</div>
+						</div>
+						<div class="card-body">
+							<div class="form-group row" id="visit_table" style="display:none">
+								<div class="table-responsive1">
+                                    <table class="table text-nowrap table-bordered">
+                                        <thead>
+                                            <tr>
+                                                <th scope="col">ID</th>
+                                                <th scope="col">日期</th>
+                                                <th scope="col">時間</th>
+                                                <th scope="col">記錄</th>
+                                                <th scope="col">狀態</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <?php foreach($visit_list as $value) : ?>
+											<tr class="contact-list">
+                                                <td>
+                                                    <span class="fw-semibold"><?= $value['id']; ?></span>
+                                                </td>
+                                                <td>
+                                                    <span class="fw-semibold"><?= date("Y-m-d",$value['visit_time']); ?></span>
+                                                </td>
+                                                <td>
+                                                    <?= date("H:i:s",$value['visit_time']); ?> 至 <?= date("H:i:s",$value['end_time']); ?>
+                                                </td>
+                                                <td>
+                                                    <span class="fw-semibold text-primary"><?= $value['content']; ?></span>
+                                                </td>
+                                                <td>
+                                                    <?= $customer_visit_status[$value['status']]; ?>
+                                                </td>
+                                            </tr>
+											<?php endforeach; ?>
+                                        </tbody>
+                                    </table>
+                                </div>
+							</div>
+						</div>
+						<div class="card-header">
+							<div class="card-title">
+								<h3 class="card-label">
+									報價記錄(<?= $price_count; ?>條)
+								</h3>
+							</div>
+							<div class="card-toolbar">
+								<a href="/cms_customer/price_add/<?=$id ?>" target="_blank">
+								<button class="btn btn-light-primary">
+                                  <i class="fa fa-pencil"></i>增加一條
+                                </button>
+								</a>
+								<button class="btn btn-light-primary" id="price_show">
+                                  <i class="fa fa-arrow-down"></i>顯示
+                                </button>
+								<button class="btn btn-light-primary" id="price_hide" style="display:none">
+                                  <i class="fa fa-arrow-up"></i>隱藏
+                                </button>
+								
+							</div>
+						</div>
+						<div class="card-body">
+							<div class="form-group row" id="price_table" style="display:none">
+								<div class="table-responsive1">
+                                    <table class="table text-nowrap table-bordered">
+                                        <thead>
+                                            <tr>
+                                                <th scope="col">ID</th>
+                                                <th scope="col">日期</th>
+                                                <th scope="col">時間</th>
+                                                <th scope="col">可能性</th>
+                                                <th scope="col">狀態</th>
+												<th scope="col">未稅金額</th>
+												<th scope="col">描述</th>
+												<th scope="col">操作</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <?php foreach($price_list as $value) : ?>
+											<tr class="contact-list">
+                                                <td>
+                                                    <span class="fw-semibold"><?= $value['id']; ?></span>
+                                                </td>
+                                                <td>
+                                                    <span class="fw-semibold"><?= date("Y-m-d",$value['price_time']); ?></span>
+                                                </td>
+                                                <td>
+                                                    <?= date("H:i:s",$value['price_time']); ?>
+                                                </td>
+                                                <td>
+                                                    <span class="fw-semibold text-primary"><?= $value['possibility']; ?></span>
+                                                </td>
+                                                <td>
+                                                    <?= $customer_price_status[$value['status']]; ?>
+                                                </td>
+												<td>
+                                                    <?= $value['price']; ?>
+                                                </td>
+												<td>
+                                                    <?= $value['remark']; ?>
+                                                </td>
+												<td>
+                                                    <a href="/cms_customer/price_edit/<?=$value['id'] ?>" target="_blank">
+													去編輯
+													</a>
+                                                </td>
+                                            </tr>
+											<?php endforeach; ?>
+                                        </tbody>
+                                    </table>
+                                </div>
+							</div>
+						</div>
+						
+						
+						
+						<div class="card-footer">
+							<div class="row">
+								<div class="col-lg-8 ml-lg-auto">
+									<?php if ($_SESSION['go_back_page']['url'] != ''): ?>
+									<a href="<?= $_SESSION['go_back_page']['url']; ?>"
+										title="<?= $_SESSION['go_back_page']['name']; ?>"
+										class="btn btn-light-primary btn-lg font-weight-bolder mr-2"><i
+											class="ki ki-long-arrow-back icon-sm"></i>
+										返回</a>
+									<?php endif ?>
+									
+								</div>
+							</div>
+						</div>
+					</div>
+				</form>
+			</div>
+			<!--end::Container-->
+		</div>
+		<!--end::Entry-->
+	</div>
+	<!-- 主內容 end -->
+
+</div>
+<?php $this->load->view($_footer_page);?>
+<?php $this->load->view($_footer);?>
+<!-- 雙列表框的 -->
+<script src="/assets/js/ace_backstage/jquery.bootstrap-duallistbox.js"></script>
+		<script>
+			$(function() {
+				
+
+			   	// 表單驗證
+			  	$("#validation-form").validate({
+				  	errorElement: 'div',
+					errorClass: 'help-block',
+					focusInvalid: true,
+					ignore: "",
+					rules: {
+						customer_name: {
+							required: true
+						},
+						customer_phone:{
+							required: true
+						}
+					},
+					messages: {
+						customer_name: {
+							regex: '名稱不能為空'
+						},
+						customer_phone: {
+							regex: '電話不能為空'
+						}
+					},
+
+					highlight: function (e) {
+						$(e).closest('.form-group').removeClass('has-info').addClass('has-error');
+					},
+
+					success: function (e) {
+						$(e).closest('.form-group').removeClass('has-error');//.addClass('has-info');
+						$(e).remove();
+					},
+
+					errorPlacement: function (error, element) {
+						if(element.is('input[type=checkbox]') || element.is('input[type=radio]')) {
+							var controls = element.closest('div[class*="col-"]');
+							if(controls.find(':checkbox,:radio').length > 1) controls.append(error);
+							else error.insertAfter(element.nextAll('.lbl:eq(0)').eq(0));
+						}
+						else if(element.is('.select2')) {
+							error.insertAfter(element.siblings('[class*="select2-container"]:eq(0)'));
+						}
+						else if(element.is('.chosen-select')) {
+							error.insertAfter(element.siblings('[class*="chosen-container"]:eq(0)'));
+						}
+						else error.insertAfter(element.parent());
+					},
+				    submitHandler: function (form)
+				    {
+			          	$('#send').attr('disabled', 'disabled');
+			          	form.submit();
+				    }
+			  	});
+			});
+$(document).ready(function(){
+  //電訪顯示與隱藏
+  $("#contact_show").click(function(){
+    $("#contact_table").show(2000);
+    $("#contact_hide").show(2000);
+    $("#contact_show").hide(2000);
+  });
+  $("#contact_hide").click(function(){
+    $("#contact_table").hide(2000);
+    $("#contact_hide").hide(2000);
+    $("#contact_show").show(2000);
+  });
+  //拜訪顯示與隱藏
+  $("#visit_show").click(function(){
+    $("#visit_table").show(2000);
+    $("#visit_hide").show(2000);
+    $("#visit_show").hide(2000);
+  });
+  $("#visit_hide").click(function(){
+    $("#visit_table").hide(2000);
+    $("#visit_hide").hide(2000);
+    $("#visit_show").show(2000);
+  });
+  //報價的顯示與隱藏
+  $("#price_show").click(function(){
+    $("#price_table").show(2000);
+    $("#price_hide").show(2000);
+    $("#price_show").hide(2000);
+  });
+  $("#price_hide").click(function(){
+    $("#price_table").hide(2000);
+    $("#price_hide").hide(2000);
+    $("#price_show").show(2000);
+  });
+});
+</script>

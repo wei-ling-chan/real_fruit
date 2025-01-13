@@ -1,0 +1,128 @@
+<?php $this->load->view($_header);?>
+<!-- #左側選單 -->
+<?php $this->load->view($_menu);?>
+<div class="d-flex flex-column flex-row-fluid wrapper" id="kt_wrapper">
+	<!-- 頁首 -->
+
+
+	<?= $bread_html; ?>
+
+
+
+	<!--begin::Entry-->
+	<div class="d-flex flex-column-fluid">
+		<!--begin::Container-->
+		<div class="container">
+			<!-- 搜尋列 -->
+			<form action="<?= $own_pages_url;?>" method="POST" id="search_form">
+				<?php $this->load->view($_csrf);?>
+				<div class="card card-custom alert alert-custom alert-white">
+					<div class="row align-items-center">
+						<div class="items">
+							<div class="input-icon">
+								<input type="text" class="form-control" placeholder="請輸入客戶名稱或電話" id="keyword"
+									name="keyword" value="<?= $keyword; ?>">
+								<span><i class="flaticon2-search-1 text-muted"></i></span>
+							</div>
+						</div>
+						<div class="items">
+							<button type="submit" class="btn btn-light-primary px-6 font-weight-bold">
+								<span class="ace-icon fa fa-search icon-on-right bigger-110"></span>
+								搜尋
+							</button>
+							<button type="button" class="btn btn-light-primary px-6 font-weight-bold"
+								onclick="clearfilter(this);">
+								<span class="ace-icon fa fa-filter icon-on-right bigger-110"></span>
+								清除
+							</button>
+						</div>
+						<div class="items text-right">
+							<div class="table_perv">
+								<?php if ($_SESSION['go_back_page']['url'] != ''): // 有定義上一頁連結才顯示按鈕?>
+								<a href="<?= $_SESSION['go_back_page']['url']; ?>" class="btn btn-s-md btn-primary">上一頁</a>
+								<?php endif ?>
+
+								<?php if(isset($add_pages_url) AND $add_pages_url != '') : // 有定義新增連結才顯示按鈕 ?>
+								<a href="<?= $add_pages_url; ?>" class="btn btn-primary">新增</a>
+								<?php endif ?>
+							</div>
+						
+						</div>
+					</div>
+				</div>
+			</form>
+			<!-- 搜尋列結束 -->
+			
+			<div class="card card-custom">
+				<div class="card-body py-0">
+					<!--begin::Table-->
+					<div class="table-responsive">
+						<table class="table table-head-custom table-vertical-center" id="kt_advance_table_widget_3">
+							<thead>
+								<tr>
+									<th class="" style="width:20%;">ID</th>
+									<th class="">客戶</th>
+									<th class="">時間</th>
+									<th class="">擁有者</th>
+									<th class="">記錄</th>
+									<th class="">狀態</th>
+									<th class="">操作</th>
+								</tr>
+							</thead>
+							<tbody>
+								<?php foreach($table_list as $value) : ?>
+								<tr>
+									<td>
+									<?= $value['id']; ?></td>
+									<td><?= $value['customer_name']; ?></td>
+									<td><?= date("Y-m-d H:i:s",$value['contact_time']); ?> 至 <?= date("Y-m-d H:i:s",$value['end_time']); ?></td>
+									<td><?= $value['name']; ?></td>
+									<td><?= $value['content']; ?></td>
+									<td><?= $status_label[$value['status']]; ?></td>
+									<td>
+										<div class=" btn-group">
+											<a href="<?= $value['edit_url']; ?>" class="btn btn-primary no-radius">
+												<i class="ace-icon fa fa-pencil-square-o bigger-100"></i>修改
+											</a>
+
+											<a href="<?= $value['del_url']; ?>" class="btn btn-danger no-radius"
+												onClick="confirm_custom('確定要刪除資料嗎？',this);">
+												<i class="ace-icon fa fa-trash-o bigger-100"></i>刪除
+											</a>
+										</div>
+									</td>
+								</tr>
+								<?php endforeach; ?>
+							</tbody>
+						</table>
+					</div>
+					<!--end::Table-->
+				</div>
+			</div>
+			<div class="row mt-3">
+				<div class="col-sm-6">
+					<div class="dataTables_info" id="DataTables_Table_0_info">
+						共計<span><?= $total_rows; ?></span>筆，共<span><?= $total_page; ?></span>頁
+					</div>
+				</div>
+				<div class="col-sm-6">
+					<div class="dataTables_paginate">
+						<ul class="pagination">
+							<?= $this->pagination->create_links(); ?>
+						</ul>
+					</div>
+				</div>
+			</div>
+			<!-- 表格 結束 -->
+
+		</div>
+		<!--end::Container-->
+	</div>
+	<!--end::Entry-->
+</div>
+<!-- 主內容 end -->
+<?php $this->load->view($_footer_page);?>
+
+</div>
+
+<?php $this->load->view($_footer);?>

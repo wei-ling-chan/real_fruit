@@ -1,0 +1,278 @@
+<?php $this->load->view($_header);?>
+<link rel="stylesheet" href="<?= isset($_resource_base_url)? $_resource_base_url: '';?>/assets/js/fullcalendar/main.min.css">
+<!-- #左側選單 -->
+<?php $this->load->view($_menu);?>
+<div class="d-flex flex-column flex-row-fluid wrapper" id="kt_wrapper">
+	<!-- 頁首 -->
+	<?= $bread_html; ?>
+	<!--begin::Entry-->
+	<div class="d-flex flex-column-fluid">
+		<!--begin::Container-->
+		<div class="container">
+			
+			<div class="container-fluid">
+                <!-- Start::row-1 -->
+                <div class="row">
+                    <div class="col-xl-3">
+                        <div class="card custom-card">
+                            <div class="card-body p-0">
+                                <div class="p-3">
+                                  <div class="d-flex align-items-center justify-content-between">
+                                    <h6 class="fw-semibold">
+                                      拜訪行程單 :
+                                    </h6>
+                                    <button class="btn btn-primary-light btn-sm btn-wave" id="list_show">詳情</button>
+                                    <button class="btn btn-primary-light btn-sm btn-wave" id="list_hide" style="display:none">隱藏</button>
+                                  </div>
+                                </div>
+                                <div class="p-3 border-bottom" id="full-calendar-activity">
+                                  <ul class="list-unstyled mb-0 fullcalendar-events-activity" id="list_content" style="display:none">
+                                    <?php foreach($contact_list as $value) : ?>
+									<li>
+                                      
+									  <div class="d-flex align-items-center justify-content-between flex-wrap">
+                                        <p class="mb-1 fw-semibold">
+                                          <?= date("Y-m-d",$value['visit_time']); ?>
+                                        </p>
+                                        <span class="badge bg-light text-default mb-1"><?= date("H:iA",$value['visit_time']); ?> - <?= date("H:iA",$value['end_time']); ?></span>
+                                      </div>
+                                      <p class="mb-0 text-muted fs-12">
+                                        <a href="/cms_customer/visit_edit/<?= $value['id']; ?>" target="_blank">拜訪<?= $value['customer_name']; ?>，(所屬管理員<?= $value['name']; ?>)</a>
+                                      </p>
+									  
+                                    </li>
+									<?php endforeach; ?>
+                                  </ul>
+                                </div>
+                                <div class="p-3">
+                                  <img src="../assets/images/media/media-83.svg" alt="">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-9">
+                        <div class="card custom-card">
+                            <div class="card-body">
+                                <div id='calendar2'></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!--End::row-1 -->
+
+            </div>
+        
+        
+
+		</div>
+		<!--end::Container-->
+	</div>
+	<!--end::Entry-->
+</div>
+<!-- 主內容 end -->
+
+<div class="modal fade" id="formmodal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+	<div class="modal-dialog">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h6 class="modal-title" id="exampleModalLabel">
+					新增拜訪行程：
+				</h6>
+			</div>
+			<div class="modal-body">
+				<form id="ajax_form">
+					<div class="row">
+						<div class="col-sm-6">
+							<div class="mb-3">
+							<label for="recipient-name" class="col-form-label">
+								客戶名稱:
+							</label>
+							<?php $this->load->view($_csrf);?>
+							<select id="customer_id" name="customer_id" class="chosen-select form-control">
+										<?php foreach ($customer_list as $key => $val) : ?>
+                                        <option value="<?=$val['id'];?>"><?=$val['customer_name'];?></option>
+                                        <?php endforeach; ?>
+                            </select>
+							</div>
+						</div>
+						<div class="col-sm-6">
+							<div class="mb-3">
+								<label for="message-text" class="col-form-label">
+									追蹤狀態:
+								</label>
+								<select id="status" name="status" class="chosen-select form-control">
+										<?php foreach ($customer_visit_status as $key => $val) : ?>
+                                        <option value="<?=$key;?>"><?=$val;?></option>
+                                        <?php endforeach; ?>
+                                </select>
+							</div>
+						</div>
+					</div>
+					<div class="row">
+						<div class="col-sm-6">
+							<div class="mb-3">
+							<label for="recipient-name" class="col-form-label">
+								拜訪日期:
+							</label>
+							<input type="text" name="visit_time" id="visit_time" value="<?= date("Y-m-d H:i:s",$start) ?>" class="form-control" />
+							</div>
+						</div>
+						<div class="col-sm-6">
+							<div class="mb-3">
+								<label for="message-text" class="col-form-label">
+									預計結束時間:
+								</label>
+								<input type="text" name="end_time" id="ends_time" value="<?= date("Y-m-d H:i:s",$end) ?>" class="form-control" />
+							</div>
+						</div>
+					</div>
+							<div class="mb-3">
+								<label for="message-text" class="col-form-label">
+									拜訪記錄:
+								</label>
+								<textarea class="form-control" name="content" id="message-text"></textarea>
+							</div>
+					
+				</form>
+			</div>
+			<div class="modal-footer">
+				<button type="button" class="btn btn-secondary" id="formmodal-close" data-bs-dismiss="modal">
+					關閉
+				</button>
+				<button type="button" class="btn btn-primary" id="formmodal-submit">
+					提交
+				</button>
+			</div>
+		</div>
+	</div>
+</div>
+
+<?php $this->load->view($_footer_page);?>
+
+</div>
+
+<?php $this->load->view($_footer);?>
+<!-- Fullcalendar JS -->
+<script src="<?= isset($_resource_base_url)? $_resource_base_url: '';?>/assets/js/fullcalendar/moment.js"></script>
+<script src="<?= isset($_resource_base_url)? $_resource_base_url: '';?>/assets/js/fullcalendar/main.min.js"></script>
+<script src="<?= isset($_resource_base_url)? $_resource_base_url: '';?>/assets/js/fullcalendar/zh-tw.global.js"></script>
+<script>
+(function () {	
+	var curYear = moment().format('YYYY');
+    var curMonth = moment().format('MM');
+    // Calendar Event Source
+    var sptCalendarEvents = {
+      id: 1,
+      events: <?php echo json_encode($json); ?>
+    };
+    
+    var calendarEl = document.getElementById('calendar2');
+  
+    var calendar = new FullCalendar.Calendar(calendarEl, {
+      locale: 'zh-tw',
+	  headerToolbar: {
+        left: 'prev,next today',
+        center: 'title',
+        right: 'dayGridMonth,timeGridWeek,timeGridDay,listWeek'
+      },
+      initialView: 'timeGridWeek',
+      navLinks: true, // can click day/week names to navigate views
+      businessHours: true, // display business hours
+      editable: true,
+      selectable: true,
+      selectMirror: true,
+      droppable: false, // this allows things to be dropped onto the calendar
+      dayMaxEvents: true, // allow "more" link when too many events
+      eventSources: [sptCalendarEvents],
+	  select: function (arg) {
+        console.log(arg);
+		$("#visit_time").val(dateReplace(arg.startStr));
+		$("#ends_time").val(dateReplace(arg.endStr));
+		$("#formmodal").modal('show');
+/*
+          calendar.addEvent({
+            title: '新增拜訪事件',
+            start: arg.start,
+            end: arg.end,
+            allDay: arg.allDay
+          })
+*/
+		calendar.unselect()
+      },
+	  eventDrop:function(arg){
+		var days=arg.delta.days;
+		var msec=arg.delta.milliseconds;
+		var id=arg.event._def.publicId;
+		var cookie_value=getCookie('csrf_cookie_name');
+		$.post("/cms_customer/ajax_drop_check",{id:id,days:days,msec:msec,type:'visit',csrf_test_name:cookie_value},function(result){
+			console.log(result);
+		});
+	  },
+	  eventResize:function(arg){
+		var start=arg.startDelta.milliseconds;
+		var end=arg.endDelta.milliseconds;
+		var id=arg.event._def.publicId;
+		var cookie_value=getCookie('csrf_cookie_name');
+		$.post("/cms_customer/ajax_resize_check",{id:id,start:start,end:end,type:'visit',csrf_test_name:cookie_value},function(result){
+			console.log(result);
+		});
+	  }
+    });
+    calendar.render();
+
+    // for activity scroll
+    var myElement1 = document.getElementById('full-calendar-activity');
+  
+  //提交表單
+  $("#formmodal-submit").click(function(){
+	$.ajax({
+        url: '/cms_customer/visit_add_ajax_check',
+        type: 'post',
+        data: $("#ajax_form").serialize(),
+        success: function (info) {
+            window.location.reload();
+			/*
+			calendar.addEvent({
+				title: info.title,
+				start: info.start,
+				end: info.end,
+				backgroundColor:info.backgroundColor,
+				borderColor:info.borderColor,
+				description:info.description,
+				url:info.url
+			});
+			*/
+			$("#formmodal").modal('hide');
+        }
+    });
+  });
+  
+  })();
+function getCookie(cookieName) {
+  const cookiePattern = new RegExp('(?:(?:^|.*;\\s*)' + cookieName + '\\s*\\=\\s*([^;]*).*$)|^.*$');
+  const cookieValue = document.cookie.replace(cookiePattern, '$1');
+  return cookieValue || null;
+}
+$(document).ready(function(){
+  //電訪顯示與隱藏
+  $("#list_show").click(function(){
+    $("#list_content").show(2000);
+    $("#list_hide").show();
+    $("#list_show").hide();
+  });
+  $("#list_hide").click(function(){
+    $("#list_content").hide(2000);
+    $("#list_hide").hide();
+    $("#list_show").show();
+  });
+  $("#formmodal-close").click(function(){
+	$("#formmodal").modal('hide');
+  });
+  
+});
+function dateReplace(str){
+	str=str.replace('+08:00','');
+	str=str.replace('T',' ');
+	return str;
+}
+</script>

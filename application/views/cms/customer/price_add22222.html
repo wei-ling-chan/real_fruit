@@ -1,0 +1,634 @@
+<?php $this->load->view($_header);?>
+<!-- 日期時間選擇器CSS -->
+	<link rel="stylesheet" href="/assets/css/ace_backstage/bootstrap-datetimepicker.css" />
+	<link href="/assets/js/ace_backstage/date-time/bootstrap-datetimepicker-standalone.css" rel="stylesheet">
+<!-- #左側選單 -->
+<?php $this->load->view($_menu);?>
+<div class="d-flex flex-column flex-row-fluid wrapper p-logo_set" id="kt_wrapper">
+	<!-- 頁首 -->
+	<?= $bread_html; ?>
+	<!--begin::Entry-->
+	<div class="d-flex flex-column-fluid">
+		<!--begin::Container-->
+		<div class="container">
+			<div class="page-content">
+				<form action="<?= $check_pages_url; ?>" method="POST" class="form-horizontal" role="form" id="validation-form" enctype="multipart/form-data">
+									<?php $this->load->view($_csrf);?>
+					<div class="card card-custom example example-compact">
+						<div class="card-header">
+							<div class="card-title">
+								<h3 class="card-label">
+									<?= $own_pages_title; ?>
+								</h3>
+							</div>
+							<div class="card-toolbar">
+							</div>
+						</div>
+						<div class="card-body">
+							<!-- #form -->
+							<div class="form-group row">
+								<label class="col-3">客戶名稱</label>
+								<div class="col-9">
+									<div class="form-group row">
+										<div class="col-5">
+											<option value="other">其他</option>
+											<select id="customer_id" name="customer_id" class="chosen-select form-control">
+											<?php foreach ($customer_list as $key => $val) : ?>
+											<option value="<?=$val['id'];?>" <?=($customer_id==$val['id'])? 'selected' :''?>><?=$val['customer_name'];?></option>
+											<?php endforeach; ?>
+										</select>
+										</div>
+										<div class="col-7" id="customer_input">
+											<input type="text" name="customer_name" id="customer_name" value="" placeholder="請輸入客戶名稱" class="form-control" />
+										</div>
+									</div>
+								</div>
+							</div>
+							<div class="form-group row">
+								<label class="col-3 required">可能性(%)</label>
+								<div class="col-9">
+									<div class="clearfix">
+										<input type="text" name="possibility" id="possibility" class="form-control" />
+									</div>
+								</div>
+							</div>
+							<div class="form-group row">
+								<label class="col-3 required">報價檔案</label>
+								<div class="col-9">
+									<div class="clearfix">
+										<input type="file" name="quoted_price_file" id="quoted_price_file" value="" class="form-control" />
+									</div>
+								</div>
+							</div>
+							<div class="form-group row">
+                                <label class="col-3 required">報價狀態</label>
+                                <div class="col-9">
+                                    <select id="status" name="status" class="chosen-select form-control">
+										<?php foreach ($customer_price_status as $key => $val) : ?>
+                                        <option value="<?=$key;?>"><?=$val;?></option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                </div>
+                            </div>
+							<div class="form-group row">
+								<label class="col-3 required">未稅金額<br>(當更新時會自動計算含稅金額)</label>
+								<div class="col-9">
+									<div class="clearfix">
+										<input type="number" name="price" id="price" class="form-control" onchange="changeAmountUntaxed()" />
+									</div>
+								</div>
+							</div>
+							<div class="form-group row">
+                                <label class="col-3">含稅金額</label>
+                                <div class="col-9">
+                                    <div class="clearfix">
+                                        <input type="number" id="price_include_tax" name="price_include_tax" class="form-control" value="" />
+                                    </div>
+                                </div>
+                            </div>
+							<div class="form-group row">
+								<label class="col-3 required">報價時間</label>
+								<div class="col-9">
+									<div class="clearfix">
+										<input type="text" name="price_time" id="price_time" class="form-control" />
+									</div>
+								</div>
+							</div>
+							
+							<div class="form-group row">
+                                        <label class="col-3 required">選擇主約</label>
+                                        <div class="col-9">
+                                            <div class="row">
+                                                <!-- #section:plugins/input.duallist -->
+                                                <label class="dual_list_label_left control-label col-6">未加入</label>
+                                                <label class="dual_list_label_right control-label col-6">已加入</label>
+                                                <select multiple="multiple" size="10" name="products_map[]" id="duallist" onchange="changeProduct()">
+                                                    <?php foreach ($agreement_product_list as $key => $value) : ?>
+                                                    <option value="<?=$value['id'];?>%&&<?=$value['name'];?>%&&<?=$value['cost'];?>" <?=isset($data['products'][$value['id']])?"selected":"";?> >
+                                                        <!--  -->
+                                                        <!-- <?=$value['id'];?> -->
+                                                        <?= $value['name'];?> - $
+                                                        <?=number_format($value['cost']);?>
+                                                    </option>
+                                                    <?php endforeach; ?>
+                                                </select>
+                                                <!-- /section:plugins/input.duallist -->
+                                                <div class="hr hr-16 hr-dotted"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <hr>
+                                    <div class="form-group row">
+                                        <div class="col-3"></div>
+                                        <label class="col-9" style="text-align: center;font-size: 20px;font-weight: 800;">【 選購項目 】</label>
+                                    </div>
+                                    <div class="form-group row">
+                                        <label class="col-3 ">項目：</label>
+                                        <div class="col-9">
+                                            <select id="product_plus" class="chosen-select form-control" onchange="changeProduct_plus(this.value)">
+                                                <?php foreach($agreement_product_plus_list as $key => $value):?>
+                                                <option value="<?=$value['id'];?>%&&<?=$value['cost'];?>%&&<?=$value['name'];?>">
+                                                    <?=$value['name'];?> $
+                                                    <?=number_format($value['cost']);?>
+                                                </option>
+                                                <?php endforeach; ?>
+                                                <option value="other">其他</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="form-group row ">
+                                        <label class="col-3">數量：</label>
+                                        <div class="col-9">
+                                            <input type="number" id="qty" class="form-control" min="1" value="1" onchange="changeQty(this.value)">
+                                        </div>
+                                    </div>
+                                    <div class="form-group row ">
+                                        <label class="col-3">小計：</label>
+                                        <div class="col-9">
+                                            <input type="text" id="amountComma" class="form-control" value="<?=number_format($agreement_product_plus_list_defalut_amount);?>" disabled="disabled" min=1>
+                                        </div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <!-- <label class="col-2"></label> -->
+                                        <label class="col-3 ">備註：</label>
+                                        <div class="col-9">
+                                            <textarea rows="1" type="text" id="note" class="form-control" placeholder="備註"></textarea>
+                                        </div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <!-- <label class="col-2"></label> -->
+                                        <label class="col-3 "></label>
+                                        <button class="btn btn-info col-9" type="button" id="add_category" onClick="addProduct_plus()">
+                                            新增
+                                        </button>
+                                    </div>
+                                    <br>
+                                    <input type="hidden" id="amount" value="<?=$agreement_product_plus_list_defalut_amount;?>">
+                                    <input type="hidden" id="product_plus_id" value="1">
+                                    <input type="hidden" id="perCost" value="<?=$agreement_product_plus_list_defalut_amount;?>">
+                                    <input type="hidden" id="product_plusNum" value="<?=$data['count_plus_map'];?>">
+                                    <div class="form-group row">
+                                        <!-- <label class="col-2" style="font-size: 16px;font-weight: 800;" >已選購項目:</label> -->
+                                        <!-- 新增區域 -->
+                                        <div class="col-3"></div>
+                                        <?php $i=0;?>
+                                        <div class="col-9" id="product_plus_list_view">
+                                            <?php foreach ($data['plus_map'] as $key =>$val):?>
+                                            <div class="row" id="product_plus_<?=$i;?>" style="padding-bottom:5px">
+                                                <div class="col-2"><button class="btn btn-danger" type="button" id="delete_product_plus<?=$i;?>" onclick="deleteProduct_plus(<?=$i;?>)">刪除</button></div>
+                                                <div class="col-10">
+                                                    <input class="form-control" type="hidden" name="product_plus_map[]" id="product_plus_map<?=$i;?>" value="<?=$val['id'];?>%&amp;&amp;<?=$val['qty'];?>%&amp;&amp;<?=$val['name'];?>%&amp;&amp;%&amp;&amp;<?=$val['amount'];?>%&amp;&amp;">
+                                                    <input class="form-control" type="text" disabled="disabled" value="<?=$val['name'];?>，數量：<?=$val['qty'];?>，小計：$<?=number_format($val['amount']);?>，備註："></div>
+                                            </div>
+                                            <?php $i++;?>
+                                            <?php endforeach; ?>
+                                        </div>
+                                    </div>
+                                    <hr>
+                                    <!-- 外部成本 external costs-->
+                                    <div class="form-group row">
+                                        <div class="col-3"></div>
+                                        <label class="col-9" style="text-align: center;font-size: 20px;font-weight: 800;">【 外部成本 】</label>
+                                    </div>
+                                    <div class="form-group row">
+                                        <label class="col-3 ">執行內容：</label>
+                                        <div class="col-9">
+                                            <input type="text" id="externalName" class="form-control" value="">
+                                        </div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <label class="col-3">金額：</label>
+                                        <div class="col-9">
+                                            <input type="number" id="externalAmount" class="form-control" value="" min=1>
+                                        </div>
+                                        <input type="hidden" id="product_externalNum" value="<?=$data['count_external_map'];?>">
+                                    </div>
+                                    <div class="form-group row">
+                                        <!-- <label class="col-2"></label> -->
+                                        <!-- <label class="col-1 ">項目：</label> -->
+                                        <label class="col-3">備註：</label>
+                                        <div class="col-9">
+                                            <textarea rows="1" type="text" id="externalNote" class="form-control" placeholder="備註"></textarea>
+                                        </div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <div class="col-3"></div>
+                                        <button class="btn btn-info col-9" type="button" id="add_category" onClick="addProduct_external()">
+                                            新增
+                                        </button>
+                                    </div>
+                                    <br>
+                                    <div class="form-group row">
+                                        <div class="col-3"></div>
+                                        <!-- 新增區域 -->
+                                        <?php $i=0;?>
+                                        <div class="col-9" id="product_external_list_view">
+                                            <?php foreach ($data['external_map'] as $key =>$val):?>
+                                            <div class="row" id="product_external_<?=$i;?>" style="padding-bottom:5px">
+                                                <div class="col-2"><button class="btn btn-danger" type="button" id="delete_product_external<?=$i;?>" onclick="deleteProduct_external(<?=$i;?>)">刪除</button></div>
+                                                <div class="col-10">
+                                                    <input class="form-control" type="hidden" name="product_external_map[]" id="product_external_map<?=$i;?>" value="<?=$val['name'];?>%&amp;&amp;<?=$val['amount'];?>%&amp;&amp;">
+                                                    <input class="form-control" type="text" disabled="disabled" value="<?=$val['name'];?>，數量：<?=$val['qty'];?>，小計：$<?=number_format($val['amount']);?>，備註："></div>
+                                            </div>
+                                            <?php $i++;?>
+                                            <?php endforeach; ?>
+                                        </div>
+                                    </div>
+									
+                                    <hr>                                    
+                                    <div class="form-group row">
+                                        <label class="col-3">合約金額(未稅)：</label>
+                                        <!-- 新增區域 -->
+                                        <div class="col-9">
+                                            <div class="clearfix">
+                                                <input type="text" id="amount_untaxed2" name="" class="form-control" value="0" readonly style="background:lightgray;" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <label class="col-3">主約成本：</label>
+                                        <!-- 新增區域 -->
+                                        <div class="col-9">
+                                            <div class="clearfix">
+                                                <input type="text" id="product_cost" name="" class="form-control" value="0" readonly style="background:lightgray;" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <label class="col-3">選購成本：</label>
+                                        <div class="col-9">
+                                            <div class="clearfix">
+                                                <input type="text" id="total_plus_cost" name="" class="form-control" value="0" readonly style="background:lightgray;" />
+                                            </div>
+                                        </div>
+                                        <!-- 新增區域 -->
+                                    </div>
+                                    <div class="form-group row">
+                                        <label class="col-3">總執行成本：</label>
+                                        <div class="col-9">
+                                            <div class="clearfix">
+                                                <input type="text" id="total_cost" name="" class="form-control" value="0" readonly style="background:lightgray;" />
+                                            </div>
+                                        </div>
+                                        <!-- 新增區域 -->
+                                    </div>
+                                    <hr>
+                                    <div class="form-group row">
+                                        <label class="col-3">外部成本：</label>
+                                        <div class="col-9">
+                                            <div class="clearfix">
+                                                <input type="text" id="total_external_cost" name="" class="form-control" value="0" readonly style="background:lightgray;" />
+                                            </div>
+                                        </div>
+                                        <!-- 新增區域 -->
+                                    </div>
+                                    <hr>
+                                    <div class="form-group row">
+                                        <label class="col-3">高簽金額：</label>
+                                        <div class="col-9">
+                                            <div class="clearfix">
+                                                <input type="text" id="extra" name="" class="form-control" value="0" readonly style="background:lightgray;" />
+                                            </div>
+                                        </div>
+                                        <!-- 新增區域 -->
+                                    </div>
+                                    <hr>
+                                    
+							
+							<div class="form-group row">
+								<label class="col-3 required">描述備注</label>
+								<div class="col-9">
+									<div class="clearfix">
+										<textarea name="remark" id="remark" cols="30" rows="10" class="form-control" ></textarea>
+									</div>
+								</div>
+							</div>
+						<div class="card-footer">
+							<div class="row">
+								<div class="col-lg-8 ml-lg-auto">
+									<?php if ($_SESSION['go_back_page']['url'] != ''): ?>
+									<a href="<?= $_SESSION['go_back_page']['url']; ?>"
+										title="<?= $_SESSION['go_back_page']['name']; ?>"
+										class="btn btn-light-primary btn-lg font-weight-bolder mr-2"><i
+											class="ki ki-long-arrow-back icon-sm"></i>
+										返回</a>
+									<?php endif ?>
+									<div class="btn-group">
+										<button type="submit" id="send"
+											class="btn btn-primary btn-lg font-weight-bolder btn-kt-form-submit">
+											<i class="ki ki-check icon-sm"></i>
+											送出
+										</button>
+									</div>
+
+								</div>
+							</div>
+						</div>
+					</div>
+				</form>
+			</div>
+			<!--end::Container-->
+		</div>
+		<!--end::Entry-->
+	</div>
+	<!-- 主內容 end -->
+
+</div>
+<?php $this->load->view($_footer_page);?>
+<?php $this->load->view($_footer);?>
+<!-- 雙列表框的 -->
+<script src="/assets/js/ace_backstage/jquery.bootstrap-duallistbox.js"></script>
+<script src="/assets/js/ace_backstage/date-time/bootstrap-datetimepicker.js"></script>
+<script src="/assets/js/ace_backstage/ace/elements.fileinput.js"></script>
+<script>
+$(function() {
+    var today = new Date();
+
+    //多選移動
+    jQuery(function($) {
+        var demo1 = $('#duallist').bootstrapDualListbox();
+        var container1 = demo1.bootstrapDualListbox('getContainer');
+        container1.find('.btn').addClass('btn-white btn-info btn-bold');
+    });
+
+    jQuery(function($) {
+        var agreement_tag_duallist = $('#agreement_tag_duallist').bootstrapDualListbox();
+        var container1 = agreement_tag_duallist.bootstrapDualListbox('getContainer');
+        container1.find('.btn').addClass('btn-white btn-info btn-bold');
+    });
+
+    //點選全部搬移主約
+    $(document).on("click", ".moveall", function() {
+
+        changeProduct();
+    });
+
+
+
+    //點選全部搬移主約
+    $(document).on("click", ".removeall", function() {
+
+        changeProduct();
+    });
+
+
+    // 表單驗證
+    $("#validation-form").validate({
+        errorElement: 'div',
+        errorClass: 'help-block',
+        focusInvalid: true,
+        ignore: "",
+        rules: {
+            customer_id: {
+                required: true
+            },
+            "products[]": {
+                required: true
+            }
+        },
+        messages: {
+            customer_id: {
+                remote: "必填",
+
+            }
+        },
+        highlight: function(e) {
+            $(e).closest('.form-group').removeClass('has-info').addClass('has-error');
+
+        },
+
+        success: function(e) {
+            $(e).closest('.form-group').removeClass('has-error'); //.addClass('has-info');
+            $(e).remove();
+        },
+
+        errorPlacement: function(error, element) {
+            if (element.is('input[type=checkbox]') || element.is('input[type=radio]')) {
+                var controls = element.closest('div[class*="col-"]');
+                if (controls.find(':checkbox,:radio').length > 1) controls.append(error);
+                else error.insertAfter(element.nextAll('.lbl:eq(0)').eq(0));
+            } else if (element.is('.select2')) {
+                error.insertAfter(element.siblings('[class*="select2-container"]:eq(0)'));
+            } else if (element.is('.chosen-select')) {
+                error.insertAfter(element.siblings('[class*="chosen-container"]:eq(0)'));
+            } else error.insertAfter(element.parent());
+
+
+        },
+        submitHandler: function(form) {
+            $('#send').attr('disabled', 'disabled');
+            form.submit();
+        }
+    });
+
+
+});
+
+// 新增主約
+function changeProduct() {
+    var productArray = $('#duallist').val();
+
+    var product_cost = 0;
+
+    if (productArray != null && productArray.length > 0) {
+        for (var i = 0; i < productArray.length; i++) {
+
+            var value = productArray[i];
+            var detailArray = value.split('%&&');
+            var id = detailArray[0];
+            var name = detailArray[1];
+            var cost = parseInt(detailArray[2]);
+            product_cost = product_cost + cost;
+        }
+    }
+}
+
+// 變更選購數量
+function changeQty(qty) {
+    
+}
+
+//變更選購選項
+function changeProduct_plus(value) {
+    if (value == 'other') {
+        $('#qty').val(1);
+        $('#perCost').val(1);
+        $('#amount').prop('disabled', false);
+        $('#amount').val(1);
+        $('#amountComma').val(1);
+    } else {
+        var array = value.split('%&&');
+        var id = array[0];
+        var perCost = parseInt(array[1]);
+
+
+        var amountComma = getComma(perCost);
+
+        // perCost.replace(/\B(?<!\.\d*)(?=(\d{3})+(?!\d))/g, ",");
+
+
+        $('#qty').val(1);
+        $('#perCost').val(perCost);
+        $('#amount').val(perCost);
+        $('#amountComma').val(amountComma);
+
+        $('#amountComma').prop('disabled', true);
+    }
+    $('#note').val("");
+}
+//移除千位數並轉為Float
+function getNoComma(num_with_comma) {
+    return parseFloat(num_with_comma.replace(/,/g, ""));
+}
+
+//int新增千位數
+function getComma(num_with_no_comma) {
+    // return num_with_no_comma.replace(/\B(?<!\.\d*)(?=(\d{3})+(?!\d))/g, ",");
+    return num_with_no_comma.toLocaleString();
+}
+
+//新增加購
+function addProduct_plus() {
+    let num = parseInt($('#product_plusNum').val());
+    var content = '';
+    let product_plusDetail = $('#product_plus').val();
+    let product_plusArray = product_plusDetail.split('%&&');
+
+
+    var product_plusId = '0';
+    var perCost = 1;
+    var product_plusName = '其他';
+    var qty = $('#qty').val();
+    var note = $('#note').val();
+    var amount = $('#amount').val();
+    var amount_int = parseInt(amount);
+
+    //不是其他
+    if (product_plusDetail != 'other') {
+        product_plusId = product_plusArray[0];
+        perCost = parseInt(product_plusArray[1]);
+        product_plusName = product_plusArray[2];
+        qty = $('#qty').val();
+        note = $('#note').val();
+        amount = $('#amount').val();
+    }
+
+    content = '<div class="row" id="product_plus_' + num + '"  style="padding-bottom:5px">';
+    content += '<div class="col-2">';
+    content += '<button class="btn btn-danger" type="button" id="delete_product_plus' + num + '" onClick="deleteProduct_plus(' + num + ')">';
+
+    content += '刪除</button>';
+    content += '</div>';
+    content += '<div class="col-10">';
+    content += '<input type="hidden" id="product_plus_map' + num + '"   class="form-control" type="" name="product_plus_map[]" value="' + product_plusId + '%&&' + qty + '%&&' + product_plusName + '%&&' + perCost + '%&&' + amount + '%&&' + note + '" >';
+    content += '<textarea  rows="1" class="form-control" type="text" disabled="disabled">  ' + product_plusName + '$' + getComma(perCost) + '，數量：' + qty + '，小計：$' + getComma(amount_int) + '，備註：' + note + ' </textarea>';
+
+
+    content += '</div>';
+
+    content += '</div>';
+
+    num++;
+    $('#product_plusNum').val(num);
+
+    $("#product_plus_list_view").append(content);
+
+    // 加購id
+    var product_plusNum_new = num + 1;
+    $('#product_plusNum').val(getComma(product_plusNum_new));
+    $('#note').val("");
+}
+
+//刪除指定加購
+function deleteProduct_plus(num) {
+    var product_plus_map_value = $('#product_plus_map' + num).val();
+
+    var product_plus_map_value_array = product_plus_map_value.split("%&&");
+
+    //小計
+    var amount = product_plus_map_value_array[4];
+    $('#product_plus_' + num).remove();
+}
+
+//新增外部成本
+function addProduct_external() {
+
+    let num = parseInt($('#product_externalNum').val());
+    var external_name = $('#externalName').val();
+    var note = $('#externalNote').val();
+    var amount = $('#externalAmount').val();
+    var amount_int = parseInt(amount);
+    var content = '';
+    if (external_name == '') {
+        alert('請填入執行內容');
+    } else {
+        content = '<div class="row" id="product_external_' + num + '"  style="padding-bottom:5px">';
+        content += '<div class="col-2">';
+        content += '<button class="btn btn-danger" type="button" id="delete_product_external' + num + '" onClick="deleteProduct_external(' + num + ')">';
+
+        content += '刪除</button>';
+        content += '</div>';
+        content += '<div class="col-10">';
+
+
+        //
+        content += '<input type="hidden" id="product_external_map' + num + '" class="form-control"  name="product_external_map[]" value="' + external_name + '%&&' + amount + '%&&' + note + '" >';
+
+        content += '<textarea   class="form-control" type="text" disabled="disabled">  ' + external_name + '，金額：$' + getComma(amount_int) + '，備註：' + note + ' </textarea>';
+        content += '</div>';
+
+        content += '</div>';
+
+        num++;
+        $('#product_externalNum').val(num);
+
+        $("#product_external_list_view").append(content);
+
+        // 加購id
+        var product_externalNum_new = num + 1;
+        $('#product_externalNum').val(getComma(product_externalNum_new));
+        $('#externalNote').val("");
+
+    }
+}
+// 變更合約總金額(未稅)
+function changeAmountUntaxed() {
+    var amount_untaxed = parseInt($('#price').val());
+    $('#price_include_tax').val(parseInt(amount_untaxed * 1.05));
+}
+//刪除外部成本
+function deleteProduct_external(num) {
+    var product_external_map_value = $('#product_external_map' + num).val();
+    // alert(product_external_map_value);
+    var product_external_map_value_array = product_external_map_value.split("%&&");
+    //小計
+    var amount = product_external_map_value_array[1];
+    $('#product_external_' + num).remove();
+}
+//報價時間
+if(!ace.vars['old_ie']) $('#price_time').datetimepicker({
+	format: 'YYYY/MM/DD HH:mm:ss',		// 日期時間格式
+	minDate: new Date(),
+	icons: {							// 按鈕樣式
+		time: 'fa fa-clock-o',
+		date: 'fa fa-calendar',
+		up: 'fa fa-chevron-up',
+		down: 'fa fa-chevron-down',
+		previous: 'fa fa-chevron-left',
+		next: 'fa fa-chevron-right',
+		today: 'fa fa-arrows ',
+		clear: 'fa fa-trash',
+		close: 'fa fa-times'
+	}
+});
+$("select#customer_id").change(function(){
+     var value=$(this).val();
+	 if (value=='other'){
+		$("#customer_input").show();
+		$("#customer_name").val('');
+	 }else{
+		$("#customer_name").val(value);
+		$("#customer_input").hide();
+	 }
+});
+</script>

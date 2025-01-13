@@ -1,0 +1,174 @@
+<?php $this->load->view($_header);?>
+	<link rel="stylesheet" href="/assets/kindeditor/themes/default/default.css" />
+	<link rel="stylesheet" href="/assets/kindeditor/plugins/code/prettify.css" />
+	<script charset="utf-8" src="/assets/kindeditor/kindeditor.js"></script>
+	<script charset="utf-8" src="/assets/kindeditor/lang/zh-CN.js"></script>
+	<script charset="utf-8" src="/assets/kindeditor/plugins/code/prettify.js"></script>
+<!-- #左側選單 -->
+<?php $this->load->view($_menu);?>
+<div class="d-flex flex-column flex-row-fluid wrapper p-logo_set" id="kt_wrapper">
+	<!-- 頁首 -->
+	<?= $bread_html; ?>
+	<!--begin::Entry-->
+	<div class="d-flex flex-column-fluid">
+		<!--begin::Container-->
+		<div class="container">
+			<div class="page-content">
+				<form action="<?= $check_pages_url; ?>" method="POST" class="form-horizontal" role="form" id="validation-form" name="photo_form">
+									<?php $this->load->view($_csrf);?>
+									<input type="hidden" name="id" id="id" value="<?= $form_list['id']; ?>" />
+					<div class="card card-custom example example-compact">
+						<div class="card-header">
+							<div class="card-title">
+								<h3 class="card-label">
+									<?= $own_pages_title; ?>
+								</h3>
+							</div>
+							<div class="card-toolbar">
+							</div>
+						</div>
+						<div class="card-body">
+							<!-- #form -->
+							<div class="form-group row">
+								<label class="col-3">图片</label>
+								<div class="col-9">
+
+											<img src="<?= $form_list['url']; ?>" alt="" style="max-width: 400px;object-fit: cover;">
+
+								</div>
+							</div>
+							<div class="form-group row">
+									<label class="col-3 ">後台備註</label>
+									<div class="col-9">
+											<div class="clearfix">
+												<textarea name="content" id="content" class="form-control" /><?= htmlspecialchars($form_list['content']); ?></textarea>
+											</div>
+									</div>
+							</div>
+							<div class="form-group row">
+								<label class="col-3 ">客戶備註</label>
+								<div class="col-9">
+										<div class="clearfix">
+											<textarea name="note" id="note" class="form-control" readonly/><?= htmlspecialchars($form_list['note']); ?></textarea>
+										</div>
+								</div>
+						</div>
+							<div class="form-group row">
+                                <label class="col-3">案件狀態</label>
+                                <div class="col-9">
+                                    <select id="status" name="status" class="chosen-select form-control">
+										<?php foreach ($status_label as $key => $val) : ?>
+                                        <option value="<?=$key;?>" <?=($form_list['status']==$key)? 'selected' :''?>><?=$val;?></option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                </div>
+                            </div>
+							
+						<div class="card-footer">
+							<div class="row">
+								<div class="col-lg-8 ml-lg-auto">
+									<?php if ($_SESSION['go_back_page']['url'] != ''): ?>
+									<a href="<?= $_SESSION['go_back_page']['url']; ?>"
+										title="<?= $_SESSION['go_back_page']['name']; ?>"
+										class="btn btn-light-primary btn-lg font-weight-bolder mr-2"><i
+											class="ki ki-long-arrow-back icon-sm"></i>
+										返回</a>
+									<?php endif ?>
+									<div class="btn-group">
+										<button type="submit" id="send"
+											class="btn btn-primary btn-lg font-weight-bolder btn-kt-form-submit">
+											<i class="ki ki-check icon-sm"></i>
+											送出
+										</button>
+									</div>
+
+								</div>
+							</div>
+						</div>
+					</div>
+				</form>
+			</div>
+			<!--end::Container-->
+		</div>
+		<!--end::Entry-->
+	</div>
+	<!-- 主內容 end -->
+<script>
+		KindEditor.ready(function(K) {
+			var editor1 = K.create('textarea[name="content"]', {
+				cssPath : '/assets/kindeditor/plugins/code/prettify.css',
+				uploadJson : '/assets/kindeditor/php/upload_json.php',
+				fileManagerJson : '/assets/kindeditor/php/file_manager_json.php',
+				allowFileManager : true,
+				afterCreate : function() {
+					var self = this;
+					K.ctrl(document, 13, function() {
+						self.sync();
+						K('form[name=photo_form]')[0].submit();
+					});
+					K.ctrl(self.edit.doc, 13, function() {
+						self.sync();
+						K('form[name=photo_form]')[0].submit();
+					});
+				}
+			});
+			prettyPrint();
+		});
+	</script>
+</div>
+<?php $this->load->view($_footer_page);?>
+<?php $this->load->view($_footer);?>
+<!-- 雙列表框的 -->
+<script src="/assets/js/ace_backstage/jquery.bootstrap-duallistbox.js"></script>
+		<script>
+			$(function() {
+				
+
+			   	// 表單驗證
+			  	$("#validation-form").validate({
+				  	errorElement: 'div',
+					errorClass: 'help-block',
+					focusInvalid: true,
+					ignore: "",
+					rules: {
+						customer_name: {
+							required: true
+						}
+					},
+					messages: {
+						customer_name: {
+							regex: '名稱不能為空'
+						}
+					},
+
+					highlight: function (e) {
+						$(e).closest('.form-group').removeClass('has-info').addClass('has-error');
+					},
+
+					success: function (e) {
+						$(e).closest('.form-group').removeClass('has-error');//.addClass('has-info');
+						$(e).remove();
+					},
+
+					errorPlacement: function (error, element) {
+						if(element.is('input[type=checkbox]') || element.is('input[type=radio]')) {
+							var controls = element.closest('div[class*="col-"]');
+							if(controls.find(':checkbox,:radio').length > 1) controls.append(error);
+							else error.insertAfter(element.nextAll('.lbl:eq(0)').eq(0));
+						}
+						else if(element.is('.select2')) {
+							error.insertAfter(element.siblings('[class*="select2-container"]:eq(0)'));
+						}
+						else if(element.is('.chosen-select')) {
+							error.insertAfter(element.siblings('[class*="chosen-container"]:eq(0)'));
+						}
+						else error.insertAfter(element.parent());
+					},
+				    submitHandler: function (form)
+				    {
+			          	$('#send').attr('disabled', 'disabled');
+			          	form.submit();
+				    }
+			  	});
+			});
+		</script>

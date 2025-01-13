@@ -236,6 +236,16 @@ $config['phrase'] = array(
     'upload_path' => '/assets/uploads',
     'cms_thumb_size' => 100,
 
+	//定義客戶相關設定
+	'customer_source'=>array('0'=>'未知','1'=>'自來信','2' => '展覽', '3' => '電話開發','4' => '社群', '5' => '轉介紹'),
+	'customer_level'=>array('0'=>'未知','1'=>'A','2' => 'B', '3' => 'C','4' => 'D'),
+	'customer_want_product'=>array('0'=>'未知','1'=>'網頁','2' => '搜索引擎優化', '3' => '社群','4' => '平面設計'),
+	'customer_contact_status'=>array('1'=>'無','2' => '已寄信', '3' => '待回電'),
+	'customer_visit_status'=>array('1'=>'待拜訪','2' => '延期', '3' => '已拜訪','4'=>'已成交'),
+	'customer_price_status'=>array('1'=>'未報價','2' => '議價中', '3' => '簽約成功','4'=>'已結束'),
+	'customer_case_status'=>array('0'=>'校稿中','1' => '已確認', '2' => '已結案'),
+	'customer_case_photo_status'=>array('0'=>'不顯示','1' => '顯示'),
+
     // 檔案上傳資料夾===============================================================================
     'upload_dir_list' => array(
         'ori' => 'ori',                             // 原圖

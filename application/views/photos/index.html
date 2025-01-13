@@ -1,0 +1,113 @@
+<?php $this->load->view($_header);?>
+<?php $this->load->view($_banner);?>
+
+<div id="photo-login">
+	<form action="/photos/login_check" method="POST" class="form-horizontal photo-login-inner" role="form" id="booking-form" style="margin-left: auto;margin-right: auto;">
+		<?php $this->load->view($_csrf);?>
+			<div class="photo-login-inner mx-auto" style="width: 25%; border:1px solid #AC8F6E;padding: 24px;">
+				<div class="row">
+					<div class="col-12">
+						<div class="mb-3">
+							<label class="mb-2">
+								請輸入EMAIL
+								<span class="text-danger">
+									*
+								</span>
+							</label>
+							<input type="text" name="email" id="email" class="form-control" value="" style="border:1px solid #AC8F6E;">
+						</div>
+					</div>
+					<div class="col-12">
+						<div class="mb-3">
+							<label class="mb-2">
+								請輸入密碼(默認為手機)
+								<span class="text-danger">
+									*
+								</span>
+							</label>
+							<input type="password" name="password" id="password" class="form-control" value="" style="border:1px solid #AC8F6E;">
+						</div>
+					</div>
+					<div class="col-12">
+						<div class="submit-section">
+							<button class="btn btn-primary w-100 sun-next" type="button">
+								登入
+							</button>
+						</div>
+					</div>
+					
+					
+				</div>
+			</div>
+			
+			
+			
+		</form>
+</div>
+
+
+<?php $this->load->view($_footer);?>
+<?php $this->load->view($_footer_js);?>
+
+<style>
+	 #photo-login {
+    padding: 8vw 3vw;
+	}
+
+	@media (max-width: 1030px) {
+			#photo-login {
+					padding-top: 18vw;
+			}
+	}
+
+	@media (max-width: 990px) {
+			#photo-login {
+					padding-top: 0;
+			}
+	}
+
+	@media (max-width: 1800px) {
+			#photo-login .photo-login-inner {
+					width: 70% !important;
+			}
+	}
+
+	@media (max-width: 992px) {
+			#photo-login .photo-login-inner {
+					width: 80% !important;
+			}
+	}
+
+	@media (max-width: 576px) {
+			#photo-login .photo-login-inner {
+					width: 100% !important;
+			}
+	}
+</style>
+
+<script>
+
+function getCookie(cookieName) {
+  const cookiePattern = new RegExp('(?:(?:^|.*;\\s*)' + cookieName + '\\s*\\=\\s*([^;]*).*$)|^.*$');
+  const cookieValue = document.cookie.replace(cookiePattern, '$1');
+  return cookieValue || null;
+}
+
+//提交
+$(document).on('click', '.sun-next', function() {
+	var email=$("#email").val();
+	var password=$("#password").val();
+	if (!email){
+		alert('請輸入EMAIL');
+		return ;
+	}
+	if (!password){
+		alert('請輸入密碼');
+		return ;
+	}
+	//重新獲取一遍CRSF
+	var cookie_value=getCookie('csrf_cookie_name');
+	$(".csrf_test_name").val(cookie_value);
+	$("#booking-form").submit();
+});
+</script>
