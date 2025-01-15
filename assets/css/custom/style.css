@@ -12280,6 +12280,7 @@ footer .link-circle {
 
 main {
   padding-top: 100px;
+  min-height: calc(100vh - 300px);
 }
 @media (max-width: 1200px) {
   main {
@@ -13103,4 +13104,129 @@ figure.table p, figure.table span {
   background-color: var(--header-bg-color);
 }
 
-/*1368px以下navbar-----------*//*# sourceMappingURL=style.css.map */
+/*1368px以下navbar-----------*/
+/* 婚紗系統*/
+#photo-login {
+  padding: 4vw 3vw;
+}
+#photo-login .photo-login-title {
+  margin-bottom: 3vmax;
+  letter-spacing: 4px;
+  color: #f8b856;
+}
+@media (max-width: 1030px) {
+  #photo-login {
+    padding-top: 18vw;
+  }
+}
+@media (max-width: 990px) {
+  #photo-login {
+    padding-top: 0;
+  }
+}
+@media (max-width: 1800px) {
+  #photo-login .photo-login-inner {
+    width: 70% !important;
+  }
+}
+@media (max-width: 992px) {
+  #photo-login .photo-login-inner {
+    width: 80% !important;
+  }
+}
+@media (max-width: 576px) {
+  #photo-login .photo-login-inner {
+    width: 100% !important;
+  }
+}
+
+#wedding-content {
+  padding: 4vw;
+}
+#wedding-content .booking-menu {
+  margin-top: 40px;
+}
+@media (max-width: 576px) {
+  #wedding-content .booking-menu {
+    margin-top: 30px;
+  }
+}
+#wedding-content .btn-info {
+  font-size: 16px;
+}
+@media (max-width: 576px) {
+  #wedding-content .btn-info {
+    font-size: 14px;
+  }
+}
+#wedding-content .booking-text {
+  font-size: 20px;
+}
+@media (max-width: 576px) {
+  #wedding-content .booking-text {
+    font-size: 16px;
+  }
+}
+
+#booking-form .submit-section {
+  width: 25%;
+}
+
+#invatation p {
+  margin-bottom: 0;
+}
+#invatation .Invitation-header .marry-group {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+#invatation .Invitation-header .marry {
+  max-width: 200px;
+}
+#invatation .Invitation-header .wedding-invitation {
+  max-width: 500px;
+  margin-top: 12px;
+}
+#invatation .Invitation-header .menu {
+  max-width: 200px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-weight: bold;
+  right: 12%;
+  top: 20%;
+}
+#invatation .Invitation-header .marry-photo {
+  text-align: justify;
+  margin-bottom: 2vmax;
+  text-align: center;
+}
+#invatation .Invitation-header .marry-photo p {
+  font-size: 1rem;
+  line-height: 0.5rem;
+}
+#invatation .Invitation-header .marry-photo span {
+  font-size: 0.5rem;
+}
+#invatation .bg-middle {
+  background-image: url(/assets/images/invitation/bg_middle.png) !important;
+  background-position: center top !important;
+  background-size: 100% auto !important;
+  background-repeat: repeat-y;
+}
+
+#edit_save, #add_save {
+  width: 75%;
+  margin-left: auto;
+  margin-right: auto;
+}
+@media (max-width: 576px) {
+  #edit_save, #add_save {
+    width: 100%;
+  }
+}
+#edit_save .sun-next, #add_save .sun-next {
+  margin-top: 3vw;
+  margin-bottom: 3vw;
+}/*# sourceMappingURL=style.css.map */

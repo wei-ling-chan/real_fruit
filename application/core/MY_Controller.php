@@ -357,6 +357,10 @@ class WEBSITE_Controller extends MY_Controller {
         $this->data['footer_logo'] = $this->common->get_data_f1('pic','index_block',"code = 'footer_logo'");
         $this->data['mobile_logo'] = $this->common->get_data_f1('content','system_conf',"code = 'MOBILE_LOGO'");
 
+        //reCAPTCHA驗證
+		$this->data['captcha_v3_code'] = $_SERVER['HTTP_HOST']==$this->data['_phrase']['captcha_v3_code']['localvhost']? 
+			$this->data['_phrase']['captcha_v3_code']['front_end_local']: $this->data['_phrase']['captcha_v3_code']['front_end'];
+
         //讀取website model
         $this->load->model('website_model');
         $language= $this->data['_language'];

@@ -1,0 +1,453 @@
+<?php $this->load->view($_header);?>
+
+
+<div id="add_save">
+	<div class="container breadcrumbs-wrap p30">
+		<ul class="breadcrumbs" style="margin: 4vw auto;">
+			<li style="border-bottom: 0px;"><a href="/" class="breadcrumbs-btn">婚紗喜帖</a></li>
+			<li style="border-bottom: 0px;"><a href="javascript:;" class="breadcrumb-item"><?= $page_title; ?></a></li>
+		</ul>
+	</div>  
+	<form action="<?= $check_pages_url; ?>" method="POST" class="form-horizontal" enctype="multipart/form-data"  role="form" id="booking-form">
+	<input type="hidden" name="recaptcha_token" id="recaptcha_token" value="">
+	<input type="hidden" name="id" id="id" value="<?= isset($data['id'])? $data['id']: ''; ?>">
+
+		<?php $this->load->view($_csrf);?>
+		<div class="container">
+			<div>
+				<div class="row">
+					<div class="col-sm-6">
+						<div class="mb-3">
+							<label class="mb-2">
+								新郎姓名
+								<span class="text-danger">
+									*
+								</span>
+							</label>
+							<input type="text" name="bridegroom" id="bridegroom" class="form-control" placeholder="請輸入新郎姓名" value="<?= isset($data['bridegroom'])? $data['bridegroom']: ''; ?>">
+						</div>
+					</div>
+					<div class="col-sm-6">
+						<div class="mb-3">
+							<label class="mb-2">
+								新娘姓名
+								<span class="text-danger">
+									*
+								</span>
+							</label>
+							<input type="text" name="bride" id="bride" class="form-control" placeholder="請輸入新娘姓名" value="<?= isset($data['bride'])? $data['bride']: ''; ?>">
+						</div>
+					</div>
+					
+					<div class="col-sm-6">
+						<div class="mb-3">
+							<label class="mb-2">
+								婚禮日期
+								<span class="text-danger">
+									*
+								</span>
+							</label>
+							<input type="text" name="wedding_date" id="wedding_date" class="form-control" placeholder="請輸入婚禮日期" value="<?= isset($data['wedding_date'])? $data['wedding_date']: ''; ?>">
+						</div>
+					</div>
+					<div class="col-sm-6">
+						<div class="mb-3">
+							<label class="mb-2">
+								婚禮時間
+								<span class="text-danger">
+									*
+								</span>
+							</label>
+							<input type="text" name="wedding_time" id="wedding_time" class="form-control" placeholder="請輸入婚禮時間" value="<?= isset($data['wedding_time'])? $data['wedding_time']: ''; ?>">
+						</div>
+					</div>
+					
+					<div class="col-sm-6">
+						<div class="mb-3">
+							<label class="mb-2">
+								宴客餐廳
+								<span class="text-danger">
+									*
+								</span>
+							</label>
+							<input type="text" name="restaurant" id="restaurant" class="form-control" placeholder="請輸入宴客餐廳" value="<?= isset($data['restaurant'])? $data['restaurant']: ''; ?>">
+						</div>
+					</div>
+					
+					<div class="col-sm-6">
+						<div class="mb-3">
+							<label class="mb-2">
+								餐廳電話
+								<span class="text-danger">
+									*
+								</span>
+							</label>
+							<input type="text" name="restaurant_phone" id="restaurant_phone" class="form-control" placeholder="請輸入宴客餐廳地址" value="<?= isset($data['restaurant_phone'])? $data['restaurant_phone']: ''; ?>">
+						</div>
+					</div>
+					
+					<div class="col-sm-12">
+						<div class="mb-3">
+							<label class="mb-2">
+								餐廳地址
+								<span class="text-danger">
+									*
+								</span>
+							</label>
+							<input type="text" name="restaurant_address" id="restaurant_address" class="form-control" placeholder="請輸入宴客餐廳地址" value="<?= isset($data['restaurant_address'])? $data['restaurant_address']: ''; ?>">
+						</div>
+					</div>
+					
+					<div class="col-sm-12">
+						<div class="mb-3">
+							<label class="mb-2">
+								餐廳地址崁入地圖
+
+							</label>
+							<input type="text" name="restaurant_iframe" id="restaurant_iframe" class="form-control" placeholder="請由 google map > 分享 > 嵌入地圖 取得崁入地圖的代碼"
+							value="<?= isset($data['restaurant_iframe'])? htmlspecialchars($data['restaurant_iframe'], ENT_QUOTES, 'UTF-8'): ''; ?>"
+							>							
+						</div>
+					</div>
+
+
+					<!-- <div class="col-sm-6">
+						<div class="mb-3">
+							<label class="mb-2">
+								長男
+								
+							</label>
+							<input type="text" name="bridegroom_grade" id="bridegroom_grade" class="form-control" placeholder="請輸入長男">
+						</div>
+					</div>
+					<div class="col-sm-6">
+						<div class="mb-3">
+							<label class="mb-2">
+								參女
+							</label>
+							<input type="text" name="bride_grade" id="bride_grade" class="form-control" placeholder="請輸入參女">
+						</div>
+					</div> -->
+					
+					<div class="col-sm-6">
+						<div class="mb-3">
+							<label class="mb-2">
+								新郎父親
+								
+							</label>
+							<input type="text" name="bridegroom_father" id="bridegroom_father" class="form-control" placeholder="請輸入新郎父親姓名" value="<?= isset($data['bridegroom_father'])? $data['bridegroom_father']: ''; ?>">
+						</div>
+					</div>
+					<div class="col-sm-6">
+						<div class="mb-3">
+							<label class="mb-2">
+								新郎母親
+							</label>
+							<input type="text" name="bridegroom_mother" id="bridegroom_mother" class="form-control" placeholder="請輸入新郎母親姓名" value="<?= isset($data['bridegroom_mother'])? $data['bridegroom_mother']: ''; ?>">
+						</div>
+					</div>
+					
+					<div class="col-sm-6">
+						<div class="mb-3">
+							<label class="mb-2">
+								新娘父親
+								
+							</label>
+							<input type="text" name="bride_father" id="bride_father" class="form-control" placeholder="請輸入新娘父親姓名" value="<?= isset($data['bride_father'])? $data['bride_father']: ''; ?>">
+						</div>
+					</div>
+					<div class="col-sm-6">
+						<div class="mb-3">
+							<label class="mb-2">
+								新娘母親
+							</label>
+							<input type="text" name="bride_mother" id="bride_mother" class="form-control" placeholder="請輸入新娘母親姓名" value="<?= isset($data['bride_mother'])? $data['bride_mother']: ''; ?>">
+						</div>
+					</div>
+					
+
+
+					<div class="groom-member-group col-12 mb-2">
+						<div class="d-flex align-items-center mb-2">
+							<label class="mb-0" for="">男方成員</label>
+							<button type="button" class="add-groom-member btn btn-secondary px-1 py-0 ml-3">新增男方成員</button>
+						</div>
+						<div class="member-list">
+							<?php if(isset($data['groom_member'])): ?>
+								<?php foreach($data['groom_member'] as $member): ?> 
+								
+								<div class="d-flex member-entry mb-2">
+									<input type="text" name="groom_member_title[]" class="form-control mr-3" value="<?= $member['title']; ?>">
+									<input type="text" name="groom_member_name[]" class="form-control ml-3" value="<?= $member['name']; ?>">
+								</div>
+
+								<?php endforeach; ?>
+							<?php endif; ?>
+
+							<div class="d-flex member-entry mb-2">
+								<input type="text" name="groom_member_title[]" class="form-control mr-3" placeholder="請輸入稱謂">
+								<input type="text" name="groom_member_name[]" class="form-control ml-3" placeholder="請輸入姓名">
+							</div>
+						</div>
+					</div>
+					
+					<div class="bride-member-group col-12 mb-2">
+						<div class="d-flex align-items-center mb-2">
+							<label class="mb-0" for="">女方成員</label>
+							<button type="button" class="add-bride-member btn btn-secondary px-1 py-0 ml-3">新增女方成員</button>
+						</div>
+						<div class="member-list">
+							<?php if(isset($data['bride_member'])): ?>
+								<?php foreach($data['bride_member'] as $member): ?> 
+								
+								<div class="d-flex member-entry mb-2">
+									<input type="text" name="bride_member_title[]" class="form-control mr-3" value="<?= $member['title']; ?>">
+									<input type="text" name="bride_member_name[]" class="form-control ml-3" value="<?= $member['name']; ?>">
+								</div>
+
+								<?php endforeach; ?>
+							<?php endif; ?>
+
+							<div class="d-flex member-entry mb-2">
+								<input type="text" name="bride_member_title[]" class="form-control mr-3" placeholder="請輸入稱謂">
+								<input type="text" name="bride_member_name[]" class="form-control ml-3" placeholder="請輸入姓名">
+							</div>
+						</div>
+					</div>
+					
+
+
+			
+					<div class="col-sm-6">
+						<div class="mb-3">
+							<label class="mb-2">
+								區塊一 標題
+								<span class="text-danger">
+									*
+								</span>
+							</label>
+							<input type="text" name="title" id="title" class="form-control" placeholder="請輸入區塊一 標題" value="<?= isset($data['title'])? $data['title']: ''; ?>">
+						</div>
+					</div>
+					<div class="col-sm-6">
+						<div class="mb-3">
+							<label class="mb-2">
+								區塊一 圖片
+							</label>
+							<input type="file" name="thumb1" id="thumb1" class="form-control">
+							<?php if(isset($data['thumb1']) && !empty($data['thumb1'])): ?>
+							<div class="d-flex mt-2">
+								<label class="mr-2" for="">目前圖片</label>
+								<img src="<?= $data['thumb1'];?>" alt="" style="max-width: 600px; max-height: 600px;">
+							</div>
+							<?php endif; ?>
+						</div>
+					</div>
+					
+					<div class="col-sm-12">
+						<div class="mb-3">
+							<label class="mb-2">
+								區塊一 敘述內容
+								<span class="text-danger">
+									*
+								</span>
+							</label>
+							<textarea name="content" id="content" class="form-control" cols="30" rows="10" placeholder="請輸入區塊一 敘述內容"><?= isset($data['content'])? $data['content']: '';?></textarea>
+						</div>
+					</div>
+					
+					
+					
+					<div class="col-sm-6">
+						<div class="mb-3">
+							<label class="mb-2">
+								區塊二 標題
+								<span class="text-danger">
+									*
+								</span>
+							</label>
+							<input type="text" name="title2" id="title2" class="form-control" placeholder="請輸入區塊二 標題" value="<?= isset($data['title2'])? $data['title2']: ''; ?>">
+						</div>
+					</div>
+
+					<div class="col-sm-6">
+						<div class="mb-3">
+							<label class="mb-2">
+								區塊二 圖片
+							</label>
+							<input type="file" name="thumb2" id="thumb2" class="form-control">
+							<?php if(isset($data['thumb2']) && !empty($data['thumb2'])): ?>
+							<div class="d-flex mt-2">
+								<label class="mr-2" for="">目前圖片</label>
+								<img src="<?= $data['thumb2'];?>" alt="" style="max-width: 600px; max-height: 600px;">
+							</div>
+							<?php endif; ?>
+						</div>
+					</div>
+					<div class="col-sm-12">
+						<div class="mb-3">
+							<label class="mb-2">
+								區塊二 敘述內容
+								<span class="text-danger">
+									*
+								</span>
+							</label>
+							<textarea name="content2" id="content2" class="form-control" cols="30" rows="10" placeholder="請輸入區塊二 敘述內容"><?= isset($data['content2'])? $data['content2']: '';?></textarea>
+						</div>
+					</div>
+					
+				</div>
+				<div class="submit-section mx-auto">
+					<button class="g-recaptcha page-form-confirm btn btn-primary w-100 sun-next" type="button" data-sitekey="<?= $captcha_v3_code; ?>" data-action="verify" 
+						data-callback="onSubmitcallback_customform">
+						確認送出
+					</button>
+				</div>
+			</div>
+			
+		</div>	
+	</form>
+</div>
+
+
+<?php $this->load->view($_footer);?>
+<?php $this->load->view($_footer_js);?>
+
+	<!-- 使用Google ReCAPCHA3 JS API -->
+	<script src="https://www.google.com/recaptcha/api.js"></script>
+	<script src="https://www.google.com/recaptcha/api.js?render=<?= $captcha_v3_code; ?>"></script>
+	<script src="https://www.google.com/recaptcha/api.js" async defer></script>
+
+
+	<!-- validate -->
+	<script type="text/javascript" src="/assets/js/ace_backstage/jquery.validate.js"></script>
+	<script type="text/javascript" src="/assets/js/common/jquery.validate.custom.js" defer="defer"></script>
+
+
+<script>
+
+document.querySelector('.add-groom-member').addEventListener('click', function() {
+    const groomMemberGroup = document.querySelector('.groom-member-group .member-list');
+    const newEntry = document.createElement('div');
+    newEntry.classList.add('d-flex', 'member-entry', 'mb-2');
+    newEntry.innerHTML = `
+        <input type="text" name="groom_member_title[]" class="form-control mr-3" placeholder="請輸入稱謂">
+        <input type="text" name="groom_member_name[]" class="form-control ml-3" placeholder="請輸入姓名">
+    `;
+    groomMemberGroup.appendChild(newEntry);
+});
+
+document.querySelector('.add-bride-member').addEventListener('click', function() {
+    const brideMemberGroup = document.querySelector('.bride-member-group .member-list');
+    const newEntry = document.createElement('div');
+    newEntry.classList.add('d-flex', 'member-entry', 'mb-2');
+    newEntry.innerHTML = `
+        <input type="text" name="bride_member_title[]" class="form-control mr-3" placeholder="請輸入稱謂">
+        <input type="text" name="bride_member_name[]" class="form-control ml-3" placeholder="請輸入姓名">
+    `;
+    brideMemberGroup.appendChild(newEntry);
+});
+
+
+	function onSubmitcallback_customform(token) {
+		// verifyCallback(token);
+		// alert(token);
+		$('#recaptcha_token').val(token);
+		$('#booking-form').submit();
+	
+	}
+		
+	$(function() {
+
+		//表單驗證
+		$('#booking-form').validate({
+
+			rules: {
+				bridegroom: {
+					required:true,
+				},
+				bride: {
+					required:true,
+				},
+				restaurant: {
+					required:true,
+				},
+				title: {
+					required:true,
+				},
+				title2: {
+					required:true,
+				},
+				restaurant_address: {
+					required:true,
+				},
+				content: {
+					required:true,
+				},
+				content2: {
+					required:true,
+				},
+				wedding_date: {
+					required:true,
+				},
+				wedding_time: {
+					required:true,
+				},
+
+			},
+			messages: {
+				bridegroom: {
+					required: '必填',
+				},
+				bride: {
+					required: '必填',
+				},
+				restaurant: {
+					required: '必填',
+				},
+				title: {
+					required: '必填',
+				},
+				title2: {
+					required: '必填',
+				},
+				restaurant_address: {
+					required: '必填',
+				},
+				content: {
+					required: '必填',
+				},
+				content2: {
+					required: '必填',
+				},
+				wedding_date: {
+					required: '必填',
+				},
+				wedding_time: {
+					required: '必填',
+				},
+
+			},
+			submitHandler: function(form) {
+				$('.page-form-confirm').css('disabled')
+				form.submit();
+			}
+		});
+
+	});
+
+	function selectAll(el, selectTo) {
+	var selectAll = $(el).prop('checked');
+	$(selectTo).prop('checked', selectAll);
+	}
+
+	function selectItemCheck(el, selectTo) {
+		if ($(selectTo).length > $(selectTo + ':checked').length) {
+			$(el).prop('checked', false);
+		} else {
+			$(el).prop('checked', true);
+		}
+	}
+
+	
+</script>

@@ -105,24 +105,34 @@ class Photos extends WEBSITE_Controller {
 						// $this->data["config"]=$this->booking_model->get_config();
 						$this->load->view('photos/manage.html',$this->data);
 					}else{
-						$this->data["type"]="error";
-						$this->data["title"]="權限不足";
-						$this->data["content"]="您當前無權限處理這項操作，請檢查！";
-						$this->load->view('photos/notice.html',$this->data);
+
+						$_SESSION['WEBSITE_TYPE'] = "error";
+						$_SESSION['WEBSITE_MESSAGE'] = "您當前無權限處理這項操作，請檢查！";
+
+						//設定一次性SESSION
+						$this->session->mark_as_flash('WEBSITE_MESSAGE','WEBSITE_TYPE');
+						redirect("/photos/index");
+
 					}
 				}else{
-					$this->data["type"]="error";
-					$this->data["title"]="找不到您輸入的數據";
-					$this->data["content"]="找不到你輸入的數據，請檢查！";
-					$this->load->view('photos/notice.html',$this->data);
+
+					$_SESSION['WEBSITE_MESSAGE'] = "找不到你輸入的數據，請檢查！";
+
+					//設定一次性SESSION
+					$this->session->mark_as_flash('WEBSITE_MESSAGE','WEBSITE_TYPE');
+					redirect("/photos/index");
+
 				}
 
 		}else{
-			//一個錯誤的提示
-			$this->data["type"]="error";
-			$this->data["title"]="權限不足";
-			$this->data["content"]="您當前無權限處理這項操作，請檢查！";
-			$this->load->view('photos/notice.html',$this->data);
+
+			$_SESSION['WEBSITE_TYPE'] = "error";
+			$_SESSION['WEBSITE_MESSAGE'] = "您當前無權限處理這項操作，請檢查！";
+
+			//設定一次性SESSION
+			$this->session->mark_as_flash('WEBSITE_MESSAGE','WEBSITE_TYPE');
+			redirect("/photos/index");
+
 		}
 	}
 	//存貯

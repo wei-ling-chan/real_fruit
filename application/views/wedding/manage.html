@@ -1,0 +1,112 @@
+<?php $this->load->view($_header);?>
+	<div class="main-wrapper">		
+		<div class="content" id="wedding-content">
+			<div class="container">
+				<div class="row">
+					<div class="col-md-12">
+						<div class="blog-view">
+							
+							<div>
+								<a href="/wedding/add">
+								<button class="btn btn-primary btn-info sun-add" type="button">
+									新增請帖
+								</button>
+								</a>
+							</div>
+							
+							<div class="booking-menu"></div>
+							<?php foreach ($data['result_data'] as $value) : ?>
+							<div class="card new-comment clearfix">
+								<div class="card-body">
+										<div class="row">
+											<div class="booking-info">
+												<h4 class="mb-4"><?= $value["bridegroom"]; ?> VS <?= $value["bride"]; ?> 於 <?= $value["wedding_date"]; ?> <?= $value["wedding_time"]; ?>  在 <?= $value["restaurant"]; ?></h4>
+												<p class="text-muted mb-0 booking-text">圖片：<?= $value["album_count"]; ?>張 </p>
+												<p class="text-muted mb-0 booking-text" style="margin-top:10px">賓客記錄：<?= $value["invitation_count"]; ?>條 </p>
+												<p class="text-muted mb-0" style="margin-top:10px"></p>
+												<p class="text-muted mb-0 row " style="margin-top:20px;">
+													<div class="col-md-12 ps-0">
+														<a href="/wedding/edit/<?= $value["id"] ?>">
+															<button class="btn btn-primary btn-info mb-2 me-2" type="button">
+																編輯請柬
+															</button>
+														</a>
+														<a href="/wedding/delete/<?= $value["id"] ?>" onclick="return con()">
+															<button class="btn btn-primary btn-info mb-2 me-2" type="button">
+																刪除請柬
+															</button>
+															</a>
+														<a href="/wedding/upload/<?= $value["id"] ?>"><button class="btn btn-primary btn-info mb-2 me-2" type="button">上傳請柬輪播圖片</button></a>
+														<a href="/wedding/visit/<?= $value["id"] ?>"><button class="btn btn-primary btn-info mb-2 me-2" type="button">查看賓客記錄</button></a>													
+														<a href="/wedding/detail/<?= $value["id"] ?>"><button class="btn btn-primary btn-info mb-2 me-2" type="button">查看婚禮請柬</button></a>														
+														<button class="btn btn-primary btn-info share-btn mb-2 me-2" type="button" data-url="<?= $_base_url; ?>wedding/detail/<?= $value["id"] ?>">
+															<i class="fa fa-share-square-o text-white" aria-hidden="true"></i>取得婚禮請柬分享網址</button>
+													</div>			
+												</p>
+											</div>
+										</div>
+								</div>
+								
+							</div>
+							<?php endforeach; ?>
+						</div>
+					</div>
+			</div>
+		</div>
+	</div>
+	<?php $this->load->view($_footer);?>
+	<?php $this->load->view($_footer_js);?>
+
+	<style>
+		#time_body button{
+			width:30%;
+			margin-left:10px;
+			margin-top:10px;
+		}
+		.logo{
+			height:50px;
+		}
+		</style>
+
+<script>
+
+function con(){
+return confirm("確認要刪除嗎？刪除將清空該請柬下的圖片信息及賓客記錄等。如果不確認請點擊取消");
+} 
+
+
+function copyToClipboard(text) {
+    // 創建一個隱藏的文本框
+    var textArea = document.createElement("textarea");
+    textArea.value = text;
+    
+    // 將文本框添加到文檔中
+    document.body.appendChild(textArea);
+    
+    // 選擇文本框中的內容
+    textArea.select();
+    
+    try {
+        // 嘗試執行複製命令
+        var successful = document.execCommand('copy');
+        var msg = successful ? '成功' : '失敗';
+        alert('分享網址已' + msg + '複製到剪貼簿！');
+    } catch (err) {
+        console.error('無法執行複製命令', err);
+    }
+    
+    // 移除文本框
+    document.body.removeChild(textArea);
+}
+
+document.querySelectorAll('.share-btn').forEach(function(button) {
+    button.addEventListener('click', function() {
+        var shareUrl = this.getAttribute('data-url');
+        copyToClipboard(shareUrl);
+    });
+});
+
+
+
+</script>
+

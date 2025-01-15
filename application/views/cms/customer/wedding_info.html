@@ -1,0 +1,392 @@
+<?php $this->load->view($_header);?>
+<!-- #左側選單 -->
+<?php $this->load->view($_menu);?>
+<div class="d-flex flex-column flex-row-fluid wrapper p-logo_set" id="kt_wrapper">
+	<!-- 頁首 -->
+	<?= $bread_html; ?>
+	<!--begin::Entry-->
+	<div class="d-flex flex-column-fluid">
+		<!--begin::Container-->
+		<div class="container">
+			<div class="page-content">
+				<form action="<?= $check_pages_url; ?>" method="POST" enctype="multipart/form-data" class="form-horizontal" role="form" id="validation-form">
+					<?php $this->load->view($_csrf);?>
+					<input type="hidden" name="id" id="id" value="<?= $form_list['customer_id']; ?>" />
+					<input type="hidden" name="customer_id" id="customer_id" value="<?= $form_list['customer_id']; ?>" />
+
+					<div class="card card-custom example example-compact">
+						<div class="card-header">
+							<div class="card-title">
+								<h3 class="card-label">
+									<?= $own_pages_title; ?>
+								</h3>
+							</div>
+							<div class="card-toolbar">
+							</div>
+						</div>
+						<div class="card-body">
+							<!-- #form -->
+							<div class="form-group row">
+								<label class="col-3">客戶 ID</label>
+								<div class="col-9">
+									<div class="clearfix">
+										<label for=""><?= $form_list['customer_id']; ?></label>
+
+									</div>
+								</div>
+							</div>
+							
+							<div class="form-group row">
+								<label class="col-3">新郎</label>
+								<div class="col-9">
+									<div class="clearfix">
+										<input type="text" name="bridegroom" id="bridegroom" value="<?= $form_list['bridegroom']; ?>" class="form-control" />
+									</div>
+								</div>
+							</div>
+							
+							<div class="form-group row">
+								<label class="col-3">新娘</label>
+								<div class="col-9">
+									<div class="clearfix">
+										<input type="text" name="bride" id="bride" value="<?= $form_list['bride']; ?>" class="form-control" />
+									</div>
+								</div>
+							</div>
+							
+							<div class="form-group row">
+								<label class="col-3">婚禮日期</label>
+								<div class="col-9">
+									<div class="clearfix">
+										<input type="text" name="wedding_date" id="wedding_date" value="<?= $form_list['wedding_date']; ?>" class="form-control" />
+									</div>
+								</div>
+							</div>
+
+							<div class="form-group row">
+								<label class="col-3">婚禮時間</label>
+								<div class="col-9">
+									<div class="clearfix">
+										<input type="text" name="wedding_time" id="wedding_time" value="<?= $form_list['wedding_time']; ?>" class="form-control" />
+									</div>
+								</div>
+							</div>
+
+							<div class="form-group row">
+								<label class="col-3">餐廳</label>
+								<div class="col-9">
+									<div class="clearfix">
+										<input type="text" name="restaurant" id="restaurant" value="<?= $form_list['restaurant']; ?>" class="form-control" />
+									</div>
+								</div>
+							</div>
+							
+							<div class="form-group row">
+								<label class="col-3">餐廳電話</label>
+								<div class="col-9">
+									<div class="clearfix">
+										<input type="text" name="restaurant_phone" id="restaurant_phone" value="<?= $form_list['restaurant_phone']; ?>" class="form-control" />
+									</div>
+								</div>
+							</div>
+
+							<div class="form-group row">
+								<label class="col-3">餐廳地址</label>
+								<div class="col-9">
+									<div class="clearfix">
+										<input type="text" name="restaurant_address" id="restaurant_address" value="<?= $form_list['restaurant_address']; ?>" class="form-control" />
+									</div>
+								</div>
+							</div>
+							
+							<div class="form-group row">
+								<label class="col-3">餐廳地圖 iframe</label>
+								<div class="col-9">
+									<div class="clearfix">
+										<textarea name="restaurant_iframe" id="restaurant_iframe" class="form-control"><?= $form_list['restaurant_iframe']; ?></textarea>
+									</div>
+								</div>
+							</div>
+
+							<div class="form-group row">
+								<label class="col-3">新郎父親</label>
+								<div class="col-9">
+									<div class="clearfix">
+										<input type="text" name="bridegroom_father" id="bridegroom_father" value="<?= $form_list['bridegroom_father']; ?>" class="form-control" />
+									</div>
+								</div>
+							</div>
+							
+							<div class="form-group row">
+								<label class="col-3">新郎母親</label>
+								<div class="col-9">
+									<div class="clearfix">
+										<input type="text" name="bridegroom_mother" id="bridegroom_mother" value="<?= $form_list['bridegroom_mother']; ?>" class="form-control" />
+									</div>
+								</div>
+							</div>		
+							
+							<div class="form-group row">
+								<label class="col-3">新娘父親</label>
+								<div class="col-9">
+									<div class="clearfix">
+										<input type="text" name="bride_father" id="bride_father" value="<?= $form_list['bride_father']; ?>" class="form-control" />
+									</div>
+								</div>
+							</div>
+							
+							<div class="form-group row">
+								<label class="col-3">新娘母親</label>
+								<div class="col-9">
+									<div class="clearfix">
+										<input type="text" name="bride_mother" id="bride_mother" value="<?= $form_list['bride_mother']; ?>" class="form-control" />
+									</div>
+								</div>
+							</div>	
+
+							<div class="groom-member-group row mb-2">
+								<div class="d-flex flex-column align-items-end mb-2 col-3">
+									<label class="mb-0" for="">男方成員</label>
+									<button type="button" class="add-groom-member btn btn-secondary px-1 py-0 ml-3">新增男方成員</button>
+								</div>
+								<div class="member-list col-9">
+									<?php if(isset($form_list['groom_member'])): ?>
+										<?php foreach($form_list['groom_member'] as $member): ?> 
+										
+										<div class="d-flex member-entry mb-2">
+											<input type="text" name="groom_member_title[]" class="form-control mr-3" value="<?= $member['title']; ?>">
+											<input type="text" name="groom_member_name[]" class="form-control ml-3" value="<?= $member['name']; ?>">
+										</div>
+		
+										<?php endforeach; ?>
+									<?php endif; ?>
+		
+									<div class="d-flex member-entry mb-2">
+										<input type="text" name="groom_member_title[]" class="form-control mr-3" placeholder="請輸入稱謂">
+										<input type="text" name="groom_member_name[]" class="form-control ml-3" placeholder="請輸入姓名">
+									</div>
+								</div>
+							</div>
+							
+							<div class="bride-member-group row mb-2">
+								<div class="d-flex flex-column align-items-end mb-2 col-3">
+									<label class="mb-0" for="">女方成員</label>
+									<button type="button" class="add-bride-member btn btn-secondary px-1 py-0 ml-3">新增女方成員</button>
+								</div>
+								<div class="member-list col-9">
+									<?php if(isset($form_list['bride_member'])): ?>
+										<?php foreach($form_list['bride_member'] as $member): ?> 
+										
+										<div class="d-flex member-entry mb-2">
+											<input type="text" name="bride_member_title[]" class="form-control mr-3" value="<?= $member['title']; ?>">
+											<input type="text" name="bride_member_name[]" class="form-control ml-3" value="<?= $member['name']; ?>">
+										</div>
+		
+										<?php endforeach; ?>
+									<?php endif; ?>
+		
+									<div class="d-flex member-entry mb-2">
+										<input type="text" name="bride_member_title[]" class="form-control mr-3" placeholder="請輸入稱謂">
+										<input type="text" name="bride_member_name[]" class="form-control ml-3" placeholder="請輸入姓名">
+									</div>
+								</div>
+							</div>
+
+
+							<div class="form-group row">
+								<label class="col-3">區塊一 標題</label>
+								<div class="col-9">
+									<div class="clearfix">
+										<input type="text" name="title" id="title" value="<?= $form_list['title']; ?>" class="form-control" />
+									</div>
+								</div>
+							</div>
+							<div class="form-group row">
+								<label class="col-3">區塊一 圖片</label>
+								<div class="col-9">
+									<div class="clearfix">
+										<input type="file" name="thumb1" id="thumb1" class="form-control">
+										<?php if(isset($form_list['thumb1']) && !empty($form_list['thumb1'])): ?>
+										<div class="d-flex mt-2">
+											<label class="mr-2" for="">目前圖片</label>
+											<img src="<?= $form_list['thumb1'];?>" alt="" style="width: calc(100% - 100px); max-width: 600px; max-height: 600px;">
+										</div>
+										<?php endif; ?>
+									</div>
+								</div>
+							</div>
+
+							<div class="form-group row">
+								<label class="col-3">區塊一 敘述內容</label>
+								<div class="col-9">
+									<div class="clearfix">
+										<?php $this->load->view( '/cms/includes/ckeditor_with_js.html', 
+											[
+											'ele_name' => 'content',
+											'data' => $form_list['content']
+											]
+										);?>
+									</div>
+								</div>
+							</div>
+							
+							<div class="form-group row">
+								<label class="col-3">區塊二 標題</label>
+								<div class="col-9">
+									<div class="clearfix">
+										<input type="text" name="title2" id="title2" value="<?= $form_list['title2']; ?>" class="form-control" />
+									</div>
+								</div>
+							</div>
+							<div class="form-group row">
+								<label class="col-3">區塊一 圖片</label>
+								<div class="col-9">
+									<div class="clearfix">
+										<input type="file" name="thumb2" id="thumb2" class="form-control">
+										<?php if(isset($form_list['thumb2']) && !empty($form_list['thumb2'])): ?>
+										<div class="d-flex mt-2">
+											<label class="mr-2" for="">目前圖片</label>
+											<img src="<?= $form_list['thumb2'];?>" alt="" style="width: calc(100% - 100px); max-width: 600px; max-height: 600px;">
+										</div>
+										<?php endif; ?>
+									</div>
+								</div>
+							</div>
+
+							<div class="form-group row">
+								<label class="col-3">區塊二 敘述內容</label>
+								<div class="col-9">
+									<div class="clearfix">
+										<?php $this->load->view( '/cms/includes/ckeditor_with_js.html', 
+											[
+											'ele_name' => 'content2',
+											'data' => $form_list['content2']
+											]
+										);?>
+									</div>
+								</div>
+							</div>
+							
+							<div class="form-group row">
+								<label class="col-3">狀態</label>
+								<div class="col-9">
+									<div class="clearfix">
+										<select name="status" id="status" class="form-control">
+											<option value="1" <?= $form_list['status'] == 1 ? 'selected' : ''; ?>>啟用</option>
+											<option value="0" <?= $form_list['status'] == 0 ? 'selected' : ''; ?>>停用</option>
+										</select>
+									</div>
+								</div>
+							</div>
+														
+							
+						<div class="card-footer">
+							<div class="row">
+								<div class="col-lg-8 ml-lg-auto">
+									<?php if ($_SESSION['go_back_page']['url'] != ''): ?>
+									<a href="<?= $_SESSION['go_back_page']['url']; ?>"
+										title="<?= $_SESSION['go_back_page']['name']; ?>"
+										class="btn btn-light-primary btn-lg font-weight-bolder mr-2"><i
+											class="ki ki-long-arrow-back icon-sm"></i>
+										返回</a>
+									<?php endif ?>
+									<div class="btn-group">
+										<button type="submit" id="send"
+											class="btn btn-primary btn-lg font-weight-bolder btn-kt-form-submit">
+											<i class="ki ki-check icon-sm"></i>
+											送出
+										</button>
+									</div>
+
+								</div>
+							</div>
+						</div>
+					</div>
+				</form>
+			</div>
+			<!--end::Container-->
+		</div>
+		<!--end::Entry-->
+	</div>
+	<!-- 主內容 end -->
+
+</div>
+<?php $this->load->view($_footer_page);?>
+<?php $this->load->view($_footer);?>
+<!-- 雙列表框的 -->
+<script src="/assets/js/ace_backstage/jquery.bootstrap-duallistbox.js"></script>
+<script>
+
+	document.querySelector('.add-groom-member').addEventListener('click', function() {
+		const groomMemberGroup = document.querySelector('.groom-member-group .member-list');
+		const newEntry = document.createElement('div');
+		newEntry.classList.add('d-flex', 'member-entry', 'mb-2');
+		newEntry.innerHTML = `
+			<input type="text" name="groom_member_title[]" class="form-control mr-3" placeholder="請輸入稱謂">
+			<input type="text" name="groom_member_name[]" class="form-control ml-3" placeholder="請輸入姓名">
+		`;
+		groomMemberGroup.appendChild(newEntry);
+	});
+
+	document.querySelector('.add-bride-member').addEventListener('click', function() {
+		const brideMemberGroup = document.querySelector('.bride-member-group .member-list');
+		const newEntry = document.createElement('div');
+		newEntry.classList.add('d-flex', 'member-entry', 'mb-2');
+		newEntry.innerHTML = `
+			<input type="text" name="bride_member_title[]" class="form-control mr-3" placeholder="請輸入稱謂">
+			<input type="text" name="bride_member_name[]" class="form-control ml-3" placeholder="請輸入姓名">
+		`;
+		brideMemberGroup.appendChild(newEntry);
+	});
+
+	$(function() {
+		
+
+		// 表單驗證
+		$("#validation-form").validate({
+			errorElement: 'div',
+			errorClass: 'help-block',
+			focusInvalid: true,
+			ignore: "",
+			rules: {
+				customer_name: {
+					required: true
+				}
+			},
+			messages: {
+				customer_name: {
+					regex: '名稱不能為空'
+				}
+			},
+
+			highlight: function (e) {
+				$(e).closest('.form-group').removeClass('has-info').addClass('has-error');
+			},
+
+			success: function (e) {
+				$(e).closest('.form-group').removeClass('has-error');//.addClass('has-info');
+				$(e).remove();
+			},
+
+			errorPlacement: function (error, element) {
+				if(element.is('input[type=checkbox]') || element.is('input[type=radio]')) {
+					var controls = element.closest('div[class*="col-"]');
+					if(controls.find(':checkbox,:radio').length > 1) controls.append(error);
+					else error.insertAfter(element.nextAll('.lbl:eq(0)').eq(0));
+				}
+				else if(element.is('.select2')) {
+					error.insertAfter(element.siblings('[class*="select2-container"]:eq(0)'));
+				}
+				else if(element.is('.chosen-select')) {
+					error.insertAfter(element.siblings('[class*="chosen-container"]:eq(0)'));
+				}
+				else error.insertAfter(element.parent());
+			},
+			submitHandler: function (form)
+			{
+				$('#send').attr('disabled', 'disabled');
+				form.submit();
+			}
+		});
+	});
+</script>

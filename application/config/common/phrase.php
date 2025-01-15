@@ -244,7 +244,7 @@ $config['phrase'] = array(
 	'customer_visit_status'=>array('1'=>'待拜訪','2' => '延期', '3' => '已拜訪','4'=>'已成交'),
 	'customer_price_status'=>array('1'=>'未報價','2' => '議價中', '3' => '簽約成功','4'=>'已結束'),
 	'customer_case_status'=>array('0'=>'校稿中','1' => '已確認', '2' => '已結案'),
-	'customer_case_photo_status'=>array('0'=>'不顯示','1' => '顯示'),
+	'customer_photo_status'=>array('0'=>'不顯示','1' => '顯示'),
 
     // 檔案上傳資料夾===============================================================================
     'upload_dir_list' => array(

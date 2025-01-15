@@ -68,6 +68,7 @@
 							<thead>
 								<tr>
 									<th class="">ID</th>
+									<th class="">前台連結</th>
 									<th class="" style="width:20%;">客戶名稱</th>
 									<th class="">案件標題</th>
 									<th class="">最多可選張數</th>
@@ -82,6 +83,7 @@
 								<?php foreach($table_list as $value) : ?>
 								<tr>
 									<td><?= $value['id']; ?></td>
+									<td><a href="<?= $value['front_url']; ?>">連結</a></td>
 									<td><?= $value['customer_name']; ?></td>
 									<td><?= $value['case_title']; ?></td>
 									<td><?= $value['select_max']; ?></td>

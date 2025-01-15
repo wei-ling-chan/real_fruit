@@ -5,10 +5,6 @@ class Cms_customer extends CMS_Controller
 	public function __construct()
 	{
 		parent::__construct();
-		$this->load->model("cms_admin");
-		$admin_user_list=$this->cms_admin->get_sub_list($_SESSION['admin_info']["id"]);
-        //下拉選項-管理員
-        $this->data['admin_user_list']=$admin_user_list;
         $this->data['admin_info']=$_SESSION['admin_info'];
         $this->data['customer_source'] = $this->data['_phrase']['customer_source'];
         $this->data['customer_level'] = $this->data['_phrase']['customer_level'];
@@ -146,15 +142,21 @@ class Cms_customer extends CMS_Controller
             // $value['contact_url'] =  "/{$this->data['uri_first']}/contact_add/{$value['id']}";
             // $value['visit_url'] =  "/{$this->data['uri_first']}/visit_add/{$value['id']}";
             // $value['price_url'] =  "/{$this->data['uri_first']}/price_add/{$value['id']}";
+
+            // 線上挑片
             $value['case_list_url'] =  "/{$this->data['uri_first']}/case_list/{$value['id']}";
             $value['case_add_url'] =  "/{$this->data['uri_first']}/case_add/{$value['id']}";
+
+            // 電子喜帖
+            $value['wedding_list_url'] =  "/{$this->data['uri_first']}/wedding_list/{$value['id']}";
+            $value['wedding_add_url'] =  "/{$this->data['uri_first']}/wedding_add/{$value['id']}";
 
             $this->data['table_list'][$key] = $value;
         }
         $this->load->view('/cms/customer/customer_list.html',$this->data);
 	}
 	/*
-	* 案例列表
+	* 案例列表 ============== START =============================
 	*/
 	public function case_list($customer_id='',$page=1){
 		// 定義選單
@@ -257,8 +259,10 @@ class Cms_customer extends CMS_Controller
             $value['edit_url'] =  "/{$this->data['uri_first']}/case_edit/{$value['id']}";
             $value['del_url'] =  "/{$this->data['uri_first']}/case_del/{$value['id']}";
             $value['detail_url'] =  "/{$this->data['uri_first']}/case_detail/{$value['id']}";
-            $this->data['table_list'][$key] = $value;
+            $value['front_url'] =  "/{$this->data['uri_first']}/front_redirect/case/{$value['id']}";
 
+            $this->data['table_list'][$key] = $value;
+            
             // 定義案例圖存檔路徑
             $save_path = ".{$this->data['_upload_path']}/customer_case/{$value['id']}";
 
@@ -293,7 +297,7 @@ class Cms_customer extends CMS_Controller
 		// 	echo "ID ERROR";
 		// 	exit();
 		// }
-
+        
         // 定義案例圖存檔路徑
         $save_path = ".{$this->data['_upload_path']}/customer_case/{$id}";
 
@@ -577,7 +581,7 @@ class Cms_customer extends CMS_Controller
         // 整理資料
         foreach ($this->data['table_list'] as $key => $value) {
             // 定義狀態
-            $value['status_name'] = $this->data['_phrase']['customer_case_photo_status'][$value['status']];
+            $value['status_name'] = $this->data['_phrase']['customer_photo_status'][$value['status']];
             // 定義每筆資料的操作連結
             $value['edit_url'] =  "/{$this->data['uri_first']}/case_photo_edit/{$value['id']}";
             $value['delete_url'] = "/cms_customer/case_photo_delete/{$value['id']}";
@@ -752,7 +756,7 @@ class Cms_customer extends CMS_Controller
                 
         redirect($_SERVER['HTTP_REFERER']);
     }
-    
+
 
 	public function case_photo_edit($id){
 		// 定義選單
@@ -796,7 +800,7 @@ class Cms_customer extends CMS_Controller
 		$sql = "SELECT id,customer_name from customer "; // where customer_admin_id in (".$ids.")
 		$return_data = $this->common->get_data($sql);
 		$this->data['customer_list'] = $return_data['result_data'];
-		$this->data['status_label'] = $this->data['_phrase']['customer_case_photo_status'];
+		$this->data['status_label'] = $this->data['_phrase']['customer_photo_status'];
         $this->load->view('/cms/customer/case_photo_edit.html',$this->data);
 	}
 	public function case_photo_check(){
@@ -865,6 +869,722 @@ class Cms_customer extends CMS_Controller
             $this->common->command('delete',$table_name,$data,'cms_delete_after',$send_value);
         }
 		redirect($_SERVER['HTTP_REFERER']);
+    }
+
+    /*	* 案例列表 ============== END =============================    */
+
+	public function wedding_list($customer_id='',$page=1){
+		// 定義選單
+        $_SESSION['left_list_main_class'] = 'cms_customer';
+        $_SESSION['left_list_sub_class'] = 'wedding_list';
+        //權限判斷
+        auth_check($_SESSION['left_list_sub_class']);
+        // 取得選單名稱
+        $menu_name_list = $this->cms_menu_generate->analysis_data($_SESSION['menu_name_list']);
+        $menu_topic = $menu_name_list[$_SESSION['left_list_main_class']][$_SESSION['left_list_sub_class']]['topic'];
+
+        // 取得勾選選項紀錄
+        $options_record = $this->options_record->get_options_data($this->data['uri_second']);
+
+        // 輸入資料做XSS處理
+        $not_xss_clean_data = array();
+        $post_data = muki_data_xssclean($this->input->post(), $not_xss_clean_data);
+
+        // 定義表格資料
+        $this->data['table_list'] = array();
+
+        /**
+         * 定義頁面參數
+         *
+         * own_pages_url : 定義自身頁面連結
+         * add_pages_url : 定義新增連結
+         * multiple_del_pages_url : 定義多選刪除連結
+         * ajax_table_name : 定義ajax要處理的資料表名稱
+        **/
+        $this->data['own_pages_url'] = "/{$this->data['uri_first']}/{$this->data['uri_second']}/{$customer_id}";
+        $this->data['add_pages_url'] = "/{$this->data['uri_first']}/wedding_add/{$customer_id}";
+        $this->data['multiple_del_pages_url'] = "/{$this->data['uri_first']}/admin_multiple_del/{$this->data['uri_second']}";
+        $this->data['ajax_table_name'] = "customer_user";
+		
+		// 定義返回上頁網址
+        $this->history_page->clearHistory();
+        $this->history_page->pushPage('/' . $this->uri->uri_string(), $menu_topic);
+
+        // 取得麵包屑
+        $this->data['bread_html'] = $this->history_page->getHistoryToBreadHTML();
+
+        // 清除搜尋資料
+        $this->search_session->clearSearch($this->data['uri_second']);
+
+        // 定義搜尋陣列
+        $search_data = array('keyword' => '','status_sel' => '');
+        $this->data = $this->search_session->initSearch($search_data,$this->data,$post_data);
+		
+		// $id_array=$this->cms_admin->get_sub_id($_SESSION['admin_info']["id"]);
+		// if ($id_array){
+		// 	$ids=implode(",",$id_array);
+		// }else{
+		// 	echo "ID ERROR";
+		// 	exit();
+		// }
+        // 定義資料庫搜尋
+        $sql = "SELECT a.*,b.customer_name
+        	   FROM customer_wedding a left join customer b on a.customer_id=b.id
+        	   WHERE 1=1 ";
+
+        $filter_data = array();
+
+        if($customer_id != "") {
+            $sql.= "AND (a.customer_id = ? )";
+            $filter_data[] = $customer_id;
+        }
+        // 定義關鍵字搜尋
+        if($this->data["keyword"] != "") {
+            $sql.= "AND ( b.customer_name like ?)";
+            $keyword_data = array(
+                "%{$this->data["keyword"]}%",
+                "%{$this->data["keyword"]}%"
+            );
+            $filter_data = array_merge($filter_data,$keyword_data);
+        }
+        
+        $sql.= "ORDER BY a.id DESC ";
+
+        // 定義分頁需要的變數
+        $page_variable = array(
+            'page' => $page,                                //當前頁數
+            'base_url' => $this->data['own_pages_url'],     //分頁URL
+            'per_page' => 30,                               //每頁顯示筆數
+            'uri_segment' => 4,                             //URI哪一段為頁數
+            'num_links' => 3,                               //頁碼前後連結頁數
+        );
+
+        // 取得資料
+        $return_data = $this->common->select_pages($sql,$filter_data,$page_variable);
+        $this->data['table_list'] = $return_data['table_list'];
+        $this->data['total_rows'] = $return_data['total_rows'];
+        $this->data['total_page'] = $return_data['total_page'];
+
+        // 整理資料
+        foreach ($this->data['table_list'] as $key => $value) {
+            // 定義狀態
+            $value['status_name'] = $this->data['_phrase']['customer_case_status'][$value['status']];
+
+            // 定義每筆資料的操作連結
+            $value['edit_url'] =  "/{$this->data['uri_first']}/wedding_edit/{$value['id']}";
+            $value['del_url'] =  "/{$this->data['uri_first']}/wedding_del/{$value['id']}";
+            $value['detail_url'] =  "/{$this->data['uri_first']}/wedding_detail/{$value['id']}";
+            $value['front_url'] =  "/{$this->data['uri_first']}/front_redirect/wedding/{$value['id']}";
+
+            $this->data['table_list'][$key] = $value;
+            
+            // 定義案例圖存檔路徑
+            $save_path = ".{$this->data['_upload_path']}/wedding/{$value['id']}";
+
+            // 判斷資料夾是否存在，不存在就建立
+            $this->load->helper('file');
+            muki_produced_dir($save_path);
+
+        }
+        $this->load->view('/cms/customer/wedding_list.html',$this->data);
+	}
+	public function wedding_add($id=""){
+		// 定義選單
+        $_SESSION['left_list_main_class'] = 'cms_customer';
+        $_SESSION['left_list_sub_class'] = 'wedding_list';
+        //權限判斷
+        auth_check($_SESSION['left_list_sub_class']);
+        $this->data['own_pages_title'] = "新增電子喜帖";
+        $this->data['check_pages_url'] = "/{$this->data['uri_first']}/wedding_add_check";
+
+        // 定義返回上頁網址
+        $this->history_page->pushPage('/' . $this->uri->uri_string(), $this->data['own_pages_title']);
+
+        // 取得麵包屑
+        $this->data['bread_html'] = $this->history_page->getHistoryToBreadHTML();
+		// $id_array=$this->cms_admin->get_sub_id($_SESSION['admin_info']["id"]);
+		// if ($id_array){
+		// 	$ids=implode(",",$id_array);
+		// }else{
+		// 	echo "ID ERROR";
+		// 	exit();
+		// }
+        
+        // 設定預設欄位值
+        $this->data['form_list'] = [
+            'id' => '', // 留空，讓資料庫自動生成
+            'customer_id' => '',
+            'bridegroom' => '',
+            'bride' => '',
+            'restaurant' => '',
+            'wedding_time' => '',
+            'title' => '',
+            'content' => '',
+            'restaurant_address' => '',
+            'restaurant_iframe' => '',
+            'bridegroom_father' => '',
+            'bridegroom_mother' => '',
+            'wedding_date' => '',
+            'title2' => '',
+            'content2' => '',
+            'bride_father' => '',
+            'bride_mother' => '',
+            'restaurant_phone' => '',
+            'bridegroom_grade' => '',
+            'bride_grade' => '',
+
+            'thumb1' => '',
+            'thumb2' => '',
+
+            'status' => 1, // 預設啟用
+        ];
+
+
+
+        // 定義案例圖存檔路徑
+        $save_path = ".{$this->data['_upload_path']}/wedding/{$id}";
+
+        // 判斷資料夾是否存在，不存在就建立
+        $this->load->helper('file');
+        muki_produced_dir($save_path);
+
+
+		if ($id){
+			$this->data['customer_id']=$id;
+		}else{
+			$this->data['customer_id']=0;
+		}
+		$sql = "SELECT id,customer_name from customer "; //where customer_admin_id in (".$ids.")
+		$return_data = $this->common->get_data($sql);
+		$this->data['customer_list'] = $return_data['result_data'];
+		$this->data['status_label'] = $this->data['_phrase']['customer_case_status'];
+        $this->load->view('/cms/customer/wedding_info.html',$this->data);
+	}
+	/*
+	*案例存貯
+	*/
+	public function wedding_add_check(){
+		// 輸入資料做XSS處理
+        $not_xss_clean_data = array();
+        $post_data = muki_data_xssclean($this->input->post(), $not_xss_clean_data);
+
+        // 強制移除最後1筆記錄
+        $this->history_page->removeHistoryDesc();
+
+        // 取得選單資料
+        $menu_name_list = $this->cms_menu_generate->analysis_data($_SESSION['menu_name_list']);
+        $menu_data = $menu_name_list[$_SESSION['left_list_main_class']][$_SESSION['left_list_sub_class']];
+
+		//图片库存
+		$uploadPath = "assets/uploads/wedding/{$post_data["customer_id"]}/";
+        $this->load->helper('file');
+        muki_produced_dir(".{$this->data['_upload_path']}/wedding/{$post_data["customer_id"]}");
+
+		if (!empty($_FILES['thumb1']['name'])) {
+	        $config['upload_path'] = $uploadPath;
+	        $config['allowed_types'] = 'jpg|png|gif|jpeg|bmp';
+	        $this->load->library('upload', $config);
+	        $this->upload->initialize($config);
+	        if ($this->upload->do_upload('thumb1')) {
+	            $fileData = $this->upload->data();
+	            $post_data["thumb1"]="/assets/uploads/wedding/{$post_data["customer_id"]}/".$fileData['file_name'];
+	        }
+		}
+		if (!empty($_FILES['thumb2']['name'])) {
+	        $config['upload_path'] = $uploadPath;
+	        $config['allowed_types'] = 'jpg|png|gif|jpeg|bmp';
+	        $this->load->library('upload', $config);
+	        $this->upload->initialize($config);
+	        if ($this->upload->do_upload('thumb2')) {
+	            $fileData = $this->upload->data();
+	            $post_data["thumb2"]="/assets/uploads/wedding/{$post_data["customer_id"]}/".$fileData['file_name'];
+	        }
+		}
+
+
+
+        $groom_members = [];
+		foreach ($post_data['groom_member_title'] as $index => $title) {
+			if(empty($title)&& empty($post_data['groom_member_name'][$index])){
+				continue;
+			}
+			$groom_members[] = [
+				'title' => $title,
+				'name' => $post_data['groom_member_name'][$index]
+			];
+		}
+
+		// 組合女方成員資料
+		$bride_members = [];
+		foreach ($post_data['bride_member_title'] as $index => $title) {
+			if(empty($title)&& empty($post_data['bride_member_name'][$index])){
+				continue;
+			}
+			$bride_members[] = [
+				'title' => $title,
+				'name' => $post_data['bride_member_name'][$index]
+			];
+		}
+
+		// 將資料轉換為 JSON 格式
+		$groom_members_json = json_encode($groom_members, JSON_UNESCAPED_UNICODE);
+		$bride_members_json = json_encode($bride_members, JSON_UNESCAPED_UNICODE);
+
+        // 整理輸入資料
+        $post_data['groom_member'] = !empty($groom_members)? $groom_members_json: '';
+        $post_data['bride_member'] = !empty($bride_members)? $bride_members_json: '';
+        
+        $unset_data = array('auth', 'ci_csrf_token');
+        $append_data = array();
+        $input_data = muki_data_arrange($post_data,$append_data,$unset_data);
+        $input_data = $this->cms_common->unset_unused_postcolumn('customer_wedding',$input_data);
+
+        // 新增資料
+        $data = array(
+            'filed_data' => $input_data,
+            'cond' => array()
+        );
+        $res = $this->common->command('insert','customer_wedding',$data,'cms_insert_after',array("{$menu_data['short_name']}_ADD","新增{$menu_data['short_topic']}"));
+		$_SESSION['CMS_MESSAGE'] = '新增成功';
+
+        //設定一次性SESSION
+        $this->session->mark_as_flash('CMS_MESSAGE');
+        redirect($_SESSION['go_back_page']['url']);
+	}
+	/*
+	*編輯案例
+	*/
+	public function wedding_edit($id){
+		// 定義選單
+        $_SESSION['left_list_main_class'] = 'cms_customer';
+        $_SESSION['left_list_sub_class'] = 'wedding_list';
+        //權限判斷
+        auth_check($_SESSION['left_list_sub_class']);
+
+        // 取得選單名稱
+        $menu_name_list = $this->cms_menu_generate->analysis_data($_SESSION['menu_name_list']);
+        $menu_topic = $menu_name_list[$_SESSION['left_list_main_class']][$_SESSION['left_list_sub_class']]['short_topic'];
+		//定義自身頁面標題
+        $this->data['own_pages_title'] = "修改案件";                                                               
+        $this->data['check_pages_url'] = "/{$this->data['uri_first']}/wedding_edit_check";
+
+        // 定義返回上頁網址
+        $this->history_page->pushPage('/' . $this->uri->uri_string(), $this->data['own_pages_title']);
+
+        // 取得麵包屑
+        $this->data['bread_html'] = $this->history_page->getHistoryToBreadHTML();
+
+        // 顯示資料
+        $sql = "SELECT * FROM customer_wedding WHERE id = ? ";
+        $filter_data = array($id);
+
+        $result_data = $this->common->select_edit($sql,$filter_data);
+        $this->data['form_list'] = $result_data;
+
+
+        $this->data['form_list']['groom_member'] = json_decode($this->data['form_list']['groom_member'],TRUE);
+        $this->data['form_list']['bride_member'] = json_decode($this->data['form_list']['bride_member'],TRUE);
+
+		// muki_printr($this->data['form_list']);exit;
+
+        // $id_array=$this->cms_admin->get_sub_id($_SESSION['admin_info']["id"]);
+		// if ($id_array){
+		// 	$ids=implode(",",$id_array);
+		// }else{
+		// 	echo "ID ERROR";
+		// 	exit();
+		// }
+		// if ($id){
+		// 	$this->data['customer_id']=$id;
+		// }else{
+		// 	$this->data['customer_id']=0;
+		// }
+		$sql = "SELECT id,customer_name from customer where id= {$this->data['form_list']['customer_id']}"; //customer_admin_id in (".$ids.")
+
+		$return_data = $this->common->get_data($sql);
+		$this->data['customer_list'] = $return_data['result_data'];
+		$this->data['status_label'] = $this->data['_phrase']['customer_case_status'];
+		
+        $this->load->view('/cms/customer/wedding_info.html',$this->data);
+	}
+	/*
+	*案例修改保存
+	*/
+	public function wedding_edit_check(){
+		// 輸入資料做XSS處理
+        $not_xss_clean_data = array();
+        $post_data = muki_data_xssclean($this->input->post(), $not_xss_clean_data);
+
+        // 強制移除最後1筆記錄
+        $this->history_page->removeHistoryDesc();
+
+        // 取得選單資料
+        $menu_name_list = $this->cms_menu_generate->analysis_data($_SESSION['menu_name_list']);
+        $menu_data = $menu_name_list[$_SESSION['left_list_main_class']][$_SESSION['left_list_sub_class']];
+		$id = $post_data['id'];
+       
+		//图片库存
+		$uploadPath = "assets/uploads/wedding/{$post_data["customer_id"]}/";
+        $this->load->helper('file');
+        muki_produced_dir(".{$this->data['_upload_path']}/wedding/{$post_data["customer_id"]}");
+        
+		if (!empty($_FILES['thumb1']['name'])) {
+	        $config['upload_path'] = $uploadPath;
+	        $config['allowed_types'] = 'jpg|png|gif|jpeg|bmp';
+	        $this->load->library('upload', $config);
+	        $this->upload->initialize($config);
+
+	        if ($this->upload->do_upload('thumb1')) {
+	            $fileData = $this->upload->data();
+	            $post_data["thumb1"]="/assets/uploads/wedding/{$post_data["customer_id"]}/".$fileData['file_name'];
+	        }
+		}
+		if (!empty($_FILES['thumb2']['name'])) {
+	        $config['upload_path'] = $uploadPath;
+	        $config['allowed_types'] = 'jpg|png|gif|jpeg|bmp';
+	        $this->load->library('upload', $config);
+	        $this->upload->initialize($config);
+	        if ($this->upload->do_upload('thumb2')) {
+	            $fileData = $this->upload->data();
+	            $post_data["thumb2"]="/assets/uploads/wedding/{$post_data["customer_id"]}/".$fileData['file_name'];
+	        }
+		}
+        
+        $groom_members = [];
+		foreach ($post_data['groom_member_title'] as $index => $title) {
+			if(empty($title)&& empty($post_data['groom_member_name'][$index])){
+				continue;
+			}
+			$groom_members[] = [
+				'title' => $title,
+				'name' => $post_data['groom_member_name'][$index]
+			];
+		}
+
+		// 組合女方成員資料
+		$bride_members = [];
+		foreach ($post_data['bride_member_title'] as $index => $title) {
+			if(empty($title)&& empty($post_data['bride_member_name'][$index])){
+				continue;
+			}
+			$bride_members[] = [
+				'title' => $title,
+				'name' => $post_data['bride_member_name'][$index]
+			];
+		}
+
+		// 將資料轉換為 JSON 格式
+		$groom_members_json = json_encode($groom_members, JSON_UNESCAPED_UNICODE);
+		$bride_members_json = json_encode($bride_members, JSON_UNESCAPED_UNICODE);
+
+        // 整理輸入資料
+        $post_data['groom_member'] = !empty($groom_members)? $groom_members_json: '';
+        $post_data['bride_member'] = !empty($bride_members)? $bride_members_json: '';
+        
+        $unset_data = array('id','auth', 'ci_csrf_token');        
+        $append_data = array();
+        $input_data = muki_data_arrange($post_data,$append_data,$unset_data);
+
+        $input_data = $this->cms_common->unset_unused_postcolumn('customer_wedding',$input_data);
+        
+        // 修改資料
+        $data = array(
+            'filed_data' => $input_data,
+            'cond' => array('id' => $id)
+        );
+        $res = $this->common->command('update','customer_wedding',$data,'cms_update_after',array("{$menu_data['short_name']}_ADD","修改{$menu_data['short_topic']} ID: ({$id})"));
+
+        redirect($_SESSION['go_back_page']['url']);
+	}
+	
+	public function wedding_del($id){
+		$table_name = 'customer_wedding';
+        if($id == ''){
+            redirect($_SESSION['go_back_page']['url']);
+        }
+        // 不是陣列就轉為陣列
+        if(!is_array($id)) {
+            $id = array($id);
+        }
+
+        // 取得選單資料
+        $menu_name_list = $this->cms_menu_generate->analysis_data($_SESSION['menu_name_list']);
+        $menu_data = $menu_name_list[$_SESSION['left_list_main_class']][$_SESSION['left_list_sub_class']];
+
+        foreach ($id as $key => $value) {
+
+            // 定義刪除檔案路徑
+            $del_file_path = "assets/uploads/wedding/{$value}";
+
+            // 刪除檔案
+            if (file_exists($del_file_path)) {
+                $this->deleteDirectory($del_file_path);
+            }
+
+            $data = array(
+                'filed_data' => array(),
+                'cond' => array('id' => $value)
+            );
+            // 資料刪除
+            $this->common->command('delete',$table_name,$data,'cms_delete_after',array("{$menu_data['short_name']}_DEL","刪除{$menu_data['short_topic']} ID: ({$value})"));
+
+        }
+        redirect($_SESSION['go_back_page']['url']);
+	}
+
+
+	public function wedding_detail($id="",$page=1){
+		// 定義選單
+        $_SESSION['left_list_main_class'] = 'cms_customer';
+        $_SESSION['left_list_sub_class'] = 'wedding_list';
+        //權限判斷
+        auth_check($_SESSION['left_list_sub_class']);
+        // 取得選單名稱
+        $menu_name_list = $this->cms_menu_generate->analysis_data($_SESSION['menu_name_list']);
+        $menu_topic = $menu_name_list[$_SESSION['left_list_main_class']][$_SESSION['left_list_sub_class']]['topic'];
+
+        // 取得勾選選項紀錄
+        $options_record = $this->options_record->get_options_data($this->data['uri_second']);
+
+        // 輸入資料做XSS處理
+        $not_xss_clean_data = array();
+        $post_data = muki_data_xssclean($this->input->post(), $not_xss_clean_data);
+
+        $this->data['status_label'] = $this->data['_phrase']['status'];
+        $this->data['is_select_label'] = $this->data['_phrase']['whether'];
+
+        // muki_printr($this->data);exit;
+
+        // 定義表格資料
+        $this->data['table_list'] = array();
+
+        /**
+         * 定義頁面參數
+         *
+         * own_pages_url : 定義自身頁面連結
+         * add_pages_url : 定義新增連結
+         * multiple_del_pages_url : 定義多選刪除連結
+         * ajax_table_name : 定義ajax要處理的資料表名稱
+        **/
+        $this->data['own_pages_url'] = "/{$this->data['uri_first']}/{$this->data['uri_second']}/{$id}";
+        $this->data['add_pages_url'] = "/{$this->data['uri_first']}/wedding_photo_add/".$id;
+
+        $this->data['multiple_del_pages_url'] = "/{$this->data['uri_first']}/admin_multiple_del/{$this->data['uri_second']}";
+        $this->data['ajax_table_name'] = "customer_wedding_album";
+
+		// 定義返回上頁網址
+        $this->history_page->clearHistory();
+        $this->history_page->pushPage('/' . $this->uri->uri_string(), $menu_topic);
+
+        // 取得麵包屑
+		$info=array();
+		$temp=array();
+		$temp["url"]="/cms_customer/wedding_list";
+		$temp["name"]="電子喜帖列表";
+		$info[]=$temp;
+		$temp=array();
+		$temp["url"]="/cms_customer/wedding_detail/".$id;
+		$temp["name"]="圖片管理";
+		$info[]=$temp;
+		$_SESSION['history_url']=$info;
+
+        // 取得客戶資訊
+		$sql = "SELECT customer.* from customer LEFT JOIN customer_wedding ON customer.id= customer_wedding.customer_id where customer_wedding.id= {$id}"; //customer_admin_id in (".$ids.")
+        $res = $this->common->get_data($sql);
+        $this->data['customer_info']= $res['num_rows']==1? $res['result_data'][0]: '';
+
+        $this->data['bread_html'] = $this->history_page->getHistoryToBreadHTML();
+
+		// 清除搜尋資料
+		$this->search_session->clearSearch($this->data['uri_second']);
+
+		// 定義搜尋陣列
+		$search_data = array('keyword' => '','status_sel' => '','is_select_sel' => '');
+		$this->data = $this->search_session->initSearch($search_data,$this->data,$post_data);
+		
+        // 定義資料庫搜尋
+        $sql = "SELECT * FROM customer_wedding_album WHERE wedding_id= {$id} ";
+
+        $filter_data = array();
+
+		// 定義關鍵字搜尋
+		if($this->data["keyword"] != "") {
+			$sql.= "AND ({$this->category_trans_table}.category_name LIKE ? ) ";
+			$filter_data[] = "%{$this->data["keyword"]}%";
+		}
+
+		// 定義狀態搜尋
+		if($this->data["status_sel"] != "") {
+			$sql.= "AND customer_wedding_album.status = ? ";
+			$filter_data[] = $this->data["status_sel"];
+		}
+		// 定義選擇搜尋
+		if($this->data["is_select_sel"] != "") {
+			$sql.= "AND customer_wedding_album.is_select = ? ";
+			$filter_data[] = $this->data["is_select_sel"];
+		}
+
+        $sql.= " ORDER BY id DESC ";
+
+        // 定義分頁需要的變數
+        $page_variable = array(
+            'page' => $page,                                //當前頁數
+            'base_url' => $this->data['own_pages_url'],     //分頁URL
+            'per_page' => 100,                               //每頁顯示筆數
+            'uri_segment' => 4,                             //URI哪一段為頁數
+            'num_links' => 3,                               //頁碼前後連結頁數
+        );
+
+        // 取得資料
+        $return_data = $this->common->select_pages($sql,$filter_data,$page_variable);
+        $this->data['table_list'] = $return_data['table_list'];
+        $this->data['total_rows'] = $return_data['total_rows'];
+        $this->data['total_page'] = $return_data['total_page'];
+
+        // 整理資料
+        foreach ($this->data['table_list'] as $key => $value) {
+            // 定義狀態
+            $value['status_name'] = $this->data['_phrase']['customer_photo_status'][$value['status']];
+            // 定義每筆資料的操作連結
+            $value['edit_url'] =  "/{$this->data['uri_first']}/wedding_photo_edit/{$value['id']}";
+            $value['delete_url'] = "/cms_customer/wedding_photo_delete/{$value['id']}";
+
+            $this->data['table_list'][$key] = $value;
+        }
+        $this->load->view('/cms/customer/wedding_detail.html',$this->data);
+	}
+	public function wedding_photo_add($id=""){
+		// 定義選單
+        $_SESSION['left_list_main_class'] = 'cms_customer';
+        $_SESSION['left_list_sub_class'] = 'customer_list';
+        //權限判斷
+        auth_check($_SESSION['left_list_sub_class']);
+        $this->data['own_pages_title'] = "批量新增";
+        $this->data['save_pages_url'] = "/{$this->data['uri_first']}/wedding_photo_save";
+        $this->data['check_pages_url'] = "/{$this->data['uri_first']}/photo_add_check";
+
+        $this->data['ajax_table_name'] = "customer_wedding_album";
+        $this->data['ajax_sort_cond'] = "wedding_id = {$id} ";
+
+		// if (!$id){
+		// 	echo "ID ERROR";
+		// 	exit();
+		// }else{
+			 $this->data['wedding_id'] = $id;
+		// }
+        // 定義返回上頁網址
+        $this->history_page->pushPage('/' . $this->uri->uri_string(), $this->data['own_pages_title']);
+
+        // 取得麵包屑
+        $this->data['bread_html'] = $this->history_page->getHistoryToBreadHTML();
+		
+        // 取得上傳圖片
+        $sql = "SELECT * FROM customer_wedding_album where wedding_id = ? AND `status`>0 ";
+        $filter_data = array($id);
+        $res = $this->common->get_data($sql, $filter_data);
+
+        foreach($res['result_data'] as $key=> $value){
+            $res['result_data'][$key]['del_url'] = "/{$this->data['uri_first']}/wedding_photo_delete/{$value['id']}";
+
+        }
+
+
+        $this->data['picture_num'] = $res['num_rows'];
+        $this->data['picture_data'] = $res['result_data'];
+
+        $this->load->view('/cms/customer/wedding_photo_add.html',$this->data);
+	}
+
+    public function wedding_photo_save() {
+        $table_name = 'customer_wedding_album';
+    
+        // 輸入資料做XSS處理
+        $not_xss_clean_data = array();
+        $post_data = muki_data_xssclean($this->input->post(), $not_xss_clean_data);
+
+        // 記錄上傳資料
+        $files_elem_name = 'pic'; // 上傳元素名稱
+    
+        // 記錄上傳路徑
+        $save_path = ".{$this->data['_upload_path']}/wedding/{$post_data['wedding_id']}";
+
+        // 定義上傳設定
+        $upload_config = array(
+            'upload_path' => $save_path,
+            'allowed_types' => '*',
+            'max_size' => '102400000',
+        );
+
+        // 以原始檔案名稱上傳
+        $result_data =  yc_files_oriname_upload($files_elem_name,$upload_config);
+
+        foreach ($result_data as $key => $value) {
+        	
+            $sort_id = $this->sort->sort_add_cond($table_name, 'wedding_id', $post_data['wedding_id'], 2, 1);
+
+            // 整理輸入資料
+            $append_data = array(
+                'images' => "{$this->data['_upload_path']}/wedding/{$post_data['wedding_id']}/" . $value['file_name'],
+                'status' => 1,
+                'sort_id' => $sort_id++
+            );
+
+	        $unset_data = array();
+	        $input_data[] = muki_data_arrange($post_data,$append_data,$unset_data);
+        }
+
+
+        // 新增資料
+        $data = array(
+            'filed_data' => $input_data,
+            'cond' => array()
+        );
+        $this->common->command('insert_batch',$table_name,$data,'cms_insert_batch_after',
+            array("CUSTOMER_PICTURE_ADD","新增電子喜帖輪播圖"));
+    
+
+    }
+	public function wedding_photo_delete($id){
+        // 定義資料表名稱
+        $table_name = 'customer_wedding_album';
+
+        if($id == ''){
+            redirect($_SERVER['HTTP_REFERER']);
+        }
+
+        // 不是陣列就轉為陣列
+        if(!is_array($id)) {
+            $id = array($id);
+        }
+
+        // 取得選單資料
+        $menu_name_list = $this->cms_menu_generate->analysis_data($_SESSION['menu_name_list']);
+        $menu_data = $menu_name_list[$_SESSION['left_list_main_class']][$_SESSION['left_list_sub_class']];
+
+        // 取得要刪除的檔案
+        $sql = "SELECT id, wedding_id, `images` FROM {$table_name} WHERE id IN ? ";
+        $filter_data = array($id);
+        $res = $this->common->get_data($sql,$filter_data);
+
+        foreach ($res['result_data'] as $key => $value) {
+            $data = array(
+                'filed_data' => array(),
+                'cond' => array('id' => $value['id'])
+            );
+
+            // 定義刪除檔案路徑
+            $del_file_path = ltrim($value['images'], '/') ;
+
+            // 刪除檔案
+            if (file_exists($del_file_path)) {
+
+                unlink($del_file_path);
+            }
+            // 資料刪除
+            $send_value = array("{$menu_data['short_name']}_PICTURE_DEL","刪除{$menu_data['short_topic']}{$product_step_topic} ID: ({$value['product_id']}) 圖片ID: ({$value['id']})");
+            $this->common->command('delete',$table_name,$data,'cms_delete_after',$send_value);
+        }
+        redirect($_SERVER['HTTP_REFERER']);
     }
 
 
@@ -1012,6 +1732,10 @@ class Cms_customer extends CMS_Controller
         }
         redirect($_SESSION['go_back_page']['url']);
 	}
+
+
+
+    
 	// /*
 	// *電訪
 	// */
@@ -2625,7 +3349,7 @@ class Cms_customer extends CMS_Controller
 			return $customer_id;
 		}else{
 			return false;
-		}
+		}        
 	}
 
     private function deleteDirectory($dir) {
@@ -2649,4 +3373,39 @@ class Cms_customer extends CMS_Controller
 
         return rmdir($dir);
     }
+
+    public function front_redirect($type = '', $id = '') {
+        // 檢查 $type 和 $id 是否為空
+        if (empty($type) || empty($id)) {
+            $_SESSION['CMS_MESSAGE'] = '錯誤, 頁面類型及資料id不可為空';
+            // 設定一次性 SESSION
+            $this->session->mark_as_flash('CMS_MESSAGE');
+            // 導回前頁
+            redirect($_SESSION['go_back_page']['url']);
+            return;
+        }
+    
+        // 將 $id 設定為 $_SESSION["uid"]
+        $_SESSION["uid"] = $id;
+    
+        // 根據 $type 的值進行導向
+        switch ($type) {
+            case 'case':
+                redirect('/photos/index'); // 當 $type 是 'case' 時導向 /photos/index
+                break;
+    
+            case 'wedding':
+                redirect('/wedding/index'); // 當 $type 是 'wedding' 時導向 /wedding/index
+                break;
+    
+            default:
+                // 其餘情況，報錯並導回前頁
+                $_SESSION['CMS_MESSAGE'] = '頁面類型錯誤';
+                // 設定一次性 SESSION
+                $this->session->mark_as_flash('CMS_MESSAGE');
+                redirect($_SESSION['go_back_page']['url']);
+                break;
+        }
+    }
+    
 }

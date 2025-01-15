@@ -1,0 +1,123 @@
+<?php $this->load->view($_header);?>
+
+
+
+<div id="photo-login">
+	<form action="/wedding/login_check" method="POST" class="form-horizontal photo-login-inner" role="form" id="booking-form" style="margin-left: auto;margin-right: auto;">
+		<input type="hidden" name="recaptcha_token" id="recaptcha_token" value="">
+		<?php $this->load->view($_csrf);?>
+		<h1 class="photo-login-title text-center">婚紗喜帖系統</h1>
+			<div class="photo-login-inner mx-auto" style="width: 25%; border:1px solid #AC8F6E;padding: 24px;">				
+				<div class="row">
+					<div class="col-12">
+						<div class="mb-3">
+							<label class="mb-2">
+								請輸入EMAIL
+								<span class="text-danger">
+									*
+								</span>
+							</label>
+							<input type="text" name="email" id="email" class="form-control" value="" style="border:1px solid #AC8F6E;" placeholder="請輸入EMAIL">
+						</div>
+					</div>
+					<div class="col-12">
+						<div class="mb-3">
+							<label class="mb-2">
+								請輸入密碼(默認為手機)
+								<span class="text-danger">
+									*
+								</span>
+							</label>
+							<input type="password" name="password" id="password" class="form-control" value="" style="border:1px solid #AC8F6E;" placeholder="請輸入手機   ex: 09xxxxxxxx">
+						</div>
+					</div>
+					<div class="col-12">
+						<div class="submit-section">							
+							<button class="g-recaptcha page-form-confirm btn btn-primary w-100 sun-next" type="button" data-sitekey="<?= $captcha_v3_code; ?>" data-action="verify" 
+								data-callback="onSubmitcallback_customform">
+								登入
+							</button>
+						</div>
+					</div>
+					
+					
+				</div>
+			</div>
+			
+			
+			
+		</form>
+</div>
+
+
+
+
+	<?php $this->load->view($_footer);?>
+	<?php $this->load->view($_footer_js);?>
+
+	<!-- 使用Google ReCAPCHA3 JS API -->
+	<script src="https://www.google.com/recaptcha/api.js"></script>
+	<script src="https://www.google.com/recaptcha/api.js?render=<?= $captcha_v3_code; ?>"></script>
+	<script src="https://www.google.com/recaptcha/api.js" async defer></script>
+
+
+	<!-- validate -->
+	<script type="text/javascript" src="/assets/js/ace_backstage/jquery.validate.js"></script>
+	<script type="text/javascript" src="/assets/js/common/jquery.validate.custom.js" defer="defer"></script>
+
+	<script>
+
+		function onSubmitcallback_customform(token) {
+			// verifyCallback(token);
+			$('#recaptcha_token').val(token);
+			$('#booking-form').submit();		
+		}
+			
+		$(function() {
+	
+			//表單驗證
+			$('#booking-form').validate({
+	
+				rules: {
+					email: {
+						required:true,
+					},
+					password: {
+						required:true,
+					},
+				},
+				messages: {
+					email: {
+						required: '必填',
+					},
+					email: {
+						required: '必填',
+					},
+	
+				},
+				submitHandler: function(form) {
+					$('.page-form-confirm').css('disabled')
+					form.submit();
+				}
+			});
+	
+		});
+	
+		function selectAll(el, selectTo) {
+		var selectAll = $(el).prop('checked');
+		$(selectTo).prop('checked', selectAll);
+		}
+	
+		function selectItemCheck(el, selectTo) {
+			if ($(selectTo).length > $(selectTo + ':checked').length) {
+				$(el).prop('checked', false);
+			} else {
+				$(el).prop('checked', true);
+			}
+		}
+	
+		
+	</script>
+	
+
+
