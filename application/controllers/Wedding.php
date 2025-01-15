@@ -398,9 +398,9 @@ class Wedding extends WEBSITE_Controller {
         if($id == ''){
             // $data["type"]="error";
 			// $data["title"]="出錯了";
-			// $data["content"]="您提供沒有選擇需要刪除的請柬！";
+			// $data["content"]="您提供沒有選擇需要刪除的喜帖！";
 			// $this->msg($data);
-			$_SESSION['WEBSITE_MESSAGE'] = '您提供沒有選擇需要刪除的請柬！';
+			$_SESSION['WEBSITE_MESSAGE'] = '您提供沒有選擇需要刪除的喜帖！';
 			//設定一次性SESSION
 			$this->session->mark_as_flash('WEBSITE_MESSAGE');
 			redirect('/wedding/index');
@@ -439,17 +439,29 @@ class Wedding extends WEBSITE_Controller {
 				$this->data["album"]=$result_data1["result_data"];
 				$this->load->view('wedding/detail.html',$this->data);
 			}else{
-				$this->data["type"]="error";
-				$this->data["title"]="找不到您輸入的數據";
-				$this->data["content"]="找不到你輸入的數據，請檢查！";
-				$this->load->view('wedding/notice.html',$this->data);
+				// $this->data["type"]="error";
+				// $this->data["title"]="找不到您輸入的數據";
+				// $this->data["content"]="找不到你輸入的數據，請檢查！";
+				// $this->load->view('wedding/notice.html',$this->data);
+
+				$_SESSION['WEBSITE_MESSAGE'] = '找不到您的資料，請聯繫主辦方，謝謝';
+
+				//設定一次性SESSION
+				$this->session->mark_as_flash('WEBSITE_MESSAGE');		
+				redirect('/photos/index');
+
 			}
 		}else{
 			//一個錯誤的提示
-			$this->data["type"]="error";
-			$this->data["title"]="權限不足";
-			$this->data["content"]="您當前無權限處理這項操作，請檢查！";
-			$this->load->view('wedding/notice.html',$this->data);
+			// $this->data["type"]="error";
+			// $this->data["title"]="權限不足";
+			// $this->data["content"]="您當前無權限處理這項操作，請檢查！";
+			// $this->load->view('wedding/notice.html',$this->data);
+			$_SESSION['WEBSITE_MESSAGE'] = '找不到您的資料，請聯繫主辦方，謝謝';
+
+			//設定一次性SESSION
+			$this->session->mark_as_flash('WEBSITE_MESSAGE');		
+			redirect('/photos/index');
 		}
 	}
 	//上传图片
@@ -626,7 +638,15 @@ class Wedding extends WEBSITE_Controller {
 		}
 	}
 	
-	
+	//桌號管理
+	public function assign_table($id){
+		$uid=@$_SESSION["uid"];
+		if (!$uid){
+			redirect('wedding/login');
+		}
+		$this->load->view('wedding/assign_table.html',$this->data);
+	} 
+
 	
 	
 	
