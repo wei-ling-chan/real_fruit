@@ -1,9 +1,195 @@
 <?php $this->load->view($_header);?>
 <div class="container">
-	<h1>桌號管理</h1>
+	<div class="d-flex justify-content-between w-100 mb-5">
+		<h1>桌號管理</h1>
+		<button class="add-btn btn btn-primary btn-info mb-2 me-2" style="max-height:40px ;">新增桌號</button>
+	</div>
+	<div class="table-groups">
+		<div class="d-flex flex-column flex-md-row flex-wrap justify-content-md-end align-items-center table-items mb-4 p-4">
+			<div class="table-item">
+				<div class="table-number d-flex align-items-center">
+					<label for="table-number" class="table-label">桌號:</label>
+					<input type="text" id="table-number" name="table-number" placeholder="請輸入桌號" class="table-number-input form-control table-input">
+					<!-- <span>人</span> -->
+				</div>
+			</div> 
+			<div class="table-item">
+				<div class="table-capacity d-flex align-items-center">
+					<label for="table-capacity" class="table-label">可坐人數:</label>
+					<input type="text" id="table-capacity"  name="table-capacity" placeholder="請輸入人數" class="table-capacity-input form-control table-input">
+					<!-- <span>人</span> -->
+				</div>
+			</div> 
+			<div class="table-item">
+				<div class="table-assigned d-flex align-items-center">
+					<label for="child" class="table-label">  已安排人數:</label>
+					<input type="text" id="table-assigned"  name="table-assigned" placeholder="請輸入人數" class="table-assigned-input form-control table-input">
+					<!-- <span>人</span> -->
+				</div>
+			</div> 
+			<div class="table-item">
+				<div class="note d-flex align-items-center">
+					<label for="child" class="table-label"> 備註:</label>
+					<input type="text" id="note"  name="note" placeholder="請輸入備註" class="note-input form-control table-input">
+					<!-- <span>人</span> -->
+				</div>
+			</div> 		
+			<div class="table-deleat">
+				<button class="deleat-btn btn btn-danger w-100">刪除</button>
+			</div>
+			
+		
+			
+		</div>
+	</div>
+	
+	
 	
 </div>
 
 
 <?php $this->load->view($_footer);?>
 <?php $this->load->view($_footer_js);?>
+
+<style>
+	.table-items{
+		border:1px solid gray;
+		border-radius: 10px;
+	}
+	.table-item{
+		margin-right: 24px;
+		width: 20%;
+	}
+	.table-number,.table-capacity,.table-assigned,.note{
+		text-wrap:nowrap;		
+	}
+	
+	.table-label{
+		margin-right: 16px;
+		margin-bottom: 0;		
+		min-width: 100px;
+		/* min-width: 102px; */
+	}
+	.table-input{
+		/* min-width: 180px;		 */
+	}
+	@media (max-width:1200px) {
+		.table-item{
+			width: 46%;
+			margin-bottom: 8px;
+		}
+	}
+	@media (max-width:992px) {
+		.table-deleat{
+			width: 100%;
+		}
+	}
+	@media (max-width:768px) {
+		.table-number,.table-capacity,.table-assigned,.note{
+			max-width: 311px;
+		}
+		/* .table-label{
+			min-width: 85px;
+		} */
+		.table-input{
+			max-width:118px;
+			font-size: 14px;	
+			max-width: 140px;
+		}
+		.table-item{		
+		/* width: 29%; */
+		width: 43%;
+		
+	}
+	.deleat-btn{
+		margin-bottom: 8px;
+	}
+	}
+	@media (max-width:576px) {		
+		.table-item{		
+		/* width: 29%; */
+		width:  100%;		
+		margin-right: 0px;		
+	}
+	.table-input{
+		width: 100%;
+		max-width: unset;
+	}
+	.table-deleat{
+		margin-top: 16px;
+	}
+	.table-number,.table-capacity,.table-assigned,.note{
+		max-width: unset;
+	}
+	
+
+	}
+</style>
+
+<script>
+	const addBtn = document.querySelector('.add-btn'); // 新增按鈕
+	const tableGroups = document.querySelector('.table-groups'); // 容器
+
+	// 新增功能
+	addBtn.addEventListener('click', function (e) {
+		// 如果 tableGroups 中沒有任何子元素，插入第一個項目
+		if (tableGroups.children.length === 0) {
+			tableGroups.innerHTML = `
+				<div class="row table-items mb-4">
+					<div class="col">
+						<div class="table-number d-flex align-items-center">
+							<label for="child">桌號:</label>
+							<input type="text" id="table-number" name="table-number" placeholder="請輸入桌號" class="table-number-input form-control">
+						</div>
+					</div> 
+					<div class="col">
+						<div class="table-capacity d-flex align-items-center">
+							<label for="table-capacity">可坐人數:</label>
+							<input type="text" id="table-capacity" name="table-capacity" placeholder="請輸入人數" class="table-capacity-input form-control">
+						</div>
+					</div> 
+					<div class="col">
+						<div class="table-assigned d-flex align-items-center">
+							<label for="child">已安排人數:</label>
+							<input type="text" id="table-assigned" name="table-assigned" placeholder="請輸入人數" class="table-assigned-input form-control">
+						</div>
+					</div> 
+					<div class="col">
+						<div class="note d-flex align-items-center">
+							<label for="child">備註:</label>
+							<input type="text" id="note" name="note" placeholder="請輸入備註" class="note-input form-control">
+						</div>
+					</div> 		
+					<div class="col">
+						<button class="deleat-btn btn btn-danger">刪除</button>
+					</div>
+				</div>`;
+			
+			// 綁定刪除功能
+			bindDeleteButton(tableGroups.querySelector('.deleat-btn'));
+		} else {
+			// 複製第一個 .table-items 作為模板
+			const newRow = document.querySelector('.table-items').cloneNode(true);
+			// 清空複製行中的輸入值
+			newRow.querySelectorAll('input').forEach(input => input.value = '');
+			// 將新行加入到 .table-groups
+			tableGroups.appendChild(newRow);
+			// 為新行的刪除按鈕綁定刪除功能
+			bindDeleteButton(newRow.querySelector('.deleat-btn'));
+		}
+	});
+
+	// 刪除功能
+	function bindDeleteButton(deleteBtn) {
+		deleteBtn.addEventListener('click', function (event) {
+			// 找到該按鈕所在的 .table-item 並移除
+			const tableItem = event.target.closest('.table-items');
+			if (tableItem) {
+				tableItem.remove();
+			}
+		});
+	}
+
+	// 綁定現有的刪除按鈕
+	document.querySelectorAll('.deleat-btn').forEach(bindDeleteButton);
+</script>
