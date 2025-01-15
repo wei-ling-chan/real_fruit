@@ -414,56 +414,83 @@ class Wedding extends WEBSITE_Controller {
 		redirect('wedding/index');
 	}
 	
-	//婚禮詳情
-	public function detail(){
+	//取得婚禮詳情
+	public function detail(){		
 		$id=$this->uri->segment(3);
 		if ($id){
-			$sql = "SELECT * FROM customer_wedding where id='".$id."'";
-			$result_data = $this->common->get_data($sql);
-			if ($result_data["result_data"]){
+			$res= $this->get_wedding_detailed($id);
 
-
-
-				$this->data["data"]=$result_data["result_data"][0];
-				
-				// 整理json資料
-				$this->data["data"]['groom_member'] = json_decode($this->data["data"]['groom_member'],TRUE);
-				$this->data["data"]['bride_member'] = json_decode($this->data["data"]['bride_member'],TRUE);
-
-				// muki_printr($this->data["data"]);exit;
-
-				//获取全部图片
-				$sql1 = "SELECT * FROM customer_wedding_album where wedding_id='".$id."'";
-				$result_data1 = $this->common->get_data($sql1);
-				
-				$this->data["album"]=$result_data1["result_data"];
+			if(!empty($res)){
+				$this->data["data"] = $res['data'];
+				$this->data["album"] = $res['album'];
 				$this->load->view('wedding/detail.html',$this->data);
-			}else{
-				// $this->data["type"]="error";
-				// $this->data["title"]="找不到您輸入的數據";
-				// $this->data["content"]="找不到你輸入的數據，請檢查！";
-				// $this->load->view('wedding/notice.html',$this->data);
-
-				$_SESSION['WEBSITE_MESSAGE'] = '找不到您的資料，請聯繫主辦方，謝謝';
-
+			} else{
+				$_SESSION['WEBSITE_MESSAGE'] = '找不到您的資料，請確認資料，謝謝';
 				//設定一次性SESSION
 				$this->session->mark_as_flash('WEBSITE_MESSAGE');		
-				redirect('/photos/index');
-
+				redirect('/wedding/index');
 			}
+			
 		}else{
 			//一個錯誤的提示
-			// $this->data["type"]="error";
-			// $this->data["title"]="權限不足";
-			// $this->data["content"]="您當前無權限處理這項操作，請檢查！";
-			// $this->load->view('wedding/notice.html',$this->data);
 			$_SESSION['WEBSITE_MESSAGE'] = '找不到您的資料，請聯繫主辦方，謝謝';
-
 			//設定一次性SESSION
 			$this->session->mark_as_flash('WEBSITE_MESSAGE');		
-			redirect('/photos/index');
+			redirect('/wedding/index');
 		}
 	}
+
+	public function share(){		
+		$id=$this->uri->segment(3);
+		if ($id){
+			$res= $this->get_wedding_detailed($id);
+
+			if(!empty($res)){
+				$this->data["data"] = $res['data'];
+				$this->data["album"] = $res['album'];
+				$this->load->view('wedding/detail.html',$this->data);
+			} else{
+				$_SESSION['WEBSITE_MESSAGE'] = '找不到分享網址，請聯繫主辦方，謝謝';
+				//設定一次性SESSION
+				$this->session->mark_as_flash('WEBSITE_MESSAGE');		
+				redirect('/');
+			}
+			
+		}else{
+			//一個錯誤的提示
+			$_SESSION['WEBSITE_MESSAGE'] = '找不到分享網址，請聯繫主辦方，謝謝';
+			//設定一次性SESSION
+			$this->session->mark_as_flash('WEBSITE_MESSAGE');		
+			redirect('/');
+		}
+	}
+
+	private function get_wedding_detailed($id){
+		$sql = "SELECT * FROM customer_wedding where id='".$id."'";
+		$result_data = $this->common->get_data($sql);
+		if ($result_data["result_data"]){
+
+			$return_data["data"]=$result_data["result_data"][0];
+			
+			// 整理json資料
+			$return_data["data"]['groom_member'] = json_decode($return_data["data"]['groom_member'],TRUE);
+			$return_data["data"]['bride_member'] = json_decode($return_data["data"]['bride_member'],TRUE);
+
+			// muki_printr($this->data["data"]);exit;
+
+			//获取全部图片
+			$sql1 = "SELECT * FROM customer_wedding_album where wedding_id='".$id."'";
+			$result_data1 = $this->common->get_data($sql1);
+			
+			$return_data["album"]=$result_data1["result_data"];
+
+			return $return_data;
+
+		}else{
+			return;
+		}
+	}
+
 	//上传图片
 	public function upload($id){
 		$uid=@$_SESSION["uid"];

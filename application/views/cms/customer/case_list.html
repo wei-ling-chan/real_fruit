@@ -83,7 +83,11 @@
 								<?php foreach($table_list as $value) : ?>
 								<tr>
 									<td><?= $value['id']; ?></td>
-									<td><a href="<?= $value['front_url']; ?>">連結</a></td>
+									<td>
+										<a href="<?= $value['front_url']; ?>" target="_blank">
+											連結 <i class="fa fa-external-link" aria-hidden="true"></i>
+										</a>
+									</td>
 									<td><?= $value['customer_name']; ?></td>
 									<td><?= $value['case_title']; ?></td>
 									<td><?= $value['select_max']; ?></td>
