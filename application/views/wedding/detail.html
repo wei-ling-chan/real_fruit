@@ -27,28 +27,15 @@
 
     <!-- ---------------------------------------- -->
     <title>
-        <?= isset($pages_seo['title'])? $pages_seo['title']: $_seo_data['title'];?>
+        誠摯邀請蒞臨婚宴
     </title>
     <!-- ---------------------------------------- -->
-    <!-- META -->
-    <meta property="og:title" content="<?= isset($pages_seo['title'])? $pages_seo['title']: $_seo_data['meta_title'];?>" />
-    <meta name="description" content="<?= isset($pages_seo['desc'])? strip_tags($pages_seo['desc']): strip_tags($_seo_data['desc']);?>" />
-    <meta property="og:description" content="<?= isset($pages_seo['desc'])? strip_tags($pages_seo['desc']): strip_tags($_seo_data['desc']);?>" />
-    <meta name="keywords" content="<?= isset($pages_seo['keyword'])? $pages_seo['keyword']: $_seo_data['keyword'];?>" />
-    <meta property="og:image" content="<?= $_base_url; ?>assets/uploads/ori/<?= isset($pages_seo['og_image'])? $pages_seo['og_image']: $_SESSION['seo_array']['og_image'];?>" />
-    <!-- 結構化 -->
-    <script type="application/ld+json">
-    [<?= isset($encoded_structured_data)? $encoded_structured_data: ''; ?>]
-    </script>
-
-    <?= isset($pages_seo['analysis_code'])? $pages_seo['analysis_code']: $_seo_data['analysis_code'];?>
 
     <?php $this->load->view($_head_setting);?>
 
 </head>
 
 <body>
-    <?= isset($pages_seo['body_content'])? $pages_seo['body_content']: $_seo_data['body_content'];?>
 
     <div id="invatation">
         <section class="Invitation-header">
@@ -247,14 +234,27 @@
                         <?php $this->load->view($_csrf);?>
                         <div class="fom-width">
                             <div class="fom-width-inner">
-                                <div class="name mx-auto mb-4">
-                                    <label for="guest_name" class="mb-0">您的名字 (必填)</label>                                    
-                                    <input type="text" id="guest_name" name="guest_name" placeholder="請輸入姓名" class="form-control">
-									<input type="hidden" name="wedding_id" value="<?= $data["id"]; ?>">
-									<?php $this->load->view($_csrf);?>
-                                </div>                               
-                                <div class="d-flex flex-column flex-xl-row join-group">
-                                    <div class="join mb-4">
+                                <div class="row" style="width: 70%;margin-left: auto;margin-right: auto;">
+                                    <div class="name col-md-6 px-0 mb-4">
+                                        <label for="guest_name" class="mb-0">您的名字 (必填)</label>                                    
+                                        <input type="text" id="guest_name" name="guest_name" placeholder="請輸入姓名" class="form-control">
+                                        <input type="hidden" name="wedding_id" value="<?= $data["id"]; ?>">
+                                        <?php $this->load->view($_csrf);?>
+                                    </div>       
+                                    <div class="name col-md-6 px-0 mb-4">
+                                        <label for="guest_name" class="mb-0">與新人關係</label>                                    
+                                        <input type="text" id="guest_name" name="guest_name" placeholder="請輸入關係" class="form-control">
+                                        <input type="hidden" name="wedding_id" value="<?= $data["id"]; ?>">									
+                                    </div>       
+                                    <div class="name col-md-6 px-0 mb-4">
+                                        <label for="guest_name" class="mb-0">素食需求人數</label>                                    
+                                        <input type="text" id="guest_name" name="guest_name" placeholder="請輸入人數" class="form-control">
+                                        <input type="hidden" name="wedding_id" value="<?= $data["id"]; ?>">									
+                                    </div>        
+                                </div>
+                                
+                                <div class="row flex-column flex-xl-row join-group" style="">
+                                    <div class="join col-md-6 mb-4 px-0">
                                         <p class="fw-bold mb-4">會來參與我們的婚宴嗎? (必填)</p>
                                         <div>
                                             <div class="d-flex flex-column flex-md-row align-items-baseline mb-3">
@@ -263,17 +263,24 @@
                                                     <label for="yes">非常樂意</label>
                                                 </div>
                                                 <div class="adult-child">
-                                                    <div class="adult d-flex align-items-baseline mb-2">
+                                                    <div class="adult d-flex flex-wrap align-items-baseline mb-2">
                                                         <label for="adult">大人:</label>
-                                                        <div class="d-flex flex-column">
+                                                        <input type="text" id="adult" name="join_adult" placeholder="請輸入人數" class="join_input form-control"><br>
+                                                        
+                                                        
+                                                        <!-- <div class="d-flex flex-column">
                                                             <input type="text" id="join_adult" name="join_adult" placeholder="請輸入人數" class="join_input form-control">
-
-                                                        </div>
+                                                        </div> -->
                                                         <!-- <span>人</span> -->
                                                     </div> 
                                                     <div class="child d-flex align-items-baseline">
                                                         <label for="child">小孩:</label>
                                                         <input type="text" id="child" name="join_children" placeholder="請輸入人數" class="join_input form-control">
+                                                        <!-- <span>人</span> -->
+                                                    </div> 
+                                                    <div class="safety-seat d-flex align-items-baseline">
+                                                        <label for="safety-seat">安全座椅數:</label>
+                                                        <input type="text" id="safety-seat" name="safety-seat" placeholder="請輸入座椅數" class="jsafety-seat_input form-control">
                                                         <!-- <span>人</span> -->
                                                     </div> 
                                                 </div>  
@@ -284,7 +291,7 @@
                                             <label for="no">無法參加</label><br>
                                         </div>                                
                                     </div>
-                                    <div class="paper mb-4">
+                                    <div class="paper col-md-6 mb-4 px-0">
                                         <p class="fw-bold mb-4">您需要我們寄送紙本喜帖給您嗎?</p>
                                         <div class="mb-2">
                                             <input type="radio" id="paper-no" name="need_send" value="0" checked>
@@ -296,12 +303,12 @@
                                         </div> 
                                     </div>
                                 </div>
-                                <div class="d-flex flex-column flex-xl-row justify-content-between phone-mail mb-4">
-                                    <div class="phone d-flex align-items-center pe-4">
+                                <div class="row flex-column flex-xl-row justify-content-between phone-mail mb-4">
+                                    <div class="phone d-flex align-items-center col-md-6 px-0">
                                         <label for="phone" class="fw-bold mb-0">手機號碼:</label>
                                         <input type="text" id="phone" name="guest_phone" placeholder="請輸入手機號碼" class=" form-control">
                                     </div> 
-                                    <div class="mail d-flex align-items-center">
+                                    <div class="mail d-flex align-items-center col-md-6 px-0">
                                         <label for="mail" class="fw-bold mb-0">EMAIL:</label>
                                         <input type="text" id="mail" name="guest_email" placeholder="請輸入e-mail" class=" form-control">
                                     </div> 
@@ -310,12 +317,19 @@
                                     <label for="address" class="fw-bold mb-0">地址:</label>
                                     <input type="text" id="address" name="guest_address" placeholder="請輸入地址" class=" form-control">
                                 </div> 
+                                <div class="bless d-flex">
+                                    <label for="bless" class="fw-bold mb-0">祝福的話:</label>
+                                    <textarea name="mybless" class="bless-textarea form-control"  rows="" cols="" placeholder="祝福...">
+                                        
+                                    </textarea>
+                                </div> 
                                 <div class="btn-groups d-flex mx-auto">
                                     <button class="g-recaptcha page-form-confirm from-btn next-btn d-block mx-auto my-5 rounded-pill sun-next text-center" type="button" 
                                         data-sitekey="<?= $captcha_v3_code; ?>" data-action="verify" data-callback="onSubmitcallback_customform">
                                         送出
                                     </button>
                                 </div>
+
                                 
                             </div>                           
                         </div>                       
@@ -441,7 +455,8 @@
         margin-bottom: 8vmax;
     }
     .error{
-        margin-left: 12px;
+        /* margin-left: 12px; */
+        margin-right: 12px;
         color: red;
     }
     /*header*/   
@@ -873,9 +888,11 @@
        }
        .wedding-receipt .name label{
         min-width: 125px;
-        width: 15%;
+        /* min-width: 84px; */
+        width: 12%;
         margin-right: 2%;
         font-weight: bold;
+        text-wrap:nowrap
        }
        @media (max-width:1024px){
         .wedding-receipt .name label{
@@ -885,11 +902,14 @@
        @media (max-width:769px){
         .wedding-receipt .name label{
             width: 30%;        
+            /* width: 12%; */
         }
        }
        @media (max-width:576px){
         .wedding-receipt .name label{
-            width: 32%;        
+            /* width: 32%;         */
+            width: 18%;
+            min-width: 84px;
         }
        }
        .wedding-receipt .name input{
@@ -932,9 +952,36 @@
            margin-right: 8px;
            margin-left: 8px;
            margin-bottom: 12px;
+           text-wrap:nowrap
         }
         .join_input{
             width: 45%;
+            /* width: 100%; */
+        }
+        /* @media (max-width:768px){
+                .join_input{
+                    width: 23%;
+            }
+        }   */
+        @media (max-width:576px){
+                .join_input{
+                    width: 45%;
+            }
+        }  
+        .wedding-receipt .safety-seat{
+            text-wrap:nowrap;
+        }
+        .wedding-receipt .safety-seat label{
+            margin-right: 9px;
+        }
+        .wedding-receipt .jsafety-seat_input{
+            margin-top: 12px;
+            width: 40%;
+        }
+        @media (max-width:576px){
+            .wedding-receipt .jsafety-seat_input{                
+                width: 46%;
+            }
         }
         .wedding-receipt .form-control{
             border:1px solid #947956;
@@ -944,21 +991,32 @@
                 width: 100%;
             }
         }    
-        .wedding-receipt .adult label,.wedding-receipt .adult input{
+        .wedding-receipt .adult label{
            margin-right: 9px;       
+           text-wrap: nowrap;
         }
-        .wedding-receipt .child label,.wedding-receipt .child input{
-           margin-right: 9px;       
+        .wedding-receipt .child label{
+            margin-right: 9px;    
+            text-wrap: nowrap;
         }
         @media (max-width:576px){
             .wedding-receipt .child label,.wedding-receipt .adult label{
-                width: 23%;            
+                /* width: 21%;             */
+                width: 6%;
             } 
        }
         @media (max-width:576px){
             .wedding-receipt .child input,.wedding-receipt .adult input{
                 width: 55%;            
+                /* width: 21%; */
             } 
+            .wedding-receipt .child input,.wedding-receipt .adult input{
+                /* width: 55%;             */
+                margin-left: 12px;
+            } 
+       }
+       #adult-error {
+            display: block;
        }
         .wedding-receipt .paper{
             width: 42%;
@@ -994,7 +1052,7 @@
             }
        }
         .wedding-receipt .phone label{
-            width: 23%;
+            /* width: 23%; */
             margin-right: 2%;
         }
         @media (max-width:1024px){
@@ -1026,13 +1084,13 @@
             }
        }   
         .wedding-receipt .mail label{
-            width: 23%;       
-            margin-left: 2%; 
+            /* width: 23%;        */
+            margin-right: 2%; 
         }
         @media (max-width:1024px){
             .wedding-receipt .mail label{
                 width: 22%;               
-                margin-left:0; 
+                margin-right:0; 
             }
        }
        @media (max-width:576px){
@@ -1127,6 +1185,59 @@
             width: 100%;
         }
        }
+       .bless{
+        margin-top: 48px;
+        width: 65%;
+        margin-left: auto;
+        margin-right: auto;
+        text-wrap:nowrap;
+       }
+       @media (min-width:1024px){
+            .bless{
+                width: 70%;
+            }
+       }
+       @media (max-width:1024px){
+            .bless{
+                width: 65%;
+            }
+       }
+       @media (max-width:576px){
+            .bless{
+                width: 100%;
+                margin-top: 24px;
+            }
+       }
+       .bless label{
+        margin-right: 1%;
+       }
+       @media (max-width:1024px){
+        .bless label{
+                width: 22%;
+            }
+       }
+       @media (max-width:576px){
+        .bless label{
+                width: 24%;
+            }
+       }
+       .bless-textarea{
+        width: 100%;
+        min-height: 200px !important;
+       }
+       @media (max-width:1024px){
+        .bless-textarea{
+                width: 72%;
+            }
+       }
+       @media (max-width:576px){
+        .bless-textarea{
+                width: 67%;
+            }
+       }
+       /* label{
+        width: 70px;
+       } */
         /*footer*/
         #invatation .footer{
             background-color: #ffbdcd;

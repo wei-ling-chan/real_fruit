@@ -9,7 +9,7 @@
 							<div>
 								<a href="/wedding/add">
 								<button class="btn btn-primary btn-info sun-add" type="button">
-									新增請帖
+									新增喜帖
 								</button>
 								</a>
 							</div>
@@ -28,19 +28,20 @@
 													<div class="col-md-12 ps-0">
 														<a href="/wedding/edit/<?= $value["id"] ?>">
 															<button class="btn btn-primary btn-info mb-2 me-2" type="button">
-																編輯請柬
+																編輯喜帖
 															</button>
 														</a>
 														<a href="/wedding/delete/<?= $value["id"] ?>" onclick="return con()">
 															<button class="btn btn-primary btn-info mb-2 me-2" type="button">
-																刪除請柬
+																刪除喜帖
 															</button>
 															</a>
-														<a href="/wedding/upload/<?= $value["id"] ?>"><button class="btn btn-primary btn-info mb-2 me-2" type="button">上傳請柬輪播圖片</button></a>
-														<a href="/wedding/visit/<?= $value["id"] ?>"><button class="btn btn-primary btn-info mb-2 me-2" type="button">查看賓客記錄</button></a>													
-														<a href="/wedding/detail/<?= $value["id"] ?>"><button class="btn btn-primary btn-info mb-2 me-2" type="button">查看婚禮請柬</button></a>														
+														<a href="/wedding/upload/<?= $value["id"] ?>"><button class="btn btn-primary btn-info mb-2 me-2" type="button">上傳喜帖輪播圖片</button></a>
+														<a href="/wedding/visit/<?= $value["id"] ?>"><button class="btn btn-primary btn-info mb-2 me-2" type="button">賓客回填紀錄管理</button></a>													
+														<a href="/wedding/detail/<?= $value["id"] ?>"><button class="btn btn-primary btn-info mb-2 me-2" type="button">查看婚禮喜帖</button></a>														
+														<a href="/wedding/assign_table/<?= $value["id"] ?>"><button class="btn btn-primary btn-info mb-2 me-2" type="button">桌號管理</button></a>
 														<button class="btn btn-primary btn-info share-btn mb-2 me-2" type="button" data-url="<?= $_base_url; ?>wedding/detail/<?= $value["id"] ?>">
-															<i class="fa fa-share-square-o text-white" aria-hidden="true"></i>取得婚禮請柬分享網址</button>
+															<i class="fa fa-share-square-o text-white" aria-hidden="true"></i>取得婚禮喜帖分享網址</button>
 													</div>			
 												</p>
 											</div>
@@ -71,7 +72,7 @@
 <script>
 
 function con(){
-return confirm("確認要刪除嗎？刪除將清空該請柬下的圖片信息及賓客記錄等。如果不確認請點擊取消");
+return confirm("確認要刪除嗎？刪除將清空該喜帖下的圖片信息及賓客記錄等。如果不確認請點擊取消");
 } 
 
 
