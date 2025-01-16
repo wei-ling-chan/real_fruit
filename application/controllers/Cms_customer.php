@@ -259,7 +259,7 @@ class Cms_customer extends CMS_Controller
             $value['edit_url'] =  "/{$this->data['uri_first']}/case_edit/{$value['id']}";
             $value['del_url'] =  "/{$this->data['uri_first']}/case_del/{$value['id']}";
             $value['detail_url'] =  "/{$this->data['uri_first']}/case_detail/{$value['id']}";
-            $value['front_url'] =  "/{$this->data['uri_first']}/front_redirect/case/{$value['id']}";
+            $value['front_url'] =  "/{$this->data['uri_first']}/front_redirect/case/{$value['customer_id']}/{$value['id']}";
 
             $this->data['table_list'][$key] = $value;
             
@@ -974,7 +974,7 @@ class Cms_customer extends CMS_Controller
             $value['edit_url'] =  "/{$this->data['uri_first']}/wedding_edit/{$value['id']}";
             $value['del_url'] =  "/{$this->data['uri_first']}/wedding_del/{$value['id']}";
             $value['detail_url'] =  "/{$this->data['uri_first']}/wedding_detail/{$value['id']}";
-            $value['front_url'] =  "/{$this->data['uri_first']}/front_redirect/wedding/{$value['id']}";
+            $value['front_url'] =  "/{$this->data['uri_first']}/front_redirect/wedding/{$value['customer_id']}/{$value['id']}";
 
             $this->data['table_list'][$key] = $value;
             
@@ -3374,9 +3374,9 @@ class Cms_customer extends CMS_Controller
         return rmdir($dir);
     }
 
-    public function front_redirect($type = '', $id = '') {
-        // 檢查 $type 和 $id 是否為空
-        if (empty($type) || empty($id)) {
+    public function front_redirect($type = '', $customer_id = '', $id='') {
+        // 檢查 $type 和 $customer_id 是否為空
+        if (empty($type) || empty($customer_id)) {
             $_SESSION['CMS_MESSAGE'] = '錯誤, 頁面類型及資料id不可為空';
             // 設定一次性 SESSION
             $this->session->mark_as_flash('CMS_MESSAGE');
@@ -3385,16 +3385,22 @@ class Cms_customer extends CMS_Controller
             return;
         }
     
-        // 將 $id 設定為 $_SESSION["uid"]
-        $_SESSION["uid"] = $id;
+        // 將 $customer_id 設定為 $_SESSION["uid"]
+        $_SESSION["uid"] = $customer_id;
     
         // 根據 $type 的值進行導向
         switch ($type) {
             case 'case':
+                if($id!=''){
+                    redirect("/photos/detail/{$id}"); // 當 $type 是 'case' 且有資料id時導向資料頁
+                }
                 redirect('/photos/index'); // 當 $type 是 'case' 時導向 /photos/index
                 break;
     
             case 'wedding':
+                if($id!=''){
+                    redirect("/wedding/detail/{$id}"); // 當 $type 是 'case' 且有資料id時導向資料頁
+                }
                 redirect('/wedding/index'); // 當 $type 是 'wedding' 時導向 /wedding/index
                 break;
     
