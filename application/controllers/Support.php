@@ -84,7 +84,7 @@ class Support extends WEBSITE_Controller {
         $page_variable = array(
             'page' => $page,                                //當前頁數
             'base_url' => $this->data['own_pages_url'],     //分頁URL
-            'per_page' => 15,                                //每頁顯示筆數
+            'per_page' => 999,                                //每頁顯示筆數
             'uri_segment' => 4,          //URI哪一段為頁數
             'num_links' => 3,                               //頁碼前後連結頁數
         );
