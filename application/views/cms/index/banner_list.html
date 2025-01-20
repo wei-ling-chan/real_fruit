@@ -11,7 +11,7 @@
 				<!-- 搜尋列 -->
 				<form action="<?= $own_pages_url;?>" method="POST" id="search_form">
 					<?php $this->load->view($_csrf);?>
-					<div class="card card-custom alert alert-custom alert-white">
+					<div class="card card-custom alert alert-custom alert-white flex-row justify-content-between">
 						<div class="row align-items-center">
 							<div class="items">
 								<div class="input-icon">
@@ -43,6 +43,19 @@
 								</button>
 							</div>
 						</div>
+						<?php if($_language_count>1){ ?> 
+							<div class="d-flex align-items-center">
+								<label class="">切換編輯語系</label>
+								<div class="pl-3">
+								<select class="form-control" onchange="selectLanguage(this.value)">
+										<option value="<?= $current_lang['code']; ?>">目前語系: <?= $current_lang['cms_name']; ?></option>
+									<?php foreach($_language_all as $lang => $data){ ?>
+									<option value="<?= $lang; ?>" class="text-primary" ><?= $data['cms_name']; ?></option>
+									<?php } ?>
+								</select>
+								</div>
+							</div>	
+						<?php } ?>	
 					</div>
 				</form>
 				<!-- 搜尋列結束 -->
@@ -170,3 +183,18 @@
 </div>
 
 <?php $this->load->view($_footer);?>
+
+<script>
+	//切換語系
+	function selectLanguage(language){
+
+		const cms_url = "/" + "<?= $uri_first;?>" + "/" + "<?= $uri_second;?>";
+
+		if(language=="<?= $_default_lang; ?>"){
+			location.href = cms_url;
+		}else{
+			location.href = cms_url + "/" + language;
+		}
+	}
+
+</script>

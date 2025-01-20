@@ -25,7 +25,7 @@ class Location extends WEBSITE_Controller {
         $this->function_folder= "location";
 
         $this->data['banner_src'] = "{$this->data['_upload_path']}/{$this->data['_pic_size_list']['index_banner_pc']}/";
-        $default_banner = $this->website_model->get_banner_list('default');
+        $default_banner = $this->website_model->get_banner_list('default',$this->data['_language']);
         $this->data['default_banner'] = isset($default_banner['banner'])?$default_banner:'';
 
         $this->data['_support_card'] = '/website/includes/support_card.html';
@@ -47,7 +47,7 @@ class Location extends WEBSITE_Controller {
 
     public function list($category_id=0,$page=1)
     {
-        $banner = $this->website_model->get_banner_list($this->function_folder);
+        $banner = $this->website_model->get_banner_list($this->function_folder,$this->data['_language']);
         $this->data['banner'] = isset($banner['banner'])?$banner:'';
 
         $this->data['own_pages_url'] = "/{$this->data['uri_first']}/{$this->data['uri_second']}/{$category_id}";
@@ -123,7 +123,7 @@ class Location extends WEBSITE_Controller {
             redirect("/"); 
         }
 
-        $banner = $this->website_model->get_banner_list($this->function_folder);
+        $banner = $this->website_model->get_banner_list($this->function_folder,$this->data['_language']);
         $this->data['banner'] = isset($banner['banner'])?$banner:'';
 
 

@@ -43,7 +43,7 @@ class Album extends WEBSITE_Controller {
         $this->data['category_tags'] = $res['result_data'];
 
         $this->data['banner_src'] = "{$this->data['_upload_path']}/{$this->data['_pic_size_list']['index_banner_pc']}/";
-        $default_banner = $this->website_model->get_banner_list('default');
+        $default_banner = $this->website_model->get_banner_list('default',$this->data['_language']);
         $this->data['default_banner'] = isset($default_banner['banner'])?$default_banner:'';
 
         // 取得SEO
@@ -63,7 +63,7 @@ class Album extends WEBSITE_Controller {
 
     public function list($path_name = '',$page=1, $tag_id = '')
     {
-        $banner = $this->website_model->get_banner_list($this->function_folder);
+        $banner = $this->website_model->get_banner_list($this->function_folder,$this->data['_language']);
         $this->data['banner'] = isset($banner['banner'])?$banner:'';
 
         $this->data['own_pages_url'] = "/{$this->data['uri_first']}/{$this->data['uri_second']}/{$path_name}";
@@ -160,7 +160,7 @@ class Album extends WEBSITE_Controller {
             redirect("/"); 
         }
 
-        $banner = $this->website_model->get_banner_list($this->function_folder);
+        $banner = $this->website_model->get_banner_list($this->function_folder,$this->data['_language']);
         $this->data['banner'] = isset($banner['banner'])?$banner:'';
 
          //定義所選資料分類id

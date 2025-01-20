@@ -741,7 +741,7 @@ class Website_model extends CI_Model {
 //banner---------------------------------------------------------------------------------------------------
     //新聞分類
     //新聞分類
-    public function get_banner_list($type='all')
+    public function get_banner_list($type='all', $language_code='')
     {
         //取得banner類型
         $result_data=array();
@@ -765,19 +765,19 @@ class Website_model extends CI_Model {
         //首頁輪播圖
         if($type=='home'){
             //圖片橫幅
-            $sql = "SELECT * FROM banner_list WHERE `status` > 0 ";
+            $sql = "SELECT * FROM banner_list WHERE `status` > 0 AND language_code = '{$language_code}' ";
             // 加上 type
             $sql .= " AND `type`='{$type}'";
             $sql .= " ORDER BY sort_id ASC ";
-                      
-            $res = $this->common->get_data($sql, $filter_data, 'MULTIPLE');
 
+            $res = $this->common->get_data($sql, $filter_data, 'MULTIPLE');
 
             if ($res['num_rows'] > 0) {
                 $result_data['banner'] = $res['result_data'];
-            }else{
+            }
+            else{
                 // 取得type=all 所有頁面皆適用的banner
-                $sql = "SELECT * FROM banner_list WHERE `status` > 0 ";
+                $sql = "SELECT * FROM banner_list WHERE `status` > 0 AND language_code = '{$language_code}' ";
                 $sql .= "ORDER BY sort_id ASC ";
                 $res = $this->common->get_data($sql, $filter_data, 'MULTIPLE');
                             // muki_printr($sql);
@@ -788,7 +788,7 @@ class Website_model extends CI_Model {
             }
         }else{
                         //圖片橫幅
-            $sql = "SELECT * FROM banner_list WHERE `status` > 0 ";
+            $sql = "SELECT * FROM banner_list WHERE `status` > 0 AND language_code = '{$language_code}' ";
             // 加上 type
             $sql .= " AND `type`='{$type}'";
             $sql .= " ORDER BY sort_id ASC ";

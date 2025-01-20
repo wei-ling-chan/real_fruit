@@ -22,7 +22,7 @@ class Support extends WEBSITE_Controller {
         //取得model
         $this->load->model('website_model');
         $this->data['banner_src'] = "{$this->data['_upload_path']}/{$this->data['_pic_size_list']['index_banner_pc']}/";
-        $default_banner = $this->website_model->get_banner_list('default');
+        $default_banner = $this->website_model->get_banner_list('default',$this->data['_language']);
         $this->data['default_banner'] = isset($default_banner['banner'])?$default_banner:'';
 
         $this->data['_support_card'] = '/website/includes/support_card.html';
@@ -57,7 +57,7 @@ class Support extends WEBSITE_Controller {
 
     public function resources($path_name = '',$page=1, $tag_id = '')
     {
-        $banner = $this->website_model->get_banner_list('tech');
+        $banner = $this->website_model->get_banner_list('tech',$this->data['_language']);
         $this->data['banner'] = isset($banner['banner'])?$banner:'';
 
         $this->data['own_pages_url'] = "/{$this->data['uri_first']}/{$this->data['uri_second']}/{$path_name}";
@@ -186,7 +186,7 @@ class Support extends WEBSITE_Controller {
         $tech_list = $tech_list['result_data'][0];
         $this->data['tech_list'] = $tech_list;
 
-        $banner = $this->website_model->get_banner_list($path_name);
+        $banner = $this->website_model->get_banner_list($path_name,$this->data['_language']);
         $this->data['banner'] = isset($banner['banner'])?$banner:'';
 
         //未選定則導流至最小排序,若無tech則導回首頁

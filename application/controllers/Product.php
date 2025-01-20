@@ -17,7 +17,7 @@ class Product extends WEBSITE_Controller {
         $this->load->model('website_model');
         $this->load->model('website_product_model');
         $this->data['banner_src'] = "{$this->data['_upload_path']}/{$this->data['_pic_size_list']['index_banner_pc']}/";
-        $default_banner = $this->website_model->get_banner_list('default');
+        $default_banner = $this->website_model->get_banner_list('default',$this->data['_language']);
         $this->data['default_banner'] = isset($default_banner['banner'])?$default_banner:'';
 
         // 取得SEO
@@ -43,7 +43,7 @@ class Product extends WEBSITE_Controller {
         $not_xss_clean_data = array();
         $post_data = muki_data_xssclean($this->input->post(), $not_xss_clean_data);
 
-        $banner = $this->website_model->get_banner_list('product');
+        $banner = $this->website_model->get_banner_list('product',$this->data['_language']);
         $this->data['banner'] = isset($banner['banner'])?$banner:'';
          //定義所選分類id
         $this->data['category_id'] = '';
@@ -161,7 +161,7 @@ class Product extends WEBSITE_Controller {
 //產品列表-----------------------------------------------------------------------------------------------------------
 
     public function list($path_name='', $page=1){
-        $banner = $this->website_model->get_banner_list('product');
+        $banner = $this->website_model->get_banner_list('product',$this->data['_language']);
         $this->data['banner'] = isset($banner['banner'])?$banner:'';
         
         $res= $this->common->get_data_f1('id', 'product_category',"path_name= ? ", $path_name);
@@ -359,7 +359,7 @@ class Product extends WEBSITE_Controller {
         $seo_pages_url = "{$this->data['uri_first']}/{$this->data['uri_second']}/";
 
         // 取產品Banner資訊
-        $banner = $this->website_model->get_banner_list('product');
+        $banner = $this->website_model->get_banner_list('product',$this->data['_language']);
 
         $this->data['banner'] = isset($banner['banner'])? $banner: '';
         $search_data = array(

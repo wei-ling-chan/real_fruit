@@ -16,7 +16,7 @@ class News extends WEBSITE_Controller {
         //取得model
         $this->load->model('website_model');
         $this->data['banner_src'] = "{$this->data['_upload_path']}/{$this->data['_pic_size_list']['index_banner_pc']}/";
-        $default_banner = $this->website_model->get_banner_list('default');
+        $default_banner = $this->website_model->get_banner_list('default',$this->data['_language']);
         $this->data['default_banner'] = isset($default_banner['banner'])?$default_banner:'';
 
         // 取得SEO
@@ -33,7 +33,7 @@ class News extends WEBSITE_Controller {
     {
         $category_id= $this->common->get_data_f1('id','news_category','path_name= ?',rawurldecode($path_name));
 
-        $banner = $this->website_model->get_banner_list('news');
+        $banner = $this->website_model->get_banner_list('news',$this->data['_language']);
 
         $this->data['banner'] = isset($banner['banner'])?$banner:'';
         //定義所選分類id
@@ -105,7 +105,7 @@ class News extends WEBSITE_Controller {
     {
         $news_id= $this->common->get_data_f1('id','news','path_name= ?',rawurldecode($path_name));
 
-        $banner = $this->website_model->get_banner_list('news');
+        $banner = $this->website_model->get_banner_list('news',$this->data['_language']);
         $this->data['banner'] = isset($banner['banner'])?$banner:'';
         $search_data = array(
             'id' => $news_id

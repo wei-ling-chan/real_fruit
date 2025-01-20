@@ -245,3 +245,7 @@ ADD COLUMN `manager_id` INT(11) NOT NULL COMMENT '管理者ID' AFTER `competence
 ADD COLUMN `level` INT(11) NOT NULL COMMENT '層級' AFTER `is_company`, 
 ADD COLUMN `pid` INT(7) NOT NULL COMMENT '父層ID' AFTER `level`, 
 ADD COLUMN `path` VARCHAR(200) NULL COMMENT '路徑' AFTER `pid`;
+
+
+/* 2025-01-20 補上橫幅多語系 */
+ALTER TABLE `banner_list` ADD `language_code` VARCHAR(100) NOT NULL DEFAULT 'en' AFTER `id`;

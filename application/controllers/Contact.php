@@ -23,7 +23,7 @@ class Contact extends WEBSITE_Controller {
         $this->load->model('website_model');
         $this->load->library('auto_message/email_message', array('display_show' => False));
         $this->data['banner_src'] = "{$this->data['_upload_path']}/{$this->data['_pic_size_list']['index_banner_pc']}/";
-        $default_banner = $this->website_model->get_banner_list('default');
+        $default_banner = $this->website_model->get_banner_list('default',$this->data['_language']);
         $this->data['default_banner'] = isset($default_banner['banner'])?$default_banner:'';
 
         // 取得SEO
@@ -40,7 +40,7 @@ class Contact extends WEBSITE_Controller {
 // Contact Us ------------------------------------------------------------------------------------------------
     public function index()
     {
-        $banner = $this->website_model->get_banner_list('contact');
+        $banner = $this->website_model->get_banner_list('contact',$this->data['_language']);
         $this->data['banner'] = isset($banner['banner'])?$banner['banner']:'';
         // 定義圖片目錄
         $this->data['pic_pc_src'] = 
