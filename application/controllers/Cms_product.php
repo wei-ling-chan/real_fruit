@@ -147,14 +147,14 @@ class Cms_product extends CMS_Controller
             }
 
 			// 定義每筆資料的管理連結 & 文字
-			$value['sub_url'] = "/{$this->data['uri_first']}/product_category/{$value['id']}";
+			$value['sub_url'] = "/{$this->data['uri_first']}/product_category/{$value['category_id']}";
 			$value['sub_url_title'] = "子分類({$value['category_num']})";
-            $value['product_sort_url'] = "/{$this->data['uri_first']}/product_category_map_sort/{$value['id']}";
+            $value['product_sort_url'] = "/{$this->data['uri_first']}/product_category_map_sort/{$value['category_id']}";
             $value['product_sort_url_title'] = "產品排序({$value['product_num']})";
 
 			// 定義每筆資料的操作連結
-			$value['edit_url'] = "/{$this->data['uri_first']}/product_category_edit/{$value['id']}";
-			$value['del_url'] = "/{$this->data['uri_first']}/product_category_del/{$value['id']}";
+			$value['edit_url'] = "/{$this->data['uri_first']}/product_category_edit/{$value['category_id']}";
+			$value['del_url'] = "/{$this->data['uri_first']}/product_category_del/{$value['category_id']}";
 
 			$this->data['table_list'][$key] = $value;
 		}
@@ -480,27 +480,14 @@ class Cms_product extends CMS_Controller
         $this->data['form_list']['lang_code'] = $lang_code;
 
         // 定義圖片路徑
-        if($this->data['form_list']['parent_id']>0){
-            /**
-             * 定義狀態參數
-             *
-             * pic_size : 圖片尺寸
-             **/
-            $this->data['pic_size']      = $this->data['_pic_size_list']['product_category2_pic'];
-            $this->data['icon_size']      = $this->data['_pic_size_list']['product_category_icon'];
-            $this->data['form_list']['pic_src']      = ($this->data['form_list']['pic'] != '') ? "{$this->data['_upload_path']}/{$this->data['_pic_size_list']['product_category2_pic']}/{$this->data['form_list']['pic']}" : '';
-        }else{
-            /**
-             * 定義狀態參數
-             *
-             * pic_size : 圖片尺寸
-             **/
-            $this->data['pic_size']      = $this->data['_pic_size_list']['product_category_pic'];
-            $this->data['form_list']['pic_src']      = ($this->data['form_list']['pic'] != '') ? "{$this->data['_upload_path']}/{$this->data['_pic_size_list']['product_category_pic']}/{$this->data['form_list']['pic']}" : '';
-
-            $this->data['icon_size']      = $this->data['_pic_size_list']['product_category_icon'];
-            $this->data['form_list']['icon_src']      = ($this->data['form_list']['icon'] != '') ? "{$this->data['_upload_path']}/{$this->data['_pic_size_list']['product_category_icon']}/{$this->data['form_list']['icon']}" : '';
-        }
+        /**
+         * 定義狀態參數
+         *
+         * pic_size : 圖片尺寸
+         **/
+        $this->data['pic_size']      = $this->data['_pic_size_list']['product_category_pic'];
+        $this->data['icon_size']      = $this->data['_pic_size_list']['product_category_icon'];
+        $this->data['form_list']['pic_src']      = ($this->data['form_list']['pic'] != '') ? "{$this->data['_upload_path']}/{$this->data['_pic_size_list']['product_category2_pic']}/{$this->data['form_list']['pic']}" : '';
 
 
 		// 產品分類初始化處理
@@ -653,11 +640,8 @@ class Cms_product extends CMS_Controller
         $input_data_all = muki_data_arrange($post_data,$append_data,$unset_data);
 
         // 取得圖片寬高設定與路徑
-        if ($post_data['parent_id'] > 0) {
-            $pic_size_pic             = $this->data['_phrase']['pic_size_list']['product_category2_pic'];
-        }else{
-            $pic_size_pic             = $this->data['_phrase']['pic_size_list']['product_category_pic'];
-        }
+        $pic_size_pic             = $this->data['_phrase']['pic_size_list']['product_category_pic'];
+
 
         $pic_size_pic_detail      = muki_getPicSize($pic_size_pic);
 
@@ -3459,7 +3443,7 @@ class Cms_product extends CMS_Controller
             }
 
 
-        	$next_step_url = $this->_get_product_next_step('product_info', $product_id, 'edit');
+        	$next_step_url = $this->_get_product_next_step('product_info', $product_id, 'edit', $post_data['lang_code']);
 
         /* 編輯 */
         } else {
