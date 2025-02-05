@@ -44,8 +44,11 @@ class website_location_model extends CI_Model {
         $sql = "SELECT {$list_table}.*, {$category_table}.area, {$category_table}.district, 
                 CONCAT('/{$type}/pages/',{$list_table}.path_name) as page_url
                 FROM {$list_table} 
-                LEFT JOIN {$category_table} ON {$category_table}.id = {$list_table}.category_id 
-                WHERE {$list_table}.status = 1 AND {$category_table}.status = 1 AND language_code = ? ";
+                LEFT JOIN {$category_table} 
+                    ON {$category_table}.id = {$list_table}.category_id 
+                      AND {$list_table}.category_id IS NOT NULL
+                      AND {$list_table}.category_id != 0
+                WHERE {$list_table}.status = 1 AND language_code = ? ";
 
         $filter_data = array($language_code);
 
@@ -66,7 +69,7 @@ class website_location_model extends CI_Model {
         }
 
         $sql .= "ORDER BY {$list_table}.sort_id ASC";
-          
+
         if(!empty($page_variable)){
 
             $res = $this->common->select_pages($sql, $filter_data, $page_variable, 'Website');
