@@ -93,6 +93,12 @@ ALTER TABLE `product_tag_trans`
 
 ALTER TABLE `product_list` ADD `topic_tags` VARCHAR(200) NULL AFTER `hot`;
 
+INSERT INTO `menu_sub` ( `menu_id`, `name`, `short_name`, `topic`, `short_topic`, `url`, `is_company`, `admin_access_only`, `status`, `sort_id`, `modifier`, `create_time`, `modify_time`) VALUES
+( 18, 'product_tag', 'product_tag', '分類標籤', '分類標籤', '/cms_product/product_tag', 0, 0, 1, 3, 'admin', '2016-02-15 16:07:15', '2018-04-26 10:17:37');
+
+
+
+
 /* 線上挑片系統 */
 INSERT INTO `menu` (`name`, `topic`, `icon`, `status`, `sort_id`, `modifier`, `create_time`, `modify_time`) VALUES
 ('cms_customer', '線上挑片管理', 'fa-sitemap', 1, 14, 'admin', '2024-01-03 20:45:04', '0000-00-00 00:00:00');

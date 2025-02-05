@@ -7,11 +7,28 @@ class Cms_product extends CMS_Controller
 		parent::__construct();
 
         //取得所有分類標籤
-        $sql="SELECT tag.*, tag_trans.title, tag_trans.description, tag_trans.icon FROM product_tag as tag 
+        $sql="SELECT tag.*, tag_trans.title, tag_trans.description, tag_trans.icon,  CONCAT('/assets/uploads/product/', tag_trans.icon) as icon_url FROM product_tag as tag 
                 LEFT JOIN product_tag_trans as tag_trans ON tag.id = tag_trans.tag_id
                 WHERE tag_trans.language_code = ? ORDER BY tag.sort_id";        
         $res = $this->common->get_data($sql, array($this->data['_default_lang']),'MULTIPLE');
         $this->data['topic_tags'] = $res['result_data'];
+
+        $this->category_table= "product_category";
+        $this->category_map_table= "product_category_map";
+        $this->category_trans_table= "product_category_trans";
+        $this->list_table= "product_list";
+        $this->list_trans_table= "product_list_trans";
+
+        $this->tag_table= "product_tag";
+        $this->tag_trans_table= "product_tag_trans";
+
+
+        //定義外鍵FK
+        $this->category_foreign_id= "category_id";
+        $this->list_foreign_id= "product_id";        
+
+        //定義後臺資料夾名稱
+        $this->function_folder= "product";
 
 		// 驗證是否有登入
 		$this->is_login('cms/login');
@@ -480,14 +497,27 @@ class Cms_product extends CMS_Controller
         $this->data['form_list']['lang_code'] = $lang_code;
 
         // 定義圖片路徑
+        if($this->data['form_list']['parent_id']>0){
         /**
          * 定義狀態參數
          *
          * pic_size : 圖片尺寸
          **/
-        $this->data['pic_size']      = $this->data['_pic_size_list']['product_category_pic'];
+            $this->data['pic_size']      = $this->data['_pic_size_list']['product_category2_pic'];
         $this->data['icon_size']      = $this->data['_pic_size_list']['product_category_icon'];
         $this->data['form_list']['pic_src']      = ($this->data['form_list']['pic'] != '') ? "{$this->data['_upload_path']}/{$this->data['_pic_size_list']['product_category2_pic']}/{$this->data['form_list']['pic']}" : '';
+        }else{
+            /**
+             * 定義狀態參數
+             *
+             * pic_size : 圖片尺寸
+             **/
+            $this->data['pic_size']      = $this->data['_pic_size_list']['product_category_pic'];
+            $this->data['form_list']['pic_src']      = ($this->data['form_list']['pic'] != '') ? "{$this->data['_upload_path']}/{$this->data['_pic_size_list']['product_category_pic']}/{$this->data['form_list']['pic']}" : '';
+
+            $this->data['icon_size']      = $this->data['_pic_size_list']['product_category_icon'];
+            $this->data['form_list']['icon_src']      = ($this->data['form_list']['icon'] != '') ? "{$this->data['_upload_path']}/{$this->data['_pic_size_list']['product_category_icon']}/{$this->data['form_list']['icon']}" : '';
+        }
 
 
 		// 產品分類初始化處理
@@ -640,8 +670,11 @@ class Cms_product extends CMS_Controller
         $input_data_all = muki_data_arrange($post_data,$append_data,$unset_data);
 
         // 取得圖片寬高設定與路徑
+        if ($post_data['parent_id'] > 0) {
+            $pic_size_pic             = $this->data['_phrase']['pic_size_list']['product_category2_pic'];
+        }else{
         $pic_size_pic             = $this->data['_phrase']['pic_size_list']['product_category_pic'];
-
+        }
 
         $pic_size_pic_detail      = muki_getPicSize($pic_size_pic);
 
@@ -2883,6 +2916,22 @@ class Cms_product extends CMS_Controller
         $this->data['exist_category_map'] = $exist_category_map;
 
 
+        // 客製化功能, 客戶自定義產品敘述名稱
+        $sql = "SELECT p_config.code, p_config.topic, p_config.type, p_config.group_code, p_config.status, p_config_t.*
+                FROM product_config as p_config
+                LEFT JOIN product_config_trans p_config_t ON p_config.id = p_config_t.foreign_id AND p_config_t.language_code = 'tw'
+                where p_config.type = 'field' ";
+
+        $res = $this->common->get_data($sql, []);
+        
+        $product_config=[];
+        if ($res['num_rows'] > 0) {
+            $res = $res['result_data'];
+            foreach($res as $val){                
+                $product_config[$val['group_code']][$val['code']] = $val;
+            }
+        }
+        $this->data['product_config'] = $product_config;
 
         //設定JSON格式欄位decode後的數量
         $json_col=array('inner_pic','spec','digital_spec','binary_switch','youtube_url','youtube_pos','file_url');
@@ -4001,6 +4050,620 @@ class Cms_product extends CMS_Controller
 
         redirect($next_step_url);
 	}
+
+
+//分類標籤-----------------------------------------------------------------------------------------------------------
+    public function product_tag($page=1, $lang_code='tw')
+    {
+        // 定義選單
+        $_SESSION['left_list_main_class'] = 'cms_product';
+        $_SESSION['left_list_sub_class'] = $this->tag_table;
+
+        $table_name = $this->tag_table;
+        $trans_table_name = $this->tag_trans_table;
+
+        //權限判斷
+        auth_check($_SESSION['left_list_sub_class']);
+
+        // 取得選單名稱
+        $menu_name_list = $this->cms_menu_generate->analysis_data($_SESSION['menu_name_list']);
+        $menu_topic = $menu_name_list[$_SESSION['left_list_main_class']][$_SESSION['left_list_sub_class']]['short_topic'];
+
+        // 取得勾選選項紀錄
+        $options_record = $this->options_record->get_options_data($this->data['uri_second']);
+
+        // 輸入資料做XSS處理
+        $not_xss_clean_data = array();
+        $post_data = muki_data_xssclean($this->input->post(), $not_xss_clean_data);
+
+        // 定義表格資料
+        $this->data['table_list'] = array();
+
+        /**
+         * 定義頁面參數
+         *
+         * own_pages_url : 定義自身頁面連結
+         * add_pages_url : 定義新增連結
+         * multiple_del_pages_url : 定義多選刪除連結
+         * ajax_table_name : 定義ajax要處理的資料表名稱
+        **/
+        $this->data['own_pages_url'] = "/{$this->data['uri_first']}/{$this->data['uri_second']}/";
+        $this->data['add_pages_url'] = "/{$this->data['uri_first']}/{$this->tag_table}_add/";
+
+        $this->data['multiple_del_pages_url'] = "/{$this->data['uri_first']}/{$this->tag_table}_multiple_del/{$this->data['uri_second']}";
+        $this->data['ajax_table_name'] = $this->tag_table;
+        
+        /**
+         * 定義狀態參數
+         *
+         * status_label : 定義處理狀態名稱
+        **/
+        $this->data['status_label'] = $this->data['_phrase']['status'];
+        $this->data['product_tag_type_label'] = $this->data['_phrase']['product_tag_type'];
+
+        // 定義返回上頁網址
+        $this->history_page->clearHistory();
+        $this->history_page->pushPage('/' . $this->uri->uri_string(), $menu_topic);
+
+        // 取得麵包屑
+        $this->data['bread_html'] = $this->history_page->getHistoryToBreadHTML();
+
+        //取得所有技術支援列表資料
+        $this->load->model('website_model');
+
+        // 定義資料庫搜尋
+        $sql = "SELECT tag.*, tag_trans.title, tag_trans.description, tag_trans.icon FROM {$table_name} AS tag
+                LEFT JOIN {$trans_table_name} AS tag_trans ON tag.id = tag_trans.tag_id
+                WHERE tag_trans.language_code = ? AND tag.status > -2 ";
+        $filter_data = array($lang_code);
+
+        $sql.= " ORDER BY sort_id ";
+
+        // 定義分頁需要的變數
+        $page_variable = array(
+            'page' => $page,                                //當前頁數
+            'base_url' => $this->data['own_pages_url'],     //分頁URL
+            'per_page' => 30,                               //每頁顯示筆數
+            'uri_segment' => 3,                             //URI哪一段為頁數
+            'num_links' => 3,                               //頁碼前後連結頁數
+        );
+
+        // 取得資料
+        $return_data = $this->common->select_pages($sql,$filter_data,$page_variable);
+
+        $this->data['table_list'] = $return_data['table_list'];
+        $this->data['total_rows'] = $return_data['total_rows'];
+        $this->data['total_page'] = $return_data['total_page'];
+
+        // 整理資料
+        $list = array();
+        $list_ids = '';
+        $size_name = $this->data['_phrase']['pic_size_list']['default_icon'];
+
+        foreach ($this->data['table_list'] as $key => $value) {
+
+            // 如果有勾選紀錄就將is_check設成1，反之為0
+            if (isset($options_record[$value['id']])) {
+                $value['is_check'] = 1;
+            } else {
+                $value['is_check'] = 0;
+            }
+
+            // 定義每筆資料的操作連結
+            $value['edit_url'] = "/{$this->data['uri_first']}/{$this->tag_table}_edit/{$value['id']}";
+            $value['del_url'] = "/{$this->data['uri_first']}/{$this->tag_table}_del/{$value['id']}";
+
+            // 定義圖示連結
+            $value['pic_src'] = "{$this->data['_upload_path']}/{$this->function_folder}/{$value['icon']}";
+
+            $value['product_tag_type_label'] = isset($this->data['_phrase']['product_tag_type'][$value['type']])? $this->data['_phrase']['product_tag_type'][$value['type']]: '';
+
+            $this->data['table_list'][$key] = $value;
+            $list[$value['id']] = $value;
+
+        }
+
+        $this->data['table_list'] = $list;
+        $this->data['language_code'] = $lang_code;
+
+        $this->load->view("/cms/{$this->function_folder}/{$this->tag_table}.html",$this->data);
+    }
+
+    public function product_tag_add()
+    {
+        $table_name = $this->tag_table;
+        $trans_table_name = $this->tag_trans_table;
+
+
+        //取現有多語系
+        $language_code= !empty($this->data['_language_all'])? array_keys($this->data['_language_all']): array();  
+
+        //權限判斷
+        auth_check($_SESSION['left_list_sub_class']);
+
+        // 取得麵包屑
+        $this->data['bread_html'] = $this->history_page->getHistoryToBreadHTML();
+
+        // 圖片尺寸
+        $this->data['pic_size'] = $this->data['_pic_size_list']['default_icon'];
+
+        // 輸入資料做XSS處理
+        $not_xss_clean_data = array();
+        $post_data = muki_data_xssclean($this->input->post(), $not_xss_clean_data);
+
+        // // 強制移除最後1筆記錄
+        // $this->history_page->removeHistoryDesc();
+
+        // 取得最大排序
+        $this->data['max_sort'] = $this->common->get_data_f1('ifnull(count(id),0) + 1',$this->tag_table, ' `status` > -2 ');
+
+        $old_file_pic_icon='';
+        $upload_files['icon'] = [
+            'files_elem_name' => 'icon',
+            'files_tmp_name' => $_FILES["icon"]["tmp_name"],
+            'pic_size' => isset($this->data['_pic_size_list']["{$this->tag_table}_icon"])? $this->data['_pic_size_list']["{$this->tag_table}_icon"] : $this->data['_pic_size_list']["default_icon"],
+            'upload_folder' => $this->function_folder,
+            'filename_prefix' => $this->list_table,
+            'ori_file' => $old_file_pic_icon
+        ]; 
+
+        // 圖檔上傳
+        $res= $this->_upload_file_process($upload_files);
+        if(!empty($res)){
+            $icon = $res['icon'];
+        }
+
+        // 整理輸入資料
+        $append_data = array(
+            'sort_id' => $this->data['max_sort'],            
+            'create_time' => date('Y-m-d H:i:s'),
+            'modify_time' => date('Y-m-d H:i:s'),            
+            'modifier' => $_SESSION['admin_info']['account']
+        );
+        $unset_data= array("check_all","language_code", "title", "description");
+        $input_data = muki_data_arrange($post_data,$append_data,$unset_data);
+        $input_data_main= $this->cms_common->unset_unused_postcolumn($table_name, $input_data);
+
+        // 新增資料
+        $data = array(
+            'filed_data' => $input_data_main,
+            'cond' => array()
+        );
+
+        $res = $this->common->command('insert',$table_name,$data,'cms_insert_after',array("{$this->tag_table}_ADD","新增技術分類標籤"));
+        $tag_id = $res['value'];
+
+        // 同步新增多語系
+        foreach($language_code as $code){
+
+            // 新增資料
+            // 整理輸入資料
+            $append_data = array(
+                'tag_id' => $tag_id,
+                'language_code' => $code,
+                'icon' =>$icon,
+                'create_time' => date('Y-m-d H:i:s'),
+                'modify_time' => date('Y-m-d H:i:s'),            
+                'modifier' => $_SESSION['admin_info']['account']
+            );
+            $unset_data= array("check_all", "sort_id", "status");
+            $input_data = muki_data_arrange($post_data,$append_data,$unset_data);
+            $input_data_trans= $this->cms_common->unset_unused_postcolumn($trans_table_name, $input_data);
+
+            $data = array(
+                'filed_data' => $input_data_trans,
+                'cond' => array()
+            );
+            $this->common->command('insert', $trans_table_name,$data);                
+        }
+        redirect("/cms_{$this->function_folder}/{$this->tag_table}");        
+    }
+
+
+    public function product_tag_edit($id, $lang_code='tw')
+    {
+        $table_name = $this->tag_table;
+        $trans_table_name = $this->tag_trans_table;
+
+        // 定義選單
+        $_SESSION['left_list_sub_class'] = $this->tag_table;
+
+        //權限判斷
+        auth_check($_SESSION['left_list_sub_class']);
+
+        // 取得選單名稱
+        $menu_name_list = $this->cms_menu_generate->analysis_data($_SESSION['menu_name_list']);
+        $menu_topic = $menu_name_list[$_SESSION['left_list_main_class']][$_SESSION['left_list_sub_class']]['short_topic'];
+
+        // 定義頁面參數
+        $this->data['own_pages_title'] = "修改{$menu_topic}分類";                                                                   //定義自身頁面標題
+        $this->data['check_pages_url'] = '/'.$this->data['uri_first']."/{$this->tag_table}_edit_check";                  //定義處理頁面連結
+
+        // 定義返回上頁網址
+        $this->history_page->pushPage('/' . $this->uri->uri_string(), $this->data['own_pages_title']);
+
+        // 取得麵包屑
+        $this->data['bread_html'] = $this->history_page->getHistoryToBreadHTML();
+
+        //取得所有技術支援列表資料
+        $this->load->model('website_model');
+
+
+        // 顯示資料
+        $sql = "SELECT tag.*, tag_trans.title, tag_trans.description, tag_trans.icon FROM {$table_name} AS tag
+        LEFT JOIN {$trans_table_name} AS tag_trans ON tag.id = tag_trans.tag_id
+        WHERE tag_trans.language_code = ? AND tag.id = ? ";
+
+
+
+
+        $filter_data = array($lang_code,$id);
+        $result_data = $this->common->select_edit($sql,$filter_data);
+
+        $this->data['product_tag_type_label'] = $this->data['_phrase']['product_tag_type'];
+
+        $this->data['form_list'] = $result_data;
+
+        // 圖片尺寸
+        $this->data['pic_size'] = $this->data['_pic_size_list']['default_icon'];
+        // 定義圖片路徑
+        $this->data['form_list']['icon_src'] = 
+            ($this->data['form_list']['icon'] != '') ? 
+            "{$this->data['_upload_path']}/{$this->function_folder}/{$this->data['form_list']['icon']}" : '';
+
+        $this->data['form_list']['lang_code'] = $lang_code;
+
+        $this->load->view("/cms/{$this->function_folder}/{$this->tag_table}_edit.html",$this->data);
+    }
+
+    public function product_tag_edit_check()
+    {
+        $table_name = $this->tag_table;
+        $trans_table_name = $this->tag_trans_table;
+
+        // 輸入資料做XSS處理
+        $not_xss_clean_data = array('description');
+        $post_data = muki_data_xssclean($this->input->post(), $not_xss_clean_data);
+
+        // 強制移除最後1筆記錄
+        $this->history_page->removeHistoryDesc();
+
+        // 取得選單資料
+        $menu_name_list = $this->cms_menu_generate->analysis_data($_SESSION['menu_name_list']);
+        $menu_data = $menu_name_list[$_SESSION['left_list_main_class']][$_SESSION['left_list_sub_class']];
+
+        // 顯示順序處理
+        $sort_radio = $post_data['sort'];
+        $old_sort = $post_data['old_sort'];
+        $new_sort = intval($post_data['sort_value']);
+        $sort_id = $this->sort->sort_edit_command($table_name, ' `status` > -2 ',$sort_radio,$old_sort,$new_sort);
+
+        // 整理輸入資料
+        $id = $post_data['id'];
+        $append_data = array(
+            'sort_id' => $sort_id,
+            'status' => isset($post_data['status']) ? $post_data['status'] : 0,
+            'modify_time' => date('Y-m-d H:i:s'),
+            'modifier' => $_SESSION['admin_info']['account']
+        );
+        $unset_data = array('id','sort','old_sort','sort_value');
+        $input_data_all = muki_data_arrange($post_data,$append_data,$unset_data);
+
+
+
+        $filter_data = array($id,$post_data['lang_code']);
+        $old_file_pic_icon= $this->common->get_data_f1('icon',$trans_table_name,'id = ? AND language_code = ? ',$filter_data);
+        $upload_files['icon'] = [
+            'files_elem_name' => 'icon',
+            'files_tmp_name' => $_FILES["icon"]["tmp_name"],
+            'pic_size' => isset($this->data['_pic_size_list']["{$this->tag_table}_icon"])? $this->data['_pic_size_list']["{$this->tag_table}_icon"] : $this->data['_pic_size_list']["default_icon"],
+            'upload_folder' => $this->function_folder,
+            'filename_prefix' => $this->list_table,
+            'ori_file' => $old_file_pic_icon
+        ]; 
+
+        // 圖檔上傳
+        $res= $this->_upload_file_process($upload_files);
+        if(!empty($res)){
+            $icon = $res;
+            $input_data_all['icon'] = $res['icon'];
+        }
+
+        $input_data_main= $this->cms_common->unset_unused_postcolumn($table_name, $input_data_all);
+
+        // 修改資料
+        $data = array(
+            'filed_data' => $input_data_main,
+            'cond' => array('id' => $id)
+        );
+
+        $this->common->command('update',$table_name,$data,'cms_update_after',array("{$menu_data['short_name']}_EDIT","修改{$menu_data['short_topic']} ID: ({$id})"));
+
+        $input_data_trans= $this->cms_common->unset_unused_postcolumn($trans_table_name, $input_data_all);
+
+        // 修改資料
+        $data = array(
+            'filed_data' => $input_data_trans,
+            'cond' => array('tag_id' => $id, 'language_code' => $post_data['lang_code'])
+        );
+
+        $this->common->command('update',$trans_table_name,$data,'cms_update_after',array("{$menu_data['short_name']}_EDIT","修改{$menu_data['short_topic']} ID: ({$id})"));
+
+        
+        //整理順序
+        $this->sort->resort_command($table_name, ' `status` >-2 ');
+
+        redirect($_SESSION['go_back_page']['url']);
+    }
+
+    public function product_tag_del($id)
+    {
+        $table_name = $this->tag_table;
+
+        if ($id == '') {
+            redirect($_SESSION['go_back_page']['url']);
+        }
+
+        // 不是陣列就轉為陣列
+        if (!is_array($id)) {
+            $id = array($id);
+        }
+
+        // 取得選單資料
+        $menu_name_list = $this->cms_menu_generate->analysis_data($_SESSION['menu_name_list']);
+        $menu_data      = $menu_name_list[$_SESSION['left_list_main_class']][$_SESSION['left_list_sub_class']];
+
+        // 取得要刪除的檔案
+        $sql         = "SELECT id FROM {$table_name} WHERE id IN ? ";
+        $filter_data = array($id);
+        $res         = $this->common->get_data($sql, $filter_data);
+
+        foreach ($res['result_data'] as $key => $value) {
+            $data = array(
+                'filed_data' => array(),
+                'cond'       => array('id' => $value['id']),
+            );
+
+            // 資料刪除
+            $this->common->command('delete', $table_name, $data);
+        }
+
+        redirect($_SESSION['go_back_page']['url']);
+    }
+
+    // 多選刪除處理
+    public function product_tag_multiple_del($page_name)
+    {
+        // 取得勾選選項紀錄
+        $options_record = $this->options_record->get_options_data($page_name);
+
+        // 存在要刪除的多選資料，就刪除後將資料清空
+        if ($options_record) {
+            foreach ($options_record as $key => $value) {
+                $delete_data[] = $key;
+            }
+
+            $this->article_tag_del($delete_data);
+
+            // 清空該頁面勾選選項紀錄
+            $this->options_record->revome_options_data($page_name);
+        }
+
+        redirect($_SESSION['go_back_page']['url']);
+    }
+
+//產品全域配置資料-----------------------------------------------------------------------------------------------------------
+    public function product_config($page=1, $lang_code=''){
+
+        $lang_code = $lang_code!=''? $lang_code: $this->data['_default_lang'];
+
+		// 定義選單
+		$_SESSION['left_list_main_class'] = 'cms_product';
+		$_SESSION['left_list_sub_class'] = 'product_config';
+
+		//權限判斷
+		auth_check($_SESSION['left_list_sub_class']);
+
+        // 取得選單名稱
+        $menu_name_list = $this->cms_menu_generate->analysis_data($_SESSION['menu_name_list']);
+        $menu_topic = $menu_name_list[$_SESSION['left_list_main_class']][$_SESSION['left_list_sub_class']]['topic'];
+
+        // 取得勾選選項紀錄
+        $options_record = $this->options_record->get_options_data($this->data['uri_second']);
+
+        // 輸入資料做XSS處理
+        $not_xss_clean_data = array();
+        $post_data = muki_data_xssclean($this->input->post(), $not_xss_clean_data);
+
+        // 定義表格資料
+        $this->data['table_list'] = array();
+
+		/**
+		 * 定義頁面參數
+		 *
+		 * own_pages_url : 定義自身頁面連結
+		 * add_pages_url : 定義新增連結
+		 * multiple_del_pages_url : 定義多選刪除連結
+		 * ajax_table_name : 定義ajax要處理的資料表名稱
+		**/
+		$this->data['own_pages_url'] = "/{$this->data['uri_first']}/{$this->data['uri_second']}/";
+		$this->data['ajax_table_name'] = "product_config";
+
+		/**
+		 * 定義狀態參數
+		 *
+		 * status_label : 定義處理狀態名稱
+		**/
+        $this->data['status_label'] = $this->data['_phrase']['status'];
+
+        // 定義返回上頁網址
+        $this->history_page->clearHistory();
+        $this->history_page->pushPage('/' . $this->uri->uri_string(), $menu_topic);
+
+        // 取得麵包屑
+        $this->data['bread_html'] = $this->history_page->getHistoryToBreadHTML();
+
+		// 定義資料庫搜尋
+		$sql = "SELECT p_config.code, p_config.topic, p_config.type, p_config.group_code, p_config.status, p_config_t.*
+                FROM product_config as p_config
+                LEFT JOIN product_config_trans p_config_t ON p_config.id = p_config_t.foreign_id AND p_config_t.language_code = ? ";
+		$filter_data = array($lang_code);
+
+		$sql.= " ORDER BY p_config.sort_id ";
+
+		// 定義分頁需要的變數
+		$page_variable = array(
+			'page' => $page,								//當前頁數
+			'base_url' => $this->data['own_pages_url'],		//分頁URL
+			'per_page' => 30,								//每頁顯示筆數
+			'uri_segment' => 4,								//URI哪一段為頁數
+			'num_links' => 3,								//頁碼前後連結頁數
+		);
+
+		// 取得資料
+		$return_data = $this->common->select_pages($sql,$filter_data,$page_variable);
+		$this->data['table_list'] = $return_data['table_list'];
+		$this->data['total_rows'] = $return_data['total_rows'];
+		$this->data['total_page'] = $return_data['total_page'];
+
+		// 整理資料
+		foreach ($this->data['table_list'] as $key => $value) {
+			// 如果有勾選紀錄就將is_check設成1，反之為0
+            if (isset($options_record[$value['id']])) {
+                $value['is_check'] = 1;
+            } else {
+                $value['is_check'] = 0;
+            }
+
+			// 定義每筆資料的操作連結
+
+            $value['edit_url'] = "/{$this->data['uri_first']}/product_config_edit/{$value['id']}";
+            $value['product_config_type_label'] = isset($this->data['_phrase']['product_config_type'][$value['type']])? $this->data['_phrase']['product_config_type'][$value['type']]: '預設';
+
+			$this->data['table_list'][$key] = $value;
+		}
+        // muki_printr($this->data['table_list']);exit;
+		$this->load->view('/cms/product/product_config.html',$this->data);
+    }
+
+	public function product_config_edit($id, $lang_code='')
+	{
+        $lang_code = $lang_code!=''? $lang_code: $this->data['_default_lang'];
+
+        // 定義選單
+		$_SESSION['left_list_main_class'] = 'cms_product';
+		$_SESSION['left_list_sub_class'] = 'product_config';
+
+		//權限判斷
+		auth_check($_SESSION['left_list_sub_class']);
+
+        // 取得選單名稱
+        $menu_name_list = $this->cms_menu_generate->analysis_data($_SESSION['menu_name_list']);
+        $menu_topic = $menu_name_list[$_SESSION['left_list_main_class']][$_SESSION['left_list_sub_class']]['short_topic'];
+
+		// 定義頁面參數
+		$this->data['own_pages_title'] = "修改{$menu_topic}";
+		$this->data['check_pages_url'] = '/'.$this->data['uri_first'].'/product_config_edit_check';
+
+		// 定義返回上頁網址
+        $this->history_page->pushPage('/' . $this->uri->uri_string(), $this->data['own_pages_title']);
+
+        // 取得麵包屑
+        $this->data['bread_html'] = $this->history_page->getHistoryToBreadHTML();
+        
+        $this->data['lang_root_pages_url'] = "/{$this->data['uri_first']}/{$this->data['uri_second']}/{$id}";
+
+        // 圖片尺寸
+        $this->data['pic_size'] = $this->data['_pic_size_list']['default_fhd_pic'];
+
+		// 顯示資料
+        $sql = "SELECT p_config.code, p_config.topic, p_config.type, p_config.group_code, p_config.status, p_config_t.*
+                FROM product_config as p_config
+                LEFT JOIN product_config_trans p_config_t ON p_config.id = p_config_t.foreign_id AND p_config_t.language_code= ? 
+                where p_config.id = ? ";
+
+        $filter_data[] = $lang_code;                    
+		$filter_data[] = $id;
+
+        $result_data = $this->common->select_edit($sql,$filter_data);
+
+        // 假設 $result_data['type'] 是資料類型
+        $type = $result_data['type'];
+        $result_data['product_config_type_label'] = isset($this->data['_phrase']['product_config_type'][$type])? $this->data['_phrase']['product_config_type'][$type]: '預設';
+
+        // 根據不同類型，設定要顯示的欄位
+        switch ($type) {
+            case 'field':
+                $result_data['hidden_field'] = ['sub_title','content','pic','pic2','url_link'];
+                break;
+            case 'block':
+                $result_data['hidden_field'] = ['pic','pic2','url_link'];
+                break;                   
+            case 'pic':
+                $result_data['hidden_field'] = ['content'];
+                break;
+            case 'textarea':
+                $result_data['hidden_field'] = ['title','sub_title','pic','pic2','url_link'];
+                break;             
+            default:
+                $result_data['hidden_field'] = []; // 預設顯示任何欄位
+                break;
+        }
+        
+        $this->data['form_list'] = $result_data;
+        $this->data['form_list']['lang_code'] = $lang_code;
+
+		$this->load->view('/cms/product/product_config_edit.html',$this->data);
+	}
+
+	public function product_config_edit_check()
+	{
+		$table_name = 'product_config';
+        $trans_table = 'product_config_trans';
+
+		// 輸入資料做XSS處理
+        $not_xss_clean_data = array('content');
+        $post_data = muki_data_xssclean($this->input->post(),$not_xss_clean_data);
+
+        // 強制移除最後1筆記錄
+		$this->history_page->removeHistoryDesc();
+
+		// 取得選單資料
+        $menu_name_list = $this->cms_menu_generate->analysis_data($_SESSION['menu_name_list']);
+        $menu_data = $menu_name_list[$_SESSION['left_list_main_class']][$_SESSION['left_list_sub_class']];
+
+		// 整理輸入資料
+		$id = $post_data['id'];
+		$append_data = array(
+			'status' => isset($post_data['status']) ? $post_data['status'] : 0,
+			'modify_time' => date('Y-m-d H:i:s'),
+			'modifier' => $_SESSION['admin_info']['account']
+		);
+
+        $input_data_all = muki_data_arrange($post_data,$append_data);
+        $input_data_main= $this->cms_common->unset_unused_postcolumn($table_name, $input_data_all);
+
+		// 修改資料
+		$data = array(
+			'filed_data' => $input_data_main,
+			'cond' => array('id' => $id)
+		);
+
+		$this->common->command('update',$table_name,$data,'cms_update_after',array("{$menu_data['short_name']}_CATEGORY_EDIT","修改{$menu_data['short_topic']} ID: ({$id})"));
+
+        $input_data_trans= $this->cms_common->unset_unused_postcolumn($trans_table, $input_data_all);
+
+        // 修改資料
+        $data = array(
+            'filed_data' => $input_data_trans,
+            'cond' => array('id' => $id, 'language_code' => $post_data['lang_code'])
+        );
+
+        $this->common->command('update',$trans_table,$data);
+
+		redirect($_SESSION['go_back_page']['url']);
+	}
+
 
 // 產品檔案-----------------------------------------------------------------------------------------------------------
 
@@ -6544,4 +7207,106 @@ class Cms_product extends CMS_Controller
         // muki_printr($res);exit;
     }
 
+    /**
+     * 檔案上傳
+     *
+     * @param	int		$upload_files	    上傳檔案資訊
+     * @param	string	$type			    檔案類型(pic:圖片、file:檔案)
+     * @param	string	$lang_code			語系
+     *
+     */
+    private function _upload_file_process($upload_files=[], $type="pic", $lang_code='tw')
+    {
+
+        if(empty($upload_files)){
+            return [];
+        }
+
+        $return_data= [];
+        if($type=='pic'){
+
+            // 圖檔上傳
+            foreach($upload_files as $key => $file){
+                $pic_size_pic_detail      = muki_getPicSize($file['pic_size']);
+
+                /** 定義上傳設定
+                 * upload_path: 上傳路徑
+                 * file_name: 定義檔案名稱
+                 * allowed_types: 允許上傳檔類型
+                 * max_size: 檔案大小限制
+                 **/
+                $upload_config = array(
+                    'upload_path'   => ".{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['ori']}",
+                    'file_name'     => (isset($file['filename_prefix'])? $file['filename_prefix'].'_':'') .$file['files_elem_name'].'_'.date("YmdHis" . rand(1, 999999)),
+                    'allowed_types' => '*',
+                    'max_size'      => '102400000',
+                );
+                if(isset($file['ori_file']) && $file['ori_file']!=''){
+                    $result_data = muki_files_upload($file['files_elem_name'], $file['files_tmp_name'], $upload_config, 
+                                    ".{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['ori']}" . $file['ori_file'], 1);
+                } else{
+                    $result_data = muki_files_upload($file['files_elem_name'], $file['files_tmp_name'], $upload_config);
+                }
+
+                // 有上傳圖片才做圖片處理
+                if ($result_data != '') {
+                    $return_data[$file['files_elem_name']] = $result_data['file_name'];
+
+                    // 判斷縮圖資料夾是否存在，不存在就建立
+                    $thumb_dir = "assets/uploads/{$file['upload_folder']}/";
+                    $this->load->helper('file');
+                    muki_produced_dir($thumb_dir);
+
+                    // 有就刪除舊縮圖
+                    if(isset($file['ori_file']) && $file['ori_file']!=''){
+                        muki_file_del('./assets/uploads/' . $file['upload_folder'] . '/' . $file['ori_file']);
+                    }
+
+                    // 排除不能壓縮的圖檔類型
+                    $parts = explode('.', $result_data['file_name']);
+                    $file_type = end($parts);
+
+                    // 由於GIF縮圖會有問題, 直接轉存原檔
+                    if($file_type=='gif' || $file_type=='webp'){
+                        $ori_path = ".{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['ori']}";
+                        $save_path = './assets/uploads/' . $file['upload_folder'];
+                        copy("{$ori_path}/{$result_data['file_name']}", "{$save_path}/{$result_data['file_name']}");
+                    } else {
+                        muki_ImageResize('assets/uploads/ori/' . $result_data['file_name'], $thumb_dir . $result_data['file_name'], $pic_size_pic_detail['width'], $pic_size_pic_detail['height'], 80);
+                    }
+
+                } 
+
+            }
+
+
+        } elseif($type=='file'){
+
+            foreach($upload_files as $key => $file){
+                $upload_config = array(
+                    'upload_path' => ".{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['files']}",
+                    'file_name' => (isset($file['filename_prefix'])? $file['filename_prefix'].'_':'') .$file['files_elem_name'].'_'.date('YmdHis'.rand(1,999999)),
+                    'allowed_types' => '*',
+                    'max_size' => '102400000'
+                );
+    
+                // 處理檔案上傳
+                $product_file_dir = "{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['files']}";
+    
+                $result_data = muki_files_upload($files_elem_name,$files_tmp_name,$upload_config,$product_file_dir,'1');  
+    
+                // 處理存檔資訊
+                $files_name = $_FILES['product_file']["name"]; //檔案原始名稱
+                $product_files= $result_data['file_name']; // 上傳後儲存名稱
+
+                $return_data[$file['files_elem_name']] = [
+                    'file_name' => $files_name,
+                    'product_files' => $product_files
+                ];
+
+            }
+        } 
+
+        return $return_data;
+    }
 }

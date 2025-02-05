@@ -71,6 +71,8 @@ $config['phrase'] = array(
 
     'product_block_position' => array(1=>'產品敘述', 2=>'規格', 3=>'注意事項', 5=>'產品特色', 6=>'相關影片展示'),//, 4=>'檔案下載' 
 
+    'product_tag_type' => array('0'=>'未分類'),
+    'product_config_type' => array('field'=>'欄位名稱','block'=>'客製化板塊','pic'=>'圖片','textarea'=>'文字編輯器'),
 
     // 訂單資訊相關資料===============================================================================
     // 'check_checkout_record_type' => array('permanent_record' => '永久記錄', 'exit_restore' => '離開購物車時恢復預設'),
