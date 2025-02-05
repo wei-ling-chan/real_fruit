@@ -14,8 +14,10 @@ class Cms_tech extends CMS_Controller
     }
 
 //技術支援列表-----------------------------------------------------------------------------------------------------------
-    public function tech_list($page=1, $lang_code='tw')
+    public function tech_list($page=1, $lang_code='')
     {
+        $lang_code = empty($lang_code)? $this->data['_default_lang'] : $lang_code;
+
         // 定義選單
         $_SESSION['left_list_main_class'] = 'cms_tech';
         $_SESSION['left_list_sub_class'] = 'tech_list';
@@ -304,8 +306,10 @@ class Cms_tech extends CMS_Controller
         redirect($_SESSION['go_back_page']['url']);
     }
 
-    public function tech_list_edit($id, $lang_code='tw')
+    public function tech_list_edit($id, $lang_code='')
     {
+        $lang_code = empty($lang_code)? $this->data['_default_lang'] : $lang_code;
+
         // 定義選單
         $_SESSION['left_list_main_class'] = 'cms_tech';
         $_SESSION['left_list_sub_class'] = 'tech_list';
@@ -525,8 +529,10 @@ class Cms_tech extends CMS_Controller
 
 
 //技術支援區塊-----------------------------------------------------------------------------------------------------------
-    public function tech_block($page=1, $lang_code='tw')
+    public function tech_block($page=1, $lang_code='')
     {
+        $lang_code = empty($lang_code)? $this->data['_default_lang'] : $lang_code;
+
         // 定義選單
         $_SESSION['left_list_main_class'] = 'cms_tech';
         $_SESSION['left_list_sub_class'] = 'tech_block';
@@ -892,8 +898,10 @@ class Cms_tech extends CMS_Controller
         redirect($_SESSION['go_back_page']['url']);
     }
 
-    public function tech_block_edit($id, $lang_code='tw')
+    public function tech_block_edit($id, $lang_code='')
     {
+        $lang_code = empty($lang_code)? $this->data['_default_lang'] : $lang_code;
+
         // 定義選單
         $_SESSION['left_list_main_class'] = 'cms_tech';
         $_SESSION['left_list_sub_class'] = 'tech_block';
@@ -1158,8 +1166,10 @@ class Cms_tech extends CMS_Controller
     }
 
 //分類標籤-----------------------------------------------------------------------------------------------------------
-    public function tech_tag($page=1, $lang_code='tw')
+    public function tech_tag($page=1, $lang_code='')
     {
+        $lang_code = empty($lang_code)? $this->data['_default_lang'] : $lang_code;
+
         // 定義選單
         $_SESSION['left_list_main_class'] = 'cms_tech';
         $_SESSION['left_list_sub_class'] = 'tech_tag';
@@ -1392,8 +1402,10 @@ class Cms_tech extends CMS_Controller
     }
 
 
-    public function tech_tag_edit($id, $lang_code='tw')
+    public function tech_tag_edit($id, $lang_code='')
     {
+        $lang_code = empty($lang_code)? $this->data['_default_lang'] : $lang_code;
+
         $table_name = 'tech_tag';
         $trans_table_name = 'tech_tag_trans';
 

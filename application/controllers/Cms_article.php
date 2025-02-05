@@ -88,8 +88,9 @@ class Cms_article extends CMS_Controller
          
     }
 
-	public function article_category($parent_id=0, $page=1, $lang_code='tw')
+	public function article_category($parent_id=0, $page=1, $lang_code='')
 	{
+        $lang_code = empty($lang_code)? $this->data['_default_lang'] : $lang_code;
 
 		// 產品分類初始化處理
 		$this->_category_initialize($parent_id, 'list');
@@ -371,8 +372,10 @@ class Cms_article extends CMS_Controller
 		redirect($_SESSION['go_back_page']['url']);
 	}
 
-	public function article_category_edit($id, $lang_code='tw')
+	public function article_category_edit($id, $lang_code='')
 	{
+        $lang_code = empty($lang_code)? $this->data['_default_lang'] : $lang_code;
+
 		// 定義選單		
 		$_SESSION['left_list_sub_class'] = $this->category_table;
 
@@ -629,8 +632,10 @@ class Cms_article extends CMS_Controller
 	}
 
 //列表-----------------------------------------------------------------------------------------------------------
-    public function article_list($page=1, $lang_code='tw')
+    public function article_list($page=1, $lang_code='')
     {
+        $lang_code = empty($lang_code)? $this->data['_default_lang'] : $lang_code;
+
         // 定義選單
         $_SESSION['left_list_sub_class'] = $this->list_table;
 
@@ -748,7 +753,7 @@ class Cms_article extends CMS_Controller
         // 定義資料庫搜尋
         $sql = "SELECT list_trans.*, list.style_type, list.topic_tags, list.id, list.path_name, list.index_show, list.status, list.sort_id
                 FROM {$this->list_table} AS list
-                    LEFT JOIN {$this->list_trans_table} as list_trans ON list.id= list_trans.{$this->list_foreign_id} AND language_code='tw'
+                    LEFT JOIN {$this->list_trans_table} as list_trans ON list.id= list_trans.{$this->list_foreign_id} AND language_code='{$lang_code}'
                     LEFT JOIN {$this->category_map_table} as category_map ON list.id = category_map.{$this->list_foreign_id}
                 WHERE 1=1 ";
 
@@ -834,8 +839,10 @@ class Cms_article extends CMS_Controller
         $this->load->view("/cms/{$this->function_folder}/{$this->list_table}.html",$this->data);
     }
 
-    public function article_list_info($id='', $lang_code='tw')
+    public function article_list_info($id='', $lang_code='')
     {
+        $lang_code = empty($lang_code)? $this->data['_default_lang'] : $lang_code;
+
         // 定義選單
         $_SESSION['left_list_sub_class'] = $this->list_table;
 
@@ -1085,7 +1092,7 @@ class Cms_article extends CMS_Controller
             $input_data_main = $this->cms_common->unset_unused_postcolumn($this->list_table,$input_data_all);
 
 
-            if($post_data['lang_code']=='tw'){
+            if($post_data['lang_code']==$this->data['_default_lang']){
                 // 修改資料
                 $data = array(
                     'filed_data' => $input_data_main,
@@ -1106,7 +1113,7 @@ class Cms_article extends CMS_Controller
 
         }
 
-        if($post_data['lang_code']=='tw'){
+        if($post_data['lang_code']==$this->data['_default_lang']){
             $data = array(
                 'filed_data' => array(),
                 'cond' => array($this->list_foreign_id=> $list_id)
@@ -1206,8 +1213,10 @@ class Cms_article extends CMS_Controller
 
 
 //區塊內容-----------------------------------------------------------------------------------------------------------
-    public function article_block($id, $lang_code='tw')
+    public function article_block($id, $lang_code='')
     {
+        $lang_code = empty($lang_code)? $this->data['_default_lang'] : $lang_code;
+
         // 定義選單
         $_SESSION['left_list_sub_class'] = $this->list_table;
 
@@ -1319,8 +1328,10 @@ class Cms_article extends CMS_Controller
         $this->load->view("/cms/{$this->function_folder}/{$this->block_table}.html",$this->data);
     }
 
-    public function article_block_info($id='', $lang_code='tw')
+    public function article_block_info($id='', $lang_code='')
     {
+        $lang_code = empty($lang_code)? $this->data['_default_lang'] : $lang_code;
+
         // 定義選單
         $_SESSION['left_list_sub_class'] = $this->list_table;
 
@@ -1584,7 +1595,7 @@ class Cms_article extends CMS_Controller
 
             $input_data_main = $this->cms_common->unset_unused_postcolumn($this->block_table,$input_data_all);
 
-            if($post_data['lang_code']=='tw'){
+            if($post_data['lang_code']== $this->data['_default_lang']){
                 // 修改資料
                 $data = array(
                     'filed_data' => $input_data_main,
@@ -1663,8 +1674,10 @@ class Cms_article extends CMS_Controller
 
 
 //分類標籤-----------------------------------------------------------------------------------------------------------
-    public function article_tag($page=1, $lang_code='tw')
+    public function article_tag($page=1, $lang_code='')
     {
+        $lang_code = empty($lang_code)? $this->data['_default_lang'] : $lang_code;
+
         // 定義選單
         $_SESSION['left_list_sub_class'] = $this->tag_table;
 
@@ -1865,8 +1878,10 @@ class Cms_article extends CMS_Controller
     }
 
 
-    public function article_tag_edit($id, $lang_code='tw')
+    public function article_tag_edit($id, $lang_code='')
     {
+        $lang_code = empty($lang_code)? $this->data['_default_lang'] : $lang_code;
+
         $table_name = $this->tag_table;
         $trans_table_name = $this->tag_trans_table;
 
@@ -2068,8 +2083,10 @@ class Cms_article extends CMS_Controller
      * @param	string	$page_type			頁面類型(list:列表、add:新增頁面、edit:修改頁面)
      *
      */
-    private function _category_initialize($parent_id, $page_type="list", $lang_code='tw')
+    private function _category_initialize($parent_id, $page_type="list", $lang_code='')
     {
+        $lang_code = empty($lang_code)? $this->data['_default_lang'] : $lang_code;
+
         /**
          * 定義預設參數
         *
@@ -2120,8 +2137,9 @@ class Cms_article extends CMS_Controller
      * @param	string	$lang_code			語系
      *
      */
-    private function _upload_file_process($upload_files=[], $type="pic", $lang_code='tw')
+    private function _upload_file_process($upload_files=[], $type="pic", $lang_code='')
     {
+        $lang_code = empty($lang_code)? $this->data['_default_lang'] : $lang_code;
 
         if(empty($upload_files)){
             return [];

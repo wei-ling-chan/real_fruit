@@ -491,7 +491,7 @@ class Product extends WEBSITE_Controller {
         // $this->data['product_detailed']['product_file'] = $this->common->get_data_f1('files', 'product_files',"product_id = ? ", $product_id);
         // muki_printr($this->data['product_detailed']);exit;
         // 取得檔案資訊
-        if($this->data['_language']!='tw'){
+        if($this->data['_language']!= $this->data['_default_lang']){
             $res= $this->db->select('file_type,name,file_url')->from('product_files')
                 ->where('product_id', $product_id)
                 ->where('language_code',$this->data['_language'])                    
@@ -542,7 +542,9 @@ class Product extends WEBSITE_Controller {
         $this->load->view('/website/product_detailed.html',$this->data);
     }
 
-    private function generate_product_left_menu($parent_id, $language_code='tw') {
+    private function generate_product_left_menu($parent_id, $language_code='') {
+        $lang_code = empty($lang_code)? $this->data['_default_lang'] : $lang_code;
+
         $menu_items = $this->website_model->get_product_menu_items($parent_id, $language_code);
 
         $menu_data = array();

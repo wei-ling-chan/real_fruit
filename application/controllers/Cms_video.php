@@ -64,8 +64,10 @@ class Cms_video extends CMS_Controller
     }
 
     //最新影片(無分類)-----------------------------------------------------------------------------------------------------------
-    public function video_category($page=1, $lang_code='tw')
+    public function video_category($page=1, $lang_code='')
     {
+        $lang_code = empty($lang_code)? $this->data['_default_lang'] : $lang_code;
+
         // 定義選單
         $_SESSION['left_list_sub_class'] = $this->category_table;
 
@@ -188,8 +190,10 @@ class Cms_video extends CMS_Controller
         $this->load->view("/cms/{$this->function_folder}/{$this->category_table}.html",$this->data);
     }
 
-    public function video_category_info($id='', $lang_code='tw')
+    public function video_category_info($id='', $lang_code='')
     {
+        $lang_code = empty($lang_code)? $this->data['_default_lang'] : $lang_code;
+
         // 定義選單
         $_SESSION['left_list_sub_class'] = $this->category_table;
 
@@ -350,7 +354,7 @@ class Cms_video extends CMS_Controller
 
             $input_data_main= $this->cms_common->unset_unused_postcolumn($this->category_table, $input_data_all);
 
-            if($post_data['lang_code']!='tw'){
+            if($post_data['lang_code']!= $this->data['_default_lang']){
                 unset($input_data_main['category_name']);
             }
 
@@ -444,8 +448,10 @@ class Cms_video extends CMS_Controller
     }
 
 
-    public function video_list($category_id = 0,$page = 1, $lang_code='tw')
+    public function video_list($category_id = 0,$page = 1, $lang_code='')
     {
+        $lang_code = empty($lang_code)? $this->data['_default_lang'] : $lang_code;
+
         // 定義選單
         $_SESSION['left_list_sub_class']  = $this->list_table;
 
@@ -505,7 +511,7 @@ class Cms_video extends CMS_Controller
         $sql = "SELECT list_trans.*, list.source_type, list.topic_tags, list.hot, list.id, 
                         list.category_id, list.path_name, list.status, list.sort_id, category_trans.category_name 
                 FROM {$this->list_table} AS list
-                    LEFT JOIN {$this->list_trans_table} as list_trans ON list.id= list_trans.{$this->list_foreign_id} AND list_trans.language_code='tw'
+                    LEFT JOIN {$this->list_trans_table} as list_trans ON list.id= list_trans.{$this->list_foreign_id} AND list_trans.language_code='{$lang_code}'
                     LEFT JOIN {$this->category_trans_table} as category_trans ON list.category_id= category_trans.category_id AND category_trans.language_code='tw'
                 WHERE 1=1 ";
 
@@ -580,8 +586,10 @@ class Cms_video extends CMS_Controller
         $this->load->view("/cms/{$this->function_folder}/{$this->list_table}.html", $this->data);
     }
 
-    public function video_list_info($id='', $lang_code='tw')
+    public function video_list_info($id='', $lang_code='')
     {
+        $lang_code = empty($lang_code)? $this->data['_default_lang'] : $lang_code;
+
         // 定義選單
         $_SESSION['left_list_sub_class'] = $this->list_table;
 
@@ -784,7 +792,7 @@ class Cms_video extends CMS_Controller
             $input_data_main = $this->cms_common->unset_unused_postcolumn($this->list_table,$input_data_all);
 
 
-            if($post_data['lang_code']=='tw'){
+            if($post_data['lang_code']== $this->data['_default_lang']){
                 // 修改資料
                 $data = array(
                     'filed_data' => $input_data_main,
@@ -875,8 +883,10 @@ class Cms_video extends CMS_Controller
 
 
     //分類標籤-----------------------------------------------------------------------------------------------------------
-    public function video_tag($page=1, $lang_code='tw')
+    public function video_tag($page=1, $lang_code='')
     {
+        $lang_code = empty($lang_code)? $this->data['_default_lang'] : $lang_code;
+
         // 定義選單
         $_SESSION['left_list_sub_class'] = $this->tag_table;
 
@@ -1077,8 +1087,10 @@ class Cms_video extends CMS_Controller
     }
 
 
-    public function video_tag_edit($id, $lang_code='tw')
+    public function video_tag_edit($id, $lang_code='')
     {
+        $lang_code = empty($lang_code)? $this->data['_default_lang'] : $lang_code;
+
         $table_name = $this->tag_table;
         $trans_table_name = $this->tag_trans_table;
 
@@ -1280,8 +1292,9 @@ class Cms_video extends CMS_Controller
      * @param	string	$lang_code			語系
      *
      */
-    private function _upload_file_process($upload_files=[], $type="pic", $lang_code='tw')
+    private function _upload_file_process($upload_files=[], $type="pic", $lang_code='')
     {
+        $lang_code = empty($lang_code)? $this->data['_default_lang'] : $lang_code;
 
         if(empty($upload_files)){
             return [];

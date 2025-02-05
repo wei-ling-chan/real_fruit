@@ -71,7 +71,19 @@
                                 </div>
 
                             </div>
-
+                            <?php if($_language_count>1){ ?> 
+                                <div class="d-flex align-items-center">
+                                    <label class="">切換編輯語系</label>
+                                    <div class="pl-3">
+                                    <select class="form-control" onchange="selectLanguage(this.value)">
+                                        <option value="<?= $current_lang['code']; ?>">目前語系: <?= $current_lang['name']; ?></option>
+                                        <?php foreach($_language_all as $lang => $data){ ?>
+                                        <option value="<?= $lang; ?>" class="text-primary" ><?= $data['cms_name']; ?></option>
+                                        <?php } ?>
+                                    </select>
+                                    </div>
+                                </div>	
+                            <?php } ?>	
 
 
 
@@ -206,6 +218,15 @@
 <?php $this->load->view($_footer);?>
 
 <script src="/assets/js/ace_backstage/date-time/bootstrap-datepicker.js"></script>
+
+<script>
+    //切換語系
+    function selectLanguage(language){
+        location.href = "/cms_company/company_location/" + language;
+    }
+    
+</script>
+
 <script>
     // 取得下一層級分類
     function get_next_category(level, parent_id) {

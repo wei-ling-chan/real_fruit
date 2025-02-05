@@ -254,4 +254,5 @@ ADD COLUMN `path` VARCHAR(200) NULL COMMENT '路徑' AFTER `pid`;
 
 
 /* 2025-01-20 補上橫幅多語系 */
-ALTER TABLE `banner_list` ADD `language_code` VARCHAR(100) NOT NULL DEFAULT 'en' AFTER `id`;
+ALTER TABLE `banner_list` ADD `language_code` VARCHAR(100) NOT NULL DEFAULT 'tw' AFTER `id`;
+ALTER TABLE `inbanner_list` ADD `language_code` VARCHAR(100) NOT NULL DEFAULT 'tw' AFTER `id`;

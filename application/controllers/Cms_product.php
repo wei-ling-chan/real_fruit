@@ -36,8 +36,10 @@ class Cms_product extends CMS_Controller
 
 // 產品分類列表-----------------------------------------------------------------------------------------------------------
 
-	public function product_category($parent_id=0, $page=1, $lang_code='tw')
+	public function product_category($parent_id=0, $page=1, $lang_code='')
 	{
+        $lang_code = empty($lang_code)? $this->data['_default_lang'] : $lang_code;
+
 		// 產品分類初始化處理
 		$this->_product_category_initialize($parent_id, 'list');
 		$this->data['show_features'] = $this->show_features;
@@ -433,8 +435,10 @@ class Cms_product extends CMS_Controller
 		redirect($_SESSION['go_back_page']['url']);
 	}
 
-	public function product_category_edit($id, $lang_code='tw')
+	public function product_category_edit($id, $lang_code='')
 	{
+        $lang_code = empty($lang_code)? $this->data['_default_lang'] : $lang_code;
+
 		// 定義選單
 		$_SESSION['left_list_main_class'] = 'cms_product';
 		$_SESSION['left_list_sub_class'] = 'product_category';
@@ -820,8 +824,10 @@ class Cms_product extends CMS_Controller
     /*
      * @param   string  $type               匯出類型(list_all:列表所有資料、list_schema:只匯出列表欄位資訊的空表單)
     */
-    public function product_export($type="list_all",$lang_code ='tw')
+    public function product_export($type="list_all",$lang_code ='')
     {
+        $lang_code = empty($lang_code)? $this->data['_default_lang'] : $lang_code;
+
         $this->load->model('common/cms_common');
 
         if($type=="list_all" OR $type=="list_schema"){
@@ -2001,8 +2007,10 @@ class Cms_product extends CMS_Controller
 
 // 產品列表-----------------------------------------------------------------------------------------------------------
 
-    public function product_list($page=1, $lang_code='tw')
+    public function product_list($page=1, $lang_code='')
 	{
+        $lang_code = empty($lang_code)? $this->data['_default_lang'] : $lang_code;
+
 		// 定義選單
 		$_SESSION['left_list_main_class'] = 'cms_product';
 		$_SESSION['left_list_sub_class'] = 'product_list';
@@ -2160,7 +2168,7 @@ class Cms_product extends CMS_Controller
 
         $sql = "SELECT product_list_trans.*, pl.id, pl.path_name, pl.product_model, pl.stock, pl.price, pl.hot, pl.status, pl.sort_id, product_picture.pic
                 FROM product_list AS pl
-                    LEFT JOIN product_list_trans ON pl.id= product_list_trans.product_id AND language_code='tw'
+                    LEFT JOIN product_list_trans ON pl.id= product_list_trans.product_id AND language_code='{$lang_code}'
                     LEFT JOIN product_picture AS product_picture ON pl.id = product_picture.product_id AND product_picture.list_show = 1
                     LEFT JOIN product_category_map ON pl.id = product_category_map.product_id
                     LEFT JOIN product_spec AS ps ON pl.id = ps.product_id
@@ -2359,8 +2367,10 @@ class Cms_product extends CMS_Controller
 
 // 產品新增-----------------------------------------------------------------------------------------------------------
 
-	public function product_add($step_name='', $product_id=0, $lang_code='tw')
+	public function product_add($step_name='', $product_id=0, $lang_code='')
 	{
+        $lang_code = empty($lang_code)? $this->data['_default_lang'] : $lang_code;
+
 		// 定義選單
 		$_SESSION['left_list_main_class'] = 'cms_product';
 		$_SESSION['left_list_sub_class'] = 'product_list';
@@ -2440,8 +2450,10 @@ class Cms_product extends CMS_Controller
 
 // 產品修改-----------------------------------------------------------------------------------------------------------
 
-    public function product_edit($step_name='', $product_id=0, $lang_code='tw')
+    public function product_edit($step_name='', $product_id=0, $lang_code='')
     {
+        $lang_code = empty($lang_code)? $this->data['_default_lang'] : $lang_code;
+
         // 定義選單
         $_SESSION['left_list_main_class'] = 'cms_product';
         $_SESSION['left_list_sub_class'] = 'product_list';
@@ -2916,22 +2928,6 @@ class Cms_product extends CMS_Controller
         $this->data['exist_category_map'] = $exist_category_map;
 
 
-        // 客製化功能, 客戶自定義產品敘述名稱
-        $sql = "SELECT p_config.code, p_config.topic, p_config.type, p_config.group_code, p_config.status, p_config_t.*
-                FROM product_config as p_config
-                LEFT JOIN product_config_trans p_config_t ON p_config.id = p_config_t.foreign_id AND p_config_t.language_code = 'tw'
-                where p_config.type = 'field' ";
-
-        $res = $this->common->get_data($sql, []);
-        
-        $product_config=[];
-        if ($res['num_rows'] > 0) {
-            $res = $res['result_data'];
-            foreach($res as $val){                
-                $product_config[$val['group_code']][$val['code']] = $val;
-            }
-        }
-        $this->data['product_config'] = $product_config;
 
         //設定JSON格式欄位decode後的數量
         $json_col=array('inner_pic','spec','digital_spec','binary_switch','youtube_url','youtube_pos','file_url');
@@ -3615,7 +3611,7 @@ class Cms_product extends CMS_Controller
             $input_data_main = $this->cms_common->unset_unused_postcolumn('product_list',$input_data_all);
 
 
-            if($post_data['lang_code']=='tw'){
+            if($post_data['lang_code']== $this->data['_default_lang']){
                 // 修改資料
          
                 $data = array(
@@ -3643,7 +3639,7 @@ class Cms_product extends CMS_Controller
 
         } 
 
-        if($post_data['lang_code']=='tw')
+        if($post_data['lang_code']== $this->data['_default_lang'])
         {
             $data = array(
                 'filed_data' => array(),
@@ -3974,11 +3970,11 @@ class Cms_product extends CMS_Controller
 
             //取現有多語系
             $language_code= !empty($this->data['_language_all'])? array_keys($this->data['_language_all']): array();   
-            $res= $this->db->select('*')->from('product_picture')->where('product_id',$post_data['product_id'])->where('language_code','tw')->get()->result_array();
+            $res= $this->db->select('*')->from('product_picture')->where('product_id',$post_data['product_id'])->where('language_code', $this->data['_default_lang'])->get()->result_array();
 
             if(isset($res[0])){
                 foreach($language_code as $code){
-                    if($code!='tw'){
+                    if($code!= $this->data['_default_lang']){
 
                         //取該語系的圖片
                         $exist= $this->db->select('pic')->from('product_picture')->where('product_id',$post_data['product_id'])->where('language_code',$code)->get()->result_array();
@@ -4053,8 +4049,10 @@ class Cms_product extends CMS_Controller
 
 
 //分類標籤-----------------------------------------------------------------------------------------------------------
-    public function product_tag($page=1, $lang_code='tw')
+    public function product_tag($page=1, $lang_code='')
     {
+        $lang_code = empty($lang_code)? $this->data['_default_lang'] : $lang_code;
+
         // 定義選單
         $_SESSION['left_list_main_class'] = 'cms_product';
         $_SESSION['left_list_sub_class'] = $this->tag_table;
@@ -4260,8 +4258,10 @@ class Cms_product extends CMS_Controller
     }
 
 
-    public function product_tag_edit($id, $lang_code='tw')
+    public function product_tag_edit($id, $lang_code='')
     {
+        $lang_code = empty($lang_code)? $this->data['_default_lang'] : $lang_code;
+
         $table_name = $this->tag_table;
         $trans_table_name = $this->tag_trans_table;
 
@@ -6914,8 +6914,10 @@ class Cms_product extends CMS_Controller
  *
  */
 
-    private function _product_category_initialize($parent_id, $page_type, $lang_code='tw')
+    private function _product_category_initialize($parent_id, $page_type, $lang_code='')
     {
+        $lang_code = empty($lang_code)? $this->data['_default_lang'] : $lang_code;
+
     	/**
 		 * 定義預設參數
 		 *
@@ -7103,8 +7105,10 @@ class Cms_product extends CMS_Controller
  * @return  string  $next_step_url      下一步驟網址
  *
  */
-   	private function _get_product_next_step($step_name, $product_id, $page_type, $lang_code='tw')
+   	private function _get_product_next_step($step_name, $product_id, $page_type, $lang_code='')
    	{
+        $lang_code = empty($lang_code)? $this->data['_default_lang'] : $lang_code;
+
    		// 定義步驟網址
    		if($page_type == 'add') {
    			$next_step_url = "/{$this->data['uri_first']}/product_add";
@@ -7215,8 +7219,9 @@ class Cms_product extends CMS_Controller
      * @param	string	$lang_code			語系
      *
      */
-    private function _upload_file_process($upload_files=[], $type="pic", $lang_code='tw')
+    private function _upload_file_process($upload_files=[], $type="pic", $lang_code='')
     {
+        $lang_code = empty($lang_code)? $this->data['_default_lang'] : $lang_code;
 
         if(empty($upload_files)){
             return [];

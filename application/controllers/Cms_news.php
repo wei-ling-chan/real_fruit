@@ -13,8 +13,10 @@ class Cms_news extends CMS_Controller
     }
 
     //最新消息(無分類)-----------------------------------------------------------------------------------------------------------
-    public function news_category($page=1, $lang_code='tw')
+    public function news_category($page=1, $lang_code='')
     {
+        $lang_code = empty($lang_code)? $this->data['_default_lang'] : $lang_code;
+
         // 定義選單
         $_SESSION['left_list_main_class'] = 'cms_news';
         $_SESSION['left_list_sub_class'] = 'news_category';
@@ -236,8 +238,10 @@ class Cms_news extends CMS_Controller
         redirect($_SESSION['go_back_page']['url']);
     }
 
-    public function news_category_edit($id, $lang_code='tw')
+    public function news_category_edit($id, $lang_code='')
     {
+        $lang_code = empty($lang_code)? $this->data['_default_lang'] : $lang_code;
+
         // 定義選單
         $_SESSION['left_list_main_class'] = 'cms_news';
         $_SESSION['left_list_sub_class'] = 'news_category';
@@ -309,7 +313,7 @@ class Cms_news extends CMS_Controller
 
         $input_data_main= $this->cms_common->unset_unused_postcolumn($table_name, $input_data_all);
 
-        if($post_data['lang_code']!='tw'){
+        if($post_data['lang_code']!=$this->data['_default_lang']){
             unset($input_data_main['category_name']);
         }
 
@@ -406,8 +410,10 @@ class Cms_news extends CMS_Controller
     }
 
 
-    public function news_single($category_id = 0,$page = 1, $lang_code='tw')
+    public function news_single($category_id = 0,$page = 1, $lang_code='')
     {
+        $lang_code = empty($lang_code)? $this->data['_default_lang'] : $lang_code;
+
         // 定義選單
         $_SESSION['left_list_main_class'] = 'cms_news';
         $_SESSION['left_list_sub_class']  = 'news_single';
@@ -715,8 +721,10 @@ class Cms_news extends CMS_Controller
         redirect($_SESSION['go_back_page']['url']);
     }
 
-    public function news_single_edit($id, $lang_code='tw')
+    public function news_single_edit($id, $lang_code='')
     {
+        $lang_code = empty($lang_code)? $this->data['_default_lang'] : $lang_code;
+
         // 定義選單
         $_SESSION['left_list_main_class'] = 'cms_news';
         $_SESSION['left_list_sub_class']  = 'news_single';

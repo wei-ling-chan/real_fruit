@@ -259,7 +259,7 @@
                                                 <div class="btn-group">
                                                     <?php if($_language_count>1){ ?> 
                                                     <?php foreach($_language_all as $lang => $data){ ?>
-                                                    <?php if($lang!='tw'){ ?> 
+                                                    <?php if($lang!=$_default_lang){ ?> 
                                                     <a href="<?= $value['edit_url']; ?>/<?= $lang;?>" class="btn btn-success no-radius">
                                                         <i class="ace-icon fa fa-pencil-square-o bigger-100"></i><?= $data['cms_name'];?>
                                                     </a>

@@ -44,8 +44,9 @@ class Cms_navbar extends CMS_Controller
          
     }
 
-	public function navbar_category($parent_id=0, $page=1, $lang_code='tw')
+	public function navbar_category($parent_id=0, $page=1, $lang_code='')
 	{
+        $lang_code = empty($lang_code)? $this->data['_default_lang'] : $lang_code;
 
 		// 產品分類初始化處理
 		$this->_category_initialize($parent_id, 'list');
@@ -333,8 +334,10 @@ class Cms_navbar extends CMS_Controller
 		redirect($_SESSION['go_back_page']['url']);
 	}
 
-	public function navbar_category_edit($id, $lang_code='tw')
+	public function navbar_category_edit($id, $lang_code='')
 	{
+        $lang_code = empty($lang_code)? $this->data['_default_lang'] : $lang_code;
+
 		// 定義選單		
 		$_SESSION['left_list_sub_class'] = $this->category_table;
 
@@ -841,8 +844,10 @@ class Cms_navbar extends CMS_Controller
      * @param	string	$page_type			頁面類型(list:列表、add:新增頁面、edit:修改頁面)
      *
      */
-    private function _category_initialize($parent_id, $page_type="list", $lang_code='tw')
+    private function _category_initialize($parent_id, $page_type="list", $lang_code='')
     {
+        $lang_code = empty($lang_code)? $this->data['_default_lang'] : $lang_code;
+
         /**
          * 定義預設參數
         *

@@ -13,8 +13,10 @@ class Cms_company extends CMS_Controller
     }
 
 //公司介紹-----------------------------------------------------------------------------------------------------------
-    public function company_list($page=1, $lang_code='tw')
+    public function company_list($page=1, $lang_code='')
     {
+        $lang_code = empty($lang_code)? $this->data['_default_lang'] : $lang_code;
+
         // 定義選單
         $_SESSION['left_list_main_class'] = 'cms_company';
         $_SESSION['left_list_sub_class'] = 'company_list';
@@ -263,8 +265,10 @@ class Cms_company extends CMS_Controller
         redirect($_SESSION['go_back_page']['url']);
     }
 
-    public function company_list_edit($id, $lang_code='tw')
+    public function company_list_edit($id, $lang_code='')
     {
+        $lang_code = empty($lang_code)? $this->data['_default_lang'] : $lang_code;
+
         // 定義選單
         $_SESSION['left_list_main_class'] = 'cms_company';
         $_SESSION['left_list_sub_class'] = 'company_list';
@@ -446,7 +450,9 @@ class Cms_company extends CMS_Controller
 
     //================== 歷史沿革 ==============================
 
-    public function company_history($lang_code='tw'){
+    public function company_history($lang_code=''){
+        $lang_code = empty($lang_code)? $this->data['_default_lang'] : $lang_code;
+
         // 定義選單
         $_SESSION['left_list_main_class'] = 'cms_company';
         $_SESSION['left_list_sub_class'] = 'company_list';
@@ -555,8 +561,10 @@ class Cms_company extends CMS_Controller
          $this->load->view('/cms/company/company_history_list.html',$this->data);
     }
 
-    public function company_history_add($lang_code='tw')
+    public function company_history_add($lang_code='')
     {
+        $lang_code = empty($lang_code)? $this->data['_default_lang'] : $lang_code;
+
         // 定義選單
         $_SESSION['left_list_main_class'] = 'cms_company';
         $_SESSION['left_list_sub_class'] = 'company_list';
@@ -655,8 +663,10 @@ class Cms_company extends CMS_Controller
         redirect($_SESSION['go_back_page']['url']);
     }
 
-    public function company_history_edit($id, $lang_code='tw')
+    public function company_history_edit($id, $lang_code='')
     {
+        $lang_code = empty($lang_code)? $this->data['_default_lang'] : $lang_code;
+
         // 定義選單
         $_SESSION['left_list_main_class'] = 'cms_company';
         $_SESSION['left_list_sub_class'] = 'company_list';
@@ -823,7 +833,12 @@ class Cms_company extends CMS_Controller
     }
     //================== 分佈據點 ==============================
 
-    public function company_location($lang_code='tw'){
+    public function company_location($lang_code=''){
+        $lang_code = empty($lang_code)? $this->data['_default_lang'] : $lang_code;
+
+        $res = $this->common->get_data('SELECT * FROM web_language WHERE code = ? ', $lang_code,'SINGEL');
+        $this->data['current_lang'] = $res['result_data'];
+
         // 定義選單
         $_SESSION['left_list_main_class'] = 'cms_company';
         $_SESSION['left_list_sub_class'] = 'company_location';
@@ -887,7 +902,7 @@ class Cms_company extends CMS_Controller
 
         // 定義資料庫搜尋
         $sql = "SELECT *
-                FROM company_list_location WHERE 1=1 ";
+                FROM company_list_location WHERE language_code = '{$lang_code}' ";
         $filter_data = array();
 
         // 定義關鍵字搜尋
@@ -953,8 +968,10 @@ class Cms_company extends CMS_Controller
     }
 
 
-    public function company_location_add($lang_code='tw')
+    public function company_location_add($lang_code='')
     {
+        $lang_code = empty($lang_code)? $this->data['_default_lang'] : $lang_code;
+
         // 定義選單
         $_SESSION['left_list_main_class'] = 'cms_company';
         $_SESSION['left_list_sub_class'] = 'company_location';
@@ -1057,8 +1074,10 @@ class Cms_company extends CMS_Controller
         redirect($_SESSION['go_back_page']['url']);
     }
 
-    public function company_location_edit($id, $lang_code='tw')
+    public function company_location_edit($id, $lang_code='')
     {
+        $lang_code = empty($lang_code)? $this->data['_default_lang'] : $lang_code;
+
         // 定義選單
         $_SESSION['left_list_main_class'] = 'cms_company';
         $_SESSION['left_list_sub_class'] = 'company_location';
@@ -1220,8 +1239,9 @@ class Cms_company extends CMS_Controller
      * @param	string	$lang_code			語系
      *
      */
-    private function _upload_file_process($upload_files=[], $type="pic", $lang_code='tw')
+    private function _upload_file_process($upload_files=[], $type="pic", $lang_code='')
     {
+        $lang_code = empty($lang_code)? $this->data['_default_lang'] : $lang_code;
 
         if(empty($upload_files)){
             return [];

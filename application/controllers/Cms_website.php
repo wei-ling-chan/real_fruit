@@ -1508,8 +1508,10 @@ class Cms_website extends CMS_Controller
 
     //聯絡資訊管理-----------------------------------------------------------------------------------------------------------
 
-    public function connection_info($lang_code='tw')
+    public function connection_info($lang_code='')
     {
+        $lang_code = empty($lang_code)? $this->data['_default_lang'] : $lang_code;
+
         $_SESSION['left_list_main_class'] = 'cms_website';
         $_SESSION['left_list_sub_class'] = 'connection_info';
 
@@ -1609,8 +1611,10 @@ class Cms_website extends CMS_Controller
 
     //上/下選單 導覽列表-----------------------------------------------------------------------------------------------------------
 
-    public function navbar_list($lang_code='tw', $page=1)
+    public function navbar_list($lang_code='', $page=1)
     {
+        $lang_code = empty($lang_code)? $this->data['_default_lang'] : $lang_code;
+
         // 定義選單
         $_SESSION['left_list_main_class'] = 'cms_website';
         $_SESSION['left_list_sub_class'] = 'navbar_list';
@@ -1844,8 +1848,10 @@ class Cms_website extends CMS_Controller
         redirect($_SESSION['go_back_page']['url']);
     }
 
-    public function navbar_edit($id, $lang_code='tw')
+    public function navbar_edit($id, $lang_code='')
     {
+        $lang_code = empty($lang_code)? $this->data['_default_lang'] : $lang_code;
+
         // 定義選單
         $_SESSION['left_list_main_class'] = 'cms_website';
         $_SESSION['left_list_sub_class'] = 'navbar_list';
@@ -2761,8 +2767,9 @@ class Cms_website extends CMS_Controller
      * @param	string	$lang_code			語系
      *
      */
-    private function _upload_file_process($upload_files=[], $type="pic", $lang_code='tw')
+    private function _upload_file_process($upload_files=[], $type="pic", $lang_code='')
     {
+        $lang_code = empty($lang_code)? $this->data['_default_lang'] : $lang_code;
 
         if(empty($upload_files)){
             return [];

@@ -242,12 +242,7 @@
 <script>
 
   function selectLanguage(language){
-
-      if(language=='tw'){
-          location.href = "/cms_website/connection_info";
-      }else{
-          location.href = "/cms_website/connection_info/" + language;
-      }
+	location.href = "/cms_website/connection_info/" + language;
   }
 
 	$(function(){

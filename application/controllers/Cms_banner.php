@@ -937,8 +937,12 @@ class Cms_banner extends CMS_Controller
         redirect($_SESSION['go_back_page']['url']);
     }
 
-    public function inbanner_list($page=1)
+    public function inbanner_list($lang_code='', $page=1)
     {
+        $lang_code = empty($lang_code)? $this->data['_default_lang'] : $lang_code;
+        $res = $this->common->get_data('SELECT * FROM web_language WHERE code = ? ', $lang_code,'SINGEL');
+        $this->data['current_lang'] = $res['result_data'];
+
         // 定義選單
         $_SESSION['left_list_main_class'] = 'cms_banner';
         $_SESSION['left_list_sub_class'] = 'inbanner_list';
@@ -970,7 +974,7 @@ class Cms_banner extends CMS_Controller
          * ajax_table_name : 定義ajax要處理的資料表名稱
         **/
         $this->data['own_pages_url'] = "/{$this->data['uri_first']}/{$this->data['uri_second']}";
-        $this->data['add_pages_url'] = "/{$this->data['uri_first']}/inbanner_add";
+        $this->data['add_pages_url'] = "/{$this->data['uri_first']}/inbanner_add/{$lang_code}";
         $this->data['multiple_del_pages_url'] = "/{$this->data['uri_first']}/inbanner_multiple_del/{$this->data['uri_second']}";
         $this->data['ajax_table_name'] = "inbanner_list";
 
@@ -1000,8 +1004,9 @@ class Cms_banner extends CMS_Controller
         // 定義資料庫搜尋
         $sql = "SELECT *
                 FROM inbanner_list
-                WHERE `status` >-2 ";
+                WHERE `status` >-2 AND language_code = ? ";
         $filter_data = array();
+        $filter_data[] = $lang_code;
 
         // 定義關鍵字搜尋
         if($this->data["keyword"] != "") {
@@ -1028,7 +1033,7 @@ class Cms_banner extends CMS_Controller
             'page' => $page,                                //當前頁數
             'base_url' => $this->data['own_pages_url'],     //分頁URL
             'per_page' => 30,                               //每頁顯示筆數
-            'uri_segment' => 3,                             //URI哪一段為頁數
+            'uri_segment' => 4,                             //URI哪一段為頁數
             'num_links' => 3,                               //頁碼前後連結頁數
         );
 
@@ -1060,8 +1065,11 @@ class Cms_banner extends CMS_Controller
         $this->load->view('/cms/index/inbanner_list.html',$this->data);
     }
 
-    public function inbanner_add()
+    public function inbanner_add($lang_code='')
     {
+        $lang_code = empty($lang_code)? $this->data['_default_lang'] : $lang_code;
+        $this->data['language_code'] = $lang_code;
+        
         // 定義選單
         $_SESSION['left_list_main_class'] = 'cms_banner';
         $_SESSION['left_list_sub_class'] = 'inbanner_list';
@@ -1228,8 +1236,10 @@ class Cms_banner extends CMS_Controller
         redirect($_SESSION['go_back_page']['url']);
     }
 
-    public function inbanner_edit($id)
+    public function inbanner_edit($id, $lang_code='')
     {
+        $lang_code = empty($lang_code)? $this->data['_default_lang'] : $lang_code;
+
         // 定義選單
         $_SESSION['left_list_main_class'] = 'cms_banner';
         $_SESSION['left_list_sub_class'] = 'inbanner_list';
