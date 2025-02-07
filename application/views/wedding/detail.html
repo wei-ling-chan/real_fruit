@@ -151,7 +151,7 @@
                             <div class="future-item-info">
                                 <h2 class="future-title"><?= $data["title"]; ?></h2>
                                 <img src="/assets/images/invitation/flower_line.png" alt="" class="future-item-flower">
-                                <div>
+                                <div class="future-item-contact">
                                     <p>
                                         <?= $data["content"]; ?>
                                     </p>                                   
@@ -247,13 +247,13 @@
                                         <input type="hidden" name="wedding_id" value="<?= $data["id"]; ?>">
                                     </div>       
                                     <div class="name col-md-6 imput-group-1">
-                                        <label for="guest_name" class="mb-0 mr-2 text-nowrap form-label-1">與新人關係</label>                                    
-                                        <input type="text" id="guest_name" name="guest_name" placeholder="請輸入關係" class="form-control">
+                                        <label for="relation" class="mb-0 mr-2 text-nowrap form-label-1">與新人關係</label>                                    
+                                        <input type="text" id="relation" name="relation" placeholder="請輸入關係" class="form-control">
                                         <input type="hidden" name="wedding_id" value="<?= $data["id"]; ?>">									
-                                    </div>       
+                                    </div>   
                                     <div class="name col-md-6 imput-group-1 ">
-                                        <label for="guest_name" class="mb-0 mr-2 text-nowrap form-label-1">素食需求人數</label>                                    
-                                        <input type="text" id="guest_name" name="guest_name" placeholder="請輸入人數" class="form-control">
+                                        <label for="vegetarians_number" class="mb-0 mr-2 text-nowrap form-label-1">素食需求人數</label>                                    
+                                        <input type="text" id="vegetarians_number" name="vegetarians_number" placeholder="請輸入人數" class="form-control">
                                         <input type="hidden" name="wedding_id" value="<?= $data["id"]; ?>">									
                                     </div>
 
@@ -271,15 +271,13 @@
                                                     <label class="text-nowrap form-label-2" for="adult">大人:</label>
                                                     <input type="text" id="adult" name="join_adult" placeholder="請輸入人數" class="join_input form-control">
                                                 </div> 
-                                                <div class="child d-flex align-items-baseline">
+                                                <div class="child d-flex align-items-baseline mb-2">
                                                     <label class="text-nowrap form-label-2" for="child">小孩:</label>
-                                                    <input type="text" id="child" name="join_children" placeholder="請輸入人數" class="join_input form-control">
-                                                    <!-- <span>人</span> -->
+                                                    <input type="text" id="child" name="join_children" placeholder="請輸入人數" class="join_input form-control">                                                    
                                                 </div> 
                                                 <div class="safety-seat d-flex align-items-baseline">
                                                     <label class="text-nowrap form-label-2" for="safety-seat">安全座椅數:</label>
-                                                    <input type="text" id="safety-seat" name="safety-seat" placeholder="請輸入座椅數" class="jsafety-seat_input form-control">
-                                                    <!-- <span>人</span> -->
+                                                    <input type="text" id="safety-seat" name="safety-seat" placeholder="請輸入座椅數" class="jsafety-seat_input form-control">                                                    
                                                 </div> 
                                             </div>  
                                         </div>    
@@ -313,7 +311,7 @@
                                     </div> 
                                     <div class="bless col-12 imput-group-1">
                                         <label for="bless" class="form-label-1">祝福的話:</label>
-                                        <textarea name="mybless" class="bless-textarea form-control"  rows="" cols="" placeholder="祝福..."></textarea>
+                                        <textarea name="mybless" class="bless-textarea form-control" id="bless" rows="" cols="" placeholder="祝福..."></textarea>
                                     </div> 
                                 </div>
 
@@ -573,7 +571,10 @@
         #invatation .Invitation-header .marry-photo{            
             text-align: justify;
             margin-bottom: 2vmax;
-            text-align: center;                
+            text-align: center;         
+            &:hover p,&:hover .info-en{
+                color: #f887ab; 
+            }       
         }
         #invatation .Invitation-header .marry-photo .info{
             font-size: 1rem;

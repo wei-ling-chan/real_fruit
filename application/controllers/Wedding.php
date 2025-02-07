@@ -417,13 +417,14 @@ class Wedding extends WEBSITE_Controller {
 	//取得婚禮詳情
 	public function detail(){		
 		$id=$this->uri->segment(3);
+		$type = $this->input->get('type'); // 或者 $this->input->post('type');
+
 		if ($id){
 			$res= $this->get_wedding_detailed($id);
 
 			if(!empty($res)){
 				$this->data["data"] = $res['data'];
 				$this->data["album"] = $res['album'];
-				$this->load->view('wedding/detail.html',$this->data);
 			} else{
 				$_SESSION['WEBSITE_MESSAGE'] = '找不到您的資料，請確認資料，謝謝';
 				//設定一次性SESSION
@@ -438,6 +439,26 @@ class Wedding extends WEBSITE_Controller {
 			$this->session->mark_as_flash('WEBSITE_MESSAGE');		
 			redirect('/wedding/index');
 		}
+
+
+		switch ($type) {
+			case 2:
+					$this->load->view('wedding/detail_2.html', $this->data);
+					break;
+	
+			case 3:
+					$this->load->view('wedding/detail_3.html', $this->data);
+					break;
+	
+			// 其他情況可以繼續添加 case
+			default:
+					// 預設載入的 view
+					$this->load->view('wedding/detail.html', $this->data);
+					break;
+		}
+
+
+
 	}
 
 	public function share(){		
