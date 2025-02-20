@@ -278,6 +278,82 @@ class Cms_website extends CMS_Controller
 		redirect($_SESSION['go_back_page']['url']);
 	}
 
+//頁面設定-----------------------------------------------------------------------------------------------------------
+
+    public function page_set()
+    {
+		$_SESSION['left_list_main_class'] = 'cms_website';
+		$_SESSION['left_list_sub_class'] = 'page_set';
+
+		// 權限判斷
+		auth_check($_SESSION['left_list_sub_class']);
+
+        // 取得選單名稱
+        $menu_name_list = $this->cms_menu_generate->analysis_data($_SESSION['menu_name_list']);
+        $menu_topic = $menu_name_list[$_SESSION['left_list_main_class']][$_SESSION['left_list_sub_class']]['topic'];
+
+        /**
+         * 定義頁面參數
+         *
+         * own_pages_title : 定義自身頁面標題
+         * check_pages_url : 定義處理頁面連結
+        **/
+        $this->data['own_pages_title'] = $menu_topic;
+        $this->data["check_pages_url"] = "/{$this->data['uri_first']}/page_set_check";
+
+        // 定義返回上頁網址
+        $this->history_page->clearHistory();
+        $this->history_page->pushPage('/' . $this->uri->uri_string(), $menu_topic);
+
+        // 取得麵包屑
+        $this->data['bread_html'] = $this->history_page->getHistoryToBreadHTML();
+
+        // 定義頁面分類名稱
+        $this->data['page_type_label'] = $this->data['_phrase']['page_type_label'];                          
+
+        // 將前台urls資料轉換為樹形結構        
+        $this->data['page_data'] = $this->website_model->buildTreeByLevel($this->data['front_page_urls']);
+        // muki_printr($this->data['page_data']);exit;
+
+        $this->load->view("/cms/website/page_set.html",$this->data);
+    }
+
+    public function page_set_check()
+    {
+		// 取得選單資料
+        $menu_name_list = $this->cms_menu_generate->analysis_data($_SESSION['menu_name_list']);
+        $menu_data = $menu_name_list[$_SESSION['left_list_main_class']][$_SESSION['left_list_sub_class']];
+
+        // 輸入資料做XSS處理
+        $not_xss_clean_data = array();
+        $post_data = muki_data_xssclean($this->input->post(), $not_xss_clean_data);
+
+        // 1. 將所有頁面的 is_public 設為 0
+        $this->db->set('is_public', 0);
+        $this->db->update('pages'); // 更新整個表
+
+        // 2. 如果有傳遞的 page_id，將對應的頁面設為 is_public = 1
+        // 初始化需要設為公開的頁面 ID 陣列
+        $public_page_ids = [];
+        // 如果有傳遞的 page_id，加入到公開頁面 ID 陣列
+        if (!empty($post_data['page_id'])) {
+            $public_page_ids = array_merge($public_page_ids, $post_data['page_id']);
+        }
+
+        // 如果有傳遞的 always_public_id，加入到公開頁面 ID 陣列
+        if (!empty($post_data['always_public_id'])) {
+            $public_page_ids = array_merge($public_page_ids, $post_data['always_public_id']);
+        }
+
+        if (!empty($public_page_ids)) {
+            $this->db->set('is_public', 1);
+            $this->db->where_in('id', $public_page_ids); // 使用 WHERE IN 條件
+            $this->db->update('pages'); // 更新符合條件的記錄
+        }
+
+        // muki_printr($post_data);exit;
+        redirect($_SESSION['go_back_page']['url']);
+    }
 //SEO設定-----------------------------------------------------------------------------------------------------------
 
 	public function seo_set($lang_code='')
@@ -629,7 +705,8 @@ class Cms_website extends CMS_Controller
         $this->data['default_seo'] = $seo_data;
         
         // 取得既有url
-        $all_urls= $this->_get_website_urls();
+        $this->load->model('website_model');
+        $all_urls= $this->website_model->get_website_urls();
         // 取得儲存seo紀錄
         $res =$this->db->select("id,url")->from('seo')->where('language_code',$lang_code)->get()->result_array();
         $seo_list=[];
@@ -2643,121 +2720,6 @@ class Cms_website extends CMS_Controller
 
 /** ============================= 共用方法 ========================================== */
 
-    private function _get_website_urls($status='all'){
-
-        $this->load->model('website_model');
-        $product_list_defalut[]= array(
-            'id' => 0,
-            'path_name' => '',
-            'page_url' => '/product/list',
-            'type' => 'product',
-            'name' => '產品列表'
-        );
-        $product_list_all= $this->website_model->get_product_list_map($status);        
-        $product_detailed_all= $this->website_model->get_product_detailed_map($status); 
-
-        $news_list_defalut[]= array(
-            'id' => 0,
-            'path_name' => '',
-            'page_url' => '/news/list',
-            'type' => 'news',
-            'name' => '消息列表'
-        );
-        $news_list_all= $this->website_model->get_news_list_map($status);
-        $news_detailed_all= $this->website_model->get_news_detailed_map($status);
-
-        $tech_list_all= $this->website_model->get_tech_list_map($status);        
-
-        $article_list_defalut[]= array(
-            'id' => 0,
-            'path_name' => '',
-            'page_url' => '/article/list',
-            'type' => 'article',
-            'name' => '文章列表'
-        );
-        $article_list_all= $this->website_model->get_article_list_map($status);        
-        $article_detailed_all= $this->website_model->get_article_detailed_map($status);   
-
-        $album_list_defalut[]= array(
-            'id' => 0,
-            'path_name' => '',
-            'page_url' => '/album/list',
-            'type' => 'album',
-            'name' => '相簿列表'
-        );
-        $album_list_all= $this->website_model->get_album_list_map($status);        
-        $album_detailed_all= $this->website_model->get_album_detailed_map($status);   
-
-        $video_list_defalut[]= array(
-            'id' => 0,
-            'path_name' => '',
-            'page_url' => '/video/list',
-            'type' => 'video',
-            'name' => '影片列表'
-        );
-        $video_list_all= $this->website_model->get_video_list_map($status);
-        $video_detailed_all= $this->website_model->get_video_detailed_map($status);
-        $other_pages[] = array(
-            'id' => 0,
-            'path_name' => '',
-            'page_url' => '/website/index',
-            'type' => 'others',
-            'name' => '首頁'
-        );
-        $other_pages[] = array(
-            'id' => 1,
-            'path_name' => '',
-            'page_url' => '/about',
-            'type' => 'others',
-            'name' => '關於頁面'
-        );
-        $other_pages[] = array(
-            'id' => 2,
-            'path_name' => '',
-            'page_url' => '/website/cart_list',
-            'type' => 'others',
-            'name' => '諮詢/詢價 頁面'
-        );
-        $other_pages[] = array(
-            'id' => 3,
-            'path_name' => '',
-            'page_url' => '/contact',
-            'type' => 'others',
-            'name' => '聯絡 頁面'
-        );
-        $other_pages[] = array(
-            'id' => 4,
-            'path_name' => '',
-            'page_url' => '/website/privacy_policy',
-            'type' => 'others',
-            'name' => '隱私權頁面'
-        );
-
-        $res = array_merge(
-            $product_list_defalut,
-            $product_list_all,
-            $product_detailed_all,
-            $news_list_defalut,
-            $news_list_all,
-            $news_detailed_all,
-            $tech_list_all,
-            $article_list_defalut,
-            $article_list_all,
-            $article_detailed_all,
-            $album_list_defalut,
-            $album_list_all,
-            $album_detailed_all,
-            $video_list_defalut,
-            $video_list_all,
-            $video_detailed_all,
-            $other_pages
-        );
-        foreach($res as $page){
-            $return_data[$page['page_url']] = $page;
-        }
-
-        return $return_data;
-    }
 
     /**
      * 檔案上傳

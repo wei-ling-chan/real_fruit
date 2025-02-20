@@ -64,6 +64,7 @@ class Temporary_table_model extends CI_Model {
                     content TEXT,
                     epaper_subscribe_status TINYINT(3),
                     status TINYINT(3),
+                    review_status TINYINT(3),
                     modifier VARCHAR(100),
                     create_time DATETIME,
                     modify_time DATETIME,
@@ -81,7 +82,7 @@ class Temporary_table_model extends CI_Model {
                        CONVERT(AES_DECRYPT(city_name, ?) USING utf8mb4) AS city_name,
                        CONVERT(AES_DECRYPT(area_name, ?) USING utf8mb4) AS area_name,
                        CONVERT(AES_DECRYPT(address, ?) USING utf8mb4) AS address,
-                       content,epaper_subscribe_status, status, modifier, create_time, modify_time
+                       content,epaper_subscribe_status, status, review_status, modifier, create_time, modify_time
                 FROM member_list
                 WHERE 1 ";
 

@@ -2,6 +2,14 @@
 
 <ul class="sub-item sub-item-<?= $current_level; ?>">
     <?php foreach ($menu as $submenu_item): ?>
+
+        <?php $target_uri = rtrim($submenu_item['page_url'], '/'); // 統一網址規格        
+        if ( isset($system_status['page_permission']) && $system_status['page_permission']==1 //有開啟會員頁面權限管理
+            && $submenu_item['source_type']=='1' // 要是內部網址才需要頁面權限管理
+            && !isset($_SESSION['page_permissions']['is_public'][$submenu_item['page_url']]) //不是公開頁
+            && !isset($_SESSION['page_permissions']['member_access'][$submenu_item['page_url']]) //不具會員訪問權限
+        ) { continue; } ?>
+
         <li class="<?= $submenu_item['has_child'] ? 'has-sub-item' : ''; ?> nav-btn-sub">
             <a class="nav-btn-sub no-arrow pc-nav-btn" href="<?= $submenu_item['page_url']; ?>" title="<?= $submenu_item['title'] ?>">
                 <span><?= $submenu_item['title']; ?></span>

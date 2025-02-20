@@ -3,6 +3,9 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 //日文
 
 $lang['website_alert'] = array(
+  'pages' => array(
+    'no_permission' => 'このページへのアクセス権限がありません。ご不明な点がございましたら、ウェブサイト管理者にお問い合わせください。ありがとうございます。'
+  ),
   'list' => array(
     'no_data' => '情報が見つかりません。直接お問い合わせください。ご不便をおかけして申し訳ありません！',
   ),

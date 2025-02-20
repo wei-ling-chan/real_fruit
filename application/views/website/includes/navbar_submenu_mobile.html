@@ -1,6 +1,14 @@
 <!-- navbar_submenu.php -->
 <div id="collapseMobile<?= $data_parent; ?>" class="collapse ml-3" aria-labelledby="headingMobile" data-parent="#accordionMobile<?= $data_parent; ?>">
     <?php foreach ($menu as $key => $submenu_item): ?>
+
+    <?php $target_uri = rtrim($submenu_item['page_url'], '/'); // 統一網址規格        
+    if ( isset($system_status['page_permission']) && $system_status['page_permission']==1 //有開啟會員頁面權限管理
+        && $submenu_item['source_type']=='1' // 要是內部網址才需要頁面權限管理
+        && !isset($_SESSION['page_permissions']['is_public'][$submenu_item['page_url']]) //不是公開頁
+        && !isset($_SESSION['page_permissions']['member_access'][$submenu_item['page_url']]) //不具會員訪問權限
+    ) { continue; } ?>
+
     <li class="nav-item">
         <a class="nav-link" href="<?= !empty($submenu_item['page_url'])? $submenu_item['page_url']: 'javascript:;'; ?>"><?= $submenu_item['title']; ?></a>
         <?php if (!empty($submenu_item['submenu'])): ?>

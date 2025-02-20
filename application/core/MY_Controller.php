@@ -119,6 +119,11 @@ class MY_Controller extends CI_Controller {
             exit();
         }*/
 
+		// 取得部分系統功能是否有啟用
+		$system_status = $this->common->get_data_f1('content','system_conf',"code = 'SYSTEM_STATUS'");   
+		$system_status = json_decode($system_status,TRUE);
+        $this->data['system_status'] = isset($system_status)?$system_status: '';
+
     }
 
     // Telegram Bot通知
@@ -284,6 +289,27 @@ class CMS_Controller extends MY_Controller {
 
         // 讀取共用model
         $this->load->model('common/website_common');
+
+        // 頁面權限功能開啟 且 登入到後台後 再進行頁面權限同步
+        if(isset($_SESSION['admin_info']['account']) &&
+            !empty($this->data['system_status']['page_permission'])){
+
+            // 讀取website_model以取得前台url
+            $this->load->model('website_model');
+            // 取得既有url
+            $all_urls= $this->website_model->get_website_urls();
+
+            // 取得儲存pages紀錄
+            $pages_records =$this->db->select("*")->from('pages')->get()->result_array();
+            // 指定永遠公開的頁面urls
+            $always_public_pages = ['/website/index','/website/cart_list','/contact','/website/privacy_policy'];
+            $this->data['always_public_pages'] = $always_public_pages;
+            // 同步pages資料表與前台urls
+            $page_data = $this->website_model->sync_pages_with_urls($pages_records, $all_urls, $always_public_pages);
+            // 同步pages資料表的頁面是否公開狀態
+            $this->data['front_page_urls'] = $this->website_model->sync_is_public_status($page_data, true);
+
+        }
         // 取得首頁區塊資料
         $code = array('favicon');
         $get_index_block_res = $this->website_common->get_index_block_data($code);
@@ -411,8 +437,7 @@ class WEBSITE_Controller extends MY_Controller {
         }
         
         //取得上/下方選單導覽列
-        $this->data['navbar_list'] = $this->website_model->get_navbar_list($language);
-
+        // $this->data['navbar_list'] = $this->website_model->get_navbar_list($language);
 
         //新版 上/下方選單導覽列
         $navbar_menu_data = $this->generate_navbar_menu(0, $this->data['_language']);
@@ -420,8 +445,6 @@ class WEBSITE_Controller extends MY_Controller {
 
         // 傳到view
         $this->load->vars($nav_data);
-
-
         // muki_printr($this->data['navbar_list']);exit;
 
         //取得關鍵字
@@ -431,18 +454,6 @@ class WEBSITE_Controller extends MY_Controller {
         //取得所有公司介紹資料
         // $search = array();
         // $this->data['company'] = $this->website_model->get_company_list_data($search,'MULTIPLE',$language);
-
-        //取得技術支援
-        // if($this->data['_language']== "en"){
-        //     $table_name="tech_list_en";
-        // }else{
-        //     $table_name="tech_list";
-        // }
-        // $this->data['tech'] = $this->website_model->get_tech_list_data($search,'MULTIPLE',$table_name);
-
-        //取得所有工業與品質資料
-        // $search = array();
-        // $this->data['quality'] = $this->website_model->get_quality_list_data($search);
 
         // 取得產品分類第一層資料
         $search_data = array(
@@ -460,14 +471,7 @@ class WEBSITE_Controller extends MY_Controller {
         $get_index_block_res = $this->website_common->get_index_block_data($code);
 
         // muki_printr($get_index_block_res);exit;
-        // 取得頁尾內容
-        $this->data['_header_youtube'] = (isset($get_index_block_res['result_data']['youtube']['content'])) ? "{$get_index_block_res['result_data']['youtube']['content']}" : '';
 
-        $this->data['_header_tech_jp'] = (isset($get_index_block_res['result_data']['tech_jp']['content'])) ? "{$get_index_block_res['result_data']['tech_jp']['content']}" : '';
-
-
-
-        $this->data['_header_select_type_jp'] = (isset($get_index_block_res['result_data']['select_type_jp']['content'])) ? "{$get_index_block_res['result_data']['select_type_jp']['content']}" : '';
         // 定義logo資料
         $this->data['_logo'] = (isset($get_index_block_res['result_data']['web_logo']['pic'])) ? $get_index_block_res['result_data']['web_logo']['pic'] : '';
 
@@ -524,20 +528,20 @@ class WEBSITE_Controller extends MY_Controller {
         $this->data['structured_data']['Organization'] = $this->website_model->generate_structured_data('Organization', $structured_data);     
   
 
-        $video_data[] = [
-            "name"=> "HDMI Extender HE01ERK - Full Operation & Tutorial Video",
-            "uploadDate"=> "2023-03-08",
-            "thumbnailUrl"=> "https://www.example.com/daily-workout.jpg",
-            "description"=> "HE01ERK is a compact HDMI Extender that saves both your space and time. Without the hassle of setup, it allows the extension of the HDMI signal to go easily and smoothly.",
-            "embedUrl"=> "https://www.youtube.com/embed/gDMdzj4tsGQ"
-        ];
-        $video_data[] = [
-            "name"=> "HDMI Extender HE01ERK - Full Operation & Tutorial Video",
-            "uploadDate"=> "2023-03-08",
-            "thumbnailUrl"=> "https://www.example.com/daily-workout.jpg",
-            "description"=> "HE01ERK is a compact HDMI Extender that saves both your space and time. Without the hassle of setup, it allows the extension of the HDMI signal to go easily and smoothly.",
-            "embedUrl"=> "https://www.youtube.com/embed/gDMdzj4tsGQ"
-        ];
+        // $video_data[] = [
+        //     "name"=> "HDMI Extender HE01ERK - Full Operation & Tutorial Video",
+        //     "uploadDate"=> "2023-03-08",
+        //     "thumbnailUrl"=> "https://www.example.com/daily-workout.jpg",
+        //     "description"=> "HE01ERK is a compact HDMI Extender that saves both your space and time. Without the hassle of setup, it allows the extension of the HDMI signal to go easily and smoothly.",
+        //     "embedUrl"=> "https://www.youtube.com/embed/gDMdzj4tsGQ"
+        // ];
+        // $video_data[] = [
+        //     "name"=> "HDMI Extender HE01ERK - Full Operation & Tutorial Video",
+        //     "uploadDate"=> "2023-03-08",
+        //     "thumbnailUrl"=> "https://www.example.com/daily-workout.jpg",
+        //     "description"=> "HE01ERK is a compact HDMI Extender that saves both your space and time. Without the hassle of setup, it allows the extension of the HDMI signal to go easily and smoothly.",
+        //     "embedUrl"=> "https://www.youtube.com/embed/gDMdzj4tsGQ"
+        // ];
 
         // name,uploadDate,thumbnailUrl,description,embedUrl
         // $this->data['structured_data']['VideoObject'] = $this->website_model->generate_structured_data('VideoObject', $video_data);     
@@ -547,6 +551,21 @@ class WEBSITE_Controller extends MY_Controller {
         $this->data['encoded_structured_data'] = $this->website_model->arrange_structured_data($this->data['structured_data']);
         // muki_printr(phpinfo());
         // exit;
+
+        //如果有開啟會員頁面權限管理才執行
+        if (isset($this->data['system_status']['page_permission']) && 
+            !empty($this->data['system_status']['page_permission']) && 
+            $this->data['system_status']['page_permission']) {
+
+            // 檢查頁面權限
+            $this->checkPageAccess();
+
+        }
+
+
+
+
+
 
     }
 
@@ -636,7 +655,6 @@ class WEBSITE_Controller extends MY_Controller {
         }
         return $data;
     }
-
 
     // $input_data['BreadcrumbList'] = array(
     //     'itemListElement'=> array(
@@ -946,6 +964,80 @@ class WEBSITE_Controller extends MY_Controller {
         }
 
         return $menu_data;
+    }
+
+    // 會員頁面權限驗證
+    function checkPageAccess() {
+    
+        // Step 1: 取得權限相關更新資料, 生成版本戳記 (pages/page_permissions資料表更新時間以及會員分類id)
+        $pages_last_modify = $this->common->get_data_f1('max(modify_time)','pages');
+        $permissions_last_modify = $this->common->get_data_f1('max(modify_time)','page_permissions');
+        $members_current_category = (isset($_SESSION['member_info']['id']) && !empty($_SESSION['member_info']['id'])) 
+            ? $this->common->get_data_f1('category_id', 'member_list', 'id = ?', $_SESSION['member_info']['id']) 
+            : null;
+    
+        // 將這三個值組合成一個字串
+        $version_data = $pages_last_modify . '|' . $permissions_last_modify . '|' . $members_current_category;
+
+        // 生成版本戳記（使用 md5）
+        $version_stamp = md5($version_data);
+    
+        // Step 2: 檢查版本戳記
+        if (!isset($_SESSION['page_permissions']) || $_SESSION['page_permissions']['version_stamp'] != $version_stamp) {
+            // 版本戳記不符，更新會員頁面權限
+            $member_category_id = $_SESSION['member_info']['member_category_id'] ?? '';
+            $_SESSION['page_permissions'] = $this->website_model->get_page_permissions($member_category_id);
+        }
+
+        
+        // Step 3: 判斷是否是權限控管頁
+        $current_uri = '/' . uri_string(); // 獲取當前頁面的 URI
+        $page_permissions = $_SESSION['page_permissions'];
+        $frontend_pages = $this->website_model->get_website_urls(); // 取得前台所有的頁面清單
+
+        // 根據資料庫中的首頁 URI 設置
+        if ($current_uri=='/') {
+            $current_uri = '/website/index'; 
+        }
+
+        if (!isset($frontend_pages[$current_uri])) {
+            return true; // 如果當前 URL 不在前台頁面清單中(如部分處理函數的路由等例外路由)，直接放行
+        }
+
+        // 檢查是否為公開頁面
+        if (isset($page_permissions['is_public'][$current_uri])) {
+            return true; // 如果是公開頁面，直接允許訪問
+        }
+
+        // 檢查是否為會員可訪問頁面
+        if (isset($page_permissions['member_access'][$current_uri])) {
+            return true; // 如果會員有權限訪問，直接允許訪問
+        }
+
+        // Step 4: 無權限，返回上一頁並顯示提示
+        $referrer = $_SERVER['HTTP_REFERER'] ?? site_url(); // 如果沒有 referer，預設為首頁
+        $base_url = base_url();
+        $current_url = current_url(); // 獲取當前頁面的完整 URL
+    
+        // 確保 referrer 屬於本站，且不等於當前頁面
+        if (strpos($referrer, $base_url) !== 0 || $referrer === $current_url) {
+            $referrer = site_url(); // 如果 referrer 無效或等於當前頁面，設為首頁
+        }
+    
+        // 檢查是否多次重定向
+        $last_redirect = $this->session->userdata('last_redirect');
+        if ($last_redirect === $current_url) {
+            // 如果當前頁面是剛剛重定向過來的，直接跳轉到首頁
+            $referrer = site_url();
+        }
+    
+        // 設置重定向旗標並跳轉
+        $this->session->set_userdata('last_redirect', $referrer); // 記錄重定向的目標頁面
+
+        $_SESSION['WEBSITE_MESSAGE'] = $this->data['website_alert']['pages']['no_permission']; 
+        $this->session->mark_as_flash('WEBSITE_MESSAGE');
+
+        redirect($referrer);
     }
 
 }

@@ -90,8 +90,7 @@ class Cms extends CMS_Controller
 		$this->data['email_validate_process'] = false;
 
 		// 取得是否啟用白名單驗證
-		$system_status = $this->common->get_data_f1('content','system_conf',"code = 'SYSTEM_STATUS'");   
-		$system_status = json_decode($system_status,TRUE);
+		$system_status = $this->data['system_status'];   
 		$this->data['whitelist_status'] = isset($system_status['white_list'])? $system_status['white_list']: 0;
 
 		// 取得LOGO圖
@@ -275,8 +274,7 @@ class Cms extends CMS_Controller
 
 
 		// 若啟用白名單才執行以下驗證
-		$system_status = $this->common->get_data_f1('content','system_conf',"code = 'SYSTEM_STATUS'");   
-		$system_status = json_decode($system_status,TRUE);
+		$system_status = $this->data['system_status'];   
 
 		if(isset($system_status['white_list']) AND $system_status['white_list']==1){
 			// 白名單驗證

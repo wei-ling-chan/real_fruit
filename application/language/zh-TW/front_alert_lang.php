@@ -3,6 +3,9 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 //中文
 
 $lang['website_alert'] = array(
+  'pages' => array(
+    'no_permission' => '您沒有訪問此頁面的權限，如有疑問請聯繫網站管理員，謝謝。'
+  ),
   'list' => array(
     'no_data' => '找不到資料, 請直接與我們聯繫, 抱歉造成您的不便!',
   ),

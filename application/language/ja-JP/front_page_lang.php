@@ -33,8 +33,7 @@ $lang['website_page'] = array(
       'confirm' => '確認',
       'cancel' => 'キャンセル'
     ),
-    'default_banner_title' => '台湾のオリジナルモデル',
-    'default_banner_subtitle' => '台湾の独自性を重視し、適切な機械を推奨します。',
+    'logout' => '登出',
   ),
   'footer' => array(
     'address' => '住所',

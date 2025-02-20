@@ -2,6 +2,13 @@
 <?php $current_level = 1; ?>
 <?php foreach ($menu_root as $key => $item): ?>
 
+<?php $target_uri = rtrim($item['page_url'], '/'); // 統一網址規格        
+if ( isset($system_status['page_permission']) && $system_status['page_permission']==1 //有開啟會員頁面權限管理
+    && $item['source_type']=='1' // 要是內部網址才需要頁面權限管理
+    && !isset($_SESSION['page_permissions']['is_public'][$target_uri]) //不是公開頁
+    && !isset($_SESSION['page_permissions']['member_access'][$target_uri]) //不具會員訪問權限
+) { continue; } ?>
+
 <?php if ($item['has_child']){ ?>
 <div class="accordion d-lg-none main-nav" id="accordionMobile<?= $key; ?>" style="width:100%;">
     <h2>

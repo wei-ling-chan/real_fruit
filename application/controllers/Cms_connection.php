@@ -823,8 +823,7 @@ class Cms_connection extends CMS_Controller
         $this->data['total_page'] = $return_data['total_page'];
 
         // 取得是否啟用黑名單驗證
-        $system_status = $this->common->get_data_f1('content','system_conf',"code = 'SYSTEM_STATUS'");   
-        $system_status = json_decode($system_status,TRUE);
+        $system_status = $this->data['system_status'];   
 
         // 整理資料
         foreach ($this->data['table_list'] as $key => $value) {

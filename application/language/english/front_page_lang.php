@@ -16,7 +16,8 @@ $lang['website_page'] = array(
       'title' => 'Search product',
       'confirm' => 'Submit',
       'cancel' => 'Cancel'
-    )
+    ),
+    'logout' => 'Logout',
   ),
   'footer' => array(
     'address' => 'Address',

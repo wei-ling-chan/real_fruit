@@ -256,3 +256,42 @@ ADD COLUMN `path` VARCHAR(200) NULL COMMENT '路徑' AFTER `pid`;
 /* 2025-01-20 補上橫幅多語系 */
 ALTER TABLE `banner_list` ADD `language_code` VARCHAR(100) NOT NULL DEFAULT 'tw' AFTER `id`;
 ALTER TABLE `inbanner_list` ADD `language_code` VARCHAR(100) NOT NULL DEFAULT 'tw' AFTER `id`;
+
+/* 2025-02-07 新增會員頁面權限控管功能 */
+CREATE TABLE pages (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL COMMENT '頁面名稱',
+    page_url VARCHAR(255) NOT NULL COMMENT '頁面 URL',
+    is_public TINYINT(1) NOT NULL DEFAULT 0 COMMENT '是否為公共頁面 (0: 否, 1: 是)',
+    status TINYINT(1) NOT NULL DEFAULT 1 COMMENT '狀態: 0=關閉, 1=開啟',
+    modifier VARCHAR(100) NOT NULL COMMENT '編輯者',
+    create_time DATETIME NOT NULL DEFAULT NOW() COMMENT '建立時間',
+    modify_time DATETIME NOT NULL DEFAULT NOW() ON UPDATE NOW() COMMENT '最後修改時間'
+);
+
+CREATE TABLE page_permissions (
+    id INT AUTO_INCREMENT PRIMARY KEY COMMENT '主鍵 ID',
+    page_id INT NOT NULL COMMENT '頁面 ID',
+    member_category_id INT NOT NULL COMMENT '會員分類 ID',
+    create_time DATETIME NOT NULL DEFAULT NOW() COMMENT '建立時間',
+    modify_time DATETIME NOT NULL DEFAULT NOW() ON UPDATE NOW() COMMENT '最後修改時間'
+);
+
+-- 定義外鍵約束
+ALTER TABLE page_permissions
+ADD CONSTRAINT fk_page_id FOREIGN KEY (page_id) REFERENCES pages(id) ON DELETE CASCADE;
+
+ALTER TABLE page_permissions
+ADD CONSTRAINT fk_member_category_id FOREIGN KEY (member_category_id) REFERENCES member_category(id) ON DELETE CASCADE;
+
+ALTER TABLE `member_list`
+ADD COLUMN `review_status` TINYINT(1) NOT NULL DEFAULT -1 COMMENT '會員審核狀態 (-2: 已停權會員, -1: 無權限訪客, 0: 待審核會員, 1: 正式會員)';
+
+/* 2025-02-11 新增通過審核後預設轉換會員分類 */
+ALTER TABLE `member_category` ADD `permission_default` TINYINT NOT NULL DEFAULT '0' COMMENT '預設通過審核權限後的會員分類(0:否、1:是)' AFTER `default_status`;
+
+INSERT INTO `menu_sub` ( `menu_id`, `name`, `short_name`, `topic`, `short_topic`, `url`, `is_company`, `admin_access_only`, `status`, `sort_id`, `modifier`, `create_time`, `modify_time`) VALUES
+( 8, 'page_set', 'page_set', '頁面權限設定', '頁面權限設定', '/cms_website/page_set', 0, 1, 1, 4, 'admin', '2016-02-15 16:05:48', '2018-04-26 09:27:05');
+
+UPDATE `system_conf` SET `content` = '{\"black_list\":\"1\",\"white_list\":\"0\",\"mailchimp\":\"0\",\"page_permission\":\"1\",\"modify_time\":\"2022-05-18 17:18:08\",\"modifier\":\"admin\"}' WHERE `system_conf`.`code` = 'SYSTEM_STATUS';
+UPDATE `system_conf` SET `instructions` = '寄信黑名單,登入白名單,EDM mailchimp,會員頁面權限狀態(0:關閉;1:啟用)' WHERE `system_conf`.`code` = 'SYSTEM_STATUS';

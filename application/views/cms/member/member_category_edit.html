@@ -9,124 +9,205 @@
 		<!--begin::Container-->
 		<div class="container">
 			<div class="page-content">
-				<form action="<?= $check_pages_url; ?>" method="POST" enctype="multipart/form-data"
-					class="form-horizontal" role="form" id="validation-form">
-					<?php $this->load->view($_csrf);?>
-					<input type="hidden" name="id"  id="id" value="<?= $form_list['id']; ?>" />
-					<input type="hidden" name="old_sort" id="old_sort" value="<?= $form_list['sort_id']; ?>" />
-					<div class="card card-custom example example-compact">
-						<div class="card-header">
-							<div class="card-title">
-								<h3 class="card-label">
-									<?= $own_pages_title; ?>
-								</h3>
-							</div>
-							<div class="card-toolbar">
-							</div>
-						</div>
-						<div class="card-body">
-							<!-- #form -->
-							<div class="form-group row">
-								<label class="col-3 required">分類名稱</label>
-								<div class="col-9">
-									<div class="clearfix">
-										<input type="text" name="category_name" value="<?= $form_list['category_name']; ?>" class="form-control" />
-									</div>
-								</div>
-							</div>
-							<!-- #form -->
-							<!-- <div class="form-group row">
-								<label class="col-3 required">折扣%數</label>
-								<div class="col-9">
-									<div class="clearfix">
-										<input type="text" name="discount_percent" value="<?= $form_list['discount_percent']; ?>" class="form-control" />
-									</div>
-								</div>
-							</div> -->
-							<!-- #form -->
-							<div class="form-group row">
-								<label class="col-3">順序</label>
-								<div class="col-9">
-									<div class="clearfix radio-inline">
-										<label class="radio">
-											<input type="radio" name="sort" value="1" class="ace">
-											<span></span> 第一筆
-										</label>
-										<label class="radio">
-											<input type="radio" name="sort" value="2" class="ace">
-											<span></span> 最後一筆
-										</label>
-										<label class="radio">
-											<input type="radio" name="sort" id="sort_custom" value="3" class="ace" checked="">
-											<span></span> 自訂
-										</label>
 
-										<div class="form-inline">
-											<input type="text" size="3" name="sort_value" id="sort_value" value="<?= $form_list['sort_id']; ?>"
-												class="form-inine form-control"
-												onfocus="document.getElementById('sort_custom').checked=true;">
+				<style>
+					.nav-tabs{
+						padding-top: 6px;
+					}
+					.nav-tabs .active .nav-link, .nav .active a {
+						color: #3699FF;
+						background-color: #E1F0FF;
+					}
+				</style>
+				<?php if(isset($system_status['page_permission']) && !empty($system_status['page_permission'])): ?>
+				<ul class="nav nav-tabs" role="tablist" style=" ">
+					<li class="nav-item active">
+						<a class="nav-link" data-toggle="tab" href="#info_edit">分類資訊</a>
+					</li>
+					<li class="nav-item">
+						<a class="nav-link" data-toggle="tab" href="#permission_edit">會員頁面權限管理</a>
+					</li>
+				</ul>
+				<?php endif; ?>
+
+				<div class="tab-content" >
+					<div id="info_edit" class="tab-pane active">
+						<form action="<?= $check_pages_url; ?>" method="POST" enctype="multipart/form-data"
+							class="form-horizontal" role="form" id="validation-form">
+							<?php $this->load->view($_csrf);?>
+							<input type="hidden" name="id"  id="id" value="<?= $form_list['id']; ?>" />
+							<input type="hidden" name="old_sort" id="old_sort" value="<?= $form_list['sort_id']; ?>" />
+							<div class="card card-custom example example-compact">
+								<div class="card-header">
+									<div class="card-title">
+										<h3 class="card-label">
+											<?= $own_pages_title; ?>
+										</h3>
+									</div>
+									<div class="card-toolbar">
+									</div>
+								</div>
+								<div class="card-body">
+									<!-- #form -->
+									<div class="form-group row">
+										<label class="col-3 required">分類名稱</label>
+										<div class="col-9">
+											<div class="clearfix">
+												<input type="text" name="category_name" value="<?= $form_list['category_name']; ?>" class="form-control" />
+											</div>
+										</div>
+									</div>
+									<!-- #form -->
+									<!-- <div class="form-group row">
+										<label class="col-3 required">折扣%數</label>
+										<div class="col-9">
+											<div class="clearfix">
+												<input type="text" name="discount_percent" value="<?= $form_list['discount_percent']; ?>" class="form-control" />
+											</div>
+										</div>
+									</div> -->
+									<!-- #form -->
+									<div class="form-group row">
+										<label class="col-3">順序</label>
+										<div class="col-9">
+											<div class="clearfix radio-inline">
+												<label class="radio">
+													<input type="radio" name="sort" value="1" class="ace">
+													<span></span> 第一筆
+												</label>
+												<label class="radio">
+													<input type="radio" name="sort" value="2" class="ace">
+													<span></span> 最後一筆
+												</label>
+												<label class="radio">
+													<input type="radio" name="sort" id="sort_custom" value="3" class="ace" checked="">
+													<span></span> 自訂
+												</label>
+		
+												<div class="form-inline">
+													<input type="text" size="3" name="sort_value" id="sort_value" value="<?= $form_list['sort_id']; ?>"
+														class="form-inine form-control"
+														onfocus="document.getElementById('sort_custom').checked=true;">
+												</div>
+											</div>
+										</div>
+									</div>
+									<!-- #form -->
+									<!-- <div class="form-group row">
+										<label class="col-3">預設狀態</label>
+										<div class="col-9">
+											<div class="clearfix">
+												<span class="switch switch-outline switch-icon switch-success"
+													style="width:57px">
+													<label>
+														<input name="default_status" class="ace ace-switch ace-switch-3" type="checkbox" value="1" <?php if($form_list['default_status'] == "1") { echo "checked"; } ?>>
+														<span class="lbl"></span>
+													</label>
+												</span>
+											</div>
+										</div>
+									</div> -->
+									<?php if($form_list['default_status'] <= 0) : ?>
+									<!-- #form -->
+									<div class="form-group row">
+										<label class="col-3">啟用狀態</label>
+										<div class="col-9">
+											<div class="clearfix">
+												<span class="switch switch-outline switch-icon switch-success"
+													style="width:57px">
+													<label>
+														<input name="status" class="ace ace-switch ace-switch-3" type="checkbox" value="1" <?php if($form_list['status'] == "1") { echo "checked"; } ?>>
+														<span class="lbl"></span>
+													</label>
+												</span>
+											</div>
+										</div>
+									</div>
+									<?php else : ?>
+									<input type="hidden" name="status" value="<?= $form_list['status']; ?>" />
+									<?php endif; ?>							
+								</div>
+								<div class="card-footer">
+									<div class="row">
+										<div class="col-lg-8 ml-lg-auto">
+											<?php if ($_SESSION['go_back_page']['url'] != ''): ?>
+											<a href="<?= $_SESSION['go_back_page']['url']; ?>"
+												title="<?= $_SESSION['go_back_page']['name']; ?>"
+												class="btn btn-light-primary btn-lg font-weight-bolder mr-2"><i
+													class="ki ki-long-arrow-back icon-sm"></i>
+												返回</a>
+											<?php endif ?>
+											<div class="btn-group">
+												<button type="submit" id="send"
+													class="btn btn-primary btn-lg font-weight-bolder btn-kt-form-submit">
+													<i class="ki ki-check icon-sm"></i>
+													送出
+												</button>
+											</div>
+		
 										</div>
 									</div>
 								</div>
 							</div>
-							<!-- #form -->
-							<!-- <div class="form-group row">
-								<label class="col-3">預設狀態</label>
-								<div class="col-9">
-									<div class="clearfix">
-										<span class="switch switch-outline switch-icon switch-success"
-											style="width:57px">
-											<label>
-												<input name="default_status" class="ace ace-switch ace-switch-3" type="checkbox" value="1" <?php if($form_list['default_status'] == "1") { echo "checked"; } ?>>
-												<span class="lbl"></span>
-											</label>
-										</span>
-									</div>
-								</div>
-							</div> -->
-                            <?php if($form_list['default_status'] != '1') : ?>
-							<!-- #form -->
-							<div class="form-group row">
-								<label class="col-3">啟用狀態</label>
-								<div class="col-9">
-									<div class="clearfix">
-										<span class="switch switch-outline switch-icon switch-success"
-											style="width:57px">
-											<label>
-												<input name="status" class="ace ace-switch ace-switch-3" type="checkbox" value="1" <?php if($form_list['status'] == "1") { echo "checked"; } ?>>
-												<span class="lbl"></span>
-											</label>
-										</span>
-									</div>
-								</div>
-							</div>
-							<?php else : ?>
-							<input type="hidden" name="status" value="<?= $form_list['status']; ?>" />
-							<?php endif; ?>
-						</div>
-						<div class="card-footer">
-							<div class="row">
-								<div class="col-lg-8 ml-lg-auto">
-									<?php if ($_SESSION['go_back_page']['url'] != ''): ?>
-									<a href="<?= $_SESSION['go_back_page']['url']; ?>"
-										title="<?= $_SESSION['go_back_page']['name']; ?>"
-										class="btn btn-light-primary btn-lg font-weight-bolder mr-2"><i
-											class="ki ki-long-arrow-back icon-sm"></i>
-										返回</a>
-									<?php endif ?>
-									<div class="btn-group">
-										<button type="submit" id="send"
-											class="btn btn-primary btn-lg font-weight-bolder btn-kt-form-submit">
-											<i class="ki ki-check icon-sm"></i>
-											送出
-										</button>
-									</div>
-
-								</div>
-							</div>
-						</div>
+						</form>
 					</div>
-				</form>
+					<?php if(isset($system_status['page_permission']) && !empty($system_status['page_permission'])): ?>
+					<div id="permission_edit" class="tab-pane">
+						<form action="<?= $permission_set_pages_url; ?>" method="POST" class="form-horizontal" role="form" id="validation-form">
+							<?php $this->load->view($_csrf);?>
+							<input type="hidden" name="id"  id="id" value="<?= $form_list['id']; ?>" />
+
+							<div class="card card-custom example example-compact">
+								<div class="card-header">
+									<div class="card-title">
+										<h3 class="card-label">
+											會員頁面權限管理
+										</h3>
+									</div>
+									<div class="card-toolbar">
+		
+										
+									</div>
+								</div>
+								<div class="card-body">
+
+									<p class="text-danger">※ 灰底勾選項目為預設"指定永遠公開"以及設定為"公開"的頁面，如要更改設定，請前往<a href="/cms_website/page_set">【頁面權限設定】</a>進行設定。</p>
+
+									<?php $this->load->view('/cms/website/includes/page_set_menu.html', [
+										'page_data' => $page_data,
+										'set_type' => 'member_set'
+									]); ?>	
+								</div>
+								<div class="card-footer">
+									<div class="row">
+										<div class="col-lg-8 ml-lg-auto">
+											<?php if ($_SESSION['go_back_page']['url'] != ''): ?>
+											<a href="<?= $_SESSION['go_back_page']['url']; ?>" title="<?= $_SESSION['go_back_page']['name']; ?>" class="btn btn-light-primary btn-lg font-weight-bolder mr-2"><i class="ki ki-long-arrow-back icon-sm"></i>
+												返回</a>
+											<?php endif ?>
+											<div class="btn-group">
+												<button type="submit" id="send" class="btn btn-primary btn-lg font-weight-bolder btn-kt-form-submit">
+													<i class="ki ki-check icon-sm"></i>
+													送出
+												</button>
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+						</form>
+					</div>
+					<?php endif; ?>
+				</div>
+
+
+
+
+
+
+
+
+
 			</div>
 			<!--end::Container-->
 		</div>

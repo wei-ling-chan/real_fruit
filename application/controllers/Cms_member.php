@@ -249,15 +249,27 @@ class Cms_member extends CMS_Controller
          * own_pages_title : 定義自身頁面標題
          * check_pages_url : 定義處理頁面連結
         **/
-        $this->data['own_pages_title'] = "修改{$menu_topic}分類";
+        $this->data['own_pages_title'] = "修改{$menu_topic}";
         $this->data['check_pages_url'] = '/'.$this->data['uri_first'].'/member_category_edit_check';
-
+        $this->data['permission_set_pages_url'] = '/'.$this->data['uri_first'].'/member_page_permission_set';
+        
         // 定義返回上頁網址
         $this->history_page->pushPage('/' . $this->uri->uri_string(), $this->data['own_pages_title']);
 
         // 取得麵包屑
         $this->data['bread_html'] = $this->history_page->getHistoryToBreadHTML();
 
+        // 定義頁面分類名稱
+        $this->data['page_type_label'] = $this->data['_phrase']['page_type_label'];                          
+
+        // 查詢該會員分類目前的頁面權限, 匯入到前台urls資料
+        $this->load->model('website_member_model');
+        $member_category_id = $id;
+        $this->data['current_page_ids'] = $this->website_member_model->get_member_permission_ids($member_category_id,'map');
+
+        // 將前台urls資料轉換為樹形結構        
+        $this->data['page_data'] = $this->website_model->buildTreeByLevel($this->data['front_page_urls']);
+        
         // 顯示資料
         $sql = "SELECT * FROM member_category WHERE id = ? ";
         $filter_data = array($id);
@@ -309,7 +321,7 @@ class Cms_member extends CMS_Controller
         $id = $post_data['id'];
         $append_data = array(
             'sort_id' => $sort_id,
-            'default_status' => isset($post_data['default_status']) ? $post_data['default_status'] : 0,
+            // 'default_status' => isset($post_data['default_status']) ? $post_data['default_status'] : 0,
             'status' => isset($post_data['status']) ? $post_data['status'] : 0,
             'modify_time' => date('Y-m-d H:i:s'),
             'modifier' => $_SESSION['admin_info']['account']
@@ -399,6 +411,52 @@ class Cms_member extends CMS_Controller
         redirect($_SESSION['go_back_page']['url']);
     }
 
+    //會員頁面權限設定
+    public function member_page_permission_set()
+    {
+		// 取得選單資料
+        $menu_name_list = $this->cms_menu_generate->analysis_data($_SESSION['menu_name_list']);
+        $menu_data = $menu_name_list[$_SESSION['left_list_main_class']][$_SESSION['left_list_sub_class']];
+
+        // 輸入資料做XSS處理
+        $not_xss_clean_data = array();
+        $post_data = muki_data_xssclean($this->input->post(), $not_xss_clean_data);
+
+        // 1. 查詢該會員分類目前的頁面權限id陣列
+        $this->load->model('website_member_model');
+        $member_category_id = $post_data['id'];
+        $current_page_ids = $this->website_member_model->get_member_permission_ids($member_category_id);
+
+        // 2. 計算需要刪除和新增的頁面權限
+        $page_ids = isset($post_data['page_id'])? $post_data['page_id']: [];
+
+        $to_delete = array_diff($current_page_ids, $page_ids); // 資料庫有但 POST 沒有
+        $to_add = array_diff($page_ids, $current_page_ids);    // POST 有但資料庫沒有
+
+        // 3. 刪除多餘的權限
+        if (!empty($to_delete)) {
+            $this->db->where('member_category_id', $member_category_id)
+                    ->where_in('page_id', $to_delete)
+                    ->delete('page_permissions');
+        }
+        // 4. 新增新的權限
+        if (!empty($to_add)) {
+            $insert_data = [];
+            foreach ($to_add as $page_id) {
+                $insert_data[] = [
+                    'page_id' => $page_id,
+                    'member_category_id' => $member_category_id,
+                    'create_time' => date('Y-m-d H:i:s'),
+                    'modify_time' => date('Y-m-d H:i:s'),
+                ];
+            }
+            $res = $this->db->insert_batch('page_permissions', $insert_data);
+        }
+
+        redirect($_SESSION['go_back_page']['url']);
+    }
+
+
 //會員列表-----------------------------------------------------------------------------------------------------------
 
 	public function member_list($page=1)
@@ -445,6 +503,7 @@ class Cms_member extends CMS_Controller
 		**/
         $this->data['status_label'] = $this->data['_phrase']['status'];
         $this->data['gender_label'] = array('' => '全部') + $this->data['_phrase']['gender'];
+        $this->data['review_status_label'] = $this->data['_phrase']['review_status'];
 
 		// 定義返回上頁網址
         $this->history_page->clearHistory();
@@ -463,8 +522,8 @@ class Cms_member extends CMS_Controller
         }
 
 		// 定義搜尋陣列
-		$search_data = array('keyword' => '', 'category_sel' => $category_sel, 'gender_sel' => '', 'status_sel' => '');
-		$this->data = $this->search_session->initSearch($search_data,$this->data,$post_data);
+		$search_data = array('keyword' => '', 'category_sel' => $category_sel, 'gender_sel' => '', 'status_sel' => '', 'review_status' => '');
+        $this->data = $this->search_session->initSearch($search_data,$this->data,$post_data);
 
 
         // 取得會員分類
@@ -474,9 +533,9 @@ class Cms_member extends CMS_Controller
         // 建立會員暫存表
         $this->temporary_table_model->create_member_analysis_temporary();
 
-		// 定義資料庫搜尋
+        // 定義資料庫搜尋
 		$sql = "SELECT member_list.id, member_list.member_number, member_list.category_id, member_category.category_name,  member_list.account,
-                       member_list.pic, member_list.member_name, member_list.gender, member_list.company, member_list.phone, member_list.email,
+                       member_list.pic, member_list.member_name, member_list.gender, member_list.company, member_list.phone, member_list.email, member_list.review_status, 
                        member_list.status,FORMAT(IFNULL(COUNT(il.id), 0), 0) AS inquire_num,FORMAT(IFNULL(COUNT(cl.id), 0), 0) AS connection_num
 				FROM member_analysis_temporary AS member_list
                     LEFT JOIN member_category AS member_category ON member_category.id = member_list.category_id
@@ -513,12 +572,24 @@ class Cms_member extends CMS_Controller
 			$filter_data[] = $this->data["status_sel"];
 		}
 
+        if($this->data["review_status"] != "") {
+            $sql.= "AND member_list.review_status = ? ";
+            $filter_data[] = $this->data["review_status"];
+        } else{
+            //預設查詢會員審核狀態 >0 的
+            $sql.= "AND member_list.review_status >= 0 ";
+        }
+
         if(isset($_GET['date'])){
             $sql .=" AND DATEDIFF(member_list.create_time,NOW())<=0 AND DATEDIFF(member_list.create_time,NOW())>- ? ";
             $filter_data[] = $_GET['date'];            
         }
 
-		$sql.= "GROUP BY member_list.id ORDER BY member_list.create_time DESC ";
+        if($this->data["review_status"]!=''){
+            $sql.= "GROUP BY member_list.id ORDER BY member_list.create_time DESC ";
+        } else{
+            $sql.= "GROUP BY member_list.id ORDER BY member_list.review_status ASC, member_list.create_time DESC ";
+        }
 
 		// 定義分頁需要的變數
 		$page_variable = array(
@@ -536,8 +607,7 @@ class Cms_member extends CMS_Controller
 		$this->data['total_page'] = $return_data['total_page'];
 
         // 取得是否啟用黑名單驗證
-        $system_status = $this->common->get_data_f1('content','system_conf',"code = 'SYSTEM_STATUS'");
-        $system_status = json_decode($system_status,TRUE);
+        $system_status = $this->data['system_status'];
 
         // 整理資料
 		foreach ($this->data['table_list'] as $key => $value) {
@@ -580,6 +650,11 @@ class Cms_member extends CMS_Controller
             $value['block_url'] = "/cms_system/admin_black_add/?email={$value['email']}";
             $value['block_list_url'] = "/cms_system/admin_black_list/?email={$value['email']}";
             
+            // 定義審核狀態標籤
+            $value['review_status_label'] = $this->data['_phrase']['review_status'][$value['review_status']];
+            $value['review_status_class'] = $this->data['_phrase']['review_status_class'][$value['review_status']];
+
+
 			$this->data['table_list'][$key] = $value;
 		}
 
@@ -728,6 +803,7 @@ class Cms_member extends CMS_Controller
         **/
         $this->data['pic_size'] = $this->data['_pic_size_list']['member_pic'];
         $this->data['gender_label'] = $this->data['_phrase']['gender'];
+        $this->data['review_status_label'] = $this->data['_phrase']['review_status'];
 
 		// 定義返回上頁網址
         $this->history_page->pushPage('/' . $this->uri->uri_string(), $this->data['own_pages_title']);
@@ -743,6 +819,10 @@ class Cms_member extends CMS_Controller
 		$filter_data = array($id);
 		$result_data = $this->common->select_edit($sql,$filter_data);
 		$this->data['form_list'] = $result_data;
+
+        // 定義審核狀態標籤
+        $this->data['form_list']['review_status_label'] = $this->data['_phrase']['review_status'][$result_data['review_status']];
+        $this->data['form_list']['review_status_class'] = $this->data['_phrase']['review_status_class'][$result_data['review_status']];
 
         // 取得會員分類
         $this->load->model('select_data');

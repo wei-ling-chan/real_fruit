@@ -16,7 +16,8 @@ $lang['website_page'] = array(
       'title' => '搜索产品',
       'confirm' => '确认',
       'cancel' => '取消'
-    )
+    ),
+    'logout' => '登出',
   ),
   'footer' => array(
     'address' => '地址',

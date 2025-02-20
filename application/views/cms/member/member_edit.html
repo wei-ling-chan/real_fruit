@@ -27,15 +27,32 @@
 							</div>
 						</div>
 						<div class="card-body">
-							<!-- #form -->
 							<div class="form-group row">
+								<label class="col-3 ">審核狀態</label>
+								<div class="col-9 clearfix d-flex flex-row">
+									<button 
+										class="btn change-permission-link" 
+										type="button"
+										data-toggle="modal" 
+										data-target="#changePermissionModal" 
+										data-member-id="<?= $form_list['id']; ?>" 
+										data-member-name="<?= $form_list['member_name']; ?>"
+										data-review-status="<?= $form_list['review_status']; ?>">
+											<span class="label label-inline label-lg <?= $form_list['review_status_class']; ?>"><?= $form_list['review_status_label']; ?></span>
+									</button>
+								</div>
+							</div>
+
+							  
+							<!-- #form -->
+							<!-- <div class="form-group row">
 								<label class="col-3 required">會員編號</label>
 								<div class="col-9">
 									<div class="clearfix">
 										<?= $form_list['member_number']?>
 									</div>
 								</div>
-							</div>
+							</div> -->
 							<!-- #form -->
 							<div class="form-group row">
 								<label class="col-3 required">會員分類</label>
@@ -257,6 +274,42 @@
 <?php $this->load->view($_footer_page);?>
 <?php $this->load->view($_footer);?>
 
+<!-- Bootstrap 4 Modal -->
+<div class="modal fade" id="changePermissionModal" tabindex="-1" role="dialog" aria-labelledby="changePermissionModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="changePermissionModalLabel">變更會員權限</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p id="modalMessage">請選擇對會員的權限操作。</p>
+            </div>
+            <div class="modal-footer">
+                <!-- 核准按鈕 -->
+                <button type="button" class="btn btn-success" id="approveMemberBtn" style="display: none;">
+                    核准為正式會員
+                </button>
+				<!-- 重審按鈕 -->
+				<button type="button" class="btn btn-warning" id="reReviewMemberBtn" style="display: none;">
+					重審會員
+				</button>
+				<!-- 停權按鈕 -->
+                <button type="button" class="btn btn-danger" id="rejectMemberBtn" style="display: none;">
+                    否決/終止會員權限
+                </button>
+                <!-- 取消按鈕 -->
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">
+                    取消
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
 <!-- 上傳套件 -->
 <script src="/assets/js/ace_backstage/ace/elements.fileinput.js"></script>
 <!-- 縣市地區郵遞區號JS -->
@@ -405,5 +458,114 @@
 				form.submit();
 			}
 		});
+	});
+</script>
+
+
+
+<script>
+	document.addEventListener('DOMContentLoaded', function () {
+		const approveMemberBtn = document.getElementById('approveMemberBtn');
+		const rejectMemberBtn = document.getElementById('rejectMemberBtn');
+		const reReviewMemberBtn = document.getElementById('reReviewMemberBtn');
+		let currentMemberName = ''; // 用於存儲會員名稱
+		let currentMemberId = '';   // 用於存儲會員 ID
+		let currentReviewStatus = ''; // 用於存儲會員的 review_status
+
+		// 綁定每個觸發 Modal 的按鈕
+		document.querySelectorAll('.change-permission-link').forEach(link => {
+			link.addEventListener('click', function () {
+				currentMemberName = this.getAttribute('data-member-name'); // 從自定義屬性獲取會員名稱
+				currentMemberId = this.getAttribute('data-member-id');     // 從自定義屬性獲取會員 ID
+				currentReviewStatus = this.getAttribute('data-review-status'); // 從自定義屬性獲取會員狀態
+
+				// 更新 Modal 的訊息
+				const modalMessage = document.getElementById('modalMessage');
+				modalMessage.textContent = `請選擇對會員「${currentMemberName}」的權限操作。`;
+
+				// 動態控制按鈕顯示
+				if (currentReviewStatus === '1') {
+					approveMemberBtn.style.display = 'none';
+					rejectMemberBtn.style.display = 'inline-block';
+					reReviewMemberBtn.style.display = 'none';
+				} else if (currentReviewStatus === '0') {
+					approveMemberBtn.style.display = 'inline-block';
+					rejectMemberBtn.style.display = 'inline-block';
+					reReviewMemberBtn.style.display = 'none';
+				} else if (currentReviewStatus === '-2') {
+					approveMemberBtn.style.display = 'none';
+					rejectMemberBtn.style.display = 'none';
+					reReviewMemberBtn.style.display = 'inline-block';
+				} else {
+					approveMemberBtn.style.display = 'inline-block';
+					rejectMemberBtn.style.display = 'inline-block';
+					reReviewMemberBtn.style.display = 'none';
+				}
+			});
+		});
+
+		// 核准按鈕的事件
+		approveMemberBtn.addEventListener('click', function () {
+			Swal.fire({
+				text: `確定要核准「${currentMemberName}」為正式會員嗎？核准後該會員將具有訪問指定頁面的權限。`,
+				showCancelButton: true,
+				confirmButtonText: '確定',
+				cancelButtonText: '取消',
+			}).then((result) => {
+				if (result.isConfirmed) {
+					updateMemberPermission(currentMemberId, 1);
+				}
+			});
+		});
+
+		// 停權按鈕的事件
+		rejectMemberBtn.addEventListener('click', function () {
+			let confirmMessage = `確定要否決/終止「${currentMemberName}」會員權限嗎？停權後該會員將無法訪問會員授權頁面。`;
+
+			Swal.fire({
+				text: confirmMessage,
+				showCancelButton: true,
+				confirmButtonText: '確定',
+				cancelButtonText: '取消',
+			}).then((result) => {
+				if (result.isConfirmed) {
+					updateMemberPermission(currentMemberId, -2);
+				}
+			});
+		});
+
+		// 重審按鈕的事件
+		reReviewMemberBtn.addEventListener('click', function () {
+			Swal.fire({
+				text: `確定要將「${currentMemberName}」恢復為審核狀態嗎？恢復後該會員將再次進入審核流程。`,
+				showCancelButton: true,
+				confirmButtonText: '確定',
+				cancelButtonText: '取消',
+			}).then((result) => {
+				if (result.isConfirmed) {
+					updateMemberPermission(currentMemberId, 0); // 將狀態設置為 0
+				}
+			});
+		});
+
+		// 發送 AJAX 請求的函數
+		function updateMemberPermission(id, value) {
+			let csrf_test_name = $('.csrf_test_name').val();
+			$.post('/ajax/ajax_member/update_member_permission', 
+			{'value':value,'id':id, 'csrf_test_name':csrf_test_name}, function(res) {
+
+
+				$('.csrf_test_name').val(res['csrf_data']['hash']);
+
+				Swal.fire({
+					title: res.result == true ? '操作成功' : '操作失敗',
+					text: res.message,
+					confirmButtonText: '確定'
+				}).then(() => {
+					location.reload();
+				});
+
+			},'json').fail(function(res){console.log(res);});
+		}
 	});
 </script>

@@ -639,4 +639,33 @@ class Common extends CI_Model {
 
       	return $result;
 	}
+
+/**
+ * 移除未使用的POST欄位(在資料表無該欄位名稱)
+ * @
+ * @param   string    $table_name                 資料表
+ * @param   array     $input_data                 要input到資料表的資料來源
+ * @return  array     $input_data                 要input到資料表的資料
+ */
+    public function unset_unused_postcolumn($table_name,$input_data)
+    {
+        $res =$this->db->select('COLUMN_NAME as col_name')
+        ->from('INFORMATION_SCHEMA.COLUMNS')
+        ->where('TABLE_SCHEMA',$this->db->database)
+        ->where('TABLE_NAME',$table_name)
+        ->get()->result_array();
+        foreach($res as $val){
+            $table_col[]= $val['col_name'];
+        }
+
+        //移除未用到的欄位
+        $input_col =array_keys($input_data);
+        foreach($input_col as $col){
+            if(!in_array($col,$table_col)){
+                unset($input_data[$col]);
+            }
+        }
+        return $input_data;
+    }
+
 }

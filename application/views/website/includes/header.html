@@ -69,39 +69,57 @@
             </div>
            
             <ul class="wrap-nav-list">
-              <?php if($_language_count>1){ ?>
-              <li class="list-item lang_list_pc">
-                  <select class="lang_select_pc text-center nav-btn no-arrow my-0" onchange="selectLanguage(this.value)">
-                      <?php foreach($_language_all as $lang => $data){ ?>
-                      <option value="<?= $lang; ?>" class="text-primary" <?= $_language==$lang? 'selected': '' ;?> ><?= $data['name']; ?></option>
-                      <?php } ?>
-                  </select>
-              </li>
-            
-              <?php } ?>
-              <li class="text-center">
-                  <a title="search" href="javascript:;" class="search-btn nav-btn no-arrow my-0" onclick="search_product( );">
-                      <img alt="search" src="/assets/images/icons/search.png" class="icon" style="min-width: 20px;">
-                  </a>                            
-              </li>
-              <li class="nav-icon-btn">
-                  <a title="cart_list" href="/website/cart_list" class="nav-btn no-arrow my-0" data-txt="詢價">
-                      <div class="inquiry-gorup">
-                          <img alt="inquiry" src="/assets/images/icons/inquiry.png" class="icon" style="max-width: 100%;"> 
-                          <?php if(isset($_SESSION['buy_array'])){ ?>
-                          <span id="num_rows">
-                              <?= count($_SESSION['buy_array'])?></span>
-                          <?php }else{ ?>
-                          <span id="num_rows">0</span>
-                          <?php } ?>      
-                      </div>
-            
-            
-            
-            
-                      <span style="padding-left: 5px;"><?= $website_page['header']['nav_inquiry']; ?></span>       
-                  </a>    
-              </li>
+                <?php if($_language_count>1){ ?>
+                <li class="list-item lang_list_pc">
+                    <select class="lang_select_pc text-center nav-btn no-arrow my-0" onchange="selectLanguage(this.value)">
+                        <?php foreach($_language_all as $lang => $data){ ?>
+                        <option value="<?= $lang; ?>" class="text-primary" <?= $_language==$lang? 'selected': '' ;?> ><?= $data['name']; ?></option>
+                        <?php } ?>
+                    </select>
+                </li>
+                
+                <?php } ?>
+
+                <?php if(isset($system_status['page_permission']) && !empty($system_status['page_permission'])): ?>
+                <li class="text-center d-flex align-items-center justify-content-center">
+                    <?php if(!isset($_SESSION['member_info'])){ ?>
+                        <a href="/website/login" class="btn nav-icon-btn">
+                            <i class="fa fa-user-circle-o" aria-hidden="true"></i>
+                        </a>
+                        <?php }else{ ?>                                
+                        <a href="/website_member/member_profile" class="btn nav-icon-btn">
+                            <i class="fa fa-user-circle-o" aria-hidden="true"></i>
+                        </a>
+                        <a href="/website/logout" class="btn"><?= $website_page['header']['logout']; ?></a>                    
+                    <?php } ?>
+
+                </li>
+                <?php endif; ?>
+
+
+                <li class="text-center">
+                    <a title="search" href="javascript:;" class="search-btn nav-btn no-arrow my-0" onclick="search_product( );">
+                        <img alt="search" src="/assets/images/icons/search.png" class="icon" style="min-width: 20px;">
+                    </a>                            
+                </li>
+                <li class="nav-icon-btn">
+                    <a title="cart_list" href="/website/cart_list" class="nav-btn no-arrow my-0" data-txt="詢價">
+                        <div class="inquiry-gorup">
+                            <img alt="inquiry" src="/assets/images/icons/inquiry.png" class="icon" style="max-width: 100%;"> 
+                            <?php if(isset($_SESSION['buy_array'])){ ?>
+                            <span id="num_rows">
+                                <?= count($_SESSION['buy_array'])?></span>
+                            <?php }else{ ?>
+                            <span id="num_rows">0</span>
+                            <?php } ?>      
+                        </div>
+                
+                
+                
+                
+                        <span style="padding-left: 5px;"><?= $website_page['header']['nav_inquiry']; ?></span>       
+                    </a>    
+                </li>
             
             </ul>
         </div>

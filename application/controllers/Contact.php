@@ -49,8 +49,7 @@ class Contact extends WEBSITE_Controller {
         //表單型態
         $this->data['form_type'] = 2;//1:洽詢車;2:聯絡我們;
 
-        $system_status = $this->common->get_data_f1('content','system_conf',"code = 'SYSTEM_STATUS'");   
-        $system_status = json_decode($system_status,TRUE);
+        $system_status = $this->data['system_status'];   
         $this->data['mailchimp_status'] = isset($system_status['mailchimp']) ? $system_status['mailchimp']: 0;
 
         //reCAPTCHA驗證
@@ -141,8 +140,7 @@ class Contact extends WEBSITE_Controller {
         $post_data = muki_data_xssclean($this->input->post(), $not_xss_clean_data);
 
         // 若啟用黑名單則阻擋黑名單
-        $system_status = $this->common->get_data_f1('content','system_conf',"code = 'SYSTEM_STATUS'");   
-        $system_status = json_decode($system_status,TRUE);
+        $system_status = $this->data['system_status'];   
 
         if(isset($system_status['black_list']) AND $system_status['black_list']==1){
             $black_email= isset($this->data['black_list']['email'])? $this->data['black_list']['email']: array();

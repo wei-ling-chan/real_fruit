@@ -94,4 +94,70 @@ class Ajax_member extends AJAX_Controller {
         // 回傳回應資料
         echo json_encode($this->data['response_data'], JSON_UNESCAPED_UNICODE);
     }
+
+    public function update_member_permission()
+    {
+        // 從請求中取得輸入資料
+        $table = 'member_list'; // 固定操作的資料表
+        $field = 'review_status'; // 欲更新的欄位
+        $value = $this->data['input_data']['value']; // 欲更新的值 (1: 核准, -2: 停權)
+        $id = $this->data['input_data']['id']; // 會員 ID
+    
+        // 驗證輸入參數
+        if (empty($id) || !in_array($value, [1, 0, -2])) {
+            $this->data['response_data']['result'] = false;
+            $this->data['response_data']['message'] = '無效的參數';
+            echo json_encode($this->data['response_data'], JSON_UNESCAPED_UNICODE);
+            return;
+        }
+    
+        // 取得通過審核後預設轉換的會員分類
+        $category_table = 'member_category';
+        $default_permission_cid = $this->common->get_data_f1('id','member_category',"permission_default = 1");
+        if(!$default_permission_cid){
+            $this->data['response_data']['result'] = false;
+            $this->data['response_data']['message'] = '尚未設置會員權限, 請聯繫後台管理員';
+            echo json_encode($this->data['response_data'], JSON_UNESCAPED_UNICODE);
+            return;
+        }
+
+        // 更新審核狀態
+        $filed_data = array(
+            $field => $value
+        );
+        
+        // 如果是通過審核的, 則更新會員分類為通過審核後預設轉換的會員分類
+        if ($value == 1) {
+            $filed_data['category_id'] = $default_permission_cid;
+        }
+        
+        // 更新審核狀態
+        $update_data = array(
+            'filed_data' => $filed_data,
+            'cond' => array('id' => $id)
+        );
+    
+        // 執行更新操作
+        $res = $this->common->command('update', $table, $update_data);
+
+        // 準備回應資料
+        $this->data['response_data']['data'] = [
+            'table' => $table,
+            'field' => $field,
+            'value' => $value,
+            'id' => $id
+        ];
+    
+        // 如果更新成功
+        if ($res['result']) {
+            $this->data['response_data']['result'] = true;
+            $this->data['response_data']['message'] = '會員權限更新成功';
+        } else {
+            // 如果更新失敗
+            $this->data['response_data']['result'] = false;
+            $this->data['response_data']['message'] = '會員權限更新失敗';
+        }
+        // 回傳 JSON 格式的回應
+        echo json_encode($this->data['response_data'], JSON_UNESCAPED_UNICODE);
+    }
 }

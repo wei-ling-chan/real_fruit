@@ -3,6 +3,9 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 //中文
 
 $lang['website_alert'] = array(
+  'pages' => array(
+    'no_permission' => '您没有访问此页面的权限，如有疑问请联系网站管理员，谢谢。'
+  ),
   'login_check' => array(
     'no_captcha' => '验证码不存在，请再次输入!',
     'incorrect_captcha' => '验证码错误，请再次输入!',

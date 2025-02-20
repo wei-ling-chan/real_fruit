@@ -16,6 +16,19 @@ $config['phrase'] = array(
     'process_status_class' => array('0' => 'label-danger', '1' => 'label-success', '2' => 'label-warning'),
     'reply_status'=> array('0' => '待回覆','1' => '已回覆','2' => '不處理'),
     'reply_status_class' => array('0' => 'label-danger', '1' => 'label-success', '2' => 'label-warning'),
+    'review_status' => array(
+        '-2' => '已停權會員',
+        '-1' => '表單訪客(無權限)',
+        '0'  => '待審核會員',
+        '1'  => '正式會員'
+    ),
+    'review_status_class' => array(
+        '-2' => 'label-danger',
+        '-1' => 'label-info',
+        '0'  => 'label-warning',
+        '1'  => 'label-success'
+    ),
+
     'gender' => array(0 => '女', 1 => '男', 2 => '不填寫'),
 
     // agreement

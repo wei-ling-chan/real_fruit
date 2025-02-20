@@ -437,13 +437,14 @@ class Website extends WEBSITE_Controller {
             $member_number = ($max_member_number == '' ? 1 : $max_member_number + 1);
             //建立會員
             $filed_data = array(
+                'review_status' => -1,
                 'member_number' => $member_number,
                 'member_name' => $post_data['username'],
                 'email' => $post_data['email'],
                 'phone' => $post_data['tel'],
                 'company' => $post_data['company'],
                 'status' => 1,
-                'modifier' => '前台註冊',
+                'modifier' => '前台聯絡我們自動建立會員',
                 'create_time' => date('Y-m-d H:i:s')
             );
             // muki_printr('建立會員');
@@ -642,6 +643,10 @@ class Website extends WEBSITE_Controller {
 
     public function login()
     {
+
+        $this->data['captcha_v3_code'] = $_SERVER['HTTP_HOST']==$this->data['_phrase']['captcha_v3_code']['localvhost']? 
+            $this->data['_phrase']['captcha_v3_code']['front_end_local']: $this->data['_phrase']['captcha_v3_code']['front_end'];
+        
         // 讀取會員model
         $this->load->model('website_member_model');
 
@@ -710,6 +715,11 @@ class Website extends WEBSITE_Controller {
 
     public function login_check()
     {
+        $not_xss_clean_data = array();
+        $post_data = muki_data_xssclean($this->input->post(), $not_xss_clean_data);
+
+        $recaptcha_v3_validate = $this->recaptcha_v3_check($post_data);
+
         // 讀取會員model
         $this->load->model('website_member_model');
 
@@ -757,6 +767,7 @@ class Website extends WEBSITE_Controller {
                         'id' => $member_data['id'],
                         'account' => $member_data['account'],
                         'member_name' => $member_data['member_name'],
+                        'member_category_id' => $member_data['category_id'],
                         'email' => $member_data['email'],
                         'mobile' => $member_data['mobile']
                     );
@@ -843,6 +854,10 @@ class Website extends WEBSITE_Controller {
 
     public function register()
     {
+
+        $this->data['captcha_v3_code'] = $_SERVER['HTTP_HOST']==$this->data['_phrase']['captcha_v3_code']['localvhost']? 
+            $this->data['_phrase']['captcha_v3_code']['front_end_local']: $this->data['_phrase']['captcha_v3_code']['front_end'];
+
         /**
          * 定義頁面參數
          *
@@ -888,6 +903,12 @@ class Website extends WEBSITE_Controller {
 
     public function register_check()
     {
+
+        $not_xss_clean_data = array();
+        $post_data = muki_data_xssclean($this->input->post(), $not_xss_clean_data);
+
+        $recaptcha_v3_validate = $this->recaptcha_v3_check($post_data);
+
         // 讀取會員model
         $this->load->model('website_member_model');
 
@@ -927,6 +948,7 @@ class Website extends WEBSITE_Controller {
             if(!$member_account_repeat) {
                 // 整理要寫入的會員資料
                 $append_data = array(
+                    'review_status' => 0,
                     'password' => md5($post_data['password']),
                     'birthday' => "{$post_data['birthday_year']}-{$post_data['birthday_month']}-{$post_data['birthday_day']}",
                     'status' => 1,
@@ -934,12 +956,14 @@ class Website extends WEBSITE_Controller {
                     'modifier' => '前台註冊'
                 );
                 $unset_data = array('password_check', 'birthday_year', 'birthday_month', 'birthday_day', 'captcha', 'check_terms');
+                $post_data= $this->common->unset_unused_postcolumn('member_list', $post_data);
+                
                 $insert_filed_data = muki_data_arrange($post_data,$append_data,$unset_data);
 
                 // 新增會員
                 $res = $this->website_member_model->insert_member_data($insert_filed_data);
                 $member_id = $res['value'];
-
+                
                 if($res['result']) {
                     // 取得會員資料
                     $search_data = array(
@@ -1715,4 +1739,46 @@ class Website extends WEBSITE_Controller {
     public function test_page(){
         $this->load->view('website/test_page.html',$this->data);
     }
+
+    public function recaptcha_v3_check($post_data){
+        //判斷是否重複提交
+        $lastSubmitTime = $_SESSION['formFlag'] ?? null;
+        $currentTime = time(); // 取得當前伺服器時間
+
+        if ($lastSubmitTime !== null && ($currentTime - $lastSubmitTime) < 5) {
+            $_SESSION['WEBSITE_MESSAGE'] = $this->data['website_alert']['cart_check']['repeat_submit'];
+            //設定一次性SESSION
+            $this->session->mark_as_flash('WEBSITE_MESSAGE');
+            redirect($_SERVER['HTTP_REFERER']);
+        }else{
+            $_SESSION['formFlag'] = $currentTime;
+
+            $url='https://www.google.com/recaptcha/api/siteverify';
+	        $secret= $_SERVER['HTTP_HOST']== $this->data['_phrase']['captcha_v3_code']['localvhost']?
+				$this->data['_phrase']['captcha_v3_code']['backend_local']: $this->data['_phrase']['captcha_v3_code']['backend']; 
+
+            $response=$post_data['recaptcha_token'];
+            $remoteip=$_SERVER['REMOTE_ADDR'];
+
+            //取得 google 回傳值
+            $request=file_get_contents($url.'?secret='.$secret.'&response='.$response);
+            $result_data=json_decode($request,true);
+
+            //google recaptcha result_data格式如下：
+            // (
+            //     [success] => 1
+            //     [challenge_ts] => 2022-04-06T08:31:34Z
+            //     [hostname] => www.furuide.com
+            //     [score] => 0.9
+            //     [action] => verify
+            // )
+
+	        if($result_data['success'] && $result_data['score']>0.5 ){
+                return true;
+            }else{
+                redirect($_SERVER['HTTP_REFERER']);
+            }
+        }
+    }
+
 }

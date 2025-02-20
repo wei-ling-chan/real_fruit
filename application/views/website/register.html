@@ -25,6 +25,8 @@
                 </div> -->
                 <form action="<?= $check_url; ?>" method="post" id="validation-form">
                     <?php $this->load->view($_csrf);?>
+                    <input type="hidden" name="recaptcha_token" id="recaptcha_token" value="">
+
                     <div class="form-row row-name ">
                         <div class="form-group form-group-multiple">
                             <i class="fa fa-user col-icon"></i>
@@ -159,7 +161,9 @@
                         </div>
                     </div> -->
 
-                    <button type="submit" id="send" class="btn btn-warning" style="background-color:#d1ab73 ;">確　定　送　出</button>
+                    <button type="submit" id="send" class="btn btn-warning g-recaptcha" 
+                        style="background-color:#d1ab73 ;"
+                        data-sitekey="<?= $captcha_v3_code; ?>" data-action="verify" data-callback="onSubmitcallback">確　定　送　出</button>
 
                     <div class="sect-redirect text-center">
                         已有帳號？現在就<a href="<?= $login_url; ?>" class="link-login-now">登入</a>
@@ -175,23 +179,21 @@
 </div>
 <!-- ------------------------------------------------------------------------ -->
 <?php $this->load->view($_footer);?>
-<!-- <?php $this->load->view($_footer_js);?> -->
+<?php $this->load->view($_footer_js);?>
 <!-- ------------------------------------------------------------------------ -->
-<!-- lazyload -->
-<script src="/plugin/lazyloading/lazyload.min.js"></script>
-<!-- jQuery -->
-<script type="text/javascript" src="/assets/js/custom/introduce/jquery.js"></script>
-<!-- jQuery UI -->
-<script src="/plugin/jquery-ui-1.12.1.custom/jquery-ui.min.js"></script>
-<script src="/plugin/jquery-ui-1.12.1.custom/jquery.ui.touch-punch.min.js" defer></script>
-<!-- Bootstrap -->
-<script src="/assets/js/custom/introduce/bootstrap4/js/popper.min.js"></script>
-<script src="/assets/js/custom/introduce/bootstrap4/js/bootstrap.min.js"></script>
-<!-- simplebar -->
-<script src="/plugin/simplebar/simplebar.min.js"></script>
-<!-- Scrollbar -->
-<script src="/plugin/mCustomScrollbar/jquery.mCustomScrollbar.js"></script>
-<script src="/plugin/mCustomScrollbar/jquery.mCustomScrollbar.concat.min.js"></script>
+
+<!-- 使用Google ReCAPCHA3 JS API -->
+<script src="https://www.google.com/recaptcha/api.js"></script>
+<script src="https://www.google.com/recaptcha/api.js?render=<?= $captcha_v3_code; ?>"></script>
+<script src="https://www.google.com/recaptcha/api.js" async defer></script>
+
+<script>
+  function onSubmitcallback(token) {    
+    $('#recaptcha_token').val(token);
+    $('#validation-form').submit();
+  }
+</script>
+
 <!-- common scripts -->
 <script type="text/javascript" src="/assets/js/common/common.js"></script>
 <script type="text/javascript" src="/assets/js/common/website_common.js"></script>
@@ -206,21 +208,14 @@
 <script src="/assets/js/libs/muki_login.js"></script>
 <script src="/assets/js/libs/muki_share.js"></script>
 <script src="/assets/js/custom/website.js"></script>
-<!-- custom scripts -->
-<script type="text/javascript" src="/assets/js/custom/introduce/bootstrap4/js/bootstrap.min.js" async="async"></script>
-<script type="text/javascript" src="/plugin/sweetAlert2/core.js" defer="defer"></script>
-<script type="text/javascript" src="/plugin/sweetAlert2/sweetalert2.min.js"></script>
-<script type="text/javascript" src="/plugin/sweetAlert2/es6-promise.min.js" defer="defer"></script>
-<script type="text/javascript" src="/plugin/OwlCarousel2-2.3.4/owl.carousel.min.js" defer="defer"></script>
-<script type="text/javascript" src="/assets/js/custom/main.js" defer="defer"></script>
+
 <!-- date-picker -->
-<script src="/plugin/bootstrap-date-picker/bootstrap-datepicker.min.js"></script>
-<script src="/plugin/bootstrap-date-picker/bootstrap-datepicker.zh-TW.min.js" charset="UTF-8"></script>
+<script src="/assets/js/libs/bootstrap-datepicker.min.js"></script>
+<script src="/assets/js/libs/bootstrap-datepicker.zh-TW.min.js" charset="UTF-8"></script>
 <!-- validate -->
 <script type="text/javascript" src="/assets/js/ace_backstage/jquery.validate.js"></script>
 <script type="text/javascript" src="/assets/js/common/jquery.validate.custom.js" defer="defer"></script>
-<!-- TWzipcode -->
-<script src="/plugin/zipcode/twzipcode.js"></script>
+
 <script>
     $(function() {
         //生成生日選擇器

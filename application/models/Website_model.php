@@ -27,9 +27,9 @@ class Website_model extends CI_Model {
 //sitemap---------------------------------------------------------------------------------------------------
     public function get_product_list_map($status='1',$lang='tw'){
 
-        $res = $this->db->select("product_category.id, path_name, CONCAT('/product/list/', product_category.path_name) as page_url, 'product' as type, trans.category_name as name")
+        $res = $this->db->select("product_category.id, product_category.parent_id, product_category.level, path_name, CONCAT('/product/list/', product_category.path_name) as page_url, 'product' as type, trans.category_name as name")
         ->from('product_category')
-        ->join('product_category_trans as trans','product_category.id = trans.category_id')
+        ->join('product_category_trans as trans','product_category.id = trans.category_id')        
         ->where('language_code', $lang);
 
         if ($status != 'all') {
@@ -45,15 +45,22 @@ class Website_model extends CI_Model {
 
     public function get_product_detailed_map($status='1',$lang='tw'){
 
-        $res =$this->db->select("product_list.id,path_name,CONCAT('/product/detailed/',product_list.path_name) as page_url, 'product' as type, trans.product_name as name")
+        $res =$this->db->select("product_list.id, map.category_id as parent_id, (map.level + 1) as level, path_name,CONCAT('/product/detailed/',product_list.path_name) as page_url, 'product' as type, trans.product_name as name")
             ->from('product_list')
             ->join('product_list_trans as trans','product_list.id = trans.product_id')
+            ->join('product_category_map as map', 'product_list.id = map.product_id')
+            ->join(
+                'product_category_map as max_map',
+                'map.product_id = max_map.product_id AND map.level < max_map.level',
+                'left'
+            )
+            ->where('max_map.level IS NULL')
             ->where('language_code', $lang);
 
         if($status!='all'){
             $res= $res->where('status',$status);
         } 
-        $res= $res->order_by('sort_id','ASC')
+        $res= $res->order_by('product_list.sort_id','ASC')
         ->get()->result_array();       
 
         return $res;
@@ -61,7 +68,7 @@ class Website_model extends CI_Model {
 
     public function get_tech_list_map($status='1',$lang='tw'){
         
-        $res =$this->db->select("tech_list.id,path_name,CONCAT('/support/resources/',tech_list.path_name) as page_url, 'others' as type, trans.title as name")
+        $res =$this->db->select("tech_list.id, 0 as parent_id, 1 as level, path_name,CONCAT('/support/resources/',tech_list.path_name) as page_url, 'others' as type, trans.title as name")
             ->from('tech_list')
             ->join('tech_list_trans as trans','tech_list.id = trans.category_id')
             ->where('language_code', $lang);
@@ -77,7 +84,7 @@ class Website_model extends CI_Model {
 
     public function get_news_list_map($status='1',$lang='tw'){
 
-        $res =$this->db->select("news_category.id,path_name,CONCAT('/news/list/',news_category.path_name) as page_url, 'news' as type, trans.category_name as name")
+        $res =$this->db->select("news_category.id, 0 as parent_id, 1 as level, path_name,CONCAT('/news/list/',news_category.path_name) as page_url, 'news' as type, trans.category_name as name")
             ->from('news_category')
             ->join('news_category_trans as trans','news_category.id = trans.category_id')
             ->where('language_code', $lang);
@@ -93,7 +100,7 @@ class Website_model extends CI_Model {
 
     public function get_news_detailed_map($status='1',$lang='tw'){
 
-        $res =$this->db->select("news.id,path_name,CONCAT('/news/detailed/',news.path_name) as page_url, 'news' as type, trans.title as name")
+        $res =$this->db->select("news.id,news.category_id as parent_id, 2 as level, path_name,CONCAT('/news/detailed/',news.path_name) as page_url, 'news' as type, trans.title as name")
             ->from('news')
             ->join('news_trans as trans','news.id = trans.news_id')
             ->where('language_code', $lang);
@@ -109,7 +116,7 @@ class Website_model extends CI_Model {
     }
     public function get_article_list_map($status='1',$lang='tw'){
 
-        $res =$this->db->select("article_category.id,path_name,CONCAT('/article/list/',article_category.path_name) as page_url, 'article' as type, trans.category_name as name")
+        $res =$this->db->select("article_category.id, article_category.parent_id, article_category.level, path_name,CONCAT('/article/list/',article_category.path_name) as page_url, 'article' as type, trans.category_name as name")
             ->from('article_category')
             ->join('article_category_trans as trans','article_category.id = trans.category_id')
             ->where('language_code', $lang);
@@ -125,23 +132,30 @@ class Website_model extends CI_Model {
     }
     public function get_article_detailed_map($status='1',$lang='tw'){
 
-        $res =$this->db->select("article_list.id,path_name,CONCAT('/article/pages/',article_list.path_name) as page_url, 'article' as type, trans.article_name as name")
+        $res =$this->db->select("article_list.id, map.category_id as parent_id, (map.level) + 1 as level, path_name,CONCAT('/article/pages/',article_list.path_name) as page_url, 'article' as type, trans.article_name as name")
             ->from('article_list')
             ->join('article_list_trans as trans','article_list.id = trans.article_id')
+            ->join('article_category_map as map', 'article_list.id = map.article_id')
+            ->join(
+                'article_category_map as max_map',
+                'map.article_id = max_map.article_id AND map.level < max_map.level',
+                'left'
+            )
+            ->where('max_map.level IS NULL')
             ->where('language_code', $lang);
 
 
         if($status!='all'){
             $res= $res->where('status',$status);
         } 
-        $res= $res->order_by('sort_id','ASC')
+        $res= $res->order_by('article_list.sort_id','ASC')
         ->get()->result_array();       
 
         return $res;
     }
     public function get_album_list_map($status='1',$lang='tw'){
 
-        $res =$this->db->select("album_category.id,path_name,CONCAT('/album/list/',album_category.path_name) as page_url, 'album' as type, trans.category_name as name")
+        $res =$this->db->select("album_category.id, album_category.parent_id, album_category.level, path_name,CONCAT('/album/list/',album_category.path_name) as page_url, 'album' as type, trans.category_name as name")
             ->from('album_category')
             ->join('album_category_trans as trans','album_category.id = trans.category_id')
             ->where('language_code', $lang);
@@ -157,23 +171,30 @@ class Website_model extends CI_Model {
     }
     public function get_album_detailed_map($status='1',$lang='tw'){
 
-        $res =$this->db->select("album_list.id,path_name,CONCAT('/album/detailed/',album_list.path_name) as page_url, 'album' as type, trans.title as name")
+        $res =$this->db->select("album_list.id, path_name, map.category_id as parent_id, (map.level) + 1 as level, CONCAT('/album/detailed/',album_list.path_name) as page_url, 'album' as type, trans.title as name")
             ->from('album_list')
             ->join('album_list_trans as trans','album_list.id = trans.album_id')
+            ->join('album_category_map as map', 'album_list.id = map.album_id')
+            ->join(
+                'album_category_map as max_map',
+                'map.album_id = max_map.album_id AND map.level < max_map.level',
+                'left'
+            )
+            ->where('max_map.level IS NULL')
             ->where('language_code', $lang);
 
 
         if($status!='all'){
             $res= $res->where('status',$status);
         } 
-        $res= $res->order_by('sort_id','ASC')
+        $res= $res->order_by('album_list.sort_id','ASC')
         ->get()->result_array();       
 
         return $res;
     }
     public function get_video_list_map($status='1',$lang='tw'){
 
-        $res =$this->db->select("video_category.id,path_name,CONCAT('/video/list/',video_category.path_name) as page_url, 'video' as type, trans.category_name as name")
+        $res =$this->db->select("video_category.id, 0 as parent_id, 1 as level, path_name,CONCAT('/video/list/',video_category.path_name) as page_url, 'video' as type, trans.category_name as name")
             ->from('video_category')
             ->join('video_category_trans as trans','video_category.id = trans.category_id')
             ->where('language_code', $lang);
@@ -190,7 +211,7 @@ class Website_model extends CI_Model {
     }
     public function get_video_detailed_map($status='1',$lang='tw'){
 
-        $res =$this->db->select("video_list.id,path_name,CONCAT('/video/detailed/',video_list.path_name) as page_url, 'video' as type, trans.title as name")
+        $res =$this->db->select("video_list.id, video_list.category_id as parent_id, 2 as level, path_name,CONCAT('/video/detailed/',video_list.path_name) as page_url, 'video' as type, 'video' as type, trans.title as name")
             ->from('video_list')
             ->join('video_list_trans as trans','video_list.id = trans.video_id')
             ->where('language_code', $lang);
@@ -204,6 +225,375 @@ class Website_model extends CI_Model {
 
         return $res;
     }
+    /* 取得目前的前台urls
+    * @param	string	$status				篩選資料預設狀態, 預設all:全部, 1:只取個別資料表status=1
+    * @param	string	$type				整理回傳資料結構, 預設扁平單層結構, tree:槽狀階層結構
+    * @return	array   
+    */
+    public function get_website_urls($status='all',$type=''){
+
+        $product_list_defalut[]= array(
+            'id' => 0,
+            'parent_id' => '',
+            'level' => 0,
+            'path_name' => '',
+            'page_url' => '/product/list',
+            'type' => 'product',
+            'name' => '產品列表'
+        );
+        $product_list_all= $this->get_product_list_map($status);        
+        $product_detailed_all= $this->get_product_detailed_map($status); 
+
+        $news_list_defalut[]= array(
+            'id' => 0,
+            'parent_id' => '',
+            'level' => 0,
+            'path_name' => '',
+            'page_url' => '/news/list',
+            'type' => 'news',
+            'name' => '消息列表'
+        );
+        $news_list_all= $this->get_news_list_map($status);
+        $news_detailed_all= $this->get_news_detailed_map($status);
+
+        $tech_list_all= $this->get_tech_list_map($status);        
+
+        $article_list_defalut[]= array(
+            'id' => 0,
+            'parent_id' => '',
+            'level' => 0,
+            'path_name' => '',
+            'page_url' => '/article/list',
+            'type' => 'article',
+            'name' => '文章列表'
+        );
+        $article_list_all= $this->get_article_list_map($status);        
+        $article_detailed_all= $this->get_article_detailed_map($status);   
+
+        $album_list_defalut[]= array(
+            'id' => 0,
+            'parent_id' => '',
+            'level' => 0,
+            'path_name' => '',
+            'page_url' => '/album/list',
+            'type' => 'album',
+            'name' => '相簿列表'
+        );
+        $album_list_all= $this->get_album_list_map($status);        
+        $album_detailed_all= $this->get_album_detailed_map($status);   
+
+        $video_list_defalut[]= array(
+            'id' => 0,
+            'parent_id' => '',
+            'level' => 0,
+            'path_name' => '',
+            'page_url' => '/video/list',
+            'type' => 'video',
+            'name' => '影片列表'
+        );
+        $video_list_all= $this->get_video_list_map($status);
+        $video_detailed_all= $this->get_video_detailed_map($status);
+        $other_pages[] = array(
+            'id' => 0,
+            'parent_id' => '',
+            'level' => 0,
+            'path_name' => '',
+            'page_url' => '/website/index',
+            'type' => 'others',
+            'name' => '首頁'
+        );
+        $other_pages[] = array(
+            'id' => 1,
+            'parent_id' => '',
+            'level' => 0,
+            'path_name' => '',
+            'page_url' => '/about',
+            'type' => 'others',
+            'name' => '關於頁面'
+        );
+        $other_pages[] = array(
+            'id' => 2,
+            'parent_id' => '',
+            'level' => 0,
+            'path_name' => '',
+            'page_url' => '/website/cart_list',
+            'type' => 'others',
+            'name' => '諮詢/詢價 頁面'
+        );
+        $other_pages[] = array(
+            'id' => 3,
+            'parent_id' => '',
+            'level' => 0,
+            'path_name' => '',
+            'page_url' => '/contact',
+            'type' => 'others',
+            'name' => '聯絡 頁面'
+        );
+        $other_pages[] = array(
+            'id' => 4,
+            'parent_id' => '',
+            'level' => 0,
+            'path_name' => '',
+            'page_url' => '/website/privacy_policy',
+            'type' => 'others',
+            'name' => '隱私權頁面'
+        );
+
+        $res = array_merge(
+            $product_list_defalut,
+            $product_list_all,
+            $product_detailed_all,
+            $news_list_defalut,
+            $news_list_all,
+            $news_detailed_all,
+            $tech_list_all,
+            $article_list_defalut,
+            $article_list_all,
+            $article_detailed_all,
+            $album_list_defalut,
+            $album_list_all,
+            $album_detailed_all,
+            $video_list_defalut,
+            $video_list_all,
+            $video_detailed_all,
+            $other_pages
+        );
+
+        // 如果是階層樹形結構, 則整理成階層結構
+        if($type=='tree'){
+            $return_data = $this->buildTreeByLevel($res);
+        } else{
+            foreach($res as $page){
+                $return_data[$page['page_url']] = $page;
+            }
+        }
+        return $return_data;
+    }
+    public function buildTreeByLevel($data) {
+        // 1. 按 type 分組
+        $groupedByType = [];
+        foreach ($data as $item) {
+            $groupedByType[$item['type']][] = $item;
+        }
+    
+        $result = [];
+    
+        // 2. 遍歷每個分組，按 type 處理
+        foreach ($groupedByType as $type => $items) {
+            // 初始化樹狀結構和索引
+            $tree = [];
+            $indexed = [];
+    
+            // 3. 遍歷所有節點
+            foreach ($items as $node) {
+                // 如果節點缺少必要的 id 或 parent_id，跳過
+                if (!isset($node['id']) || !isset($node['parent_id'])) {
+                    continue;
+                }
+    
+                // 為每個節點生成唯一的 unique_key，包括 type
+                $node['unique_key'] = $node['type'] . '_' . $node['id'] . '_' . $node['level'];
+    
+                // 初始化索引
+                $indexed[$node['unique_key']] = $node;
+    
+                // 如果是最上層節點（parent_id 為空或 level=0），加入樹
+                if ($node['level'] == 0) {
+                    $tree[] = &$indexed[$node['unique_key']];
+                    continue;
+                }
+                // 為 parent_id 找到對應的 unique_key
+                $parentUniqueKey = $node['type'] . '_' . $node['parent_id'] . '_' . ($node['level'] - 1);
+    
+                // 如果父節點不存在或節點自引用，跳過
+                if (!isset($indexed[$parentUniqueKey]) || $node['unique_key'] === $parentUniqueKey) {
+                    continue;
+                }
+                // 將節點加入父節點的 children 中
+                if (!isset($indexed[$parentUniqueKey]['children'])) {
+                    $indexed[$parentUniqueKey]['children'] = []; // 僅在需要時初始化 children
+                }
+                $indexed[$parentUniqueKey]['children'][$node['unique_key']] = &$indexed[$node['unique_key']];
+            }
+    
+            // 將整理好的樹狀結構加入結果
+            $result[$type] = $tree;
+        }
+    
+        return $result;
+    }
+
+    /* 同步pages資料表與前台urls
+    * @param	string	$pages_records		    pages表紀錄的url資料
+    * @param	string	$all_urls				目前的前台的所有urls
+    * @return	array   
+    */
+    public function sync_pages_with_urls($pages_records=[], $all_urls=[], $always_public_pages=[])
+    {        
+        $page_list=[]; $page_data=[];
+        foreach($pages_records as $url){
+            // 如果pages紀錄的url不存在於既有url前台頁則移除
+            if(!isset($all_urls[$url['page_url']])){
+                $res= $this->db->where('id', $url['id'])->delete('pages');
+                continue;
+            }
+            // 建立頁面索引陣列, 用於比對pages資料表
+            $page_list[$url['page_url']] = true;
+            $current_page_url = $url['page_url'];
+            $current_page_data = $all_urls[$url['page_url']];
+
+            // 強制公開必須公開的頁面
+            if (in_array($current_page_url, $always_public_pages)) {
+                $url['is_public'] = 1; // 強制公開
+            }
+
+            // 整併資料
+            $append_data = array(
+                'id' => $all_urls[$url['page_url']]['id'], // 建立資料樹型結構的來源資料PK
+                'page_id' => $url['id'], // pages 資料表的id
+                'parent_id' => $current_page_data['parent_id'],
+                'level' => $current_page_data['level'],
+                'type' => $current_page_data['type']
+            );
+            $page_data[$current_page_url]= muki_data_arrange($url,$append_data,[]);
+        }
+
+        foreach($all_urls as $url){
+            // 如果既有url前台頁不存在於pages紀錄的url則新增
+            if (!isset($page_list[$url['page_url']])) {
+
+                $current_page_url = $url['page_url'];
+
+                $input_data = array(
+                    'name' => isset($url['name'])? $url['name']: '',
+                    'page_url' => $current_page_url,
+                    'is_public' => in_array($current_page_url, $always_public_pages) ? 1 : -1, // 預設是否公開 
+                    'status' => 1,
+                    'create_time' => date('Y-m-d H:i:s'),
+                    'modify_time' => date('Y-m-d H:i:s'),
+                    'modifier' => $_SESSION['admin_info']['account']
+                );
+                $data = array(
+                    'filed_data' => $input_data,
+                    'cond' => array()
+                );
+
+                $res = $this->common->command('insert','pages',$data);
+
+                // 整併資料
+                $append_data = array(
+                    'id' => $url['id'], // 建立資料樹型結構的來源資料PK
+                    'page_id' => $res['value'], // pages 資料表的id
+                    'parent_id' => $url['parent_id'],
+                    'level' => $url['level'],
+                    'type' => $url['type']
+                );                
+                $page_data[$current_page_url]= muki_data_arrange($input_data, $append_data,[]);
+            } 
+        }
+        return $page_data;
+    }
+
+    public function sync_is_public_status($data, $is_backend = false) {
+        // 建立 id 索引，使用 type、id 和 level 作為唯一鍵
+        $idIndex = [];
+        foreach ($data as &$item) {
+            $uniqueKey = "{$item['type']}_{$item['id']}_{$item['level']}";
+            $idIndex[$uniqueKey] = &$item;
+        }
+        // 遞迴繼承 is_public
+        foreach ($data as &$item) {
+            if ($item['is_public'] == -1) {
+                $item['is_public'] = $this->inherit_is_public($item, $idIndex);
+
+                // 如果是後台操作，才更新資料庫
+                if ($is_backend) {
+                    $this->db->where('id', $item['page_id'])
+                        ->update('pages', ['is_public' => $item['is_public']]);
+                }
+            }
+        }
+        return $data;
+    }
+    
+    function inherit_is_public($node, &$idIndex) {
+        // 如果節點的 is_public 已經有值，直接返回
+        if ($node['is_public'] != -1) {
+            return $node['is_public'];
+        }
+    
+        // 找到父節點
+        $parentId = $node['parent_id'];
+        $parentLevel = $node['level'] - 1; // 父節點的 level 減 1
+        $parentKey = "{$node['type']}_{$parentId}_{$parentLevel}";
+    
+        if ($parentId != null && isset($idIndex[$parentKey])) {
+            $parent = $idIndex[$parentKey];
+            // 遞迴繼承父節點的 is_public
+            return $this->inherit_is_public($parent, $idIndex);
+        }
+    
+        // 如果沒有父節點，保持 is_public 為 -1
+        return -1;
+    }    
+
+    // 查詢頁面權限
+    public function get_page_permissions($member_category_id = null) {
+        // 初始化權限資料陣列
+        $permissions = [
+            'is_public' => [], // 存放公開頁面的 URL
+            'member_access' => [] // 存放會員授權頁面的 URL
+        ];
+    
+        // Step 1: 查詢公開頁面
+        $publicPages = $this->db->select('page_url')
+            ->from('pages')
+            ->where('is_public', 1)
+            ->where('status', 1)
+            ->get()
+            ->result_array();
+    
+        foreach ($publicPages as $page) {
+            $permissions['is_public'][$page['page_url']] = true; // 標記為公開頁面
+        }
+    
+        // Step 2: 如果有登入，查詢該會員分類的授權頁面
+        if ($member_category_id !== null) {
+            $memberPermissions = $this->db->select('p.page_url')
+                ->from('page_permissions pp')
+                ->join('pages p', 'pp.page_id = p.id')
+                ->where('pp.member_category_id', $member_category_id)
+                ->where('p.status', 1)
+                ->get()
+                ->result_array();
+    
+            foreach ($memberPermissions as $permission) {
+                $url = $permission['page_url'];
+    
+                // 如果該頁面不在公開頁面列表中，則加入會員授權列表
+                if (!isset($permissions['is_public'][$url])) {
+                    $permissions['member_access'][$url] = true; // 標記為會員授權頁面
+                }
+            }
+        }
+
+        // 取得權限相關更新資料, 生成版本戳記（使用 md5）
+        $pages_last_modify = $this->common->get_data_f1('max(modify_time)','pages');
+        $permissions_last_modify = $this->common->get_data_f1('max(modify_time)','page_permissions');
+        $members_current_category = $member_category_id;    
+        // 將這三個值組合成一個字串
+        $version_data = $pages_last_modify . '|' . $permissions_last_modify . '|' . $members_current_category;
+        // 生成版本戳記（使用 md5）
+        $version_stamp = md5($version_data);
+
+        $permissions['version_stamp'] = $version_stamp;
+
+        return $permissions; // 回傳權限陣列
+    }
+    
+    
+
+
 
 //SEO------------------------------------------------------------------------------------------------------
 
@@ -1030,7 +1420,7 @@ class Website_model extends CI_Model {
 
 
     public function get_navbar_menu_items($parent_id = 0, $language_code='tw') {
-        $this->db->select('c.id, ct.title, c.level, c.position, c.is_open_another, c.page_url');
+        $this->db->select('c.id, ct.title, c.level, c.position, c.source_type, c.is_open_another, c.page_url');
         $this->db->from('navbar_category as c');
         $this->db->join('navbar_category_trans as ct', 'c.id = ct.category_id', 'left');
         $this->db->where('c.parent_id', $parent_id);

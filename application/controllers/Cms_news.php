@@ -625,6 +625,7 @@ class Cms_news extends CMS_Controller
 
         // 整理輸入資料
         $append_data = array(
+            'category_id' => isset($post_data['category_id'])? $post_data['category_id']: $this->common->get_data_f1('id', 'news_category', ' `status` > -2 '),
             'sort_id'     => $sort_id,
             'status'      => isset($post_data['status']) ? $post_data['status'] : 0,
             'create_time' => date('Y-m-d H:i:s'),

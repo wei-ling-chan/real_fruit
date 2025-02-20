@@ -1,0 +1,20 @@
+<?php foreach ($sub_menu as $submenu_item): ?>
+<div class="children page-group page-level-<?= $current_level; ?> ml-4">
+    <input type="checkbox" class="ace ace-checkbox-2 page-ischecked level-<?= $current_level; ?>" name="page_id[]" 
+        id="page-<?= $submenu_item['page_id']; ?>" value="<?= $submenu_item['page_id']; ?>"
+        <?= $submenu_item['is_public']==1? 'checked': ''; ?>
+        <?= $set_type=='member_set' && $submenu_item['is_public']==1? 'disabled': ''; ?> 
+        <?=  $set_type=='member_set' && isset($current_page_ids[$submenu_item['page_id']])? 'checked': ''; ?> 
+        <?=  in_array($submenu_item['page_url'], $always_public_pages) ? 'disabled': ''; // 如果頁面是系統指定永遠公開的頁面, 則禁用不允許修改 ?> >
+    <label class="lbl" for="page-<?= $submenu_item['page_id']; ?>"><?= $submenu_item['name']; ?></label>
+
+    <?php if (!empty($submenu_item['children'])): ?>
+        <?php $this->load->view('/cms/website/includes/page_set_submenu.html', [
+            'sub_menu' => $submenu_item['children'],
+            'current_level' => $current_level + 1
+        ]); ?>
+    <?php endif; ?>
+</div>
+<?php endforeach; ?>
+
+

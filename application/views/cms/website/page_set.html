@@ -1,0 +1,121 @@
+<?php $this->load->view($_header);?>
+<!-- #左側選單 -->
+<?php $this->load->view($_menu);?>
+
+<style>
+    .invalid-length-short {
+		color: orange;
+	}
+
+	.invalid-length-long {
+		color: red;
+	}
+</style>
+<div class="d-flex flex-column flex-row-fluid wrapper p-logo_set" id="kt_wrapper">
+    <!-- 頁首 -->
+    <?= $bread_html; ?>
+    <!--begin::Entry-->
+    <div class="d-flex flex-column-fluid">
+        <!--begin::Container-->
+        <div class="container">
+            <div class="page-content">
+                <form action="<?= $check_pages_url; ?>" method="POST" enctype="multipart/form-data" class="form-horizontal" role="form" id="validation-form">
+                    <?php $this->load->view($_csrf);?>
+                    
+                    <div class="card card-custom example example-compact">
+                        <div class="card-header">
+                            <div class="card-title">
+                                <h3 class="card-label">
+                                    <?= $own_pages_title; ?>
+                                </h3>
+                            </div>
+                            <div class="card-toolbar">
+
+                                
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="d-flex flex-column mb-3">
+                                <span class="text-danger">※ 灰底勾選項目為預設"指定永遠公開"的頁面，如有特殊需求要更改預設，請聯繫系統管理員。</span>
+                                <span class="text-danger">※ 設定頁面權限後，請確認前臺（如首頁）中所有帶有站內連結的頁面均已設為公開。</span>
+                                <span class="">※ 若全部項目皆已勾選且無法編輯，請向管理者確認是否有開啟會員頁面權限模組。</span>
+
+                            </div>
+
+
+                            <?php $this->load->view('/cms/website/includes/page_set_menu.html', [
+                                'page_data' => $page_data,
+                                'set_type' => 'public_set'
+                            ]); ?>
+
+                        </div>
+                        <div class="card-footer">
+                            <div class="row">
+                                <div class="col-lg-8 ml-lg-auto">
+                                    <?php if ($_SESSION['go_back_page']['url'] != ''): ?>
+                                    <a href="<?= $_SESSION['go_back_page']['url']; ?>" title="<?= $_SESSION['go_back_page']['name']; ?>" class="btn btn-light-primary btn-lg font-weight-bolder mr-2"><i class="ki ki-long-arrow-back icon-sm"></i>
+                                        返回</a>
+                                    <?php endif ?>
+                                    <div class="btn-group">
+                                        <button type="submit" id="send" class="btn btn-primary btn-lg font-weight-bolder btn-kt-form-submit">
+                                            <i class="ki ki-check icon-sm"></i>
+                                            送出
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <!--end::Container-->
+        </div>
+        <!--end::Entry-->
+    </div>
+    <!-- 主內容 end -->
+</div>
+<?php $this->load->view($_footer_page);?>
+<?php $this->load->view($_footer);?>
+
+<script>
+$(function() {
+    // 表單驗證
+    $("#validation-form").validate({
+        errorElement: 'div',
+        errorClass: 'help-block',
+        focusInvalid: true,
+        ignore: "",
+        rules: {
+            title: {
+                required: true
+            }
+        },
+
+        highlight: function(e) {
+            $(e).closest('.form-group').removeClass('has-info').addClass('has-error');
+        },
+
+        success: function(e) {
+            $(e).closest('.form-group').removeClass('has-error'); //.addClass('has-info');
+            $(e).remove();
+        },
+
+        errorPlacement: function(error, element) {
+            if (element.is('input[type=checkbox]') || element.is('input[type=radio]')) {
+                var controls = element.closest('div[class*="col-"]');
+                if (controls.find(':checkbox,:radio').length > 1) controls.append(error);
+                else error.insertAfter(element.nextAll('.lbl:eq(0)').eq(0));
+            } else if (element.is('.select2')) {
+                error.insertAfter(element.siblings('[class*="select2-container"]:eq(0)'));
+            } else if (element.is('.chosen-select')) {
+                error.insertAfter(element.siblings('[class*="chosen-container"]:eq(0)'));
+            } else error.insertAfter(element.parent());
+        },
+        submitHandler: function(form) {
+            $('#send').attr('disabled', 'disabled');
+            form.submit();
+        }
+    });
+
+});
+</script>

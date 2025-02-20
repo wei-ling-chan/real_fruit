@@ -66,6 +66,34 @@ class Website_member_model extends CI_Model {
         return $res;
     }
 
+/**
+ * 取得會員分類具頁面權限的ids
+ *
+ * @param   array       $member_category_id    會員分類id
+ * @param   string      $type                  傳回格式，array(預設):id陣列，hash:單一筆
+ * @return  array
+ */
+
+    public function get_member_permission_ids($member_category_id, $type = 'array')
+    {
+        $current_permissions = $this->db->select('page_id')
+                                        ->from('page_permissions')
+                                        ->where('member_category_id', $member_category_id)
+                                        ->get()
+                                        ->result_array();
+    
+        switch ($type) {
+            case 'array':
+                return array_column($current_permissions, 'page_id');
+            case 'map':
+                return array_fill_keys(array_column($current_permissions, 'page_id'), true);
+            default:
+                throw new InvalidArgumentException("Invalid type '$type' provided.");
+        }
+    }
+ 
+
+
 // 會員主資料相關------------------------------------------------------------------------------------------------------------------
 
 /**

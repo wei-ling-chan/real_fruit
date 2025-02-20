@@ -99,6 +99,9 @@ section {
           <div class="m-portal-main d-flex flex-column justify-content-center">
             <form action="<?= $check_url; ?>" method="post" id="validation-form">
               <?php $this->load->view($_csrf); ?>
+
+              <input type="hidden" name="recaptcha_token" id="recaptcha_token" value="">
+
               <div class="form-row row-name px-2 mb-4">
                 <div class="input-group input-group-icon">
                   <div class="input-group-prepend">
@@ -189,19 +192,16 @@ section {
               </div>
               <!-- 按鈕 -->
               <div class="button-group d-flex flex-column">
-                <button type="submit" id="send" class="btn btn-warning mb-3" style="background-color: #075ead; 
-                color: white; border-color: #075ead;">
+                <button type="submit" id="send" class="btn btn-warning mb-3 g-recaptcha" 
+                  style="background-color: #075ead; color: white; border-color: #075ead;"
+                  data-sitekey="<?= $captcha_v3_code; ?>" data-action="verify" data-callback="onSubmitcallback"
+                >
                     登　　入
                 </button>
                 <!-- <div class="sect-divider">
                   <div class="divider-line"></div>
                 </div> -->
-
-                <button onclick="LineAuth()" id="" class="btn btn-line" style="background-color: #00b900; 
-                color: white; border-color: #00b900;">
-                  <img src="/assets/images/line_32.png">
-                  <span>L I N E  登入</span>                    
-                </button>                
+      
               </div>
 
 
@@ -232,29 +232,28 @@ section {
 </section>
 <!-- ------------------------------------------------------------------------ -->
 <?php $this->load->view($_footer);?>
-<!-- <?php $this->load->view($_footer_js);?> -->
+<?php $this->load->view($_footer_js);?>
 <!-- ------------------------------------------------------------------------ -->
-<!-- lazyload -->
-<script src="/plugin/lazyloading/lazyload.min.js"></script>
+
+<!-- 使用Google ReCAPCHA3 JS API -->
+<script src="https://www.google.com/recaptcha/api.js"></script>
+<script src="https://www.google.com/recaptcha/api.js?render=<?= $captcha_v3_code; ?>"></script>
+<script src="https://www.google.com/recaptcha/api.js" async defer></script>
+
+<script>
+  function onSubmitcallback(token) {    
+    $('#recaptcha_token').val(token);
+    $('#validation-form').submit();
+  }
+</script>
+
 <!-- jQuery -->
 <script
   type="text/javascript"
   src="/assets/js/custom/introduce/jquery.js"
 ></script>
-<!-- jQuery UI -->
-<script src="/plugin/jquery-ui-1.12.1.custom/jquery-ui.min.js"></script>
-<script
-  src="/plugin/jquery-ui-1.12.1.custom/jquery.ui.touch-punch.min.js"
-  defer
-></script>
-<!-- Bootstrap -->
-<script src="/assets/js/custom/introduce/bootstrap4/js/popper.min.js"></script>
-<script src="/assets/js/custom/introduce/bootstrap4/js/bootstrap.min.js"></script>
-<!-- simplebar -->
-<script src="/plugin/simplebar/simplebar.min.js"></script>
-<!-- Scrollbar -->
-<script src="/plugin/mCustomScrollbar/jquery.mCustomScrollbar.js"></script>
-<script src="/plugin/mCustomScrollbar/jquery.mCustomScrollbar.concat.min.js"></script>
+
+
 <!-- common scripts -->
 <script type="text/javascript" src="/assets/js/common/common.js"></script>
 <script
@@ -272,42 +271,9 @@ section {
 <script src="/assets/js/libs/muki_login.js"></script>
 <script src="/assets/js/libs/muki_share.js"></script>
 <script src="/assets/js/custom/website.js"></script>
-<!-- custom scripts -->
-<script
-  type="text/javascript"
-  src="/assets/js/custom/introduce/bootstrap4/js/bootstrap.min.js"
-  async="async"
-></script>
-<script
-  type="text/javascript"
-  src="/plugin/sweetAlert2/core.js"
-  defer="defer"
-></script>
-<script
-  type="text/javascript"
-  src="/plugin/sweetAlert2/sweetalert2.min.js"
-></script>
-<script
-  type="text/javascript"
-  src="/plugin/sweetAlert2/es6-promise.min.js"
-  defer="defer"
-></script>
-<script
-  type="text/javascript"
-  src="/plugin/OwlCarousel2-2.3.4/owl.carousel.min.js"
-  defer="defer"
-></script>
-<script
-  type="text/javascript"
-  src="/assets/js/custom/main.js"
-  defer="defer"
-></script>
-<!-- date-picker -->
-<script src="/plugin/bootstrap-date-picker/bootstrap-datepicker.min.js"></script>
-<script
-  src="/plugin/bootstrap-date-picker/bootstrap-datepicker.zh-TW.min.js"
-  charset="UTF-8"
-></script>
+
+
+
 <!-- validate -->
 <script
   type="text/javascript"
@@ -318,21 +284,8 @@ section {
   src="/assets/js/common/jquery.validate.custom.js"
   defer="defer"
 ></script>
-<!-- TWzipcode -->
-<script src="/plugin/zipcode/twzipcode.js"></script>
+
 <script>
-
-  function LineAuth(){
-    let URL = 'https://access.line.me/oauth2/v2.1/authorize?';
-    URL += 'response_type=code';
-    URL += '&client_id=' + '<?php echo $line_login_params["client_id"] ?>';
-    URL += '&redirect_uri=' + '<?php echo $line_login_params["line_login_url"] ?>';
-    URL += '&state=' + '<?php echo $line_login_params["state"] ?>';
-    URL += '&scope=profile%20openid%20email';
-    // console.log(URL);
-    window.location.href = URL;    
-  }
-
   $(function () {
     // 表單驗證
     $("#validation-form").validate({
