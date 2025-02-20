@@ -43,25 +43,36 @@ class Search_session
     {
         //定義session key值
         $name = $data['uri_second'];
+        
+        // 如果是新增/修改 $search_array, 需手動清除$_SESSION, 而一般執行則註解掉
+        // unset($_SESSION[$this->session_var]);
 
-    	if(isset($_SESSION[$this->session_var])) {
-    		//陣列有值才判斷
-    		if($_SESSION[$this->session_var] != FALSE) {
-    			$search_data = json_decode($_SESSION[$this->session_var],TRUE);
+        if(isset($_SESSION[$this->session_var])) {
+            //陣列有值才判斷
+            if($_SESSION[$this->session_var] != FALSE) {
+                $search_data = json_decode($_SESSION[$this->session_var],TRUE);
 
-    			//不存在該頁面的搜尋SESSION，就把搜尋欄位建立
-	    		if(!isset($search_data[$name])) {
-	    			foreach ($search_array as $key => $value) {
-			    		$search_data[$name][$key] = $value;
-			    	}
-			    	$_SESSION[$this->session_var] = json_encode($search_data);
-		    	}
+                //不存在該頁面的搜尋SESSION，就把搜尋欄位建立
+                if(!isset($search_data[$name])) {
+                    foreach ($search_array as $key => $value) {
+                        $search_data[$name][$key] = $value;
+                    }
+                    $_SESSION[$this->session_var] = json_encode($search_data);
+                } else {
+                    // 如果頁面已經有搜尋資料，檢查是否有新增欄位需要補上
+                    foreach ($search_array as $key => $value) {
+                        if (!isset($search_data[$name][$key])) {
+                            $search_data[$name][$key] = $value; // 動態補上新增的欄位
+                        }
+                    }
+                    $_SESSION[$this->session_var] = json_encode($search_data);
+                }
     		} else {		//陣列沒有值，就把搜尋欄位建立
-    			foreach ($search_array as $key => $value) {
-			    	$search_data[$name][$key] = $value;
-			    }
-			    $_SESSION[$this->session_var] = json_encode($search_data);
-    		}
+                foreach ($search_array as $key => $value) {
+                    $search_data[$name][$key] = $value;
+                }
+                $_SESSION[$this->session_var] = json_encode($search_data);
+            }
 
             //判斷post是否有值，有的話就設定搜尋資料
             if($post_data != FALSE) {
@@ -70,7 +81,22 @@ class Search_session
 
             //傳回搜尋資料
             return $this->getSearch($data);
-    	}
+        } else {
+            // 如果 SESSION 尚未建立，初始化搜尋欄位
+            $search_data = [];
+            foreach ($search_array as $key => $value) {
+                $search_data[$name][$key] = $value;
+            }
+            $_SESSION[$this->session_var] = json_encode($search_data);
+
+            // 判斷 post 是否有值，有的話就設定搜尋資料
+            if ($post_data != FALSE) {
+                $this->setSearch($post_data, $name);
+            }
+
+            // 傳回搜尋資料
+            return $this->getSearch($data);
+        }
     }
 
 // --------------------------------------------------------------------
