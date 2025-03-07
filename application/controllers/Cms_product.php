@@ -3195,7 +3195,7 @@ class Cms_product extends CMS_Controller
             'youtube_pos' => 5,            
             'spec' => 10,
         );
-
+        
         // 如果Youtube_url為空值,則清除對應的Youtube_pos
         for($i=1; $i<= $formatting_data['youtube_pos']; $i++){
             if(isset($post_data['youtube_url'.$i]) AND $post_data['youtube_url'.$i]==''){
@@ -3297,49 +3297,60 @@ class Cms_product extends CMS_Controller
          // 處理product_files上傳
         if (!empty($_FILES["product_file"]["tmp_name"])) {
 
-            // 記錄上傳資料
-            $files_elem_name = 'product_file'; // 上傳元素名稱
-        
-            // 記錄上傳路徑
-            $save_path = ".{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['files']}";
+            $has_valid_file = false;
 
-            // 定義上傳設定
-            $upload_config = array(
-                'upload_path' => $save_path,
-                'allowed_types' => '*',
-                'max_size' => '102400000',
-            );
-
-            // 以原始檔案名稱上傳
-            $result_data =  yc_files_oriname_upload($files_elem_name,$upload_config);
-
-            $sort_id = $this->common->get_data_f1('max(sort_id) + 1', 'product_files',"product_id = ?", $post_data['product_id']);
-
-            foreach ($result_data as $key => $value) {
-                //如果沒有上船的就跳過
-                if (empty($value)) {
-                    continue;
+            foreach ($_FILES["product_file"]["tmp_name"] as $tmp_name) {
+                if (!empty($tmp_name)) {
+                    $has_valid_file = true;
+                    break; // 一旦找到有效的檔案，跳出迴圈
                 }
-                $product_files_config[$key] = array(
-                    'product_id' => $post_data['product_id'],
-                    'language_code' => $post_data['lang_code'],
+            }
 
-                    'file_type' => $post_data['file_type'][$key],
-                    'name' => isset($post_data['file_display_name'][$key])? $post_data['file_display_name'][$key]:'',
+            // 如果有有效的檔案，才做後續上傳處理
+            if ($has_valid_file) {
+                // 記錄上傳資料
+                $files_elem_name = 'product_file'; // 上傳元素名稱
 
-                    'file_url' => isset($value) ? $this->data['_upload_path'] . '/' .$this->data['_upload_dir_list']['files'] .'/'.$value['file_name']:'',
-                    'files' => isset($value) ? $value['file_name'] : '',
-                    
-                    'files_ext' => $value['file_ext'],
-                    'files_size' => !empty($value['file_size'])? $value['file_size']/1024: '',                    
+                // 記錄上傳路徑
+                $save_path = ".{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['files']}";
 
-                    'modifier' => $_SESSION['admin_info']['account'],
-                    'modify_time' => date('Y-m-d H:i:s')
-                    
+                // 定義上傳設定
+                $upload_config = array(
+                    'upload_path' => $save_path,
+                    'allowed_types' => '*',
+                    'max_size' => '102400000',
                 );
+
+                // 以原始檔案名稱上傳
+                $result_data =  yc_files_oriname_upload($files_elem_name,$upload_config);
+
+                $sort_id = $this->common->get_data_f1('max(sort_id) + 1', 'product_files',"product_id = ?", $post_data['product_id']);
+
+                foreach ($result_data as $key => $value) {
+                    //如果沒有上船的就跳過
+                    if (empty($value)) {
+                        continue;
+                    }
+                    $product_files_config[$key] = array(
+                        'product_id' => $post_data['product_id'],
+                        'language_code' => $post_data['lang_code'],
+
+                        'file_type' => $post_data['file_type'][$key],
+                        'name' => isset($post_data['file_display_name'][$key])? $post_data['file_display_name'][$key]:'',
+
+                        'file_url' => isset($value) ? $this->data['_upload_path'] . '/' .$this->data['_upload_dir_list']['files'] .'/'.$value['file_name']:'',
+                        'files' => isset($value) ? $value['file_name'] : '',
+                        
+                        'files_ext' => $value['file_ext'],
+                        'files_size' => !empty($value['file_size'])? $value['file_size']/1024: '',                    
+
+                        'modifier' => $_SESSION['admin_info']['account'],
+                        'modify_time' => date('Y-m-d H:i:s')
+                        
+                    );
+                }
             }
         }
-
         
         // for($i=0; $i<count($post_data['product_file_id']); $i++)
         // {

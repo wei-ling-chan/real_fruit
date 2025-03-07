@@ -37,8 +37,8 @@ ALTER TABLE `error_logs`
 ALTER TABLE `error_logs`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
 
-INSERT INTO `menu_sub` (`id`, `menu_id`, `name`, `short_name`, `topic`, `short_topic`, `url`, `is_company`, `admin_access_only`, `status`, `sort_id`, `modifier`, `create_time`, `modify_time`) VALUES
-(117, 1, 'error_logs', 'error_logs', '系統錯誤紀錄', '系統錯誤紀錄', '/cms_system/error_logs', 0, 1, 1, 10, 'admin', '2015-07-08 13:01:37', '2018-04-26 09:29:10');
+INSERT INTO `menu_sub` ( `menu_id`, `name`, `short_name`, `topic`, `short_topic`, `url`, `is_company`, `admin_access_only`, `status`, `sort_id`, `modifier`, `create_time`, `modify_time`) VALUES
+( 1, 'error_logs', 'error_logs', '系統錯誤紀錄', '系統錯誤紀錄', '/cms_system/error_logs', 0, 1, 1, 10, 'admin', '2015-07-08 13:01:37', '2018-04-26 09:29:10');
 
 /* 2025-01-08 更新產品敘述及檔案*/
 /* 2024-12-18 */
@@ -96,6 +96,7 @@ ALTER TABLE `product_list` ADD `topic_tags` VARCHAR(200) NULL AFTER `hot`;
 INSERT INTO `menu_sub` ( `menu_id`, `name`, `short_name`, `topic`, `short_topic`, `url`, `is_company`, `admin_access_only`, `status`, `sort_id`, `modifier`, `create_time`, `modify_time`) VALUES
 ( 18, 'product_tag', 'product_tag', '分類標籤', '分類標籤', '/cms_product/product_tag', 0, 0, 1, 3, 'admin', '2016-02-15 16:07:15', '2018-04-26 10:17:37');
 
+ALTER TABLE `product_tag` ADD `type` VARCHAR(200) NOT NULL AFTER `id`;
 
 
 
