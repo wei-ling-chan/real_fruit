@@ -9,6 +9,8 @@ defined('BASEPATH') OR exit('No direct script access allowed');
  * @subpackage	Helpers
  * @category	Helpers
  * @author		沐奇資訊
+ * @author		言青行銷
+
  */
 
 // ------------------------------------------------------------------------
@@ -571,14 +573,14 @@ if ( ! function_exists('muki_files_upload')) {
  * @return	array     					回傳上傳檔案的資訊陣列
  */
 
- if ( ! function_exists('yc_files_oriname_upload')) {
+ if (!function_exists('yc_files_oriname_upload')) {
     function yc_files_oriname_upload($files_elem_name, $config, $files = "", $del_prev = '0') {
         $CI =& get_instance();
         $CI->load->library('upload');
         
-		// 判斷上傳資料夾是否存在，不存在就建立
-		$CI->load->helper('file');
-		muki_produced_dir($config['upload_path']);
+        // 判斷上傳資料夾是否存在，不存在就建立
+        $CI->load->helper('file');
+        muki_produced_dir($config['upload_path']);
 
         $uploaded_files = [];
 
@@ -593,15 +595,23 @@ if ( ! function_exists('muki_files_upload')) {
         $file_sizes = $is_multiple ? $_FILES[$files_elem_name]['size'] : [$_FILES[$files_elem_name]['size']];
 
         foreach ($file_names as $index => $original_file_name) {
-            // 準備每個文件的數據
-            $_FILES['file']['name'] = $file_names[$index];
+            if (empty($original_file_name)) {
+                $uploaded_files[] = null; // 保留索引，方便後續處理
+                continue;
+            }
+
+            // 替換多餘的 `.` 為 `_`，保留最後一個 `.` 作為副檔名分隔符
+            $sanitized_file_name = preg_replace('/\.(?=.*\.)/', '_', $original_file_name);
+
+            // 重新設定檔案名稱
+            $_FILES['file']['name'] = $sanitized_file_name;
             $_FILES['file']['type'] = $file_types[$index];
             $_FILES['file']['tmp_name'] = $file_tmp_names[$index];
             $_FILES['file']['error'] = $file_errors[$index];
             $_FILES['file']['size'] = $file_sizes[$index];
 
             // 解析檔案名稱和副檔名
-            $path_info = pathinfo($original_file_name);
+            $path_info = pathinfo($sanitized_file_name);
             $base_name = $path_info['filename'];
             $extension = isset($path_info['extension']) ? '.' . $path_info['extension'] : '';
 
@@ -610,17 +620,16 @@ if ( ! function_exists('muki_files_upload')) {
             muki_produced_dir($save_path);
 
             // 使用原始文件名，檢查是否存在重複
-			$unique_base_name = $base_name;
-			$full_file_path = $save_path . '/' . $unique_base_name . $extension;
-			$index = 1;
-			
-			// 使用 while 迴圈檢查文件是否重複
-			while (file_exists($full_file_path)) {
-				$unique_base_name = $base_name . '_' . $index;
-				$full_file_path = $save_path . '/' . $unique_base_name . $extension;
-				$index++;
-			}
+            $unique_base_name = $base_name;
+            $full_file_path = $save_path . '/' . $unique_base_name . $extension;
+            $file_index = 1;
 
+            // 使用 while 迴圈檢查文件是否重複
+            while (file_exists($full_file_path)) {
+                $unique_base_name = $base_name . '_' . $file_index;
+                $full_file_path = $save_path . '/' . $unique_base_name . $extension;
+                $file_index++;
+            }
 
             // 設置文件名
             $config['file_name'] = $unique_base_name;
@@ -631,6 +640,11 @@ if ( ! function_exists('muki_files_upload')) {
             // 上傳文件
             if ($CI->upload->do_upload('file')) {
                 $upload_data = $CI->upload->data();
+
+                // 修正 file_ext 和 raw_name
+                $upload_data['file_ext'] = $extension;
+                $upload_data['raw_name'] = $unique_base_name;
+
                 $uploaded_files[] = $upload_data;
 
                 // 刪除之前的檔案，僅在單一檔案上傳時進行
@@ -640,15 +654,13 @@ if ( ! function_exists('muki_files_upload')) {
             } else {
                 // 處理上傳錯誤
                 $error = $CI->upload->display_errors();
-                // 可以選擇記錄錯誤或顯示給用戶
-                $_SESSION["SYSTEM_CODE"] = "0";
-                $_SESSION["SYSTEM_MESSAGE"] = "檔案上傳失敗: " . $error;
-                $CI->session->mark_as_flash(array('SYSTEM_CODE', 'SYSTEM_MESSAGE'));
+                $_SESSION["CMS_MESSAGE"] = "檔案上傳失敗: " . $error;
+                $CI->session->mark_as_flash(array('CMS_MESSAGE'));
 
                 redirect($_SESSION['go_back_page']['url']);
             }
         }
-        
+
         return $uploaded_files;
     }
 }

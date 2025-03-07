@@ -3288,13 +3288,39 @@ class Cms_product extends CMS_Controller
 
 
         // 取既有product_files資料
-         $res= $this->common->get_data("SELECT * FROM product_files where product_id = ? AND language_code = ?", [$product_id,$post_data['lang_code']] );
-         foreach($res['result_data'] as $val){
-            // $product_files_exist[]= $val;
-            $product_files[]= $val['files'];
-         }
+        $res= $this->common->get_data("SELECT * FROM product_files where product_id = ? AND language_code = ?", [$product_id,$post_data['lang_code']] );
+        foreach($res['result_data'] as $val){
+            // 如果提交後檔案被刪除則刪除紀錄
+            $file_id = $val['id'];
 
-         // 處理product_files上傳
+            if(!in_array($file_id,$post_data['product_file_id'])){
+                $data = array(
+                    'filed_data' => array(),
+                    'cond' => array('id' => $file_id)
+                );
+                $res = $this->common->command('delete', 'product_files', $data);
+
+                // 取得該檔案使用情形, 如果還有其他紀錄有用到則保留, 否則連同檔案也做刪除
+                $file_usage = $this->common->get_data_f1('count(id) + 1', 'product_files',"files = ?", $val['files']);
+
+                if($file_usage<=0){
+                    $file_path = "./{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['files']}/{$file_name}";
+
+                    // 確認檔案是否存在，並刪除
+                    if (file_exists($file_path)) {
+                        if (!unlink($file_path)) {
+                            // 如果刪除失敗，記錄日誌
+                            error_log("Failed to delete file: {$file_path}");
+                        }
+                    }
+
+                }
+
+            }
+
+        }
+
+        // 處理product_files上傳
         if (!empty($_FILES["product_file"]["tmp_name"])) {
 
             $has_valid_file = false;
@@ -3348,10 +3374,10 @@ class Cms_product extends CMS_Controller
                         'modify_time' => date('Y-m-d H:i:s')
                         
                     );
-                }
+                }       
             }
         }
-        
+
         // for($i=0; $i<count($post_data['product_file_id']); $i++)
         // {
         //     // 設定目前的檔案
@@ -3417,8 +3443,6 @@ class Cms_product extends CMS_Controller
 
         // muki_printr(count($post_data['product_file_id']));
 
-        // muki_printr($product_files_config);
-        // exit;
 
 
         /* 新增 */
@@ -3512,10 +3536,7 @@ class Cms_product extends CMS_Controller
             }
 
 
-
-
-        // ==========================================================
-
+        // ===== 檔案上傳處理 =====================================================
 
             // 初始化資料
             $product_file_ids = $post_data['product_file_id']; // 從 POST 接收的檔案 ID
@@ -3581,22 +3602,6 @@ class Cms_product extends CMS_Controller
                 }
             }
         // ==========================================================
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
             $append_data = array(
@@ -4454,7 +4459,7 @@ class Cms_product extends CMS_Controller
                 $delete_data[] = $key;
             }
 
-            $this->article_tag_del($delete_data);
+            $this->product_tag_del($delete_data);
 
             // 清空該頁面勾選選項紀錄
             $this->options_record->revome_options_data($page_name);
