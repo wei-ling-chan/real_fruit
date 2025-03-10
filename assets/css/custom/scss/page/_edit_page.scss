@@ -680,6 +680,9 @@ main {
             .pro-title-block.active{
                 font-weight: 700;
             }
+            .sub-item .pro-title-block.active{
+                color: $color-primary;
+            }
 
 
             .main-pro-title{

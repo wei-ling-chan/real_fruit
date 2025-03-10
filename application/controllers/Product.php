@@ -551,6 +551,13 @@ class Product extends WEBSITE_Controller {
 
         foreach ($menu_items as $item) {
             $item['submenu'] = $this->generate_product_left_menu($item['id'], $language_code);
+
+            // 如果沒有子分類，查詢該分類下的產品
+            if (empty($item['submenu'])) {
+                
+                $item['has_child'] = 1;
+                $item['submenu'] = $this->website_model->get_product_menu_detailed($item['id'], $language_code);
+            }
             $menu_data[] = $item;
         }
 

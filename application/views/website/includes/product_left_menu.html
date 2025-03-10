@@ -15,15 +15,15 @@
 
     <div class="pro-title-block main-pro-title d-flex justify-content-between <?= $category_list['category1']== $pro_item['id']? 'active': '' ?>">
         <a href="<?= $pro_item['page_url'] ?>" title="<?= $pro_item['title'] ?>"><span><?= $pro_item['title'] ?></span></a>
-        <?php if ($pro_item['has_child']): ?>
-        <span class="collapse-pro-toggle" data-toggle="collapse" data-target="#collapse-<?= $pro_item['id'] ?>" aria-expanded="true" aria-controls="collapse-<?= $pro_item['id'] ?>">
+        <?php if ($pro_item['has_child'] && !empty($pro_item['submenu'])): ?>
+        <span class="collapse-pro-toggle" data-bs-toggle="collapse" data-bs-target="#collapse-<?= $pro_item['id'] ?>" aria-expanded="true" aria-controls="collapse-<?= $pro_item['id'] ?>">
             <div class="collapse-icon"></div>
         </span>
         <?php endif; ?>
     </div>
 
-    <div id="collapse-<?= $pro_item['id'] ?>" class="collapse main-collapse show" aria-labelledby="heading-<?= $pro_item['id'] ?>" data-parent="#accordion-pro-<?= $pro_item['id'] ?>">
-        <?php if ($pro_item['has_child']): ?>
+    <div id="collapse-<?= $pro_item['id'] ?>" class="collapse main-collapse show" aria-labelledby="heading-<?= $pro_item['id'] ?>" data-bs-parent="#accordion-pro-<?= $pro_item['id'] ?>">
+        <?php if ($pro_item['has_child'] && !empty($pro_item['submenu'])): ?>
                 <?php $this->load->view('/website/includes/product_left_submenu.html', [
                     'product_menu_data' => $pro_item['submenu'], 
                     'current_level' => $current_level
@@ -41,14 +41,15 @@ document.addEventListener("DOMContentLoaded", function() {
     toggleButtons.forEach(function(button) {
         button.addEventListener('click', function() {
             var collapseIcon = button.querySelector('.collapse-icon');
-            var collapseElement = document.querySelector(button.getAttribute('data-target'));
+            var collapseElement = document.querySelector(button.getAttribute('data-bs-target'));
             var titleBlock = button.closest('.pro-title-block');
             
-            if (collapseElement.classList.contains('show')) {
-                titleBlock.classList.remove('active'); 
-            } else {
-                titleBlock.classList.add('active'); 
-            }
+            // if (collapseElement.classList.contains('show')) {
+            //     titleBlock.classList.remove('active'); 
+            // } else {
+            //     // 改為只有是在當前分類才顯示active
+            //     // titleBlock.classList.add('active'); 
+            // }
             
             if (collapseIcon.classList.contains('collapsed')) {
                 collapseIcon.classList.remove('collapsed');
