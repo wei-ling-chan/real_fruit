@@ -1714,20 +1714,24 @@ class Website_model extends CI_Model {
         $group_data = [];
 
         if ($res['num_rows'] > 0) {
-            if($type=='MULTIPLE'){
-                foreach($res['result_data'] as $val){
-                    $group_data[$val['group_code']][] = $val;
+            $res= $res['result_data'];
+            foreach($res as $val){                
+                // 類型視同片列表則撈取列表資料
+                if(!empty($val['type']) && $val['type']=='pic_list'){
+                    $sql = "SELECT * FROM company_picture WHERE foreign_id = ? AND language_code = '{$language_code}' AND `status` > 0 
+                             ORDER BY company_picture.sort_id ";
+                    $filter_data = array($val['id']);
+                    $res2 = $this->common->get_data($sql, $filter_data, 'MULTIPLE');
+
+                    $val['pic_list'] = $res2['result_data'];
                 }
-
-            } else{
-
-                $group_data[$res['result_data']['group_code']][]= $res['result_data'];
+                $result_data[$val['group_code']][$val['code']] = $val;
             }
-
+        } else{
+            $result_data= [];
         }
-        $res = $group_data;
 
-        return $res;
+        return $result_data;
     }
     public function get_company_list_history($language_code= 'tw')
     {
