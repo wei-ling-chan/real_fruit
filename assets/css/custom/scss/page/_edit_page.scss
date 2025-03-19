@@ -806,7 +806,7 @@ main {
     .list-item:hover > .sub-item {
         display: block;
         padding-left: 0;
-        width: 100%;
+        width: fit-content;
     }
     
     /* 第2層以後的hover時，下一層顯示在右方 */

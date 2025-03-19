@@ -166,6 +166,7 @@
     
                 <?php if($selected_category['style_type']==8){ ?>
                 <div class="full-list">
+                    <?php if(!empty($page_detailed['list_data'])): ?>
                     <div class="aside-menu">
                         <div class="" id="table-contents">
                             <div class="list-title">
@@ -192,6 +193,7 @@
                             </div>
                         </div>
                     </div>
+                    <?php endif; ?>
 
                     <div class="main-wrap">
                         <div class="text-block">
@@ -248,6 +250,7 @@
                             </ul>
                         </div>
                         
+                        <?php if(!empty($category_tags) && count($category_tags)>1 ): ?> 
                         <div class="category">
                             <h3 class="menu-title">分類</h3>
                 
@@ -258,7 +261,7 @@
                                 <?php } ?>             
                             </ul>
                         </div>
-
+                        <?php endif; ?>
                 
                     </div>
                 </div>

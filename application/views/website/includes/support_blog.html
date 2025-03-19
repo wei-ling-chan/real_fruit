@@ -155,7 +155,7 @@
             </ul>
         </div>
 
-        <?php if(isset($category_list) && !empty($category_list)){?> 
+        <?php if(!empty($category_list) && count($category_list)>1 ){?> 
         <div class="category">
             <h3 class="menu-title">分類</h3>
 
@@ -209,7 +209,7 @@
         </div>
         <?php } ?>
 
-
+        <?php if(!empty($category_tags) && count($category_tags)>1 ): ?> 
         <div class="tags">
             <h3 class="menu-title">主題分類</h3>
             <ul class="menu-list category-list">
@@ -219,7 +219,7 @@
                 <?php } ?>             
             </ul>
         </div>
-
+        <?php endif; ?>
     </div>
 
 </div>

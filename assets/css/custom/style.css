@@ -12764,7 +12764,8 @@ main #section-product .style-select .fa.active {
 #header-top .nav .list-item:hover > .sub-item {
   display: block;
   padding-left: 0;
-  width: 100%;
+  width: -moz-fit-content;
+  width: fit-content;
 }
 #header-top .nav .sub-item-1 li:hover > .sub-item-2 {
   display: block;
