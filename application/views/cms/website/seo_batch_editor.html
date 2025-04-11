@@ -179,7 +179,21 @@
 													<td>													
 														<label for=""><?= $value['name']?></label>		
 														<br>
-														<a  href="<?= $value['url']; ?>" target="_blank" class="page_url"
+
+														<?php
+														$protocol = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https://' : 'http://';
+														$host = rtrim($_SERVER['HTTP_HOST'], '/');
+														$cleanHost = preg_replace('/^www\./', '', $host);
+														
+														if ($current_lang['code'] == $_default_lang) {
+															$fullUrl = $protocol . $host . $value['url'];
+														} else {
+															$fullUrl = $protocol . 'www.' . $current_lang['code'] . '.' . $cleanHost . $value['url'];
+														}
+														?>
+
+														<a  href="<?= $fullUrl; ?>" 
+															target="_blank" class="page_url"
 															style="display: inline-block; 
 															font-size: 14px;
 															max-width: 250px;

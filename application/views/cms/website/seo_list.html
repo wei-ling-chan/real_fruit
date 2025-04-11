@@ -124,7 +124,20 @@
 											</label>
 										</div>
 									</td>
-									<td><a href="<?= $value['url']; ?>" target="_blank"><?= $value['url']; ?></a></td>
+
+									<?php
+									$protocol = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https://' : 'http://';
+									$host = rtrim($_SERVER['HTTP_HOST'], '/');
+									$cleanHost = preg_replace('/^www\./', '', $host);
+									
+									if ($current_lang['code'] == $_default_lang) {
+										$fullUrl = $protocol . $host . $value['url'];
+									} else {
+										$fullUrl = $protocol . 'www.' . $current_lang['code'] . '.' . $cleanHost . $value['url'];
+									}
+									?>
+
+									<td><a href="<?= $fullUrl; ?>" target="_blank"><?= $value['url']; ?></a></td>
 									<td>
 										<!-- <input name="name" value="<?= $value['name']; ?>" class="form-control" type="text"
 											 onchange="ajax_database_textdata_update('<?= $ajax_table_name; ?>', 'name', this.value, <?= $value['id']; ?>);"> -->

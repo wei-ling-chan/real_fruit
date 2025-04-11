@@ -29,12 +29,26 @@
 								<div class="card-body">
 									<!-- #form -->
 									<div class="form-group row">
+
+										<?php
+										$protocol = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https://' : 'http://';
+										$host = rtrim($_SERVER['HTTP_HOST'], '/');
+										$cleanHost = preg_replace('/^www\./', '', $host);
+										
+										if ($form_list['language_code'] == $_default_lang) {
+											$fullHost = $protocol . $host ;
+										} else {
+											$fullHost = $protocol . 'www.' . $form_list['language_code'] . '.' . $cleanHost;
+										}
+										?>
+
+
 										<label class="col-3 required">頁面url</label>
 										<div class="col-9">
 											<div class="clearfix">
 												<!-- 修改頁不提供客戶更改URL -->
 												<div class="d-flex align-items-center">
-													<span class="mr-2 text-muted"><?= substr(base_url(),0,-1);; ?></span>
+													<span class="mr-2 text-muted"><?= $fullHost; ?></span>
 													<input type="text" id="url" value="<?= $form_list['url']; ?>" class="form-control" disabled /> <!-- name="url" -->
 												</div>
 											</div>
@@ -147,7 +161,7 @@
 								<label class="preview-label font-weight-bold">頁面名稱: </label><span class="page_name ml-2"><?= $form_list['name']; ?></span><br>
 								<label class="preview-label font-weight-bold">頁面URL: </label><span class="page_url ml-2"><?= $form_list['url']; ?></span>
 							</div>
-							<iframe src="<?= substr(base_url(),0,-1) . $form_list['url']; ?>" width="100%" frameborder="0" 
+							<iframe src="<?= $fullHost . $form_list['url']; ?>" width="100%" frameborder="0" 
 								style="background-color: #FFF; height: calc(100% - 110px);"></iframe>
 						</div>
 					</div>
