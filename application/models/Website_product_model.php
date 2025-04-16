@@ -1578,43 +1578,38 @@ class website_product_model extends CI_Model {
 
 
 
-    public function get_product_hot($language_code='tw')
+    public function get_product_hot($search_data,$language_code='tw')
     {
-        $product_id =$this->db->select('id')
-            ->from('product_list')
-            ->where('status',1)
-            ->order_by('sort_id')
+
+        $product_hot=array();
+        
+        $folder_src= "{$this->upload_path}/{$this->pic_size_list['product_picture_pic']}/";
+
+        $query =$this->db->select("pl.id as product_id, pl_trans.product_name, pp.pic, 
+                IF(pl.path_name = '' OR pl.path_name IS NULL, '', CONCAT('/product/detailed/', pl.path_name)) as page_url, 
+                IF(pp.pic = '' OR pp.pic IS NULL, 'no_photo.png', CONCAT('{$folder_src}', pp.pic)) as default_pic_src")
+            ->from("product_list as pl")
+            ->join('product_picture as pp', 'pp.product_id= pl.id')
+            ->join('product_category_map as pcm', 'pcm.product_id = pl.id')
+            ->join('product_list_trans as pl_trans', 'pl.id= pl_trans.product_id');
+
+        if (!empty($search_data['category_node_id'])) {
+            $query = $query->where('pcm.category_id', $search_data['category_node_id']);
+        }
+
+        $res = $query                  
+            ->where('pl.hot',1)
+            ->where('pl.status',1)
+            ->where('pp.language_code', $language_code)
+            ->where('pp.list_show',1)
+            ->where('pp.status',1)
+            ->where('pl_trans.language_code', $language_code)
+            ->group_by('pl.id')
+            ->order_by('pp.sort_id')
             ->get()->result_array();
 
-        if(!empty($product_id)){
-            $product_hot=array();
 
-            foreach($product_id as $id)
-            {
-                $id= $id['id'];
-                $res =$this->db->select('pl.id as product_id, pl_trans.product_name, pl.path_name, pp.pic')
-                    ->from("product_list as pl")
-                    ->join('product_picture as pp', 'pp.product_id= pl.id')
-                    ->join('product_list_trans as pl_trans', 'pl.id= pl_trans.product_id')
-                    ->where('pl.id', $id)                        
-                    ->where('pl.hot',1)
-                    ->where('pp.language_code', $language_code)
-                    ->where('pp.list_show',1)
-                    ->where('pp.status',1)
-                    ->where('pl_trans.language_code', $language_code)
-                    ->order_by('pp.sort_id')
-                    ->limit(1)
-                    ->get()->result_array();
-
-                if(isset($res[0])){
-                    $product_hot[$id] = $res[0];
-                } 
-            }
-
-        } else{
-            $product_hot= array();
-        }
-        return $product_hot;        
+        return $res;        
     }
 
     public function get_product_category_map($category_id,$language_code='tw')

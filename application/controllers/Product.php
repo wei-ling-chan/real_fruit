@@ -397,7 +397,7 @@ class Product extends WEBSITE_Controller {
         $this->data['file_src']= "{$this->data['_upload_path']}/{$this->data['_upload_dir_list']['files']}";
 
         $product_category_id=$product_detailed['category_node_id'];
-        $product_hot = $this->website_product_model->get_product_hot($this->data['_language']);
+        $product_hot = $this->website_product_model->get_product_hot([], $this->data['_language']);
         $this->data['product_hot'] = $product_hot;
 
         $res= $this->db->select('category_id')->from('product_category_map')->where('product_id',$product_id)->where('node_type','node')->get()->result_array();

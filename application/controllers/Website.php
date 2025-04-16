@@ -108,7 +108,7 @@ class Website extends WEBSITE_Controller {
 
 
         // $product_index =$this->website_product_model->get_product_data(array('hot'=>1));
-        $product_hot =$this->website_product_model->get_product_hot($this->data['_language']);
+        $product_hot = $this->website_product_model->get_product_hot([], $this->data['_language']);
 
         // $this->data['product_index'] = $product_index['result_data'];
         $this->data['product_hot'] = !empty($product_hot)? $product_hot:'';
