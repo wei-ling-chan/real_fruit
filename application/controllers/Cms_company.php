@@ -131,6 +131,10 @@ class Cms_company extends CMS_Controller
             $value['edit_url'] = "/{$this->data['uri_first']}/company_list_edit/{$value['id']}";
             $value['del_url'] = "/{$this->data['uri_first']}/company_list_del/{$value['id']}";
 
+            if($value['type']=='pic_list'){
+                $value['pic_url'] = "/{$this->data['uri_first']}/company_pic_list/{$value['id']}";
+            }
+
             $this->data['table_list'][$key] = $value;
             $list[$value['id']] = $value;
 
@@ -165,8 +169,16 @@ class Cms_company extends CMS_Controller
         // 取得麵包屑
         $this->data['bread_html'] = $this->history_page->getHistoryToBreadHTML();
 
+        //取得既有群組代碼
+        $sql = 'SELECT DISTINCT group_code FROM company_list where status>-2';
+        $res = $this->common->get_data($sql);
+        $exist_group_code = array_column($res['result_data'], 'group_code');
+
+        $this->data['exist_group_code'] = $exist_group_code;
+
         // 取得最大排序
         $this->data['max_sort'] = $this->common->get_data_f1('ifnull(count(id),0) + 1','company_list', ' `status` > -2 ');
+        $this->data['insert_id'] = $this->common->get_data_f1('max(id) + 1','company_list');
 
         $this->load->view('/cms/company/company_list_add.html',$this->data);
     }
@@ -301,6 +313,13 @@ class Cms_company extends CMS_Controller
 
         $this->data['form_list'] = $result_data;
         $this->data['form_list']['lang_code'] = $lang_code;
+
+        //取得既有群組代碼
+        $sql = 'SELECT DISTINCT group_code FROM company_list where status>-2';
+        $res = $this->common->get_data($sql);
+        $exist_group_code = array_column($res['result_data'], 'group_code');
+
+        $this->data['exist_group_code'] = $exist_group_code;
 
         $this->load->view('/cms/company/company_list_edit.html',$this->data);
     }
@@ -447,6 +466,390 @@ class Cms_company extends CMS_Controller
 
         redirect($_SESSION['go_back_page']['url']);
     }
+    //================== 圖片列表 ==============================
+    public function company_pic_list($id, $lang_code='', $page=1){
+        $lang_code = empty($lang_code)? $this->data['_default_lang'] : $lang_code;
+        $this->data['language_code'] = $lang_code;
+
+		// 定義選單
+		$_SESSION['left_list_main_class'] = 'cms_company';
+		$_SESSION['left_list_sub_class'] = 'company_list';
+
+        // 權限判斷
+		auth_check($_SESSION['left_list_sub_class']);
+
+        // 取得選單名稱
+        $menu_topic = '關於我們圖片列表';
+
+        // 取得勾選選項紀錄
+        $options_record = $this->options_record->get_options_data($this->data['uri_second']);
+
+        // 輸入資料做XSS處理
+        $not_xss_clean_data = array();
+        $post_data = muki_data_xssclean($this->input->post(), $not_xss_clean_data);
+
+		/**
+		 * 定義頁面參數
+		 *
+		 * own_pages_url : 定義自身頁面連結
+		 * add_pages_url : 定義新增連結
+		 * multiple_del_pages_url : 定義多選刪除連結
+		 * ajax_table_name : 定義ajax要處理的資料表名稱
+		**/
+        $this->data['lang_root_pages_url'] = "/{$this->data['uri_first']}/{$this->data['uri_second']}/{$id}";
+
+		$this->data['own_pages_url'] = "/{$this->data['uri_first']}/{$this->data['uri_second']}/{$id}/{$lang_code}";
+		$this->data['add_pages_url'] = "/{$this->data['uri_first']}/company_pic_list_add/{$id}/{$lang_code}";
+
+        $this->data['multiple_del_pages_url'] = "/{$this->data['uri_first']}/company_pic_list_multiple_del/{$this->data['uri_second']}";
+        $this->data['ajax_table_name'] = 'company_picture';
+        $this->data['table_list'] = array();
+
+        /**
+		 * 定義狀態參數
+		 *
+		 * status_label : 定義處理狀態名稱
+		**/
+        $this->data['status_label'] = $this->data['_phrase']['status'];
+
+		// 定義返回上頁網址
+        $this->history_page->pushPage('/' . $this->uri->uri_string(), $menu_topic);
+
+        // 取得麵包屑
+        $this->data['bread_html'] = $this->history_page->getHistoryToBreadHTML();
+
+		// 清除搜尋資料
+		$this->search_session->clearSearch($this->data['uri_second']);
+
+		// 定義搜尋陣列
+		$search_data = array('keyword' => '','status_sel' => '');
+		$this->data = $this->search_session->initSearch($search_data,$this->data,$post_data);
+
+		// 定義資料庫搜尋
+        $sql = "SELECT company_picture.*
+                FROM company_list as company
+                    LEFT JOIN company_picture AS company_picture ON company.id = company_picture.foreign_id
+                WHERE company.id = ? AND company.status >= 0 AND company_picture.status >= 0 ";
+		$filter_data = array($id);
+
+        if($this->data["status_sel"] != "") {
+			$sql.= "AND company_picture.status = ? ";
+            $filter_data[] = $this->data["status_sel"];
+		}
+
+
+        // 顯示資料
+        if($lang_code!=''){
+            $sql .= " AND company_picture.language_code = ? ";
+            $filter_data[] = $lang_code;
+        }
+
+		$sql.= "ORDER BY company_picture.sort_id ";
+
+		// 定義分頁需要的變數
+		$page_variable = array(
+			'page' => $page,								//當前頁數
+			'base_url' => $this->data['own_pages_url'],		//分頁URL
+			'per_page' => 30,								//每頁顯示筆數
+			'uri_segment' => 5,								//URI哪一段為頁數
+			'num_links' => 3,								//頁碼前後連結頁數
+		);
+
+		// 取得資料
+		$return_data = $this->common->select_pages($sql,$filter_data,$page_variable);
+		foreach ($return_data['table_list'] as $key => $value){
+            // 如果有勾選紀錄就將is_check設成1，反之為0
+            if (isset($options_record[$value['id']])) {
+                $value['is_check'] = 1;
+            } else {
+                $value['is_check'] = 0;
+            }
+
+			$return_data['table_list'][$key] = $value;
+		}
+
+		$this->data['table_list'] = $return_data['table_list'];
+		$this->data['total_rows'] = $return_data['total_rows'];
+		$this->data['total_page'] = $return_data['total_page'];
+
+		// 定義每筆資料的操作連結
+		foreach ($this->data['table_list'] as $key => $value) {
+			$this->data['table_list'][$key]['edit_url'] =  "/{$this->data['uri_first']}/company_pic_list_edit/{$value['foreign_id']}/{$value['id']}";
+			$this->data['table_list'][$key]['del_url'] =  "/{$this->data['uri_first']}/company_pic_list_del/{$value['id']}";
+		}
+
+		$this->load->view('/cms/company/company_pic_list.html',$this->data);
+    }
+	public function company_pic_list_add($foreign_id, $lang_code='')
+    {
+        $lang_code = empty($lang_code)? $this->data['_default_lang'] : $lang_code;
+
+		$this->data['foreign_id'] = $foreign_id;
+		$this->data['lang_code'] = $lang_code;
+
+		// 定義選單
+        $_SESSION['left_list_main_class'] = 'cms_company';
+        $_SESSION['left_list_sub_class'] = 'company_list';
+
+        // 權限判斷
+        auth_check($_SESSION['left_list_sub_class']);
+
+        // 取得選單名稱
+        $menu_topic = $this->common->get_data_f1('title','company_list_trans',"company_id= ? AND language_code = ?", [$foreign_id,$this->data['_default_lang']]);
+
+        /**
+		 * 定義頁面參數
+		 *
+		 * own_pages_title : 定義自身頁面標題
+		 * check_pages_url : 定義處理頁面連結
+		**/
+        $this->data['own_pages_title'] = "新增 {$menu_topic} 圖片列表";
+        $this->data['check_pages_url'] = "/{$this->data['uri_first']}/company_pic_list_add_check";
+
+        // 定義返回上頁網址
+        $this->history_page->pushPage('/' . $this->uri->uri_string(), $this->data['own_pages_title']);
+
+        // 取得麵包屑
+        $this->data['bread_html'] = $this->history_page->getHistoryToBreadHTML();
+
+        // 取得最大排序
+        $this->data['max_sort'] = $this->common->get_data_f1('ifnull(max(sort_id),0) + 1','company_picture', "foreign_id = {$foreign_id} AND status >= 0");
+
+        // 預設資料
+        $this->data['form_list'] = [
+            'foreign_id' => $foreign_id, 
+            'language_code' => $lang_code, 
+            'pic_pc' => '', // 電腦圖片
+            'pic_mobile' => '', // 手機圖片
+            'title' => '', // 標題
+            'sub_title' => '', // 副標題
+            'sub_title2' => '', // 副標題2
+            'content' => '', // 內容
+            'url_link' => '', // 網址
+            'sort_id' => $this->data['max_sort'], // 順序，預設為0
+            'is_open_another' => 0, // 是否另開視窗，0:否，1:是
+            'status' => 1, // 狀態，0:關閉，1:開啟，預設為開啟
+            'create_time' => date('Y-m-d H:i:s'), // 預設為當前時間
+            'modify_time' => date('Y-m-d H:i:s'), // 預設為當前時間
+        ];
+
+        $this->data['pic_size_pc'] = $this->data['_phrase']['pic_size_list']['default_fhd_pic'];
+        $this->data['pic_size_mobile'] = $this->data['_phrase']['pic_size_list']['default_md_pic'];
+
+        $this->load->view('/cms/company/company_pic_list_info.html',$this->data);
+	}
+
+	public function company_pic_list_add_check()
+    {
+    	// 輸入資料做XSS處理
+        $not_xss_clean_data = array('content');
+        $post_data = muki_data_xssclean($this->input->post(), $not_xss_clean_data);
+
+		$table_name = 'company_picture';
+        $foreign_id = $post_data['foreign_id'];
+
+        // 強制移除最後1筆記錄
+        $this->history_page->removeHistoryDesc();
+
+        // 資料排序
+        $sort_radio = $post_data['sort'];               //排序類型
+        $sort_value = $post_data['sort_value'];         //排序值
+        $sort_id = $this->sort->sort_add_command($table_name,"foreign_id = {$foreign_id} AND status >= 0",$sort_radio,$sort_value);
+
+        // 整理輸入資料
+        $append_data = array(
+            'sort_id' => $sort_id,
+            'status' => isset($post_data['status']) ? $post_data['status'] : 0,
+            'create_time' => date('Y-m-d H:i:s'),
+            'modifier' => $_SESSION['admin_info']['account']
+        );
+        $unset_data = array('id','sort','sort_value');
+        $input_data = muki_data_arrange($post_data,$append_data,$unset_data);
+
+        $input_data= $this->cms_common->unset_unused_postcolumn($table_name ,$input_data);
+
+        // 如果是主語系就順帶新增其他語系作為預設
+        if($post_data['language_code']== $this->data['_default_lang']){
+
+            //取現有多語系
+            $language_code= !empty($this->data['_language_all'])? array_keys($this->data['_language_all']): array();   
+
+            foreach($language_code as $code){
+
+                $input_data['language_code']= $code;
+                
+                // 新增資料
+                $data = array(
+                    'filed_data' => $input_data,
+                    'cond' => array()
+                );
+
+                $res= $this->common->command('insert',$table_name,$data,'cms_insert_after',array('COMPAMY_PICLIST_ADD','新增關於我們圖片列表'));
+
+            }
+
+        } else{
+            // 新增資料
+            $data = array(
+                'filed_data' => $input_data,
+                'cond' => array()
+            );
+
+            $res= $this->common->command('insert',$table_name,$data,'cms_insert_after',array('COMPAMY_PICLIST_ADD','新增關於我們圖片列表'));
+        }
+
+
+        redirect($_SESSION['go_back_page']['url']);
+    }
+
+    public function company_pic_list_edit($foreign_id,$picture_id){
+    	// 定義選單
+        $_SESSION['left_list_main_class'] = 'cms_company';
+        $_SESSION['left_list_sub_class'] = 'company_list';
+
+        // 權限判斷
+        auth_check($_SESSION['left_list_sub_class']);
+
+        // 取得選單名稱
+        $menu_topic = $this->common->get_data_f1('title','company_list_trans',"company_id= ? AND language_code = ?", [$foreign_id,$this->data['_default_lang']]);
+
+        /**
+		 * 定義頁面參數
+		 *
+		 * own_pages_title : 定義自身頁面標題
+		 * check_pages_url : 定義處理頁面連結
+		**/
+        $this->data['own_pages_title'] = "修改{$menu_topic}";
+        $this->data['check_pages_url'] = "/{$this->data['uri_first']}/company_pic_list_edit_check";
+
+        // 定義返回上頁網址
+        $this->history_page->pushPage('/' . $this->uri->uri_string(), $this->data['own_pages_title']);
+
+        // 取得麵包屑
+        $this->data['bread_html'] = $this->history_page->getHistoryToBreadHTML();
+
+        // 顯示資料
+        $sql = "SELECT * FROM company_picture WHERE id = ? ";
+        $filter_data = array($picture_id);
+        $result_data = $this->common->select_edit($sql,$filter_data);
+
+        $this->data['form_list'] = $result_data;
+        $this->data['pic_size_pc'] = $this->data['_phrase']['pic_size_list']['default_fhd_pic'];
+        $this->data['pic_size_mobile'] = $this->data['_phrase']['pic_size_list']['default_md_pic'];
+
+        $this->load->view('/cms/company/company_pic_list_info.html',$this->data);
+    }
+
+    public function company_pic_list_edit_check()
+    {
+    	$table_name = 'company_picture';
+
+    	// 輸入資料做XSS處理
+        $not_xss_clean_data = array('content');
+        $post_data = muki_data_xssclean($this->input->post(), $not_xss_clean_data);
+
+        $foreign_id = $post_data['foreign_id'];
+        $id = $post_data['id'];
+
+        // 強制移除最後1筆記錄
+        $this->history_page->removeHistoryDesc();
+
+        // 顯示順序處理
+        $sort_radio = $post_data['sort'];
+        $old_sort = $post_data['old_sort'];
+        $new_sort = intval($post_data['sort_value']);
+        $sort_id = $this->sort->sort_edit_command($table_name,"foreign_id = {$foreign_id} AND status > -2",$sort_radio,$old_sort,$new_sort);
+
+        // 整理輸入資料
+        $append_data = array(
+            'sort_id' => $sort_id,
+            'status' => isset($post_data['status']) ? $post_data['status'] : 0,
+            'modify_time' => date('Y-m-d H:i:s'),
+            'modifier' => $_SESSION['admin_info']['account']
+        );
+        $unset_data = array('id','sort','old_sort','sort_value');
+        $input_data = muki_data_arrange($post_data,$append_data,$unset_data);
+        $input_data= $this->cms_common->unset_unused_postcolumn($table_name ,$input_data);
+
+        // 修改資料
+        $data = array(
+            'filed_data' => $input_data,
+            'cond' => array('id' => $id)
+        );
+
+        $this->common->command('update',$table_name,$data,'cms_update_after',array('COMPANY_PICLIST_EDIT','修改關於我們圖片 ID: ('.$id.')'));
+
+        redirect($_SESSION['go_back_page']['url']);
+    }
+
+    public function company_pic_list_del($picture_id)
+    {
+        // 定義資料表名稱
+        $table_name = 'company_picture';
+
+        // 不是陣列就轉為陣列
+        if(!is_array($picture_id)) {
+            $picture_id = array($picture_id);
+        }
+
+        // 取得banner圖
+        $sql = "SELECT company.id AS foreign_id,company_picture.id AS picture_id,
+                       company.code, company_picture.pic_pc, company_picture.pic_mobile
+                FROM company_list AS company
+                    LEFT JOIN company_picture AS company_picture ON company.id = company_picture.foreign_id
+                WHERE company.status >= 0 AND company_picture.status >= 0 AND
+                      company_picture.id in ? ";
+        $filter_data = array($picture_id);
+        $res = $this->common->get_data($sql,$filter_data);
+
+        // 沒找到資料就回上一頁，反之刪除資料
+        if($res['num_rows'] == 0) {
+            redirect($_SESSION['go_back_page']['url']);
+        } else {
+            foreach ($res['result_data'] as $key => $value) {
+
+                // 不存在選單名稱就取得選單名稱
+                if(!isset($menu_topic)) {
+                    $menu_topic = $this->common->get_data_f1('title','company_list_trans',"company_id= ? AND language_code = ?", [$value['foreign_id'],$this->data['_default_lang']]);
+                }
+
+                $data = array(
+                    'filed_data' => array(),
+                    'cond' => array('id' => $value['picture_id'])
+                );
+
+                // 資料刪除
+                $send_value = array('home_home_BANNER_DEL',"刪除{$menu_topic} ID: ({$value['picture_id']})",'resort_cond',array($table_name,'foreign_id',$value['foreign_id']));
+                $this->common->command('delete',$table_name,$data,'cms_delete_after',$send_value);
+            }
+
+            redirect($_SESSION['go_back_page']['url']);
+        }
+    }
+
+    // 多選刪除處理
+    public function company_pic_list_multiple_del($page_name)
+    {
+        // 取得勾選選項紀錄
+        $options_record = $this->options_record->get_options_data($page_name);
+
+        // 存在要刪除的多選資料，就刪除後將資料清空
+        if($options_record) {
+            foreach ($options_record as $key => $value) {
+                $delete_data[] = $key;
+            }
+
+            $this->company_pic_list_del($delete_data);
+
+            // 清空該頁面勾選選項紀錄
+            $this->options_record->revome_options_data($page_name);
+        }
+
+        redirect($_SESSION['go_back_page']['url']);
+    }
+
+
+
 
     //================== 歷史沿革 ==============================
 

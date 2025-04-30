@@ -296,3 +296,37 @@ INSERT INTO `menu_sub` ( `menu_id`, `name`, `short_name`, `topic`, `short_topic`
 
 UPDATE `system_conf` SET `content` = '{\"black_list\":\"1\",\"white_list\":\"0\",\"mailchimp\":\"0\",\"page_permission\":\"1\",\"modify_time\":\"2022-05-18 17:18:08\",\"modifier\":\"admin\"}' WHERE `system_conf`.`code` = 'SYSTEM_STATUS';
 UPDATE `system_conf` SET `instructions` = '寄信黑名單,登入白名單,EDM mailchimp,會員頁面權限狀態(0:關閉;1:啟用)' WHERE `system_conf`.`code` = 'SYSTEM_STATUS';
+
+
+/* 2025-01-15 新增關於我們圖片列表樣式 */
+ALTER TABLE `company_list`
+ADD COLUMN `code` VARCHAR(100) DEFAULT NULL AFTER `id`,
+ADD COLUMN `type` VARCHAR(20) DEFAULT NULL COMMENT '類型:pic:單張圖片、pic_list:圖片列表、text_editor:文字編輯器、youtube_list:youtube列表' AFTER `group_code`;
+
+CREATE TABLE `company_picture` (
+  `id` int(11) NOT NULL,
+  `foreign_id` int(11) NOT NULL COMMENT 'FK:block_list，首頁區塊ID',
+  `language_code` varchar(100) NOT NULL DEFAULT 'tw',
+  `pic_pc` varchar(50) NOT NULL COMMENT '電腦圖片',
+  `pic_mobile` varchar(50) NOT NULL COMMENT '手機圖片',
+  `title` varchar(100) DEFAULT NULL,
+  `sub_title` varchar(200) DEFAULT NULL,
+  `sub_title2` varchar(200) DEFAULT NULL,
+  `content` text DEFAULT NULL,
+  `url_link` varchar(200) NOT NULL COMMENT '網址',
+  `sort_id` int(11) NOT NULL COMMENT '順序',
+  `is_open_another` tinyint(3) NOT NULL COMMENT '是否另開視窗:0:否、1:是',
+  `status` tinyint(3) NOT NULL COMMENT '狀態:0:關閉、1:開啟',
+  `modifier` varchar(100) NOT NULL COMMENT '編輯者',
+  `create_time` datetime NOT NULL COMMENT '建立時間',
+  `modify_time` datetime NOT NULL COMMENT '編輯時間'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='關於我們區塊圖片' ROW_FORMAT=COMPACT;
+
+-- 新增主鍵和索引
+ALTER TABLE `company_picture`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `index_foreign_id` (`foreign_id`);
+
+-- 修改 `id` 欄位為自動遞增
+ALTER TABLE `company_picture`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;

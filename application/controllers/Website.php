@@ -101,12 +101,6 @@ class Website extends WEBSITE_Controller {
         $news_index = $this->website_model->get_news_index($this->data['_language']);
         $this->data['news_index'] = $news_index['result_data'];
 
-        //company
-        $company_index= $this->website_model->get_company_list_data(array('group_code'=>'INDEX'),"SINGLE",$this->data['_language']);
-        $this->data['company_index']= $company_index;
-        // muki_printr($company_index);exit;
-
-
         // $product_index =$this->website_product_model->get_product_data(array('hot'=>1));
         $product_hot = $this->website_product_model->get_product_hot([], $this->data['_language']);
 

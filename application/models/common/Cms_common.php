@@ -1146,6 +1146,9 @@ class Cms_common extends CI_Model {
 					$parent_id="";
 					for($level_now=$level; $level_now>0; $level_now--){
 
+						// 排除已不存在的舊分類資料
+						if (!isset($exist_category_data[$level_now][$category_id])) { continue; }
+
 						$category_map[$c_id_node][$level_now]['category_id']= $category_id;
 						$category_map[$c_id_node][$level_now]['category_name']= $exist_category_data[$level_now][$category_id]['category_name'];
 
@@ -1154,22 +1157,26 @@ class Cms_common extends CI_Model {
 
 						if(!in_array($parent_id,$exist_id)){
 							array_push($exist_id,$parent_id);
-						}
+						}						
 					}
 					//列入已建立的陣列
 					array_push($exist_id,$c_id_node);
 
-				$category_map[$c_id_node]['category_id_map']="";
-				$category_map[$c_id_node]['category_name_map']="";
-				for($level_now=1; $level_now<=$level; $level_now++){
-					if($level_now<$level){
-							$category_map[$c_id_node]['category_id_map'].= $category_map[$c_id_node][$level_now]['category_id']."||";
-							$category_map[$c_id_node]['category_name_map'].= $category_map[$c_id_node][$level_now]['category_name']."-";
-					}else{
-							$category_map[$c_id_node]['category_id_map'].= $category_map[$c_id_node][$level_now]['category_id'];
-							$category_map[$c_id_node]['category_name_map'].= $category_map[$c_id_node][$level_now]['category_name'];
+					$category_map[$c_id_node]['category_id_map']="";
+					$category_map[$c_id_node]['category_name_map']="";
+					for($level_now=1; $level_now<=$level; $level_now++){
+
+						// 排除已不存在的舊分類資料
+						if (!isset($category_map[$c_id_node][$level_now])) { continue; }
+
+						if($level_now<$level){
+								$category_map[$c_id_node]['category_id_map'].= $category_map[$c_id_node][$level_now]['category_id']."||";
+								$category_map[$c_id_node]['category_name_map'].= $category_map[$c_id_node][$level_now]['category_name']."-";
+						}else{
+								$category_map[$c_id_node]['category_id_map'].= $category_map[$c_id_node][$level_now]['category_id'];
+								$category_map[$c_id_node]['category_name_map'].= $category_map[$c_id_node][$level_now]['category_name'];
+						}
 					}
-				}
 				}
 			}
 		} 

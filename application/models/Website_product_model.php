@@ -1562,11 +1562,17 @@ class website_product_model extends CI_Model {
             // 商品照片
             $folder_src= "{$this->upload_path}/{$this->pic_size_list['product_picture_pic']}/";
             foreach($product_related as $key => $related){
-                $res= $this->db->select('pic')->from('product_picture')->where('product_id',$related['id'])->where('list_show',1)->where('status',1)->order_by('sort_id','ASC')->limit(1)->get()->result_array();
+                $res= $this->db->select('pic')->from('product_picture')
+                    ->where('product_id',$related['id'])
+                    ->where('list_show',1)
+                    ->where('status',1)
+                    ->where('language_code',$language)
+                    ->order_by('sort_id','ASC')
+                    ->limit(1)->get()->result_array();
                 if(isset($res[0]['pic'])){
                     $product_related[$key]['default_pic_src']= $folder_src.$res[0]['pic'];
                 } else{
-                    $product_related[$key]['default_pic_src']='/assets/uploads/620x410/no_photo.png';
+                    $product_related[$key]['default_pic_src']= $folder_src.'no_photo.png';
                 }
             }
         } else{

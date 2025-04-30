@@ -128,9 +128,11 @@
 														<i class="ace-icon fa fa-pencil-square-o bigger-100"></i>修改
 													</a>
 
-													<!-- <a href="<?= $value['del_url']; ?>" class="btn btn-danger no-radius" onClick="confirm_custom('確定要刪除資料嗎？會連同分類下的資料一起刪除!',this);">
+													<?php if($_SESSION['admin_info']['competence'] == '1') : ?>
+													<a href="<?= $value['del_url']; ?>" class="btn btn-danger no-radius" onClick="confirm_custom('確定要刪除資料嗎？刪除資料會使得前台版型變更!',this);">
 														<i class="ace-icon fa fa-trash-o bigger-100"></i>刪除
-													</a> -->
+													</a>
+													<?php endif; ?>
 
 													<?php if( $value['group_code']=='LOCATION'){
 														echo"<a href='/cms_company/company_location/' class='btn btn-warning no-radius'>據點列表</a>";
@@ -139,14 +141,17 @@
 													<?php if( $value['group_code']=='HISTORY'){
 														echo"<a href='/cms_company/company_history/' class='btn btn-warning no-radius'>歷史沿革列表</a>";
 													}?>
-
+													<?php if( $value['type']=='pic_list'){ ?>
+														<a href="<?= $value['pic_url']; ?>" class='btn btn-warning no-radius'>圖片列表</a>
+													<?php }?>
 												</div>
 											</td>
                                             <td>
                                                 <div class="btn-group">
-                                                    <?php if($_language_count>1){ ?> 
-                                                    <?php foreach($_language_all as $lang => $data){ ?>
-                                                    <?php if($lang!=$_default_lang){ ?> 
+                                                    <?php if($_language_count>1): ?> 
+                                                    <?php foreach($_language_all as $lang => $data): ?>
+                                                    <?php if($lang==$_default_lang) continue; ?> 
+
                                                     <a href="<?= $value['edit_url']; ?>/<?= $lang;?>" class="btn btn-success no-radius">
                                                         <i class="ace-icon fa fa-pencil-square-o bigger-100"></i><?= $data['cms_name'];?>
                                                     </a>
@@ -157,12 +162,12 @@
 													<?php if( $value['group_code']=='HISTORY'){ ?>
 														<a href="/cms_company/company_history/<?= $lang; ?>" class='btn btn-warning no-radius'>歷史沿革列表</a>
 													<?php }?>
+													<?php if( $value['type']=='pic_list'){ ?>
+														<a href="<?= $value['pic_url'].'/'.$lang; ?>" class='btn btn-warning no-radius'>圖片列表</a>
+													<?php }?>
 
-
-
-                                                    <?php } ?>                                                                                                        
-                                                    <?php } ?>                                                    
-                                                    <?php } ?>
+                                                    <?php endforeach; ?>                                                    
+                                                    <?php endif; ?>
                                                 </div>
                                             </td>
 

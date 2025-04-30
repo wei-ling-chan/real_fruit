@@ -14,7 +14,6 @@
 					class="form-horizontal" role="form" id="validation-form">
 					<?php $this->load->view($_csrf);?>
 					<input type="hidden" name="id"  id="id" value="<?= $form_list['id']; ?>" />
-					<input type="hidden" name="company_id"  id="company_id" value="<?= $form_list['company_id']; ?>" />
 					<input type="hidden" name="lang_code"  id="lang_code" value="<?= $form_list['lang_code']; ?>" />
 
 					<input type="hidden" name="old_sort" id="old_sort" value="<?= $form_list['sort_id']; ?>" />
@@ -30,6 +29,45 @@
 						</div>
 						<div class="card-body">
 							<!-- #form -->
+							<div class="form-group row" >
+								<label class="col-3 ">板塊顯示類型</label>
+								<div class="col-9">
+									<div class="clearfix">
+                                        <select class="form-control" name="type" disabled>
+                                            <option value="" <?= $form_list['type']!='pic_list'? 'selected': ''; ?>>一般圖文板塊</option>
+                                            <option value="pic_list" <?= $form_list['type']=='pic_list'? 'selected': ''; ?>>圖片列表</option>
+                                        </select>
+									</div>
+								</div>
+							</div>
+							<div class="form-group row">
+								<label class="col-3">板塊群組代碼</label>
+								<div class="col-9">
+									<div class="clearfix">
+										<!-- 下拉選單 -->
+										 <?php if(!empty($exist_group_code)): ?>
+										<select id="exist_group_code" class="form-control mb-2" onchange="updateGroupCode()">
+											<option value="">請選擇群組代碼</option>
+											<!-- 假設 exist_group_code 是一個陣列，以下為 PHP 處理的範例 -->
+											<?php foreach ($exist_group_code as $code): ?>
+												<option value="<?php echo strtoupper($code); ?>"><?php echo strtoupper($code); ?></option>
+											<?php endforeach; ?>
+										</select>
+										<?php endif; ?>
+										<!-- 用戶輸入 -->
+										<input id="group_code" type="text" name="group_code" class="form-control" value="<?= $form_list['group_code']; ?>"
+											   oninput="this.value = this.value.toUpperCase()" placeholder="如未找到對應的群組代碼, 請自行輸入, 勿輸入特殊符號" />
+									</div>
+								</div>
+							</div>
+							<div class="form-group row" >
+								<label class="col-3">板塊代碼</label>
+								<div class="col-9">
+									<div class="clearfix">
+										<label for=""><?= $form_list['code']; ?></label>
+									</div>
+								</div>
+							</div>
 							<div class="form-group row">
 								<label class="col-3 required">標題</label>
 								<div class="col-9">
@@ -196,10 +234,16 @@
 <?php $this->load->view($_footer_page);?>
 <?php $this->load->view($_footer);?>
 <!-- 編輯器 -->
-<script src="/plugin/ce1/ce1.js"></script>
+<!-- <script src="/plugin/ce1/ce1.js"></script> -->
 <!-- 上傳套件 -->
 <script src="/assets/js/ace_backstage/ace/elements.fileinput.js"></script>
-
+<script>
+	// 當用戶從下拉選單選擇時，將值更新到輸入框
+	function updateGroupCode() {
+		const selectedCode = document.getElementById('exist_group_code').value;
+		document.getElementById('group_code').value = selectedCode;
+	}
+</script>
 <script>
 	$(function(){
 
