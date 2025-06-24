@@ -478,9 +478,8 @@ $(document).on('blur', 'textarea[name="desc[]"], textarea[name="title[]"]', func
 });
 
 function updateIframe(row) {
-
-	// 移除其他行的 current-row 類別
-	$('tr.current-row').removeClass('current-row');
+    // 移除其他行的 current-row 類別
+    $('tr.current-row').removeClass('current-row');
     // 為當前行添加 current-row 類別
     row.addClass('current-row');
 
@@ -488,9 +487,9 @@ function updateIframe(row) {
     var url = row.find('.page_url').attr('href');
     // 更新 iframe 的 src
     $('.iframe-wrap iframe').attr('src', url);
-    // 更新頁面名稱和 URL 顯示
-    $('.page_name').text(row.find('label').text());
-    $('.page_url').text(url);
+    // 僅更新 iframe-wrap 下的 page_name 和 page_url 元素
+    $('.iframe-wrap .page_name').text(row.find('label').text());
+    $('.iframe-wrap .page_url').text(url);
 
     // 確保 iframe 加載完成後執行
     $('.iframe-wrap iframe').on('load', function() {
@@ -502,9 +501,8 @@ function updateIframe(row) {
             // 可以在這裡添加其他操作，例如顯示提示或記錄日誌
         });
     });
-
-
 }
+
 
 </script>
 
