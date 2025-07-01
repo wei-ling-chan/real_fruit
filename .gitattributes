@@ -1,2 +1,6 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# 保留本地端當前分支
+.gitignore merge=ours
+.gitattributes merge=ours

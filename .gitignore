@@ -1,27 +1,12 @@
-*/config/development
-*/logs/log-*.php
-!*/logs/index.html
-*/cache/*
-!system/cache/*
-!*/cache/index.html
-!*/cache/.htaccess
+# 忽略所有文件
+*
 
-user_guide_src/build/*
-user_guide_src/cilexer/build/*
-user_guide_src/cilexer/dist/*
-user_guide_src/cilexer/pycilexer.egg-info/*
+# 保留需要的目錄和文件
+!application/views/website/*
+!assets/css/custom/*
+!assets/js/custom/*
+!assets/images/*
 
-#codeigniter 3
-application/logs/*
-!application/logs/index.html
-!application/logs/.htaccess
-/vendor/
-
-sesstmp/*
-application/config/database.php
-assets/uploads/*
-/backups/*
-!.gitkeep
-.docker/data
-plugin/ce1/ckfinder/userfiles/*
-uploads/*
+# 保留 .gitignore 和 .gitattributes
+!.gitignore
+!.gitattributes
