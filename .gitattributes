@@ -1,2 +1,5 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+.gitignore merge=ours
+.gitattributes merge=ours

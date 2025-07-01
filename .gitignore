@@ -25,3 +25,9 @@ assets/uploads/*
 .docker/data
 plugin/ce1/ckfinder/userfiles/*
 uploads/*
+
+# core
+application/views/website/*
+assets/css/custom/*
+assets/js/custom/*
+assets/images/*
