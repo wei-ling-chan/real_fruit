@@ -225,6 +225,19 @@ main {
             margin-left: auto;
             margin-right: auto;
         }
+
+        /* 圖片對齊, 預設置左 */
+        .image{
+            display: flex;
+            align-items: center;
+
+        }
+        .image-style-align-center{
+            justify-content: center;
+        }
+        .image-style-align-right{
+            justify-content: end;
+        }        
     } 
     
 
