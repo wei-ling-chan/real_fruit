@@ -91,7 +91,7 @@ class website_article_model extends CI_Model {
             LEFT JOIN {$list_trans_table} AS list_trans ON list.id = list_trans.{$list_foreign_id} 
 
             WHERE map.{$list_foreign_id} IS NOT NULL AND category.status=1 AND category.id = ? 
-            AND list_trans.public_date <= CURDATE()
+            AND (list_trans.public_date IS NULL OR list_trans.public_date <= CURDATE())
             group by list.id having count(list.id)>0
             order by category.sort_id";
 
@@ -140,7 +140,7 @@ class website_article_model extends CI_Model {
                 LEFT JOIN {$list_table} AS list ON map.{$list_foreign_id} = list.id 
                 LEFT JOIN {$list_trans_table} AS list_trans ON list.id = list_trans.{$list_foreign_id} 
                 WHERE map.{$list_foreign_id} IS NOT NULL AND category.status=1 AND list.status>0
-                AND list_trans.public_date <= CURDATE()
+                AND (list_trans.public_date IS NULL OR list_trans.public_date <= CURDATE())
                 order by category.sort_id";
             
         $filter_data = array($language_code);
@@ -175,7 +175,8 @@ class website_article_model extends CI_Model {
                 FROM {$list_table} 
                 LEFT JOIN {$trans_table} ON {$trans_table}.{$list_foreign_id} = {$list_table}.id AND {$trans_table}.language_code = ? 
                 LEFT JOIN {$map_table} ON {$list_table}.id = {$map_table}.{$list_foreign_id} 
-                WHERE status = 1 AND {$trans_table}.public_date <= CURDATE()";
+                WHERE status = 1 
+                AND ({$trans_table}.public_date IS NULL OR {$trans_table}.public_date <= CURDATE())";
 
         $filter_data = array($language_code);
 
