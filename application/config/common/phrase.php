@@ -293,6 +293,7 @@ $config['phrase'] = array(
         'default_icon' => '75x75',                // 預設icon尺寸
 
         'default_fhd_pic' => '1920x1080',          // 預設HD尺寸
+        'default_lg_pic' => '1200x1200',          // 預設HD尺寸
         'default_md_pic' => '600x500',            // 預設md尺寸
         'default_sm_pic' => '400x400'             // 預設sm尺寸
 

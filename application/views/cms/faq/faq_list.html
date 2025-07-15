@@ -1,0 +1,233 @@
+<?php $this->load->view($_header);?>
+<?php $this->load->view($_menu);?>
+
+<style>
+
+
+/* 初始行高度 */
+tr {
+    transition: all 0.5s ease; /* 添加平滑過渡效果 */
+    height: auto;
+}
+
+tbody .content-block {
+    display: -webkit-box; /* 必須使用此屬性 */
+    -webkit-box-orient: vertical; /* 垂直方向布局 */
+    -webkit-line-clamp: 2; /* 限制文字行數（例如 3 行） */
+    overflow: hidden; /* 隱藏超出內容 */
+    text-overflow: ellipsis; /* 顯示省略號 */
+    white-space: normal; /* 允許換行 */
+}
+tbody tr:hover .content-block {
+    -webkit-line-clamp: 5; /* 限制文字行數（例如 3 行） */
+}
+
+</style>
+
+<div class="d-flex flex-column flex-row-fluid wrapper p-contact_list" id="kt_wrapper">
+	<?= $bread_html; ?>
+	<div class="d-flex flex-column-fluid">
+		<div class="container">
+			<form action="<?= $own_pages_url;?>" method="POST" id="search_form">
+				<?php $this->load->view($_csrf);?>
+				<div class="card card-custom alert alert-custom alert-white">
+					<div class="row align-items-center">
+						<div class="items">
+							<div class="input-icon">
+								<input type="text" class="form-control" placeholder="請輸入任意欄位資料"
+									id="keyword" name="keyword" value="<?= $keyword; ?>">
+								<span><i class="flaticon2-search-1 text-muted"></i></span>
+							</div>
+						</div>
+						<div class="items">
+							<div class="d-flex align-items-center">
+								<label class="col-form-label text-right">FAQ類型:</label>
+								<select name="category_sel" id="category_sel" onchange="" class="form-control">
+									<option value="">全部</option>
+									<?php foreach ($category_data as $key => $value): ?>
+										<option value="<?= $value['id']; ?>" <?=isset($category_sel)&&$category_sel==$value['id']?'selected':''?>><?=$value['category_name']?></option>
+									<?php endforeach ?>
+								</select>
+							</div>
+						</div>
+
+						<div class="items">
+							<div class="d-flex align-items-center">
+								<label class="col-form-label text-right">啟用狀態:</label>
+								<select name="status_sel" id="status_sel" class="form-control">
+									<?php foreach ($status_label as $key => $value): ?>
+									<option value="<?= $key; ?>" <?php if($status_sel == (String)$key){echo 'selected';} ?>><?= $value; ?></option>
+									<?php endforeach ?>
+								</select>
+							</div>
+						</div>
+						<div class="items">
+							<button type="submit" class="btn btn-light-primary px-6 font-weight-bold">
+								<span class="ace-icon fa fa-search icon-on-right bigger-110"></span>
+								搜尋
+							</button>
+							<button type="button" class="btn btn-light-primary px-6 font-weight-bold" onclick="clearfilter(this);">
+								<span class="ace-icon fa fa-filter icon-on-right bigger-110"></span>
+								清除
+							</button>
+						</div>
+					</div>
+				</div>
+			</form>
+			<div class="row">
+				<div class="col-12 col-md-8">
+					<p class="green hr-6">當要 <a href="<?= $multiple_del_pages_url; ?>" class="btn btn-s-md btn-danger btn-sm mb-2" onclick="deleteAll(this);">刪除選取</a> 其他資料時，建議點擊 <button class="btn btn-primary btn-sm font-weight-bold"
+							onclick="save_check_list('<?= $uri_second; ?>',-2)">取消已選取</button> 並重新選取，避免刪除資料錯誤。
+					</p>
+				</div>
+				<div class="col-12 col-md-4 text-right pb-5">
+					<div class="table_perv">
+						<?php if ($_SESSION['go_back_page']['url'] != ''): ?>
+						<a href="<?= $_SESSION['go_back_page']['url']; ?>" class="btn btn-s-md btn-primary">上一頁</a>
+						<?php endif ?>
+
+						<?php if(isset($add_pages_url) AND $add_pages_url != '') : ?>
+						<a href="<?= $add_pages_url; ?>" class="btn btn-primary">新增</a>
+						<?php endif ?>
+					</div>
+				</div>
+			</div>
+			<div class="card card-custom">
+				<div class="card-body py-0">
+					<div class="table-responsive">
+						<table class="table table-head-custom table-vertical-center" id="kt_advance_table_widget_3">
+							<thead>
+								<tr>
+									<th width="50">
+										<div class="checkbox">
+											<label>
+												<input type="checkbox" name="check_all" class="ace" onchange="check_all(this,'<?= $uri_second; ?>');">
+												<span class="lbl"></span>
+											</label>
+										</div>
+									</th>
+									<th class="">分類名稱</th>
+									<th class="">標題</th>
+									<th class="">子標題</th>
+									<th style=" width: 40%;">內頁內容</th>
+									<th class="text-center">順序</th>
+									<th class="text-center">啟用狀態</th>
+									<th class="text-center">熱門FAQ</th>
+									<!-- <th class="">修改時間</th> -->
+									<th class="">操作</th>
+									<?php if($_language_count>1){ ?> 
+									<th>多語系</th>
+									<?php } ?>	
+								</tr>
+							</thead>
+							<tbody>
+								<?php foreach($table_list as $value) : ?>
+								<tr>
+									<td>
+										<div class="checkbox">
+											<label>
+											<input type="checkbox" name="check_col[]" value="<?= $value['id']; ?>" class="ace" <?php if ($value['is_check'] == 1) echo 'checked'; ?> onchange="save_check_list('<?= $uri_second; ?>',this.value,$(this).is(':checked'));">
+											<span class="lbl"></span>
+											</label>
+										</div>
+									</td>
+									<td class="nowrap">
+										<a href="/cms_faq/faq_category_info/<?= $value['category_id']; ?>">
+											<?= $value['category_name']; ?>
+										</a>
+									</td>
+									<td class="nowrap">
+										<a href="/faq/detailed/<?= $value['path_name']; ?>" target="_blank"><?= $value['title']; ?></a>
+									</td>
+									<td class="nowrap">
+										<?= $value['sub_title']; ?>
+									</td>									
+									<td>
+										<div class="content-block"><?= $value['content']; ?></div>
+									</td>									
+									<td class="nowrap text-center sort-wrap">
+										<a href="javascript:;" class="sort-btn"
+											onclick="ajax_sort('up', '<?= $ajax_table_name; ?>', <?= $value['id']; ?>, '')">↑</a>
+										<?= $value['sort_id']; ?> <a href="javascript:;" class="sort-btn"
+											onclick="ajax_sort('down', '<?= $ajax_table_name; ?>', <?= $value['id']; ?>, '')">↓</a>
+									</td>
+									<td class="nowrap">
+										<span class="switch switch-outline switch-icon switch-success">
+											<label>
+												<input name="status" class="ace ace-switch ace-switch-3" type="checkbox" value="1" <?php
+													if($value['status']=="1" ) { echo "checked" ; } ?> onclick="ajax_database_data_update('<?= $ajax_table_name; ?>', 'status', this,<?= $value['id']; ?>);">
+												<span class="lbl"></span>
+											</label>
+										</span>
+									</td>
+
+									<td class="nowrap">
+										<span class="switch switch-outline switch-icon switch-success">
+											<label>
+												<input name="hot" class="ace ace-switch ace-switch-3" type="checkbox" value="1" <?php
+													if($value['hot']=="1" ) { echo "checked" ; } ?> onclick="ajax_database_data_update('<?= $ajax_table_name; ?>', 'hot', this,<?= $value['id']; ?>);">
+												<span class="lbl"></span>
+											</label>
+										</span>
+									</td>
+									<!-- <td>
+										<?= $value['modify_time']; ?>
+									</td> -->
+									<td>
+										<div class="btn-group">
+											<a href="<?= $value['edit_url']; ?>" class="btn btn-primary no-radius">
+												<i class="ace-icon fa fa-pencil-square-o bigger-100"></i>修改
+											</a>
+
+											<a href="<?= $value['del_url']; ?>" class="btn btn-danger no-radius" onClick="confirm_custom('確定要刪除資料嗎？',this);">
+												<i class="ace-icon fa fa-trash-o bigger-100"></i>刪除
+											</a>
+										</div>
+									</td>
+									<td>
+										<div class="btn-group">
+											<?php if($_language_count>1){ ?> 
+											<?php foreach($_language_all as $lang => $data){ ?>
+											<?php if($lang!=$_default_lang){ ?> 
+											<a href="<?= $value['edit_url']; ?>/<?= $lang;?>" class="btn btn-success no-radius">
+												<i class="ace-icon fa fa-pencil-square-o bigger-100"></i><?= $data['cms_name'];?>
+											</a>
+											<?php } ?>                                                                                                        
+											<?php } ?>                                                    
+											<?php } ?>
+										</div>
+									</td>										
+								</tr>
+								<?php endforeach; ?>
+							</tbody>
+						</table>
+					</div>
+				</div>
+				<div class="row mt-3">
+					<div class="col-sm-6">
+						<div class="dataTables_info" id="DataTables_Table_0_info">
+							共計<span><?= $total_rows; ?></span>筆，共<span><?= $total_page; ?></span>頁
+						</div>
+					</div>
+					<div class="col-sm-6">
+						<div class="dataTables_paginate">
+							<ul class="pagination">
+								<?= $this->pagination->create_links(); ?>
+							</ul>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+<?php $this->load->view($_footer_page);?>
+<?php $this->load->view($_footer);?>
+
+<script src="/assets/js/ace_backstage/date-time/bootstrap-datepicker.js"></script>
+<script>
+	$(function() {
+		$('.input-daterange').datepicker({autoclose:true,format:'yyyy-mm-dd'});
+	});
+</script>
