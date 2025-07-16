@@ -152,7 +152,48 @@ ALTER TABLE `faq_trans`
   ADD CONSTRAINT `faq_ibfk_1` FOREIGN KEY (`faq_id`) REFERENCES `faq` (`id`) ON DELETE CASCADE ON UPDATE CASCADE;
 COMMIT;
 
+/* 2025-07-16 新增FAQ標籤(保留功能) */
+CREATE TABLE `faq_tag` (
+  `id` int(11) NOT NULL,
+  `sort_id` int(11) NOT NULL COMMENT '排序',
+  `status` tinyint(4) NOT NULL COMMENT '狀態(0:關閉1:開啟)',
+  `create_time` datetime NOT NULL,
+  `modify_time` datetime NOT NULL,
+  `modifier` varchar(100) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+ALTER TABLE `faq_tag`
+  ADD PRIMARY KEY (`id`);
+
+ALTER TABLE `faq_tag`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+COMMIT;
+
+CREATE TABLE `faq_tag_trans` (
+  `id` int(11) NOT NULL,
+  `tag_id` int(11) NOT NULL COMMENT '標籤id',
+  `language_code` varchar(100) NOT NULL COMMENT '語系',
+  `title` varchar(100) NOT NULL COMMENT '標籤標題',
+  `description` text DEFAULT NULL COMMENT '標籤描述',
+  `icon` varchar(100) DEFAULT NULL COMMENT '標籤圖示',
+  `modifier` varchar(100) NOT NULL,
+  `create_time` datetime NOT NULL,
+  `modify_time` datetime NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+ALTER TABLE `faq_tag_trans`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `faq_ibfk_1` (`tag_id`);
+
+ALTER TABLE `faq_tag_trans`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+
+ALTER TABLE `faq_tag_trans`
+  ADD CONSTRAINT `faq_tag_ibfk_1` FOREIGN KEY (`tag_id`) REFERENCES `faq_tag` (`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+
+ALTER TABLE `faq` ADD `topic_tags` VARCHAR(200) NULL AFTER `hot`;
+ALTER TABLE `faq_tag` ADD `type` VARCHAR(200) NOT NULL AFTER `id`;
 
 
 /* 後台選單 - menu_sub 須依據實際 menu 新增後的id調整 */
@@ -162,3 +203,7 @@ INSERT INTO `menu` (`name`, `topic`, `icon`, `status`, `sort_id`, `modifier`, `c
 INSERT INTO `menu_sub` (`menu_id`, `name`, `short_name`, `topic`, `short_topic`, `url`, `is_company`, `admin_access_only`, `status`, `sort_id`, `modifier`, `create_time`, `modify_time`) VALUES
 (49, 'faq_category', 'faq_category', '常見問題分類', '常見問題分類', '/cms_faq/faq_category', 0, 0, 1, 1, 'mukidev', '2018-08-22 10:12:20', '0000-00-00 00:00:00'),
 (49, 'faq_list', 'faq_list', '常見問題列表', '常見問題列表', '/cms_faq/faq_list', 0, 0, 1, 2, 'mukidev', '2018-08-22 10:12:20', '0000-00-00 00:00:00');
+
+INSERT INTO `menu_sub` ( `menu_id`, `name`, `short_name`, `topic`, `short_topic`, `url`, `is_company`, `admin_access_only`, `status`, `sort_id`, `modifier`, `create_time`, `modify_time`) VALUES
+( 49, 'faq_tag', 'faq_tag', '分類標籤', '分類標籤', '/cms_faq/faq_tag', 0, 0, 1, 3, 'admin', '2016-02-15 16:07:15', '2018-04-26 10:17:37');
+

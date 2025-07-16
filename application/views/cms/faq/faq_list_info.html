@@ -131,7 +131,22 @@
 							</div>
 
 
-
+                            <div class="form-group row">
+                                <label class="col-3">分類標籤</label>
+                                <div class="col-9">
+                                    <div class="clearfix">
+                                        <?php if(isset($topic_tags) AND !empty($topic_tags)){ ?> 
+                                        <?php foreach($topic_tags as $tag){ ?> 
+                                        <div class="form-check form-check-inline">
+                                          <input class="form-check-input" type="checkbox" name="topic_tags[]" id="tag<?= $tag['id']?>" value="<?= $tag['id']?>"
+                                          <?= (!empty($form_list['topic_tags_array']) AND in_array($tag['id'],$form_list['topic_tags_array']))? 'checked': '' ; ?> >
+                                          <label class="form-check-label" for="tag<?= $tag['id']?>"><?= $tag['title']?></label>
+                                        </div>
+                                        <?php } ?>
+                                        <?php } ?>
+                                    </div>
+                                </div>
+                            </div>
 
 							<!-- #form -->
 							<div class="form-group row">

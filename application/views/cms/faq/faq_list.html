@@ -109,6 +109,8 @@ tbody tr:hover .content-block {
 									<th class="">分類名稱</th>
 									<th class="">標題</th>
 									<th class="">子標題</th>
+									<th class="">子分類標籤</th>
+
 									<th style=" width: 40%;">內頁內容</th>
 									<th class="text-center">順序</th>
 									<th class="text-center">啟用狀態</th>
@@ -141,7 +143,8 @@ tbody tr:hover .content-block {
 									</td>
 									<td class="nowrap">
 										<?= $value['sub_title']; ?>
-									</td>									
+									</td>			
+									<th class="text-center"><?= $value['tag_name'] ; ?></th>						
 									<td>
 										<div class="content-block"><?= $value['content']; ?></div>
 									</td>									
