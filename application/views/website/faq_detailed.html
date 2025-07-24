@@ -1,0 +1,38 @@
+<?php $this->load->view($_header);?>
+
+
+
+<?php $this->load->view($_banner);?>
+
+<section id="section_article">
+    <div class="container bg-container" style="background-image:url(/assets/images/font-qa2.png);">
+        <header class="main-section-header main-section-wrap">
+                 
+            <div class="left-wrap title-left-wrap wow js-scroll-fade-right"><h2 class="underline-title"><span><?= $page_detailed['title']; ?></span></h2></div>
+            <div class="right-wrap title-right-wrap align-self-center">
+                <!-- <h3 class="wow js-scroll-fade-left "><?= $page_detailed['title']?></h3> -->
+            </div>
+          
+        </header>
+        <div class="underline-move wow"></div>
+        <div class="main-section-wrap info-section-wrap">
+            
+
+            <div class="right-wrap w-100">
+                <div class="pro-list row">
+                    <div class="case-content col-12"><?=$page_detailed['content'];?></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="section-contact" >
+    <header class="section-title">
+        <h2 class="underline-title wow js-scroll-fade-right"><span>聯絡我們</span></h2>
+        <a href="/contact" class="more-btn  wow js-scroll-fade-left">MORE</a>
+    </header>
+</section>
+
+<?php $this->load->view($_footer);?>
+<?php $this->load->view($_footer_js);?>

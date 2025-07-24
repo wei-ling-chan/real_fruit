@@ -213,6 +213,15 @@ main {
     }
     //編輯器預設樣式
     .text-editor-block{
+        a{
+            color: $primary;
+        }
+        a:visited {
+            color: #393Fac; 
+        }        
+        a:hover{
+            opacity: 0.6;
+        }        
         td{
             border-top: 0px transparent;
             vertical-align: middle;

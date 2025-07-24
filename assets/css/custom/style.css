@@ -12290,6 +12290,15 @@ main {
 main .text-editor-block {
   /* 圖片對齊, 預設置左 */
 }
+main .text-editor-block a {
+  color: #007bff;
+}
+main .text-editor-block a:visited {
+  color: #393Fac;
+}
+main .text-editor-block a:hover {
+  opacity: 0.6;
+}
 main .text-editor-block td {
   border-top: 0px transparent;
   vertical-align: middle;

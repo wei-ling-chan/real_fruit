@@ -197,9 +197,8 @@
 
                     <div class="main-wrap">
                         <div class="text-block">
-                            <?=$page_detailed['content'];?>
     
-                            <?php if($page_detailed['style_type']== 'dynamic_block'){ ?>
+                            <?php if($page_detailed['style_type']== 'dynamic_block'): ?>
                                 <?php foreach($page_detailed['list_data'] as $key =>$val){ ?>
                                     <div class="dynamic_block" style="padding-bottom: 2vmax;" id="dynamic_block_<?= $val['id'];?>">
                                     <?php if($val['style_type']=='text_block'){ //文字編輯器
@@ -232,11 +231,9 @@
                                 ?>
                                 </div>
                                 <?php } ?>
-                            <?php } ?>
-    
-    
-    
-    
+                            <?php else: ?>
+                                <?=$page_detailed['content'];?>
+                            <?php endif; ?>
                         </div>
                     </div>
                     <div class="aside-menu">
