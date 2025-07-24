@@ -1085,7 +1085,6 @@ class Website_model extends CI_Model {
                     }
                 }
                 $structured_data = "<script type='application/ld+json'>[".$structured_data.']</script>';
-                muki_printr(htmlspecialchars($structured_data));exit;
 
                 $is_valid = $status_code<0 ? false: true;
                 break;
@@ -1708,6 +1707,20 @@ class Website_model extends CI_Model {
             $sql .= "AND {$table_name}.id = ? ";
             $filter_data[] = $search_data['id'];
         }
+        // 群組代碼搜尋
+        if (isset($search_data['group_code']) and $search_data['group_code'] !== ''
+        ) {
+            // 篩選json格式內的tags id
+            $sql .= "AND {$table_name}.group_code = ? ";
+            $filter_data[] = $search_data['group_code'];
+        }
+        // 分類標籤搜尋
+        if (isset($search_data['tag_id']) and $search_data['tag_id'] !== ''
+        ) {
+            // 篩選json格式內的tags id
+            $sql .= "AND {$table_name}.topic_tags LIKE ? ";
+            $filter_data[] = "%\"".$search_data['tag_id']."\"%";
+        }        
         $sql .= "ORDER BY sort_id ASC";
 
         $res = $this->common->get_data($sql, $filter_data, $type);
@@ -1715,18 +1728,24 @@ class Website_model extends CI_Model {
 
         if ($res['num_rows'] > 0) {
             $res= $res['result_data'];
-            foreach($res as $val){                
-                // 類型視同片列表則撈取列表資料
-                if(!empty($val['type']) && $val['type']=='pic_list'){
-                    $sql = "SELECT * FROM company_picture WHERE foreign_id = ? AND language_code = '{$language_code}' AND `status` > 0 
-                             ORDER BY company_picture.sort_id ";
-                    $filter_data = array($val['id']);
-                    $res2 = $this->common->get_data($sql, $filter_data, 'MULTIPLE');
+            if($type=='MULTIPLE'){
+                foreach($res as $val){                
+                    // 類型視同片列表則撈取列表資料
+                    if(!empty($val['type']) && $val['type']=='pic_list'){
+                        $sql = "SELECT * FROM company_picture WHERE foreign_id = ? AND language_code = '{$language_code}' AND `status` > 0 
+                                ORDER BY company_picture.sort_id ";
+                        $filter_data = array($val['id']);
+                        $res2 = $this->common->get_data($sql, $filter_data, 'MULTIPLE');
 
-                    $val['pic_list'] = $res2['result_data'];
+                        $val['pic_list'] = $res2['result_data'];
+                    }
+                    $result_data[$val['group_code']][$val['code']] = $val;
                 }
-                $result_data[$val['group_code']][$val['code']] = $val;
+            } else{
+                
+                $result_data= $res;
             }
+
         } else{
             $result_data= [];
         }

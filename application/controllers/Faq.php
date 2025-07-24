@@ -33,6 +33,13 @@ class Faq extends WEBSITE_Controller {
         //定義後臺資料夾名稱
         $this->function_folder= "faq";
 
+        //取得所有分類標籤
+        $sql="SELECT tag.*, tag_trans.title, tag_trans.description, tag_trans.icon FROM {$this->tag_table} as tag 
+                LEFT JOIN {$this->tag_trans_table} as tag_trans ON tag.id = tag_trans.tag_id
+                WHERE tag_trans.language_code = ? ORDER BY tag.sort_id";        
+        $res = $this->common->get_data($sql, array($this->data['_default_lang']),'MULTIPLE');
+        $this->data['category_tags'] = $res['result_data'];
+
         $this->data['banner_src'] = "{$this->data['_upload_path']}/{$this->data['_pic_size_list']['index_banner_pc']}/";
         $default_banner = $this->website_model->get_banner_list('default',$this->data['_language']);
         $this->data['default_banner'] = isset($default_banner['banner'])?$default_banner:'';
@@ -79,6 +86,7 @@ class Faq extends WEBSITE_Controller {
         }
 
         $this->data['category_id'] = $category_id;
+        $this->data['tag_id'] = $tag_id;
 
         //取得所有未分階層的分類資料
         $search = array();
@@ -105,7 +113,8 @@ class Faq extends WEBSITE_Controller {
         if($category_id==0){
             // 列出所有資料
             $this->data['selected_category'] = [
-                'title' => $this->data['website_page']['faq']['default_title'],
+                'category_name' => $this->data['website_page']['faq']['title'],
+                'title' => $this->data['website_page']['faq']['title'],
                 'content' => '',
                 'category_url' => '/faq/list'
             ];
@@ -125,7 +134,21 @@ class Faq extends WEBSITE_Controller {
                 }
             }
         }
-// muki_printr($this->data['selected_category']);exit;
+
+        foreach($this->data['selected_category']['list_data'] as $key => $value){
+            // 加上 分類標籤
+            $tags = [];
+            if($value['topic_tags']!='null' && !empty($value['topic_tags'])){
+                $tags_arr = json_decode($value['topic_tags'],TRUE);
+
+                foreach($tags_arr as $tag){
+                    $tag_name = $this->common->get_data_f1('title',$this->tag_trans_table,'tag_id = ? AND language_code = ? ', array($tag,$this->data['_language']));
+                    $tags[$tag]= $tag_name;
+                }
+            }
+            $this->data['selected_category']['list_data'][$key]['tag_name_arr']= $tags!=''? $tags: [];            
+        }
+        // muki_printr($this->data['selected_category']);exit;
         // SEO
         // 取得自定義頁面SEO
         $own_pages_seo= $this->website_common->get_custom_seo($this->data['own_pages_url'],$this->data['_language']);
@@ -148,20 +171,16 @@ class Faq extends WEBSITE_Controller {
                 ['position'=> 2,'@id'=> substr(base_url(),0,-1).$this->data['selected_category']['category_url'], 'name'=> $this->data['selected_category']['category_name']]
             ) 
         );
-        $structured_data['faq'] = array(
-            "headline"=> $this->data['selected_category']['category_name'],
-            "image"=> !empty($this->data['selected_category']['pic_pc'])? substr(base_url(),0,-1).$this->data['selected_category']['pic_pc'] :
-                substr(base_url(),0,-1).$_SESSION['seo_array']['og_image'],
-            "author"=> array(
-                "name"=> $this->data['connection_info']['company_name'],
-                "url"=> base_url()
-            )                
-        );
+        $structured_data['FAQPage'] = [];
 
-
+        foreach($this->data['selected_category']['list_data'] as $key => $val){
+            $structured_data['FAQPage'][$key]['Question'] = $val['title'];
+            $structured_data['FAQPage'][$key]['Answer'] = strip_tags($val['list_intro']);
+        }
 
 
         $this->data['structured_data']['BreadcrumbList'] = $this->website_model->generate_structured_data('BreadcrumbList',$structured_data);
+        $this->data['structured_data']['FAQPage'] = $this->website_model->generate_structured_data('FAQPage',$structured_data);
         $this->data['encoded_structured_data'] = $this->website_model->arrange_structured_data($this->data['structured_data']);
 
         $this->load->view('website/faq.html',$this->data);
@@ -212,7 +231,7 @@ class Faq extends WEBSITE_Controller {
         $page_info = [
             'title' => $this->data['page_detailed']['title'],
             'meta_title' => $this->data['page_detailed']['title'],
-            'desc' => ($this->data['page_detailed']['brief_introduction']),
+            'desc' => ($this->data['page_detailed']['list_intro']),
             'og_image' => isset($this->data['page_detailed']['pic_pc'])? $this->data['page_detailed']['pic_pc']: ''
         ];
 
@@ -228,20 +247,17 @@ class Faq extends WEBSITE_Controller {
                 ['position'=> 3,'@id'=> substr(base_url(),0,-1).$this->data['page_detailed']['page_url'], 'name'=> $this->data['page_detailed']['title']]
             ) 
         );
-        $structured_data['faq'] = array(
-            "headline"=> $this->data['page_detailed']['title'],
-            "image"=> !empty($this->data['page_detailed']['pic_pc'])? substr(base_url(),0,-1).$this->data['page_detailed']['pic_pc']: '',
-            "author"=> array(
-                "name"=> $this->data['connection_info']['company_name'],
-                "url"=> base_url()
-            )                
+
+        $structured_data['FAQPage'][] = array(
+            'Question' => $this->data['page_detailed']['title'],
+            'Answer' => strip_tags($this->data['page_detailed']['list_intro'])
         );
 
 
 
 
         $this->data['structured_data']['BreadcrumbList'] = $this->website_model->generate_structured_data('BreadcrumbList',$structured_data);
-        $this->data['structured_data']['faq'] = $this->website_model->generate_structured_data('faq',$structured_data);
+        $this->data['structured_data']['FAQPage'] = $this->website_model->generate_structured_data('FAQPage',$structured_data);
 
         $this->data['encoded_structured_data'] = $this->website_model->arrange_structured_data($this->data['structured_data']);
 
