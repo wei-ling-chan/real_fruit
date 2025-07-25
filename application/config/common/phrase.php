@@ -110,6 +110,7 @@ $config['phrase'] = array(
         'article' => '文章',
         'album' => '相簿',
         'video' => '影片',
+        'faq' => '常見問題',
         'others' => '其他'
     ),
 

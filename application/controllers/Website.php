@@ -53,6 +53,9 @@ class Website extends WEBSITE_Controller {
         $this->data['video_list_all']= $this->website_model->get_video_list_map();
         $this->data['video_detailed_all']= $this->website_model->get_video_detailed_map();
         
+        $this->data['faq_list_all']= $this->website_model->get_faq_list_map();
+        $this->data['faq_detailed_all']= $this->website_model->get_faq_detailed_map();
+
         $this->load->view('website/sitemap.xml',$this->data);
     }
 

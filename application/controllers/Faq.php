@@ -67,14 +67,16 @@ class Faq extends WEBSITE_Controller {
         $this->data['own_pages_url'] = "/{$this->data['uri_first']}/{$this->data['uri_second']}/{$path_name}/";
 
         //未選定則顯示所有
-        if($path_name!=''){
+        if(!empty($path_name)){
             $category_id = $this->Website_faq_model->get_id($this->category_table,$path_name);
         } else{
             $category_id = 0;
+            $this->data['own_pages_url'] = "/{$this->data['uri_first']}/{$this->data['uri_second']}/0/";
+
         }
 
         // 如果path_name找不到對應資料則導回
-        if($path_name!='' && empty($category_id)){
+        if(!empty($path_name) && empty($category_id)){
 
             $_SESSION['WEBSITE_TYPE'] = 'danger';
             $_SESSION['WEBSITE_MESSAGE'] = $this->data['website_alert']['list']['no_data'];
@@ -116,7 +118,7 @@ class Faq extends WEBSITE_Controller {
                 'category_name' => $this->data['website_page']['faq']['title'],
                 'title' => $this->data['website_page']['faq']['title'],
                 'content' => '',
-                'category_url' => '/faq/list'
+                'category_url' => '/faq/list/0'
             ];
             $this->data['selected_category']['list_data'] = $list_data['table_list'];
             $this->data['selected_category']['list_page']['total_rows'] = $list_data['total_rows'];

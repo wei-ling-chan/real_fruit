@@ -225,6 +225,41 @@ class Website_model extends CI_Model {
 
         return $res;
     }
+    public function get_faq_list_map($status='1',$lang='tw'){
+
+        $res =$this->db->select("faq_category.id, 0 as parent_id, 1 as level, path_name,CONCAT('/faq/list/',faq_category.path_name) as page_url, 'faq' as type, trans.category_name as name")
+            ->from('faq_category')
+            ->join('faq_category_trans as trans','faq_category.id = trans.category_id')
+            ->where('language_code', $lang);
+
+
+        if($status!='all'){
+            $res= $res->where('status',$status);
+        } 
+        $res= $res->order_by('sort_id','ASC')
+        ->get()->result_array();       
+
+
+        return $res;
+    }
+    public function get_faq_detailed_map($status='1',$lang='tw'){
+
+        $res =$this->db->select("faq.id, faq.category_id as parent_id, 2 as level, path_name,CONCAT('/faq/detailed/',faq.path_name) as page_url, 'faq' as type, 'faq' as type, trans.title as name")
+            ->from('faq')
+            ->join('faq_trans as trans','faq.id = trans.faq_id')
+            ->where('language_code', $lang);
+
+
+        if($status!='all'){
+            $res= $res->where('status',$status);
+        } 
+        $res= $res->order_by('sort_id','ASC')
+        ->get()->result_array();       
+
+        return $res;
+    }
+
+
     /* 取得目前的前台urls
     * @param	string	$status				篩選資料預設狀態, 預設all:全部, 1:只取個別資料表status=1
     * @param	string	$type				整理回傳資料結構, 預設扁平單層結構, tree:槽狀階層結構
