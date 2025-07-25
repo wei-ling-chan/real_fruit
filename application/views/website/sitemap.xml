@@ -145,5 +145,20 @@
           <priority>0.64</priority>
       </url>
     <?php } ?>
-
+    <!-- 常見問題 -->
+    <?php foreach($faq_list_all as $key => $val){ ?> 
+      <url>
+          <loc>
+              <?= base_url();?>faq/list/<?=$val['path_name'];?></loc>
+          <priority>0.8</priority>
+      </url>
+    <?php } ?>
+    
+    <?php foreach($faq_detailed_all as $key => $val){ ?> 
+      <url>
+          <loc>
+              <?= base_url();?>faq/detailed/<?=$val['path_name'];?></loc>
+          <priority>0.64</priority>
+      </url>
+    <?php } ?>
 </urlset>
