@@ -712,7 +712,12 @@ class WEBSITE_Controller extends MY_Controller {
                             //不論第2層uri是list或detial,第2層都是列表頁
                             $has_index = false;
                             $pos2_name = isset($page_phrase['news_list']['bread_second']) ? $page_phrase['news_list']['bread_second'] : '最新消息';
-                            break;                        
+                            break;        
+                        case 'faq':
+                            //不論第2層uri是list或detial,第2層都是列表頁
+                            $has_index = false;                            
+                            $pos2_name = isset($page_phrase['faq']['bread_second']) ? $page_phrase['faq']['bread_second'] : '常見問題';
+                            break;
                     }
                     
                     $pos2_uri= $has_index===true ? base_url().$uri_seg[1] : base_url().$uri_seg[1].$list_page;
@@ -815,6 +820,9 @@ class WEBSITE_Controller extends MY_Controller {
                     case 'news':
                         // 跳至下一層
                         break;
+                    case 'faq':
+                        // 跳至下一層                  
+                        break;                        
                 }
             } elseif($i==3){
                 //uri-3
@@ -945,6 +953,41 @@ class WEBSITE_Controller extends MY_Controller {
                             } 
                         } 
                         break;
+                    case 'faq':
+                        if($uri_seg[2]=='list'){
+                            $res = $this->db->select('faq_category_trans.category_name')->from('faq_category')
+                            ->join('faq_category_trans','faq_category.id = faq_category_trans.category_id','LEFT')
+                            ->where('faq_category.path_name', rawurldecode($uri_seg[3]))
+                            ->where('language_code',$this->data['_language'])
+                            ->get()->result_array();                                                       
+                            $res= isset($res[0]['category_name']) ? $res[0]['category_name']: '';
+                            if($res!=''){
+                                $result_data['itemListElement'][] = array(
+                                    'position'=> 3,
+                                    '@id'=> base_url().$uri_seg[1].'/'.$uri_seg[2].'/'.$uri_seg[3], 
+                                    'name'=> $res
+                                ); 
+                            }  
+                            break;
+                        } elseif($uri_seg[2]=='detailed'){
+                            $res = $this->db->select('faq_trans.title')->from('faq')
+                            ->join('faq_trans','faq.id = faq_trans.faq_id','LEFT')
+                            ->where('faq.path_name', rawurldecode($uri_seg[3]))
+                            ->where('language_code',$this->data['_language'])
+                            ->get()->result_array();                                                       
+                            $res= isset($res[0]['title']) ? $res[0]['title']: '';
+                            if($res!=''){
+                                $result_data['itemListElement'][] = array(
+                                    'position'=> 3,
+                                    '@id'=> base_url().$uri_seg[1].'/'.$uri_seg[2].'/'.$uri_seg[3], 
+                                    'name'=> $res
+                                ); 
+                            } 
+                        } 
+                        break;
+
+
+
                 }
             }
         }

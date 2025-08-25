@@ -328,6 +328,16 @@ class Website_model extends CI_Model {
         );
         $video_list_all= $this->get_video_list_map($status);
         $video_detailed_all= $this->get_video_detailed_map($status);
+        $faq_list_defalut[]= array(
+            'id' => 0,
+            'path_name' => '',
+            'page_url' => '/faq/list',
+            'type' => 'faq',
+            'name' => '常見問題列表'
+        );        
+        $faq_list_all= $this->website_model->get_faq_list_map($status);
+        $faq_detailed_all= $this->website_model->get_faq_detailed_map($status);
+
         $other_pages[] = array(
             'id' => 0,
             'parent_id' => '',
@@ -391,6 +401,11 @@ class Website_model extends CI_Model {
             $video_list_defalut,
             $video_list_all,
             $video_detailed_all,
+
+            $faq_list_defalut, 
+            $faq_list_all,
+            $faq_detailed_all,     
+
             $other_pages
         );
 
