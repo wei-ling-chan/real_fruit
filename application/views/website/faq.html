@@ -86,20 +86,17 @@
 <?php $this->load->view($_banner);?>
 
     <section id="section-tech">
-        <div class="container breadcrumbs-wrap p30">
+        <div class="container breadcrumbs-wrap mb-4">
             <ul class="breadcrumbs">
                 <li><a href="/" class="breadcrumbs-btn"><?= $website_page['faq']['bread_first']; ?></a></li>
                 <li><a href="javascript:;" class="breadcrumb-item"><?= $website_page['faq']['bread_second']; ?></a></li>
             </ul>
         </div>
-        <br>        
         <div class="container">
             <header class="wow js-scroll-fade-left">
                 <h2 class="text-wrap-title title"><?= $website_page['faq']['title']; ?><span class="en-title" style="color:#FFFFFF; padding: 8px 15px; margin: 0px 18px;">FAQ</span></h2>
-            </header>        
-    </section>
-
-    <section id="question">
+            </header>     
+        </div>
         <div class="container main-wrap row no-gutters mx-auto">
 
             <div class="left-wrap col-lg-3 d-none d-lg-block">
@@ -112,19 +109,19 @@
 
                 <div class="accordion ml-3" id="accordionFaq">
                     <?php $index=1; ?>
-                    <?php foreach($tech_detailed['list_data'] as $val){ ?>
+                    <?php foreach($selected_category['list_data'] as $val){ ?>
                     <div class="card mb-2">
                       <div class="card-header" id="heading<?= $index;?>">
                         <h2 class="mb-0">
-                          <div class="btn-link" type="button" data-toggle="collapse" data-target="#collapse<?= $index;?>" aria-expanded="true" aria-controls="collapse<?= $index;?>">
+                          <div class="btn-link" type="button" data-bs-toggle="collapse" data-bs-target="#collapse<?= $index;?>" aria-expanded="true" aria-controls="collapse<?= $index;?>">
                             <?= $val['title']; ?>
                           </div>
                         </h2>
                       </div>
                   
-                      <div id="collapse<?= $index;?>" class="collapse <?= $index==1? 'show': ''; ?>" aria-labelledby="heading<?= $index;?>" data-parent="#accordionFaq">
+                      <div id="collapse<?= $index;?>" class="collapse <?= $index==1? 'show': ''; ?>" aria-labelledby="heading<?= $index;?>" data-bs-parent="#accordionFaq">
                         <div class="card-body">
-                            <?= $val['content']; ?>
+                            <?= $val['list_intro']; ?>
                         </div>
                       </div>
                     </div>
@@ -132,31 +129,10 @@
 
                 </div>
             </div>
-
-
-            <!-- <div class="right-wrap">
-                <div class="qa-item wow js-scroll-fade-right">
-                    <div id="accordion">
-                        <?php $index=1; ?>
-                        <?php foreach($tech_detailed['list_data'] as $val){ ?>
-                            <div class="faq-title">
-                                <h3 class="accordion-title">
-                                    <span class="num">Q<?= $index; ?>：</span>
-                                    <?= $val['brief_introduction']; ?>
-                                </h3>
-                            </div>
-
-                        
-                        <div class="accordion-main">
-                            <span class="num">A<?= $index; ?>：</span>
-                            <p><?= $val['content']; ?></p>
-                        </div>
-                        <?php $index++; } ?>
-                    </div>
-                </div>
-            </div> -->
         </div>
     </section>
+
+
 
 
 
