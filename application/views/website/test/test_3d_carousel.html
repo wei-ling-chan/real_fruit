@@ -1,0 +1,446 @@
+<?php $this->load->view($_header);?>
+
+<style>
+  /* 3d*/
+ .stage, .ring, .img {
+  width:100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  user-select:none;
+}
+
+ .stage {
+  overflow:hidden;
+  background:#000;  
+}
+.section-3d{
+  position: relative;
+  padding-bottom: 80vh;
+}
+.section-3d div, .section-3d svg {
+  position: absolute;
+}
+
+.stage .container {
+  perspective: 2000px;
+  width: 300px;
+  height: 400px;  
+  left:50%;
+  top:50%;
+  transform:translate(-50%,-50%);
+}  
+</style>
+
+<style>
+.tween-block{ 
+  background-color:#1a948d; 
+  position: relative;
+  padding-bottom: 1000px;
+
+}	
+
+
+.section-tween
+{ 
+	width:100%;
+	background-size:cover;
+	height:100%;
+	min-height:1000px;
+	overflow:hidden;
+	color:#FFFFFF;
+	text-shadow: -1px -1px 4px rgba(0, 0, 0, .35);
+    filter: dropshadow(color=#000000, offx=1, offy=1);
+}
+
+
+.tween-block header
+{
+	
+	margin-top:30px;
+	position:absolute;
+	z-index:5;
+	width:420px;
+	padding-top:10px;
+	padding-bottom:10px;
+
+}
+
+h1{
+	
+	font-size:36px;
+	letter-spacing:-2.5px;
+	margin-left:30px;
+}
+
+h3{
+	
+	font-size:16px;
+	letter-spacing:-1.5px;
+	margin-top:5px;
+	margin-left:35px;
+}
+
+#fps
+{
+	margin-top:5px;
+	margin-left:35px;
+}
+
+.tween-block a
+{
+	color:rgba( 255, 255, 255, .65 );
+	text-decoration: none;
+}
+
+.tween-block a:hover
+{
+	color:rgba( 255, 255, 255, 1 );
+}
+
+/* hardware accelatator class */	
+	.trans3d
+	{
+		-webkit-transform-style: preserve-3d;
+		-webkit-transform: translate3d(0, 0, 0);
+		-moz-transform-style: preserve-3d;
+		-moz-transform: translate3d(0, 0, 0);
+		-ms-transform-style:preserve-3d;
+		-ms-transform: translate3d(0, 0, 0);
+		transform-style:preserve-3d;
+		transform: translate3d(0, 0, 0);
+	}
+	
+	#contentContainer
+	{
+		position:absolute;
+		margin-left:-500px;
+		margin-top:-500px;
+		left:50%;
+		top:50%;
+		width:1000px;
+		height:1000px;
+	}
+	
+	#carouselContainer
+	{
+		position:absolute;
+		margin-left:-500px;
+		margin-top:-500px;
+		left:50%;
+		top:50%;
+		width:1000px;
+		height:1000px;
+	}
+	
+	.carouselItem
+	{
+		width:320px;
+		height:130px;
+		position:absolute;
+		left:50%;
+		top:50%;
+		margin-left:-160px;
+		margin-top:-90px;
+		visibility:hidden;
+	}
+	
+	.carouselItemInner
+	{
+		width:320px;
+		height:130px;
+		position:absolute;
+		background-color:rgba(255, 255, 255, .75);
+		border:10px solid rgba(255, 255, 255, .5);
+		color:aqua;
+		font-size:72px;
+		left:50%;
+		top:50%;
+		margin-left:-160px;
+		margin-top:-90px;
+		text-align:center;
+		padding-top:50px;
+		
+	}  
+</style>
+
+
+<section class="section-3d">
+  <div class="stage">  
+    <div class="container">
+      <div class="ring">
+        <div class="img"></div>
+        <div class="img"></div>
+        <div class="img"></div>
+        <div class="img"></div>
+        <div class="img"></div>
+        <div class="img"></div>
+        <div class="img"></div>
+        <div class="img"></div>
+        <div class="img"></div>
+        <div class="img"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section-tween">
+  <div class="tween-block">
+    <header>
+      <h1>3D Carousel Using TweenMax.js & jQuery</h1>
+      <h3>A pen by <a href="https://www.twitter.com/johnblazek" target="_blank">@johnblazek</a></h3>
+      <div id="fps">Framerate: 0/60 FPS</div>
+    </header>
+    <div id="contentContainer" class="trans3d"> 
+      <section id="carouselContainer" class="trans3d">
+        <figure id="item1" class="carouselItem trans3d"><div class="carouselItemInner trans3d">1</div></figure>
+        <figure id="item2" class="carouselItem trans3d"><div class="carouselItemInner trans3d">2</div></figure>
+        <figure id="item3" class="carouselItem trans3d"><div class="carouselItemInner trans3d">3</div></figure>
+        <figure id="item4" class="carouselItem trans3d"><div class="carouselItemInner trans3d">4</div></figure>
+        <figure id="item5" class="carouselItem trans3d"><div class="carouselItemInner trans3d">5</div></figure>
+        <figure id="item6" class="carouselItem trans3d"><div class="carouselItemInner trans3d">6</div></figure>
+        <figure id="item7" class="carouselItem trans3d"><div class="carouselItemInner trans3d">7</div></figure>
+        <figure id="item8" class="carouselItem trans3d"><div class="carouselItemInner trans3d">8</div></figure>
+        <figure id="item9" class="carouselItem trans3d"><div class="carouselItemInner trans3d">9</div></figure>
+        <figure id="item10" class="carouselItem trans3d"><div class="carouselItemInner trans3d">10</div></figure>
+        <figure id="item11" class="carouselItem trans3d"><div class="carouselItemInner trans3d">11</div></figure>
+        <figure id="item12" class="carouselItem trans3d"><div class="carouselItemInner trans3d">12</div></figure>	
+      </section>
+    </div>
+  </div>
+</section>
+
+
+
+<?php $this->load->view($_footer);?>
+<?php $this->load->view($_footer_js);?>
+
+<!-- 引入 GSAP -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.6.1/gsap.min.js"></script>
+
+<!-- 1. Tween -->
+<!-- 引入 3D Carousel 的 libs.min.js -->
+<script src="https://raw.githubusercontent.com/JohnBlazek/codepen-resources/master/3d-carousel/js/libs.min.js"></script>
+
+<!-- 引入 GSAP 的 TweenMax -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/1.19.1/TweenMax.min.js"></script>
+
+<script>
+// set and cache variables
+		var w, container, carousel, item, radius, itemLength, rY, ticker, fps; 
+		var mouseX = 0;
+		var mouseY = 0;
+		var mouseZ = 0;
+		var addX = 0;
+		
+		
+		// fps counter created by: https://gist.github.com/sharkbrainguy/1156092,
+		// no need to create my own :)
+		var fps_counter = {
+			
+			tick: function () 
+			{
+				// this has to clone the array every tick so that
+				// separate instances won't share state 
+				this.times = this.times.concat(+new Date());
+				var seconds, times = this.times;
+        
+				if (times.length > this.span + 1) 
+				{
+					times.shift(); // ditch the oldest time
+					seconds = (times[times.length - 1] - times[0]) / 1000;
+					return Math.round(this.span / seconds);
+				} 
+				else return null;
+			},
+ 
+			times: [],
+			span: 20
+		};
+		var counter = Object.create(fps_counter);
+		
+		
+		
+		$(document).ready( init )
+		
+		function init()
+		{
+			w = $(window);
+			container = $( '#contentContainer' );
+			carousel = $( '#carouselContainer' );
+			item = $( '.carouselItem' );
+			itemLength = $( '.carouselItem' ).length;
+			fps = $('#fps');
+			rY = 360 / itemLength;
+			radius = Math.round( (250) / Math.tan( Math.PI / itemLength ) );
+			
+			// set container 3d props
+			TweenMax.set(container, {perspective:600})
+			TweenMax.set(carousel, {z:-(radius)})
+			
+			// create carousel item props
+			
+			for ( var i = 0; i < itemLength; i++ )
+			{
+				var $item = item.eq(i);
+				var $block = $item.find('.carouselItemInner');
+				
+        //thanks @chrisgannon!        
+        TweenMax.set($item, {rotationY:rY * i, z:radius, transformOrigin:"50% 50% " + -radius + "px"});
+				
+				animateIn( $item, $block )						
+			}
+			
+			// set mouse x and y props and looper ticker
+			window.addEventListener( "mousemove", onMouseMove, false );
+			ticker = setInterval( looper, 1000/60 );			
+		}
+		
+		function animateIn( $item, $block )
+		{
+			var $nrX = 360 * getRandomInt(2);
+			var $nrY = 360 * getRandomInt(2);
+				
+			var $nx = -(2000) + getRandomInt( 4000 )
+			var $ny = -(2000) + getRandomInt( 4000 )
+			var $nz = -4000 +  getRandomInt( 4000 )
+				
+			var $s = 1.5 + (getRandomInt( 10 ) * .1)
+			var $d = 1 - (getRandomInt( 8 ) * .1)
+			
+			TweenMax.set( $item, { autoAlpha:1, delay:$d } )	
+			TweenMax.set( $block, { z:$nz, rotationY:$nrY, rotationX:$nrX, x:$nx, y:$ny, autoAlpha:0} )
+			TweenMax.to( $block, $s, { delay:$d, rotationY:0, rotationX:0, z:0,  ease:Expo.easeInOut} )
+			TweenMax.to( $block, $s-.5, { delay:$d, x:0, y:0, autoAlpha:1, ease:Expo.easeInOut} )
+		}
+		
+		function onMouseMove(event)
+		{
+			mouseX = -(-(window.innerWidth * .5) + event.pageX) * .0025;
+			mouseY = -(-(window.innerHeight * .5) + event.pageY ) * .01;
+			mouseZ = -(radius) - (Math.abs(-(window.innerHeight * .5) + event.pageY ) - 200);
+		}
+		
+		// loops and sets the carousel 3d properties
+		function looper()
+		{
+			addX += mouseX
+			TweenMax.to( carousel, 1, { rotationY:addX, rotationX:mouseY, ease:Quint.easeOut } )
+			TweenMax.set( carousel, {z:mouseZ } )
+			fps.text( 'Framerate: ' + counter.tick() + '/60 FPS' )	
+		}
+		
+		function getRandomInt( $n )
+		{
+			return Math.floor((Math.random()*$n)+1);	
+		}
+</script>
+
+<!-- 2. 3D GSAP -->
+<!-- 引入 Zepto -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/zepto/1.2.0/zepto.min.js"></script> 
+<script>
+let xPos = 0; // 滑鼠位置
+let autoRotate; // 自動輪播的動畫
+
+// 初始化 GSAP 動畫
+function initAnimation() {
+  gsap.timeline()
+      .set('.ring', { rotationY: 180, cursor: 'grab' }) // 初始 rotationY 設定
+      .set('.img', { // 設定每個圖片的旋轉和樣式
+        rotateY: (i) => i * -36,
+        transformOrigin: '50% 50% 500px',
+        z: -500,
+        backgroundImage: (i) => 'url(https://picsum.photos/id/' + (i + 32) + '/600/400/)',
+        backgroundPosition: (i) => getBgPos(i),
+        backfaceVisibility: 'hidden'
+      })
+      .from('.img', { // 進場動畫
+        duration: 1.5,
+        y: 200,
+        opacity: 0,
+        stagger: 0.1,
+        ease: 'expo'
+      })
+      .add(() => { // 滑鼠移入移出效果
+        $('.img').on('mouseenter', (e) => {
+          let current = e.currentTarget;
+          gsap.to('.img', { opacity: (i, t) => (t == current) ? 1 : 0.5, ease: 'power3' });
+        });
+        $('.img').on('mouseleave', () => {
+          gsap.to('.img', { opacity: 1, ease: 'power2.inOut' });
+        });
+      }, '-=0.5');
+}
+
+// 自動輪播功能
+function startAutoRotate() {
+  autoRotate = gsap.to('.ring', {
+    rotationY: '+=360', // 每次旋轉 360 度
+    duration: 20, // 每次旋轉的時間
+    ease: 'linear', // 線性動畫效果
+    repeat: -1, // 無限循環
+    onUpdate: () => { gsap.set('.img', { backgroundPosition: (i) => getBgPos(i) }); }
+  });
+}
+
+// 停止自動輪播
+function stopAutoRotate() {
+  if (autoRotate) {
+    autoRotate.pause();
+  }
+}
+
+// 恢復自動輪播
+function resumeAutoRotate() {
+  if (autoRotate) {
+    autoRotate.resume();
+  }
+}
+
+// 滑鼠拖動開始
+function dragStart(e) {
+  if (e.touches) e.clientX = e.touches[0].clientX;
+  xPos = Math.round(e.clientX);
+  gsap.set('.ring', { cursor: 'grabbing' });
+  $(window).on('mousemove touchmove', drag);
+
+  // 暫停自動輪播
+  stopAutoRotate();
+}
+
+// 滑鼠拖動
+function drag(e) {
+  if (e.touches) e.clientX = e.touches[0].clientX;
+
+  gsap.to('.ring', {
+    rotationY: '-=' + ((Math.round(e.clientX) - xPos) % 360),
+    onUpdate: () => { gsap.set('.img', { backgroundPosition: (i) => getBgPos(i) }); }
+  });
+
+  xPos = Math.round(e.clientX);
+}
+
+// 滑鼠拖動結束
+function dragEnd() {
+  $(window).off('mousemove touchmove', drag);
+  gsap.set('.ring', { cursor: 'grab' });
+
+  // 恢復自動輪播
+  resumeAutoRotate();
+}
+
+// 計算背景位置，用於視差效果
+function getBgPos(i) {
+  return (100 - gsap.utils.wrap(0, 360, gsap.getProperty('.ring', 'rotationY') - 180 - i * 36) / 360 * 500) + 'px 0px';
+}
+
+// 初始化
+$(document).ready(() => {
+  initAnimation(); // 初始化 GSAP 動畫
+  startAutoRotate(); // 啟動自動輪播
+
+  // 設定滑鼠事件
+  $(window).on('mousedown touchstart', dragStart);
+  $(window).on('mouseup touchend', dragEnd);
+});
+</script>

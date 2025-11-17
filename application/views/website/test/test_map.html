@@ -1,0 +1,268 @@
+<?php $this->load->view($_header);?>
+<?php $this->load->view($_banner);?>
+<section class="franchise">
+  <div class="container">
+    <div class="franchise-w90 mx-auto">
+      <h2>代理據點</h2> 
+      <img src="../../../assets/images/franchise-pad-map.png" alt="" class="franchise-pad-map-img">   
+      <div class="franchis-map w-100">
+        <img src="../../../assets/images/franchis-map.jpg" alt="" class="franchis-map-img">        
+        <div class="singapore-group-out franchise-groups">
+          <a href="#" class="singapore-group franchise-group d-block">
+            <div class="circle rounded-circle"></div>
+            <div class="line"></div>       
+            <P class="franchis-title mb-0">Singapore</P> 
+            <div class="franchis-info">
+              <div style="z-index:3;">
+                <p class="mb-0" style="font-weight: bold;">新加坡分公司</p>                
+                <p class="mb-0">電話:(02)1234-5678</p>
+                <p class="mb-0">傳真:(02)1234-2468</p>
+              </div>          
+            </div>  
+          </a>
+        </div>
+        <div class="philippines-group-out franchise-groups">
+          <a href="#" class="philippines-group franchise-group d-block">
+            <div class="circle rounded-circle"></div>
+            <div class="line"></div>       
+            <P class="franchis-title mb-0">Philippines</P> 
+            <div class="franchis-info">
+              <div style="z-index:3;">
+                <p class="mb-0" style="font-weight: bold;">菲律賓分公司</p>                
+                <p class="mb-0">電話:(02)1234-5678</p>
+                <p class="mb-0">傳真:(02)1234-2468</p>
+              </div>          
+            </div>  
+          </a>
+        </div>
+        <div class="north-group-out franchise-groups">
+          <a href="#" class="north-group franchise-group d-block">
+            <div class="circle rounded-circle"></div>
+            <div class="line"></div>       
+            <P class="franchis-title mb-0">North America</P> 
+            <div class="franchis-info">
+              <div style="z-index:3;">
+                <p class="mb-0" style="font-weight: bold;">北美洲分公司</p>                
+                <p class="mb-0">電話:(02)1234-5678</p>
+                <p class="mb-0">傳真:(02)1234-2468</p>
+              </div>          
+            </div>  
+          </a>
+        </div>
+      </div>
+      <div class="franchise-pad-info p-4">
+        <div class="row">
+          <div class="col-lg-3 mb-4">
+            <h4 class="title mb-0">北美分公司</h4>            
+            <p class="mb-0">電話:(02)1234-5678</p>
+            <p class="mb-0">傳真:(02)1234-2468</p>
+          </div>
+          <div class="col-lg-3 mb-4">
+            <h4 class="title mb-0">新加坡分公司</h4>            
+            <p class="mb-0">電話:(02)1234-5678</p>
+            <p class="mb-0">傳真:(02)1234-2468</p>
+          </div>
+          <div class="col-lg-3 mb-4">
+            <h4 class="title mb-0">菲律賓公司</h4>            
+            <p class="mb-0">電話:(02)1234-5678</p>
+            <p class="mb-0">傳真:(02)1234-2468</p>
+          </div>
+        </div>
+      </div>
+    </div>    
+  </div>
+</section>
+
+
+
+<?php $this->load->view($_footer);?>
+<?php $this->load->view($_footer_js);?>
+
+<?php if(isset($theme['primary'])){ ?> 
+    <style>
+        #section-history .timeline-marker:after{
+            background: <?= $theme['primary']; ?> !important;
+        }
+    
+        #section-history .timeline-marker:before{
+            background-color: <?= $theme['secondary']; ?> !important;
+        }      
+    
+    </style>
+<?php } ?>
+
+<style>  
+   h2 {
+      color: #DFBE11;
+  }
+  .franchise-w90{
+    width: 90%;
+  }
+  .franchis-map {
+      position: relative;     
+      @media (max-width:1370px) {
+      display: none;
+    }
+    
+
+  }
+
+  .franchis-map img {
+      width: 100%;
+      height: auto;
+      object-fit: cover;
+  }
+  .franchis-map-img{   
+      @media (max-width:1370px) {
+      display: none;
+    }
+  }
+  .franchise-pad-map-img{  
+     display: none;
+    @media (max-width:1370px) {
+      display: block;
+    }
+  }
+  .franchis-map.location {
+      border-radius: 50rem;
+  }  
+  .franchise-group{
+    position: relative;
+  }
+  .franchise-group:hover .franchis-info {
+      transform: scale(1.1);
+      transition: all 1s ease;
+  }
+  .franchise-group .franchis-title{
+      text-wrap: nowrap;
+      color: white;
+      background-color: #DFBE11;
+      border-radius: 50rem;
+      box-shadow: rgba(50, 50, 93, 0.25) 0px 6px 12px -2px, rgba(0, 0, 0, 0.3) 0px 3px 7px -3px;
+      padding: 4px 12px 4px 12px;
+      position: absolute;
+  }
+  .franchise-group .franchis-info{
+      text-align: center;
+      width: 160px;
+      max-width: 200px;
+      transform-origin: top left;
+      transform: scale(0);
+      overflow: hidden;
+      padding: 12px;
+      font-size: 16px;
+      box-shadow: rgba(50, 50, 93, 0.25) 0px 6px 12px -2px, rgba(0, 0, 0, 0.3) 0px 3px 7px -3px;
+      border-radius: 1rem;
+      text-wrap: nowrap;
+      position: absolute;
+  }
+  .franchise-group .franchis-info::before {
+      content: '';
+      position: absolute;
+      top: 0px;
+      left: 0px;
+      width: 100%;
+      height: 100%;
+      background-color: white;
+      opacity: 0.6;
+      z-index: -1;
+      border-radius: 1rem;
+  }
+  .franchise-group .line{
+      height: 1px;     
+      background-color: #65588f;     
+      z-index: 0;
+      position: absolute;
+  }
+  .franchise-group:hover .line {
+      transition: all 2s ease;
+  }
+  .franchise-group .circle{
+    background-color: #DFBE11;
+      width: 20px;
+      height: 20px;
+      box-shadow: rgba(50, 50, 93, 0.25) 0px 6px 12px -2px, rgba(0, 0, 0, 0.3) 0px 3px 7px -3px;
+      z-index: 2;
+      position: absolute;
+      left: 0px;
+      top: 0px; 
+  }
+  /* 新加坡 */
+  .singapore-group-out {
+      position: absolute;
+      right: 28%;
+      bottom: 34%;
+  }  
+  .singapore-group .franchis-title {    
+      left: 51px;
+      top: 42px;      
+  }
+
+  .singapore-group .franchis-info {            
+      left: 19px;
+      top: 103px;    
+  }
+  .singapore-group .line {     
+      width: 60px;      
+      transform: rotate(228deg);      
+      left: 6px;
+      top: 41px;     
+  } 
+
+  /* 菲律賓 */
+  .philippines-group-out {
+      position: absolute;
+      right: 24%;
+      bottom: 37%;
+  }
+  .philippines-group .franchis-title {        
+      left: 94px;
+      top: -45px;     
+  }
+
+  .philippines-group .franchis-info {      
+      left: 128px;
+      top: 12px;      
+  }
+  .philippines-group .line {    
+      width: 105px;      
+      transform: rotate(153deg);      
+      left: 5px;
+      top: -11px;     
+  }  
+
+  /* 北美洲 */
+  .north-group-out {
+      position: absolute;
+      right: 80%;
+      bottom: 55%;
+  }
+  .north-group .franchis-title {          
+      left: 94px;
+      top: -45px;      
+  }
+
+  .north-group .franchis-info {         
+      left: 128px;
+      top: 12px;      
+  }
+  .north-group .line {     
+      width: 105px;      
+      transform: rotate(153deg);      
+      left: 5px;
+      top: -11px;
+      
+  }  
+  /*據點 平板以下*/
+  .franchise-pad-info{
+    padding: 12px;
+    font-size: 16px;   
+    @media (min-width:1370px) {
+      display: none;
+    }
+  }
+  .franchise-pad-info .title{
+    font-weight: bold;
+    color: #323232 !important;    
+  }
+</style>

@@ -257,6 +257,7 @@ class Contact extends WEBSITE_Controller {
                 'create_time' => date('Y-m-d H:i:s')
             );
             $res = $this->website_member_model->insert_member_data($filed_data);
+            $member_number = $res['value'];         
         }
 
         //寫入洽詢主表

@@ -475,6 +475,9 @@ class Cms_member extends CMS_Controller
         // 取得勾選選項紀錄
         $options_record = $this->options_record->get_options_data($this->data['uri_second']);
 
+        // 取得系統是否啟用黑名單/會員權限 驗證功能
+        $system_status = $this->data['system_status'];
+        
         // 輸入資料做XSS處理
         $not_xss_clean_data = array();
         $post_data = muki_data_xssclean($this->input->post(), $not_xss_clean_data);
@@ -572,13 +575,16 @@ class Cms_member extends CMS_Controller
 			$filter_data[] = $this->data["status_sel"];
 		}
 
-        if($this->data["review_status"] != "") {
-            $sql.= "AND member_list.review_status = ? ";
-            $filter_data[] = $this->data["review_status"];
-        } else{
-            //預設查詢會員審核狀態 >0 的
-            $sql.= "AND member_list.review_status >= 0 ";
-        }
+        // 有開啟會員訪問權限才執行
+        if($system_status['page_permission']==1){               
+            if($this->data["review_status"] != "") {
+                $sql.= "AND member_list.review_status = ? ";
+                $filter_data[] = $this->data["review_status"];
+            } else{
+                //預設查詢會員審核狀態 >0 的
+                $sql.= "AND member_list.review_status >= 0 ";
+            }
+        }                     
 
         if(isset($_GET['date'])){
             $sql .=" AND DATEDIFF(member_list.create_time,NOW())<=0 AND DATEDIFF(member_list.create_time,NOW())>- ? ";
@@ -605,9 +611,6 @@ class Cms_member extends CMS_Controller
 		$this->data['table_list'] = $return_data['table_list'];
 		$this->data['total_rows'] = $return_data['total_rows'];
 		$this->data['total_page'] = $return_data['total_page'];
-
-        // 取得是否啟用黑名單驗證
-        $system_status = $this->data['system_status'];
 
         // 整理資料
 		foreach ($this->data['table_list'] as $key => $value) {

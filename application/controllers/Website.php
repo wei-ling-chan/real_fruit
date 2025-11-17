@@ -447,6 +447,7 @@ class Website extends WEBSITE_Controller {
             // muki_printr('建立會員');
              // muki_printr($filed_data);exit;
             $res = $this->website_member_model->insert_member_data($filed_data);
+            $member_number = $res['value'];         
         }
 
 
