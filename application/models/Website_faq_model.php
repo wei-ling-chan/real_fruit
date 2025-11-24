@@ -59,7 +59,7 @@ class website_faq_model extends CI_Model {
         $res = $res['result_data'];
 
         foreach($res as $key =>$val){
-            $res['category_url']= "/{$type}/list/{$val['path_name']}";
+            $res[$key]['category_url']= "/{$type}/list/{$val['path_name']}";
         }   
 
         return $res;
