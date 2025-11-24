@@ -33,6 +33,8 @@ a{
     // 首頁頂端logo
     .logo{
         width: 350px;
+        max-height: 90px;
+        object-fit: contain;        
     }   
     .logo img {
         max-width: 20vw;                
@@ -923,12 +925,14 @@ main {
 }
 .mobile-nav{
     .logo-img{
-        width: 300px;
+        max-width: 300px;
+        max-height: 90px;
+        object-fit: contain;
     }
 }
 @media (max-width:1368px) {
     #header-top .logo{
-        width: 250px;
+       max-width: 250px;
     }
     #header-top .wrap-nav-list{
         padding-left: 0;
