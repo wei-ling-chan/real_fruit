@@ -707,17 +707,37 @@ class Cms_website extends CMS_Controller
         // 取得既有url
         $this->load->model('website_model');
         $all_urls= $this->website_model->get_website_urls();
-        // 取得儲存seo紀錄
-        $res =$this->db->select("id,url")->from('seo')->where('language_code',$lang_code)->get()->result_array();
+
+        // 【修改點 1】多選出 'status' 欄位，這樣我們才知道它是不是被刪除了
+        $res = $this->db->select("id, url, status")->from('seo')->where('language_code',$lang_code)->get()->result_array();
+                
         $seo_list=[];
-        foreach($res as $url){
-            // 如果seo紀錄的url不存在於既有url前台頁則移除
-            if(!isset($all_urls[$url['url']])){
-                $res= $this->db->where('id', $url['id'])->update('seo', array('status'=>'-2'));
-                continue;
+
+        foreach($res as $row){ // 將變數名稱 $url 改為 $row 比較不易混淆
+            
+            // 情況 A：SEO 表裡的網址，現在的網站列表 ($all_urls) 裡找不到
+            // 代表這頁面真的被關閉或刪除了
+            if(!isset($all_urls[$row['url']])){
+                // 優化：只有當狀態不是 -2 時才執行更新，減少資料庫負擔
+                if($row['status'] != '-2'){
+                    $this->db->where('id', $row['id'])->update('seo', array('status'=>'-2'));
+                }
+                continue; // 處理完就換下一筆
             }
-            $seo_list[]= $url['url'];
-        }
+
+            // 情況 B：SEO 表裡的網址，現在的網站列表 ($all_urls) 裡「有找到」
+            // 【修改點 2】增加「復活機制」
+            // 如果這筆資料之前被標記為刪除 (-2)，現在要把它救回來改為 1
+            if($row['status'] == '-2'){
+                $this->db->where('id', $row['id'])->update('seo', array(
+                    'status' => 1, 
+                    'modify_time' => date('Y-m-d H:i:s') // 順便更新修改時間
+                ));
+            }
+            
+            // 加入已存在清單，這樣後面的 INSERT 邏輯就會跳過這筆，不會重複新增
+            $seo_list[]= $row['url'];
+        }        
 
         foreach($all_urls as $url){
             // 如果既有url前台頁不存在於seo紀錄的url則新增
