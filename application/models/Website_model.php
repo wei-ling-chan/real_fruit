@@ -2170,7 +2170,10 @@ class Website_model extends CI_Model {
             foreach($res as $val){                
                 // 類型視同片列表則撈取列表資料
                 if($val['type']=='pic_list'){
-                    $sql = "SELECT * FROM home_block_picture WHERE home_block_id = ? AND language_code = '{$language_code}' AND `status` > 0 
+                    $sql = "SELECT *, 
+                             IF(home_block_picture.pic_pc != '', CONCAT('/assets/uploads/home_block/', home_block_picture.pic_pc), '') as pic_pc_url, 
+                             IF(home_block_picture.pic_mobile != '', CONCAT('/assets/uploads/home_block/', home_block_picture.pic_mobile), '') as pic_mobile_url
+                             FROM home_block_picture WHERE home_block_id = ? AND language_code = '{$language_code}' AND `status` > 0 
                              ORDER BY home_block_picture.sort_id ";
                     $filter_data = array($val['id']);
                     $res2 = $this->common->get_data($sql, $filter_data, 'MULTIPLE');
@@ -2180,7 +2183,7 @@ class Website_model extends CI_Model {
                 $result_data[$val['group_code']][$val['code']] = $val;
             }
         }
-        return $result_data;    
+        return $result_data??[];    
     }
 
     public function get_index_block_pic_list($search_data){
