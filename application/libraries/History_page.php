@@ -19,7 +19,7 @@ class History_page
         $this->CI =& get_instance();
 
         if(!isset($_SESSION['history_url'])) {$_SESSION['history_url'] = array(); }
-        if(!isset($_SESSION['go_back_page'])) { $_SESSION['history_url'] = array('url' => '', 'name' => ''); }
+        if(!isset($_SESSION['go_back_page'])) { $_SESSION['go_back_page'] = array('url' => '', 'name' => ''); }
     }
 
 

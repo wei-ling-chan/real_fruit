@@ -655,7 +655,7 @@ class Cms extends CMS_Controller
 			$bool = $this->common->command('update','admin_user',$this->data,'cms_update_after',array('PASSWORD_EDIT_SUCCESS','密碼修改成功!'.' ('.$account.')'));
 		}
 
-		redirect($_SERVER['HTTP_REFERER']);
+		redirect(!empty($_SESSION['go_back_page']['url']) ? $_SESSION['go_back_page']['url'] : site_url('cms'));
 	}
 
 //自訂404頁面---------------------------------------------------------------------------------

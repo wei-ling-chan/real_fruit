@@ -1392,7 +1392,7 @@ class Cms_album extends CMS_Controller
         $table_name = 'album_picture';
 
         if($album_id == '' OR $id == ''){
-            redirect($_SERVER['HTTP_REFERER']);
+            redirect(!empty($_SESSION['go_back_page']['url']) ? $_SESSION['go_back_page']['url'] : site_url('cms_album'));
         }
 
         $data = array(
@@ -1417,7 +1417,7 @@ class Cms_album extends CMS_Controller
 
         $this->db->trans_complete();
 
-        redirect($_SERVER['HTTP_REFERER']);
+        redirect(!empty($_SESSION['go_back_page']['url']) ? $_SESSION['go_back_page']['url'] : site_url('cms_album'));
     }
 
     // 產品圖片刪除
@@ -1427,7 +1427,7 @@ class Cms_album extends CMS_Controller
         $table_name = 'album_picture';
 
         if($id == ''){
-            redirect($_SERVER['HTTP_REFERER']);
+            redirect(!empty($_SESSION['go_back_page']['url']) ? $_SESSION['go_back_page']['url'] : site_url('cms_album'));
         }
 
         // 不是陣列就轉為陣列
@@ -1461,7 +1461,7 @@ class Cms_album extends CMS_Controller
             $this->common->command('delete',$table_name,$data,'cms_delete_after',$send_value);
         }
 
-        redirect($_SERVER['HTTP_REFERER']);
+        redirect(!empty($_SESSION['go_back_page']['url']) ? $_SESSION['go_back_page']['url'] : site_url('cms_album'));
     }
 
     public function album_picture_check()

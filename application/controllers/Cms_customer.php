@@ -754,7 +754,7 @@ class Cms_customer extends CMS_Controller
             $this->session->mark_as_flash('CMS_MESSAGE');
         }
                 
-        redirect($_SERVER['HTTP_REFERER']);
+        redirect(!empty($_SESSION['go_back_page']['url']) ? $_SESSION['go_back_page']['url'] : site_url('cms_customer'));
     }
 
 
@@ -833,7 +833,7 @@ class Cms_customer extends CMS_Controller
 		$table_name = 'customer_case_photos';
 
 		if($id == ''){
-			redirect($_SERVER['HTTP_REFERER']);
+			redirect(!empty($_SESSION['go_back_page']['url']) ? $_SESSION['go_back_page']['url'] : site_url('cms_customer'));
 		}
 
 		// 不是陣列就轉為陣列
@@ -868,7 +868,7 @@ class Cms_customer extends CMS_Controller
             $send_value = array("{$menu_data['short_name']}_PICTURE_DEL","刪除{$menu_data['short_topic']}{$product_step_topic} ID: ({$value['product_id']}) 圖片ID: ({$value['id']})");
             $this->common->command('delete',$table_name,$data,'cms_delete_after',$send_value);
         }
-		redirect($_SERVER['HTTP_REFERER']);
+		redirect(!empty($_SESSION['go_back_page']['url']) ? $_SESSION['go_back_page']['url'] : site_url('cms_customer'));
     }
 
     /*	* 案例列表 ============== END =============================    */
@@ -1549,7 +1549,7 @@ class Cms_customer extends CMS_Controller
         $table_name = 'customer_wedding_album';
 
         if($id == ''){
-            redirect($_SERVER['HTTP_REFERER']);
+            redirect(!empty($_SESSION['go_back_page']['url']) ? $_SESSION['go_back_page']['url'] : site_url('cms_customer'));
         }
 
         // 不是陣列就轉為陣列
@@ -1584,7 +1584,7 @@ class Cms_customer extends CMS_Controller
             $send_value = array("{$menu_data['short_name']}_PICTURE_DEL","刪除{$menu_data['short_topic']}{$product_step_topic} ID: ({$value['product_id']}) 圖片ID: ({$value['id']})");
             $this->common->command('delete',$table_name,$data,'cms_delete_after',$send_value);
         }
-        redirect($_SERVER['HTTP_REFERER']);
+        redirect(!empty($_SESSION['go_back_page']['url']) ? $_SESSION['go_back_page']['url'] : site_url('cms_customer'));
     }
 
 

@@ -3886,7 +3886,7 @@ class Cms_product extends CMS_Controller
 		$table_name = 'product_picture';
 
 		if($product_id == '' OR $id == ''){
-			redirect($_SERVER['HTTP_REFERER']);
+			redirect("/{$this->data['uri_first']}/product_list");
 		}
 
 		$data = array(
@@ -3911,7 +3911,7 @@ class Cms_product extends CMS_Controller
 
 		$this->db->trans_complete();
 
-		redirect($_SERVER['HTTP_REFERER']);
+		redirect("/{$this->data['uri_first']}/product_edit/product_picture/{$product_id}/{$lang_code}");
 	}
 
 	// 產品圖片刪除
@@ -3921,7 +3921,7 @@ class Cms_product extends CMS_Controller
 		$table_name = 'product_picture';
 
 		if($id == ''){
-			redirect($_SERVER['HTTP_REFERER']);
+			redirect("/{$this->data['uri_first']}/product_list");
 		}
 
 		// 不是陣列就轉為陣列
@@ -3937,8 +3937,8 @@ class Cms_product extends CMS_Controller
         $filter_data = array('product_picture');
         $product_step_topic = $this->common->get_data_f1('topic', 'product_step', 'name = ? ', $filter_data);
 
-        // 取得要刪除的檔案
-		$sql = "SELECT id, product_id, pic FROM {$table_name} WHERE id IN ? ";
+        // 取得要刪除的檔案（含 language_code 供導向用）
+		$sql = "SELECT id, product_id, language_code, pic FROM {$table_name} WHERE id IN ? ";
 		$filter_data = array($id);
 		$res = $this->common->get_data($sql,$filter_data);
 
@@ -3959,7 +3959,9 @@ class Cms_product extends CMS_Controller
             $this->common->command('delete',$table_name,$data,'cms_delete_after',$send_value);
         }
 
-		redirect($_SERVER['HTTP_REFERER']);
+		$first = isset($res['result_data'][0]) ? $res['result_data'][0] : null;
+		$redirect_path = $first ? "/{$this->data['uri_first']}/product_edit/product_picture/{$first['product_id']}/{$first['language_code']}" : "/{$this->data['uri_first']}/product_list";
+		redirect($redirect_path);
 	}
 
 	public function product_picture_check()
@@ -4955,7 +4957,7 @@ class Cms_product extends CMS_Controller
         $table_name = 'product_files';
 
         if($id == ''){
-            redirect($_SERVER['HTTP_REFERER']);
+            redirect("/{$this->data['uri_first']}/product_list");
         }
 
         // 不是陣列就轉為陣列
@@ -4989,7 +4991,9 @@ class Cms_product extends CMS_Controller
             $this->common->command('delete',$table_name,$data,'cms_delete_after',$send_value);
         }
 
-        redirect($_SERVER['HTTP_REFERER']);
+        $first = isset($res['result_data'][0]) ? $res['result_data'][0] : null;
+        $redirect_path = $first ? "/{$this->data['uri_first']}/product_edit/product_file/{$first['product_id']}" : "/{$this->data['uri_first']}/product_list";
+        redirect($redirect_path);
     }
 
     // 下載產品檔案
@@ -5304,7 +5308,7 @@ class Cms_product extends CMS_Controller
 		$table_name = 'product_description';
 
 		if($id == ''){
-			redirect($_SERVER['HTTP_REFERER']);
+			redirect("/{$this->data['uri_first']}/product_list");
 		}
 
 		// 不是陣列就轉為陣列
@@ -5336,7 +5340,9 @@ class Cms_product extends CMS_Controller
             $this->common->command('delete',$table_name,$data,'cms_delete_after',$send_value);
         }
 
-		redirect($_SERVER['HTTP_REFERER']);
+		$first = isset($res['result_data'][0]) ? $res['result_data'][0] : null;
+		$redirect_path = $first ? "/{$this->data['uri_first']}/product_edit/product_description/{$first['product_id']}" : "/{$this->data['uri_first']}/product_list";
+		redirect($redirect_path);
 	}
 
 	// 產品描述送出處理
@@ -6001,7 +6007,9 @@ class Cms_product extends CMS_Controller
             $this->CI->session->mark_as_flash(array('SYSTEM_CODE','SYSTEM_MESSAGE'));       //設定一次性SESSION
         }
 
-        redirect($_SERVER['HTTP_REFERER']);
+        $product_id = isset($post_data['product_id']) ? $post_data['product_id'] : '';
+        $redirect_path = $product_id ? "/{$this->data['uri_first']}/product_edit/product_spec/{$product_id}" : "/{$this->data['uri_first']}/product_list";
+        redirect($redirect_path);
 	}
 
 	// 產品規格 - 修改規格
@@ -6760,7 +6768,7 @@ class Cms_product extends CMS_Controller
         $table_name = 'product_recommend';
 
         if($id == ''){
-            redirect($_SERVER['HTTP_REFERER']);
+            redirect("/{$this->data['uri_first']}/product_list");
         }
 
         // 不是陣列就轉為陣列
@@ -6792,7 +6800,9 @@ class Cms_product extends CMS_Controller
             $this->common->command('delete',$table_name,$data,'cms_delete_after',$send_value);
         }
 
-        redirect($_SERVER['HTTP_REFERER']);
+        $first = isset($res['result_data'][0]) ? $res['result_data'][0] : null;
+        $redirect_path = $first ? "/{$this->data['uri_first']}/product_edit/product_recommend/{$first['product_id']}" : "/{$this->data['uri_first']}/product_list";
+        redirect($redirect_path);
     }
 
     // 推薦產品送出處理
