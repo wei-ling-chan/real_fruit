@@ -45,6 +45,7 @@ class Wedding extends WEBSITE_Controller {
 		$not_xss_clean_data = array();
         $post_data = muki_data_xssclean($this->input->post(), $not_xss_clean_data);
 
+		if (!$this->is_recaptcha_skipped()) {
 		$url='https://www.google.com/recaptcha/api/siteverify';
 		$secret= $_SERVER['HTTP_HOST']== $this->data['_phrase']['captcha_v3_code']['localvhost']?
 			$this->data['_phrase']['captcha_v3_code']['backend_local']: $this->data['_phrase']['captcha_v3_code']['backend']; 
@@ -56,17 +57,15 @@ class Wedding extends WEBSITE_Controller {
 		$request=file_get_contents($url.'?secret='.$secret.'&response='.$response);
 		$result_data=json_decode($request,true);
 
-
-		if($result_data['success'] && $result_data['score']>0.5 ){
-			//成功通過recaptcha
-			unset($post_data["recaptcha_token"],$post_data["g-recaptcha-response"]);
-		}else{
+		if(!($result_data['success'] && $result_data['score']>0.5 )){
 			$_SESSION['WEBSITE_MESSAGE'] = '驗證異常,請稍後再試!';
-
-			//設定一次性SESSION
 			$this->session->mark_as_flash('WEBSITE_MESSAGE');
-			redirect('wedding/index');	 	        	
+			redirect('wedding/index');
+			return;
 		}
+		}
+		//成功通過recaptcha（含本地略過）
+		unset($post_data["recaptcha_token"],$post_data["g-recaptcha-response"]);
 
 
 		
@@ -140,6 +139,7 @@ class Wedding extends WEBSITE_Controller {
         $post_data = muki_data_xssclean($this->input->post(), $not_xss_clean_data);
 		$post_data["customer_id"]=$uid;
 
+		if (!$this->is_recaptcha_skipped()) {
 		$url='https://www.google.com/recaptcha/api/siteverify';
 		$secret= $_SERVER['HTTP_HOST']== $this->data['_phrase']['captcha_v3_code']['localvhost']?
 			$this->data['_phrase']['captcha_v3_code']['backend_local']: $this->data['_phrase']['captcha_v3_code']['backend']; 
@@ -151,17 +151,13 @@ class Wedding extends WEBSITE_Controller {
 		$request=file_get_contents($url.'?secret='.$secret.'&response='.$response);
 		$result_data=json_decode($request,true);
 
-
-		if($result_data['success'] && $result_data['score']>0.5 ){
-			//成功通過recaptcha
-		}else{
+		if(!($result_data['success'] && $result_data['score']>0.5 )){
 			$_SESSION['WEBSITE_MESSAGE'] = '驗證異常,請稍後再試!';
-
-			//設定一次性SESSION
 			$this->session->mark_as_flash('WEBSITE_MESSAGE');
-			redirect('wedding/index');	 	        	
+			redirect('wedding/index');
+			return;
 		}
-
+		}
 
 		// 組合男方成員資料
 		$groom_members = [];
@@ -281,9 +277,7 @@ class Wedding extends WEBSITE_Controller {
 		$not_xss_clean_data = array();
         $post_data = muki_data_xssclean($this->input->post(), $not_xss_clean_data);
 
-
-
-
+		if (!$this->is_recaptcha_skipped()) {
 		$url='https://www.google.com/recaptcha/api/siteverify';
 		$secret= $_SERVER['HTTP_HOST']== $this->data['_phrase']['captcha_v3_code']['localvhost']?
 			$this->data['_phrase']['captcha_v3_code']['backend_local']: $this->data['_phrase']['captcha_v3_code']['backend']; 
@@ -295,19 +289,14 @@ class Wedding extends WEBSITE_Controller {
 		$request=file_get_contents($url.'?secret='.$secret.'&response='.$response);
 		$result_data=json_decode($request,true);
 
-
-		if($result_data['success'] && $result_data['score']>0.5 ){
-			//成功通過recaptcha
-		}else{
+		if(!($result_data['success'] && $result_data['score']>0.5 )){
 			$_SESSION['WEBSITE_MESSAGE'] = '驗證異常,請稍後再試!';
-
-			//設定一次性SESSION
 			$this->session->mark_as_flash('WEBSITE_MESSAGE');
-			redirect('wedding/index');	 	        	
+			redirect('wedding/index');
+			return;
+		}
 		}
 
-
-		
 		$post_data["customer_id"]=$uid;
 		//图片库存
 

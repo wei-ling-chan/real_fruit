@@ -182,7 +182,13 @@
                                 <div class="btn-wrap text-center">
                                     <!-- <button type="button" onclick="$('#member_data_validation').submit()" class="btn btn-outline-primary">Reset</button> -->
                                     <!-- <button style="color: white;" type="button" class="btn btn-primary page-form-confirm" onclick="$('#member_data_validation').submit()">送出</button> -->
-                                    <button style="color: white;" type="button" class="g-recaptcha  btn btn-primary page-form-confirm" data-sitekey="<?= $captcha_v3_code; ?>" data-action="verify" data-callback="onSubmitcallback"><?= $website_page['cart_list']['form_submit']; ?></button>
+                                    <!-- <button style="color: white;" type="button" class="g-recaptcha  btn btn-primary page-form-confirm" data-sitekey="<?= $captcha_v3_code; ?>" data-action="verify" data-callback="onSubmitcallback"><?= $website_page['cart_list']['form_submit']; ?></button> -->
+                                
+                                    <?php if (!empty($recaptcha_skip)): ?>
+                                    <button style="color: white;" type="submit" form="member_data_validation" class="btn btn-primary page-form-confirm"><?= $website_page['cart_list']['form_submit']; ?></button>
+                                    <?php else: ?>
+                                    <button style="color: white;" type="button" class="g-recaptcha btn btn-primary page-form-confirm" data-sitekey="<?= $captcha_v3_code; ?>" data-action="verify" data-callback="onSubmitcallback"><?= $website_page['cart_list']['form_submit']; ?></button>
+                                    <?php endif; ?>                                
                                 </div>
                             </div>
                         </div>
@@ -199,10 +205,18 @@
 <!-- ------------------------------------------------------------------------ -->
 
 
+<?php if (empty($recaptcha_skip)): ?>
 <!-- 使用Google ReCAPCHA3 JS API -->
 <script src="https://www.google.com/recaptcha/api.js"></script>
 <script src="https://www.google.com/recaptcha/api.js?render=<?= $captcha_v3_code; ?>"></script>
 <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+<script>
+    function onSubmitcallback(token){
+        $('#recaptcha_token').val(token);
+        $('#validation-form').submit();
+    }
+</script>
+<?php endif; ?>
 
 <!-- Bootstrap -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.12.9/umd/popper.min.js"

@@ -1,19 +1,6 @@
 <?php $this->load->view($_header);?>
 <?php $this->load->view($_banner);?>
 
-<style>
-    .noaithrough{
-        opacity: 0;
-        position: absolute;
-        top: 0;
-        left: 0;
-        height: 0;
-        width: 0;
-        z-index: -1;
-    }
-</style>
-
-
     <section id="section-about" class="pt-0">
         <div class="container breadcrumbs-wrap p30">
             <ul class="breadcrumbs">
@@ -66,29 +53,13 @@
                             </div>
                             <?php } ?>
 
-
-
-
-
-                            <div>
-                                <label class="noaithrough" for="customer-name"></label>
-                                <input class="noaithrough" autocomplete="off" type="text" id="customer-name" 
-                                    name="customer-name" placeholder="Your name here">
-                            </div>
-                            <div>
-                                <label class="noaithrough" for="customer-email"></label>
-                                <input class="noaithrough" autocomplete="off" type="email" id="customer-email" 
-                                    name="customer-email" placeholder="Your e-mail here">
-                            </div>
-
-
-
-
-
                         </div>
                         <div class="sect-btn text-center">
-                            <!-- <button type="submit" class="btn btn-primary">確定送出</button> -->
-                            <button class="g-recaptcha  btn btn-primary page-form-confirm" type="button" data-sitekey="<?= $captcha_v3_code; ?>" data-action="verify" data-callback="onSubmitcallback"><?= $website_page['contact_us']['form_submit']; ?></button>                        
+                            <?php if (!empty($recaptcha_skip)): ?>
+                            <button type="submit" form="data_validation" class="btn btn-primary page-form-confirm"><?= $website_page['contact_us']['form_submit']; ?></button>
+                            <?php else: ?>
+                            <button class="g-recaptcha btn btn-primary page-form-confirm" type="button" data-sitekey="<?= $captcha_v3_code; ?>" data-action="verify" data-callback="onSubmitcallback"><?= $website_page['contact_us']['form_submit']; ?></button>
+                            <?php endif; ?>
                         </div>
 
                         <input type="hidden" class="gclid_field" id="gclid_field" name="gclid_field" value="">
@@ -102,39 +73,6 @@
             </div>
         </div>
     </section>    
-
-    <script>        
-    // const submit_forms = document.querySelectorAll("form");
-
-    // for (const form of submit_forms) {
-    //     form.addEventListener("submit", function (event) {
-    //         // prevent default  submit
-    //         event.preventDefault();
-
-    //         // check honeypot value
-    //         if (isHoneypotValid(this)) {
-    //             this.submit();
-    //         } else {
-    //             alert("No AI through.");
-    //         }
-    //     });
-    // }
-
-    function isHoneypotValid(form) {
-        // get  ".noaithrough" input value
-        const honeypotFields = form.querySelectorAll('input.noaithrough');
-
-        for (const field of honeypotFields) {
-            console.log(field)
-            if (field.value.trim() !== '') {
-                return false; // If any honeypot field is not empty, return false.
-            }
-        }
-
-        return true; // If all honeypot fields are empty, return true.
-    }
-    </script>
-
 
     
 
@@ -155,6 +93,7 @@
 <script src="/assets/js/common/jquery.validate.custom.js"></script>
 <script src="https://ajax.aspnetcdn.com/ajax/jquery.validate/1.11.1/jquery.validate.min.js"></script>
 
+<?php if (empty($recaptcha_skip)): ?>
 <!-- 使用Google ReCAPCHA3 JS API -->
 <script src="https://www.google.com/recaptcha/api.js"></script>
 <script src="https://www.google.com/recaptcha/api.js?render=<?= $captcha_v3_code; ?>"></script>
@@ -162,19 +101,12 @@
 <script>
 
 function onSubmitcallback(token) {
-    // verifyCallback(token);
-    // alert(token);
     $('#recaptcha_token').val(token);
-
-    const submit_forms = document.getElementById("data_validation");
-
-    if (isHoneypotValid(submit_forms)) {
-        $('#data_validation').submit();
-    } else {
-        alert("No AI through.");
-    }
+    $('#data_validation').submit();
 }
-
+</script>
+<?php endif; ?>
+<script>
 $(function() {
 
     jQuery.validator.addMethod("isTel", function(value, element) {

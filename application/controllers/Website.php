@@ -275,68 +275,16 @@ class Website extends WEBSITE_Controller {
 
     public function cart_check()
     {
+        $not_xss_clean_data = array();
+        $post_data = muki_data_xssclean($this->input->post(), $not_xss_clean_data);
 
-        //判斷是否重複提交
+        $recaptcha_v3_validate = $this->recaptcha_v3_check($post_data);
 
-        if (isset($_COOKIE['formFlag'])) {
-            // muki_printr('請勿重複操作');
-            $_SESSION['WEBSITE_MESSAGE'] = $this->data['website_alert']['cart_check']['repeat_submit'];
-            //設定一次性SESSION
-            $this->session->mark_as_flash('WEBSITE_MESSAGE');
-            // Redirect  page after 3 sec
-            // echo "<script type='text/javascript'>setTimeout(function(){ window.location='/website/cart_list'; },3000);</script>";
-            redirect("/website/cart_list");
-
-        }else{
-
-
-            // muki_printr('設定時間內沒有送交過');
-            setcookie('formFlag', time(), time() + 100);
-
-            // muki_printr($this->input->post());
-            $not_xss_clean_data = array();
-            $post_data = muki_data_xssclean($this->input->post(), $not_xss_clean_data);
-            $url='https://www.google.com/recaptcha/api/siteverify';
-	        $secret= $_SERVER['HTTP_HOST']== $this->data['_phrase']['captcha_v3_code']['localvhost']?
-				$this->data['_phrase']['captcha_v3_code']['backend_local']: $this->data['_phrase']['captcha_v3_code']['backend']; 
-
-            $response=$post_data['recaptcha_token'];
-            $remoteip=$_SERVER['REMOTE_ADDR'];
-            // muki_printr($response);
-            // muki_printr($remoteip);
-
-            //取得 google 回傳值
-            $request=file_get_contents($url.'?secret='.$secret.'&response='.$response);
-            $result_data=json_decode($request,true);
-
-            // muki_printr($result_data);
-
-            //google recaptcha result_data格式如下：
-            // (
-            //     [success] => 1
-            //     [challenge_ts] => 2022-04-06T08:31:34Z
-            //     [hostname] => www.furuide.com
-            //     [score] => 0.9
-            //     [action] => verify
-            // )
-
-	        if($result_data['success'] && $result_data['score']>0.5 ){
-                $this->cart_check_send_mail();
-            }else{
-                // muki_printr('驗證異常');
-                // Redirect  page after 3 sec
-                // echo "<script type='text/javascript'>setTimeout(function(){ window.location='/website/cart_list'; },3000);</script>";
-    
-                $_SESSION['WEBSITE_MESSAGE'] = $this->data['website_alert']['cart_check']['validation_exception'];
-                //設定一次性SESSION
-                $this->session->mark_as_flash('WEBSITE_MESSAGE');
-                redirect("/website/cart_list");
-            }
-
+        if ($recaptcha_v3_validate) {
+            $this->cart_check_send_mail();
         }
 
         exit;
-
     }
     public function cart_check_send_mail()
     {
@@ -1748,34 +1696,37 @@ class Website extends WEBSITE_Controller {
             //設定一次性SESSION
             $this->session->mark_as_flash('WEBSITE_MESSAGE');
             redirect($_SERVER['HTTP_REFERER']);
+        }
+        $_SESSION['formFlag'] = $currentTime;
+
+        if ($this->is_recaptcha_skipped()) {
+            return true;
+        }
+
+        $url='https://www.google.com/recaptcha/api/siteverify';
+        $secret= $_SERVER['HTTP_HOST']== $this->data['_phrase']['captcha_v3_code']['localvhost']?
+            $this->data['_phrase']['captcha_v3_code']['backend_local']: $this->data['_phrase']['captcha_v3_code']['backend'];
+
+        $response=$post_data['recaptcha_token'];
+        $remoteip=$_SERVER['REMOTE_ADDR'];
+
+        //取得 google 回傳值
+        $request=file_get_contents($url.'?secret='.$secret.'&response='.$response);
+        $result_data=json_decode($request,true);
+
+        //google recaptcha result_data格式如下：
+        // (
+        //     [success] => 1
+        //     [challenge_ts] => 2022-04-06T08:31:34Z
+        //     [hostname] => www.furuide.com
+        //     [score] => 0.9
+        //     [action] => verify
+        // )
+
+        if($result_data['success'] && $result_data['score']>0.5 ){
+            return true;
         }else{
-            $_SESSION['formFlag'] = $currentTime;
-
-            $url='https://www.google.com/recaptcha/api/siteverify';
-	        $secret= $_SERVER['HTTP_HOST']== $this->data['_phrase']['captcha_v3_code']['localvhost']?
-				$this->data['_phrase']['captcha_v3_code']['backend_local']: $this->data['_phrase']['captcha_v3_code']['backend']; 
-
-            $response=$post_data['recaptcha_token'];
-            $remoteip=$_SERVER['REMOTE_ADDR'];
-
-            //取得 google 回傳值
-            $request=file_get_contents($url.'?secret='.$secret.'&response='.$response);
-            $result_data=json_decode($request,true);
-
-            //google recaptcha result_data格式如下：
-            // (
-            //     [success] => 1
-            //     [challenge_ts] => 2022-04-06T08:31:34Z
-            //     [hostname] => www.furuide.com
-            //     [score] => 0.9
-            //     [action] => verify
-            // )
-
-	        if($result_data['success'] && $result_data['score']>0.5 ){
-                return true;
-            }else{
-                redirect($_SERVER['HTTP_REFERER']);
-            }
+            redirect($_SERVER['HTTP_REFERER']);
         }
     }
 

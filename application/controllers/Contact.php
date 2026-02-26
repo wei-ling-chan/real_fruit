@@ -95,6 +95,12 @@ class Contact extends WEBSITE_Controller {
 
             $not_xss_clean_data = array();
             $post_data = muki_data_xssclean($this->input->post(), $not_xss_clean_data);
+
+            if ($this->is_recaptcha_skipped()) {
+                $this->contact_us_check_send_mail();
+                exit;
+            }
+
             $url='https://www.google.com/recaptcha/api/siteverify';
 	        $secret= $_SERVER['HTTP_HOST']== $this->data['_phrase']['captcha_v3_code']['localvhost']?
 				$this->data['_phrase']['captcha_v3_code']['backend_local']: $this->data['_phrase']['captcha_v3_code']['backend']; 

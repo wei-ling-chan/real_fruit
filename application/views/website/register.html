@@ -161,9 +161,11 @@
                         </div>
                     </div> -->
 
-                    <button type="submit" id="send" class="btn btn-warning g-recaptcha" 
-                        style="background-color:#d1ab73 ;"
-                        data-sitekey="<?= $captcha_v3_code; ?>" data-action="verify" data-callback="onSubmitcallback">確　定　送　出</button>
+                    <?php if (!empty($recaptcha_skip)): ?>
+                    <button type="submit" id="send" class="btn btn-warning" style="background-color:#d1ab73;">確　定　送　出</button>
+                    <?php else: ?>
+                    <button type="button" id="send" class="btn btn-warning g-recaptcha" style="background-color:#d1ab73 ;" data-sitekey="<?= $captcha_v3_code; ?>" data-action="verify" data-callback="onSubmitcallback">確　定　送　出</button>
+                    <?php endif; ?>
 
                     <div class="sect-redirect text-center">
                         已有帳號？現在就<a href="<?= $login_url; ?>" class="link-login-now">登入</a>
@@ -182,17 +184,18 @@
 <?php $this->load->view($_footer_js);?>
 <!-- ------------------------------------------------------------------------ -->
 
+<?php if (empty($recaptcha_skip)): ?>
 <!-- 使用Google ReCAPCHA3 JS API -->
 <script src="https://www.google.com/recaptcha/api.js"></script>
 <script src="https://www.google.com/recaptcha/api.js?render=<?= $captcha_v3_code; ?>"></script>
 <script src="https://www.google.com/recaptcha/api.js" async defer></script>
-
 <script>
-  function onSubmitcallback(token) {    
-    $('#recaptcha_token').val(token);
-    $('#validation-form').submit();
-  }
+    function onSubmitcallback(token){
+        $('#recaptcha_token').val(token);
+        $('#validation-form').submit();
+    }
 </script>
+<?php endif; ?>
 
 <!-- common scripts -->
 <script type="text/javascript" src="/assets/js/common/common.js"></script>

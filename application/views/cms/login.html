@@ -70,9 +70,15 @@
                         <?php endif; ?>
                         <div class="space"></div>
                         <div class="clearfix">
+                            <?php if (!empty($recaptcha_skip)): ?>
+                            <button id="aaa" class="btn btn-primary font-weight-bolder font-size-h6 px-8 py-4 my-3 mr-3" type="submit">
+                                <i class="ace-icon fa fa-key"></i><span class="bigger-100">登入</span>
+                            </button>
+                            <?php else: ?>
                             <button id="aaa" class="g-recaptcha btn btn-primary font-weight-bolder font-size-h6 px-8 py-4 my-3 mr-3" type="button" data-sitekey="<?= $captcha_v3_code; ?>" data-action="verify" data-callback="onSubmitcallback">
                                 <i class="ace-icon fa fa-key"></i><span class="bigger-100">登入</span>
                             </button>
+                            <?php endif; ?>
                         </div>
                     </form>
                     <?php }else{ ?>
@@ -179,24 +185,22 @@
 </div>
 <!--end::Main-->
 <?php $this->load->view($_footer);?>
+<?php if (empty($recaptcha_skip)): ?>
 <!-- 使用Google ReCAPCHA3 JS API -->
 <script src="https://www.google.com/recaptcha/api.js"></script>
 <script src="https://www.google.com/recaptcha/api.js?render=<?= $captcha_v3_code; ?>"></script>
 <script src="https://www.google.com/recaptcha/api.js" async defer></script>
-
-
+<script>
+    function onSubmitcallback(token){
+        $('#recaptcha_token').val(token);
+        $('#validation-form').submit();
+    }
+</script>
+<?php endif; ?>
 
 <!-- <script src="https://accounts.google.com/gsi/client" async defer></script> -->
 
-
 <script>
-function onSubmitcallback(token) {
-    // verifyCallback(token);
-    // alert(token);
-    $('#recaptcha_token').val(token);
-    $('#validation-form').submit();
-
-}
 
 var system_message = "<?php if(isset($_SESSION['SYSTEM_MESSAGE'])) { echo $_SESSION['SYSTEM_MESSAGE']; } ?>";
 

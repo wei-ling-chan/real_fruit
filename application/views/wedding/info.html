@@ -298,10 +298,11 @@
 					
 				</div>
 				<div class="submit-section mx-auto">
-					<button class="g-recaptcha page-form-confirm btn btn-primary w-100 sun-next" type="button" data-sitekey="<?= $captcha_v3_code; ?>" data-action="verify" 
-						data-callback="onSubmitcallback_customform">
-						確認送出
-					</button>
+					<?php if (!empty($recaptcha_skip)): ?>
+					<button class="page-form-confirm btn btn-primary w-100 sun-next" type="submit">確認送出</button>
+					<?php else: ?>
+					<button class="g-recaptcha page-form-confirm btn btn-primary w-100 sun-next" type="button" data-sitekey="<?= $captcha_v3_code; ?>" data-action="verify" data-callback="onSubmitcallback_customform">確認送出</button>
+					<?php endif; ?>
 				</div>
 			</div>
 			
@@ -313,11 +314,12 @@
 <?php $this->load->view($_footer);?>
 <?php $this->load->view($_footer_js);?>
 
+	<?php if (empty($recaptcha_skip)): ?>
 	<!-- 使用Google ReCAPCHA3 JS API -->
 	<script src="https://www.google.com/recaptcha/api.js"></script>
 	<script src="https://www.google.com/recaptcha/api.js?render=<?= $captcha_v3_code; ?>"></script>
 	<script src="https://www.google.com/recaptcha/api.js" async defer></script>
-
+	<?php endif; ?>
 
 	<!-- validate -->
 	<script type="text/javascript" src="/assets/js/ace_backstage/jquery.validate.js"></script>
@@ -349,14 +351,8 @@ document.querySelector('.add-bride-member').addEventListener('click', function()
 });
 
 
-	function onSubmitcallback_customform(token) {
-		// verifyCallback(token);
-		// alert(token);
-		$('#recaptcha_token').val(token);
-		$('#booking-form').submit();
-	
-	}
-		
+	<?php if (empty($recaptcha_skip)): ?>function onSubmitcallback_customform(token){$('#recaptcha_token').val(token);$('#booking-form').submit();}
+	<?php endif; ?>
 	$(function() {
 
 		//表單驗證
