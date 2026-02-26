@@ -985,6 +985,26 @@ figure.table{
     }
 } 
   
+figure.image{
+    // 預設尺寸（無 image_resized）：figure 依內層 img 寬度
+    width: fit-content;
+    max-width: 100%;
+    img{
+        max-width: 100%;
+        height: auto;
+        object-fit: contain;
+        display: block;
+    }
+    // 選 25/50/75/100% 或拖拉縮放時都是 image_resized，寬度由 figure 的 inline style 決定，內層 img 填滿容器
+    &.image_resized{
+        img{
+            width: 100%;
+            height: auto;
+            object-fit: contain;
+        }
+    }
+}
+
 // 增加ckeditor與字體設定
 .text-huge{
     font-size: 24px;

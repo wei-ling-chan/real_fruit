@@ -5378,14 +5378,14 @@ tbody.collapse.show {
     bottom: 100%;
   }
 }
-.navbar-expand {
-  flex-flow: row nowrap;
-  justify-content: flex-start;
-}
 .navbar-expand > .container,
 .navbar-expand > .container-fluid {
   padding-right: 0;
   padding-left: 0;
+}
+.navbar-expand {
+  flex-flow: row nowrap;
+  justify-content: flex-start;
 }
 .navbar-expand .navbar-nav {
   flex-direction: row;
@@ -11377,7 +11377,6 @@ body {
 
 main {
   font-size: 1.093vmax;
-  /*paginations分頁*/
 }
 @media (max-width: 1369.98px) {
   main {
@@ -11403,13 +11402,15 @@ main {
 main header .title {
   color: #6e6e6e;
   font-size: 2.291vmax;
-  font-weight: 900;
-  margin-bottom: 30px;
 }
 @media (max-width: 768px) {
   main header .title {
     font-size: 22px;
   }
+}
+main header .title {
+  font-weight: 900;
+  margin-bottom: 30px;
 }
 main header .title .en-title {
   font-size: 1.093vmax;
@@ -11419,6 +11420,9 @@ main header .title .en-title {
   padding: 8px 15px;
   margin: 0px 18px;
   vertical-align: middle !important;
+}
+main {
+  /*paginations分頁*/
 }
 main .pagination {
   display: flex;
@@ -11494,23 +11498,27 @@ main .paginations-simple .mk-pagination ol li a.active {
 }
 #section-food .info .item-title-ch {
   font-size: 2.291vmax;
-  font-weight: 900;
-  color: #fff !important;
 }
 @media (max-width: 768px) {
   #section-food .info .item-title-ch {
     font-size: 22px;
   }
 }
+#section-food .info .item-title-ch {
+  font-weight: 900;
+  color: #fff !important;
+}
 #section-food .info .item-title-en {
   font-size: 1.197vmax;
-  margin-top: 10px;
-  color: #fff !important;
 }
 @media (max-width: 768px) {
   #section-food .info .item-title-en {
     font-size: 14px;
   }
+}
+#section-food .info .item-title-en {
+  margin-top: 10px;
+  color: #fff !important;
 }
 #section-food .info .border {
   border: 1px solid #dee2e6 !important;
@@ -11593,6 +11601,13 @@ main .paginations-simple .mk-pagination ol li a.active {
 #section-hot .hot-item .hot-pro .info .title {
   color: #64588f;
   font-size: 1.354vmax;
+}
+@media (max-width: 768px) {
+  #section-hot .hot-item .hot-pro .info .title {
+    font-size: 14px;
+  }
+}
+#section-hot .hot-item .hot-pro .info .title {
   font-weight: 700;
   border-bottom: 1px solid #64588f;
   margin-bottom: 8px;
@@ -11600,11 +11615,6 @@ main .paginations-simple .mk-pagination ol li a.active {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-@media (max-width: 768px) {
-  #section-hot .hot-item .hot-pro .info .title {
-    font-size: 14px;
-  }
 }
 #section-hot .hot-item .hot-pro .info .info-text {
   max-width: 100%;
@@ -11687,14 +11697,16 @@ main .paginations-simple .mk-pagination ol li a.active {
 }
 #section-about .header-about .title {
   font-size: 2.291vmax;
-  font-weight: 900;
-  color: #fff !important;
-  margin-bottom: 16px;
 }
 @media (max-width: 768px) {
   #section-about .header-about .title {
     font-size: 22px;
   }
+}
+#section-about .header-about .title {
+  font-weight: 900;
+  color: #fff !important;
+  margin-bottom: 16px;
 }
 #section-about .header-about .border {
   width: 354px;
@@ -11703,14 +11715,16 @@ main .paginations-simple .mk-pagination ol li a.active {
 }
 #section-about .header-about .en-title {
   font-size: 1.197vmax;
-  margin-top: 10px;
-  color: #fff !important;
-  letter-spacing: 2px;
 }
 @media (max-width: 768px) {
   #section-about .header-about .en-title {
     font-size: 14px;
   }
+}
+#section-about .header-about .en-title {
+  margin-top: 10px;
+  color: #fff !important;
+  letter-spacing: 2px;
 }
 #section-about .main-about .left-wrap {
   width: 160%;
@@ -11793,14 +11807,16 @@ main .paginations-simple .mk-pagination ol li a.active {
 }
 #section-history .header-history .title {
   font-size: 2.291vmax;
-  font-weight: 900;
-  color: #fff !important;
-  margin-bottom: 16px;
 }
 @media (max-width: 768px) {
   #section-history .header-history .title {
     font-size: 22px;
   }
+}
+#section-history .header-history .title {
+  font-weight: 900;
+  color: #fff !important;
+  margin-bottom: 16px;
 }
 #section-history .header-history .border {
   width: 354px;
@@ -11808,14 +11824,16 @@ main .paginations-simple .mk-pagination ol li a.active {
 }
 #section-history .header-history .en-title {
   font-size: 1.197vmax;
-  margin-top: 10px;
-  color: #fff !important;
-  letter-spacing: 2px;
 }
 @media (max-width: 768px) {
   #section-history .header-history .en-title {
     font-size: 14px;
   }
+}
+#section-history .header-history .en-title {
+  margin-top: 10px;
+  color: #fff !important;
+  letter-spacing: 2px;
 }
 #section-history .main-history {
   margin-top: 4px;
@@ -11867,13 +11885,15 @@ main .paginations-simple .mk-pagination ol li a.active {
   top: 4px;
   left: -105px;
   font-size: 1.6vmax;
-  line-height: 20px;
-  color: #6e6e6e;
 }
 @media (max-width: 768px) {
   #section-history .main-history .timeline .timeline-item .date {
     font-size: 14px;
   }
+}
+#section-history .main-history .timeline .timeline-item .date {
+  line-height: 20px;
+  color: #6e6e6e;
 }
 #section-history .main-history .timeline .timeline-item .timeline-content {
   margin-top: -10px;
@@ -11896,12 +11916,14 @@ main .paginations-simple .mk-pagination ol li a.active {
 #product_content h1 {
   position: relative;
   font-size: 2.5vmax;
-  padding-bottom: 6px;
 }
 @media (max-width: 768px) {
   #product_content h1 {
     font-size: 24px;
   }
+}
+#product_content h1 {
+  padding-bottom: 6px;
 }
 #product_content h1::before {
   content: "．";
@@ -12288,9 +12310,6 @@ main {
     font-size: 16px;
   }
 }
-main .text-editor-block {
-  /* 圖片對齊, 預設置左 */
-}
 main .text-editor-block a {
   color: #007bff;
 }
@@ -12311,6 +12330,9 @@ main .text-editor-block .table {
   border: 0px transparent;
   margin-left: auto;
   margin-right: auto;
+}
+main .text-editor-block {
+  /* 圖片對齊, 預設置左 */
 }
 main .text-editor-block .image {
   display: flex;
@@ -12418,14 +12440,14 @@ main #section-about .about-block .text-wrap {
   width: 50%;
   height: 100%;
 }
+main #section-about .about-block .text-wrap .text-block a {
+  text-decoration: underline;
+}
 main #section-about .about-block .text-wrap .text-block {
   height: 100%;
   text-shadow: 1px 1px 2px #262626;
   padding: 24px 5% 24px 15%;
   justify-content: center;
-}
-main #section-about .about-block .text-wrap .text-block a {
-  text-decoration: underline;
 }
 main #section-about .about-block .text-wrap .text-block .about-title {
   color: #FFF;
@@ -12778,11 +12800,6 @@ main #section-product .style-select .fa.active {
 
 #header-top .nav {
   /* 第一層hover時，第2層顯示在下方 */
-  /* 第2層以後的hover時，下一層顯示在右方 */
-  /* 第2層以後的hover時，下一層顯示在右方 */
-  /* 觸及前隱藏所有子選單, 設定樣式 */
-  /* 調整位置 */
-  /* 電腦版子選單*/
 }
 #header-top .nav .list-item:hover > .sub-item {
   display: block;
@@ -12790,11 +12807,20 @@ main #section-product .style-select .fa.active {
   width: -moz-fit-content;
   width: fit-content;
 }
+#header-top .nav {
+  /* 第2層以後的hover時，下一層顯示在右方 */
+}
 #header-top .nav .sub-item-1 li:hover > .sub-item-2 {
   display: block;
 }
+#header-top .nav {
+  /* 第2層以後的hover時，下一層顯示在右方 */
+}
 #header-top .nav .sub-item-2 li:hover > .sub-item-3 {
   display: block;
+}
+#header-top .nav {
+  /* 觸及前隱藏所有子選單, 設定樣式 */
 }
 #header-top .nav .sub-item {
   display: none;
@@ -12806,12 +12832,18 @@ main #section-product .style-select .fa.active {
   background-color: #fff;
   box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.2); /* 加上陰影 */
 }
+#header-top .nav {
+  /* 調整位置 */
+}
 #header-top .nav .list-item {
   z-index: 10;
   position: relative;
 }
 #header-top .nav .list-item > .sub-item {
   top: calc(100% - 10px);
+}
+#header-top .nav {
+  /* 電腦版子選單*/
 }
 #header-top .nav .sub-item li {
   position: relative;
@@ -12912,6 +12944,25 @@ figure.table th, figure.table td {
 figure.table p, figure.table span {
   margin-bottom: 0px;
   padding: 12px 6px;
+}
+
+figure.image {
+  width: -moz-fit-content;
+  width: fit-content;
+  max-width: 100%;
+}
+figure.image img {
+  max-width: 100%;
+  height: auto;
+  -o-object-fit: contain;
+     object-fit: contain;
+  display: block;
+}
+figure.image.image_resized img {
+  width: 100%;
+  height: auto;
+  -o-object-fit: contain;
+     object-fit: contain;
 }
 
 .text-huge {
@@ -13137,13 +13188,13 @@ figure.table p, figure.table span {
 
 /*1368px以下navbar-----------*/
 /* 婚紗系統*/
-#photo-login {
-  padding: 4vw 3vw;
-}
 #photo-login .photo-login-title {
   margin-bottom: 3vmax;
   letter-spacing: 4px;
   color: #26B9D5;
+}
+#photo-login {
+  padding: 4vw 3vw;
 }
 @media (max-width: 1030px) {
   #photo-login {

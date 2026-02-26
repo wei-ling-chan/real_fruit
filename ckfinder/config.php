@@ -55,7 +55,7 @@ $config['privateDir'] = array(
 
 $config['images'] = array(
     'maxWidth'  => 3840,
-    'maxHeight' => 3840,
+    'maxHeight' => 0,
     'quality'   => 80,
     'sizes' => array(
         'small'  => array('width' => 480, 'height' => 320, 'quality' => 80),
