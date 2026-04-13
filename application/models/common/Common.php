@@ -249,7 +249,8 @@ class Common extends CI_Model {
 		$data = array();
 
 		if($url == '') {
-		   $url=isset($_SESSION['go_back_page']) ? $_SESSION['go_back_page']['url'] : '/cms';
+			$gbp = isset($_SESSION['go_back_page']) ? $_SESSION['go_back_page'] : null;
+			$url = (is_array($gbp) && array_key_exists('url', $gbp)) ? $gbp['url'] : '/cms';
 		}
 
 		$res = $this->db->query($sql, $injection);

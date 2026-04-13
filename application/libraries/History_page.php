@@ -22,6 +22,15 @@ class History_page
         if(!isset($_SESSION['go_back_page'])) { $_SESSION['go_back_page'] = array('url' => '', 'name' => ''); }
     }
 
+    /**
+     * 將 go_back_page 設為 history 最後一筆。
+     * end() 在空陣列會回傳 false，不可寫入 session（PHP 7.4+ 對 false['url'] 亦會觸發錯誤）。
+     */
+    private function sync_go_back_page_from_history()
+    {
+        $last = end($_SESSION['history_url']);
+        $_SESSION['go_back_page'] = is_array($last) ? $last : array('url' => '', 'name' => '');
+    }
 
     // 初始化瀏覽紀錄
     public function initHistory($now_page_url)
@@ -47,7 +56,7 @@ class History_page
                 }
             }
 
-            $_SESSION['go_back_page'] = end($_SESSION['history_url']);
+            $this->sync_go_back_page_from_history();
         }
     }
 
@@ -76,7 +85,7 @@ class History_page
                 array_pop($_SESSION['history_url']);
             }
         }
-        $_SESSION['go_back_page'] = end($_SESSION['history_url']);
+        $this->sync_go_back_page_from_history();
     }
 
     // 取得HTML化麵包屑
