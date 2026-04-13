@@ -172,6 +172,14 @@ class Cms_tech extends CMS_Controller
         // 取得最大排序
         $this->data['max_sort'] = $this->common->get_data_f1('ifnull(count(id),0) + 1','tech_list', ' `status` > -2 ');
 
+        $this->data['form_list'] = array(
+            'meta_title' => '',
+            'meta_description' => '',
+            'meta_keyword' => '',
+            'head' => '',
+        );
+        $this->data['seo_page_hint'] = '/support/resources/{path_name}';
+
         $this->load->view('/cms/tech/tech_list_add.html',$this->data);
     }
 
@@ -184,7 +192,7 @@ class Cms_tech extends CMS_Controller
         $language_code= !empty($this->data['_language_all'])? array_keys($this->data['_language_all']): array();  
 
         // 輸入資料做XSS處理
-        $not_xss_clean_data = array('content');
+        $not_xss_clean_data = array('content', 'head');
         $post_data = muki_data_xssclean($this->input->post(), $not_xss_clean_data);
 
 
@@ -259,6 +267,9 @@ class Cms_tech extends CMS_Controller
         $unset_data = array('id','sort','sort_value');
         $input_data_all = muki_data_arrange($post_data,$append_data,$unset_data);
 
+        $head_raw_list_add = $this->input->post('head', false);
+        unset($input_data_all['meta_title'], $input_data_all['meta_description'], $input_data_all['meta_keyword'], $input_data_all['head']);
+
         $input_data_main= $this->cms_common->unset_unused_postcolumn($table_name, $input_data_all);
 
         // 新增資料
@@ -298,6 +309,25 @@ class Cms_tech extends CMS_Controller
 
             $this->common->command('insert',$trans_table,$data);
 
+        }
+
+        $path_name_final = $this->common->get_data_f1('path_name', $table_name, 'id = ?', array($category_id));
+        $seo_url = $this->website_common->seo_canonical_path('support/resources', $path_name_final);
+        $seo_status = (isset($post_data['status']) && (int) $post_data['status'] > 0) ? 1 : 0;
+        foreach ($language_code as $code) {
+            $this->website_common->upsert_seo_page_row(
+                $seo_url,
+                $code,
+                array(
+                    'name' => isset($post_data['title']) ? $post_data['title'] : '',
+                    'title' => isset($post_data['meta_title']) ? $post_data['meta_title'] : '',
+                    'desc' => isset($post_data['meta_description']) ? $post_data['meta_description'] : '',
+                    'keyword' => isset($post_data['meta_keyword']) ? $post_data['meta_keyword'] : '',
+                    'analysis_code' => $head_raw_list_add !== false ? $head_raw_list_add : '',
+                    'status' => $seo_status,
+                ),
+                $_SESSION['admin_info']['account']
+            );
         }
 
         //整理順序
@@ -349,6 +379,10 @@ class Cms_tech extends CMS_Controller
 
         $this->data['form_list']['lang_code'] = $lang_code;
 
+        $pn_list = isset($result_data['path_name']) ? $result_data['path_name'] : '';
+        $seo_url_list = $this->website_common->seo_canonical_path('support/resources', $pn_list);
+        $this->data['seo_page_hint'] = $seo_url_list !== '' ? $seo_url_list : '/support/resources/{path_name}';
+        $this->website_common->merge_seo_into_form_meta($this->data['form_list'], $seo_url_list, $lang_code);
 
         $this->data['block_status_type_label'] = $this->data['_phrase']['block_status_type'];
         $this->data['content_status_type_label'] = $this->data['_phrase']['content_status_type'];
@@ -364,7 +398,7 @@ class Cms_tech extends CMS_Controller
         $trans_table = 'tech_list_trans';
 
         // 輸入資料做XSS處理
-        $not_xss_clean_data = array('content');
+        $not_xss_clean_data = array('content', 'head');
         $post_data = muki_data_xssclean($this->input->post(), $not_xss_clean_data);
 
         // 強制移除最後1筆記錄
@@ -374,25 +408,31 @@ class Cms_tech extends CMS_Controller
         $menu_name_list = $this->cms_menu_generate->analysis_data($_SESSION['menu_name_list']);
         $menu_data = $menu_name_list[$_SESSION['left_list_main_class']][$_SESSION['left_list_sub_class']];
 
+        // 整理輸入資料
+        $id = $post_data['id'];
+        $old_path_name_list = $this->common->get_data_f1('path_name', $table_name, 'id = ?', array($id));
+
         // 顯示順序處理
         $sort_radio = $post_data['sort'];
         $old_sort = $post_data['old_sort'];
         $new_sort = intval($post_data['sort_value']);
         $sort_id = $this->sort->sort_edit_command($table_name, ' `status` > -2 ',$sort_radio,$old_sort,$new_sort);
 
-        // 整理輸入資料
-        $id = $post_data['id'];
         $append_data = array(
             'sort_id' => $sort_id,
             'status' => isset($post_data['status']) ? $post_data['status'] : 0,
             'modify_time' => date('Y-m-d H:i:s'),
             'modifier' => $_SESSION['admin_info']['account']
         );
+        $submitted_path_name = isset($post_data['path_name']) ? trim((string) $post_data['path_name']) : '';
         $unset_data = array('id','sort','old_sort','sort_value');
-        if($post_data['path_name']==''){
+        if($submitted_path_name === ''){
             array_push($unset_data,'path_name');
         }       
         $input_data_all = muki_data_arrange($post_data,$append_data,$unset_data);
+
+        $head_raw_list_edit = $this->input->post('head', false);
+        unset($input_data_all['meta_title'], $input_data_all['meta_description'], $input_data_all['meta_keyword'], $input_data_all['head']);
 
         // 定義舊上傳資料
         $filter_data = array($id);
@@ -445,6 +485,11 @@ class Cms_tech extends CMS_Controller
 
 
         $input_data_main= $this->cms_common->unset_unused_postcolumn($table_name, $input_data_all);
+        if ($submitted_path_name === '') {
+            $input_data_main['path_name'] = $old_path_name_block;
+        } else {
+            $input_data_main['path_name'] = $submitted_path_name;
+        }
 
         // 修改資料
         $data = array(
@@ -463,6 +508,28 @@ class Cms_tech extends CMS_Controller
         );
 
         $this->common->command('update',$trans_table,$data);
+
+        $new_path_name_list = $this->common->get_data_f1('path_name', $table_name, 'id = ?', array($id));
+        if ($old_path_name_list !== $new_path_name_list && $old_path_name_list !== '' && $new_path_name_list !== '') {
+            $this->website_common->rewrite_seo_canonical_url_changed(
+                $this->website_common->seo_canonical_path('support/resources', $old_path_name_list),
+                $this->website_common->seo_canonical_path('support/resources', $new_path_name_list)
+            );
+        }
+        $seo_status_list = (isset($post_data['status']) && (int) $post_data['status'] > 0) ? 1 : 0;
+        $this->website_common->upsert_seo_page_row(
+            $this->website_common->seo_canonical_path('support/resources', $new_path_name_list),
+            $post_data['lang_code'],
+            array(
+                'name' => isset($post_data['title']) ? $post_data['title'] : '',
+                'title' => isset($post_data['meta_title']) ? $post_data['meta_title'] : '',
+                'desc' => isset($post_data['meta_description']) ? $post_data['meta_description'] : '',
+                'keyword' => isset($post_data['meta_keyword']) ? $post_data['meta_keyword'] : '',
+                'analysis_code' => $head_raw_list_edit !== false ? $head_raw_list_edit : '',
+                'status' => $seo_status_list,
+            ),
+            $_SESSION['admin_info']['account']
+        );
 
         //整理順序
         $this->sort->resort_command($table_name, ' `status` >-2 ');
@@ -488,11 +555,16 @@ class Cms_tech extends CMS_Controller
         $menu_data      = $menu_name_list[$_SESSION['left_list_main_class']][$_SESSION['left_list_sub_class']];
 
         // 取得要刪除的檔案
-        $sql         = "SELECT id FROM {$table_name} WHERE id IN ? ";
+        $sql         = "SELECT id, path_name FROM {$table_name} WHERE id IN ? ";
         $filter_data = array($id);
         $res         = $this->common->get_data($sql, $filter_data);
 
         foreach ($res['result_data'] as $key => $value) {
+            if (isset($value['path_name']) && $value['path_name'] !== '' && $value['path_name'] !== null) {
+                $this->website_common->delete_seo_rows_by_canonical_url(
+                    $this->website_common->seo_canonical_path('support/resources', $value['path_name'])
+                );
+            }
             $data = array(
                 'filed_data' => array(),
                 'cond'       => array('id' => $value['id']),
@@ -732,6 +804,14 @@ class Cms_tech extends CMS_Controller
         // 取得最大排序
         $this->data['max_sort'] = $this->common->get_data_f1('ifnull(count(id),0) + 1','tech_block', ' `status` > -2 ');
 
+        $this->data['form_list'] = array(
+            'meta_title' => '',
+            'meta_description' => '',
+            'meta_keyword' => '',
+            'head' => '',
+        );
+        $this->data['seo_page_hint'] = '/support/detailed/{path_name}';
+
         $this->load->view('/cms/tech/tech_block_add.html',$this->data);
     }
 
@@ -744,7 +824,7 @@ class Cms_tech extends CMS_Controller
         $language_code= !empty($this->data['_language_all'])? array_keys($this->data['_language_all']): array();  
 
         // 輸入資料做XSS處理
-        $not_xss_clean_data = array('content');
+        $not_xss_clean_data = array('content', 'head');
         $post_data = muki_data_xssclean($this->input->post(), $not_xss_clean_data);
 
         // 強制移除最後1筆記錄
@@ -851,6 +931,9 @@ class Cms_tech extends CMS_Controller
         $unset_data = array('id','sort','sort_value');
         $input_data_all = muki_data_arrange($post_data,$append_data,$unset_data);
 
+        $head_raw_block_add = $this->input->post('head', false);
+        unset($input_data_all['meta_title'], $input_data_all['meta_description'], $input_data_all['meta_keyword'], $input_data_all['head']);
+
         $input_data_main= $this->cms_common->unset_unused_postcolumn($table_name, $input_data_all);
 
         // 新增資料
@@ -890,6 +973,25 @@ class Cms_tech extends CMS_Controller
 
             $this->common->command('insert', $trans_table,$data);
 
+        }
+
+        $path_name_final_block = $this->common->get_data_f1('path_name', $table_name, 'id = ?', array($tech_id));
+        $seo_url_block_add = $this->website_common->seo_canonical_path('support/detailed', $path_name_final_block);
+        $seo_status_block_add = (isset($post_data['status']) && (int) $post_data['status'] > 0) ? 1 : 0;
+        foreach ($language_code as $code) {
+            $this->website_common->upsert_seo_page_row(
+                $seo_url_block_add,
+                $code,
+                array(
+                    'name' => isset($post_data['title']) ? $post_data['title'] : '',
+                    'title' => isset($post_data['meta_title']) ? $post_data['meta_title'] : '',
+                    'desc' => isset($post_data['meta_description']) ? $post_data['meta_description'] : '',
+                    'keyword' => isset($post_data['meta_keyword']) ? $post_data['meta_keyword'] : '',
+                    'analysis_code' => $head_raw_block_add !== false ? $head_raw_block_add : '',
+                    'status' => $seo_status_block_add,
+                ),
+                $_SESSION['admin_info']['account']
+            );
         }
 
         //整理順序
@@ -955,6 +1057,11 @@ class Cms_tech extends CMS_Controller
         $this->data['form_list']['topic_tags_array'] = json_decode($result_data['topic_tags'],TRUE);
         $this->data['form_list']['lang_code'] = $lang_code;
 
+        $pn_block = isset($result_data['path_name']) ? $result_data['path_name'] : '';
+        $seo_url_block = $this->website_common->seo_canonical_path('support/detailed', $pn_block);
+        $this->data['seo_page_hint'] = $seo_url_block !== '' ? $seo_url_block : '/support/detailed/{path_name}';
+        $this->website_common->merge_seo_into_form_meta($this->data['form_list'], $seo_url_block, $lang_code);
+
         $this->load->view('/cms/tech/tech_block_edit.html',$this->data);
     }
 
@@ -964,7 +1071,7 @@ class Cms_tech extends CMS_Controller
         $trans_table = 'tech_block_trans';
 
         // 輸入資料做XSS處理
-        $not_xss_clean_data = array('content');
+        $not_xss_clean_data = array('content', 'head', 'iframe_code');
         $post_data = muki_data_xssclean($this->input->post(), $not_xss_clean_data);
 
         // 強制移除最後1筆記錄
@@ -974,14 +1081,16 @@ class Cms_tech extends CMS_Controller
         $menu_name_list = $this->cms_menu_generate->analysis_data($_SESSION['menu_name_list']);
         $menu_data = $menu_name_list[$_SESSION['left_list_main_class']][$_SESSION['left_list_sub_class']];
 
+        // 整理輸入資料
+        $id = $post_data['id'];
+        $old_path_name_block = $this->common->get_data_f1('path_name', $table_name, 'id = ?', array($id));
+
         // 顯示順序處理
         $sort_radio = $post_data['sort'];
         $old_sort = $post_data['old_sort'];
         $new_sort = intval($post_data['sort_value']);
         $sort_id = $this->sort->sort_edit_command($table_name, ' `status` > -2 ',$sort_radio,$old_sort,$new_sort);
 
-        // 整理輸入資料
-        $id = $post_data['id'];
         $append_data = array(
             'topic_tags' => json_encode($post_data['topic_tags'],JSON_UNESCAPED_UNICODE),            
             'sort_id' => $sort_id,
@@ -994,6 +1103,9 @@ class Cms_tech extends CMS_Controller
             array_push($unset_data,'path_name');
         }       
         $input_data_all = muki_data_arrange($post_data,$append_data,$unset_data);
+
+        $head_raw_block_edit = $this->input->post('head', false);
+        unset($input_data_all['meta_title'], $input_data_all['meta_description'], $input_data_all['meta_keyword'], $input_data_all['head']);
 
         // 定義舊上傳資料
         $filter_data = array($id);
@@ -1103,6 +1215,31 @@ class Cms_tech extends CMS_Controller
 
         $this->common->command('update',$trans_table,$data);
 
+        $new_path_name_block = $submitted_path_name !== '' ? $submitted_path_name : $old_path_name_block;
+        if ($new_path_name_block === '') {
+            $new_path_name_block = $this->common->get_data_f1('path_name', $table_name, 'id = ?', array($id));
+        }
+        if ($old_path_name_block !== $new_path_name_block && $old_path_name_block !== '' && $new_path_name_block !== '') {
+            $this->website_common->rewrite_seo_canonical_url_changed(
+                $this->website_common->seo_canonical_path('support/detailed', $old_path_name_block),
+                $this->website_common->seo_canonical_path('support/detailed', $new_path_name_block)
+            );
+        }
+        $seo_status_block = (isset($post_data['status']) && (int) $post_data['status'] > 0) ? 1 : 0;
+        $this->website_common->upsert_seo_page_row(
+            $this->website_common->seo_canonical_path('support/detailed', $new_path_name_block),
+            $post_data['lang_code'],
+            array(
+                'name' => isset($post_data['title']) ? $post_data['title'] : '',
+                'title' => isset($post_data['meta_title']) ? $post_data['meta_title'] : '',
+                'desc' => isset($post_data['meta_description']) ? $post_data['meta_description'] : '',
+                'keyword' => isset($post_data['meta_keyword']) ? $post_data['meta_keyword'] : '',
+                'analysis_code' => $head_raw_block_edit !== false ? $head_raw_block_edit : '',
+                'status' => $seo_status_block,
+            ),
+            $_SESSION['admin_info']['account']
+        );
+
         //整理順序
         $this->sort->resort_command($table_name, ' `status` >-2 ');
 
@@ -1127,11 +1264,16 @@ class Cms_tech extends CMS_Controller
         $menu_data      = $menu_name_list[$_SESSION['left_list_main_class']][$_SESSION['left_list_sub_class']];
 
         // 取得要刪除的檔案
-        $sql         = "SELECT id FROM {$table_name} WHERE id IN ? ";
+        $sql         = "SELECT id, path_name FROM {$table_name} WHERE id IN ? ";
         $filter_data = array($id);
         $res         = $this->common->get_data($sql, $filter_data);
 
         foreach ($res['result_data'] as $key => $value) {
+            if (isset($value['path_name']) && $value['path_name'] !== '' && $value['path_name'] !== null) {
+                $this->website_common->delete_seo_rows_by_canonical_url(
+                    $this->website_common->seo_canonical_path('support/detailed', $value['path_name'])
+                );
+            }
             $data = array(
                 'filed_data' => array(),
                 'cond'       => array('id' => $value['id']),

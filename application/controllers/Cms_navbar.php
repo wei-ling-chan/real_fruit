@@ -644,7 +644,7 @@ class Cms_navbar extends CMS_Controller
 
                 $current_nav_page_type= 'album_list';
 
-                $sql = "SELECT map.album_id as id, CONCAT('/album/pages/', list.path_name) as path_name, list_trans.album_name as title  
+                $sql = "SELECT map.album_id as id, CONCAT('/album/detailed/', list.path_name) as path_name, list_trans.album_name as title
                 FROM {$category_map_table} as map
                 LEFT JOIN {$list_table} as list ON map.album_id = list.id
                 LEFT JOIN {$list_table}_trans as list_trans ON list.id = list_trans.album_id AND list_trans.language_code = ? 

@@ -61,9 +61,22 @@ class Website_model extends CI_Model {
             $res= $res->where('status',$status);
         } 
         $res= $res->order_by('product_list.sort_id','ASC')
-        ->get()->result_array();       
+        ->get()->result_array();
 
-        return $res;
+        // 未掛分類（無 product_category_map）的產品仍可有內頁與 SEO；若不列入 get_website_urls，
+        // Cms_website::seo_batch_editor 會將該 url 視為已下架而把 seo.status 改為 -2
+        $this->db->select("product_list.id, 0 as parent_id, 1 as level, product_list.path_name, CONCAT('/product/detailed/', product_list.path_name) as page_url, 'product' as type, trans.product_name as name")
+            ->from('product_list')
+            ->join('product_list_trans AS trans', 'product_list.id = trans.product_id')
+            ->join('product_category_map AS map_any', 'product_list.id = map_any.product_id', 'left')
+            ->where('map_any.product_id IS NULL', null, false)
+            ->where('trans.language_code', $lang);
+        if ($status != 'all') {
+            $this->db->where('product_list.status', $status);
+        }
+        $res2 = $this->db->order_by('product_list.sort_id', 'ASC')->get()->result_array();
+
+        return array_merge($res, $res2);
     }
 
     public function get_tech_list_map($status='1',$lang='tw'){
@@ -149,9 +162,21 @@ class Website_model extends CI_Model {
             $res= $res->where('status',$status);
         } 
         $res= $res->order_by('article_list.sort_id','ASC')
-        ->get()->result_array();       
+        ->get()->result_array();
 
-        return $res;
+        // 未掛 article_category_map 仍可有內頁／SEO，需納入網址清單（同 get_product_detailed_map）
+        $this->db->select("article_list.id, 0 as parent_id, 1 as level, article_list.path_name, CONCAT('/article/pages/', article_list.path_name) as page_url, 'article' as type, trans.article_name as name")
+            ->from('article_list')
+            ->join('article_list_trans as trans', 'article_list.id = trans.article_id')
+            ->join('article_category_map as map_any', 'article_list.id = map_any.article_id', 'left')
+            ->where('map_any.article_id IS NULL', null, false)
+            ->where('trans.language_code', $lang);
+        if ($status != 'all') {
+            $this->db->where('article_list.status', $status);
+        }
+        $res2 = $this->db->order_by('article_list.sort_id', 'ASC')->get()->result_array();
+
+        return array_merge($res, $res2);
     }
     public function get_album_list_map($status='1',$lang='tw'){
 
@@ -188,9 +213,21 @@ class Website_model extends CI_Model {
             $res= $res->where('status',$status);
         } 
         $res= $res->order_by('album_list.sort_id','ASC')
-        ->get()->result_array();       
+        ->get()->result_array();
 
-        return $res;
+        // 未掛 album_category_map 仍可有內頁／SEO（同 get_product_detailed_map）
+        $this->db->select("album_list.id, album_list.path_name, 0 as parent_id, 1 as level, CONCAT('/album/detailed/', album_list.path_name) as page_url, 'album' as type, trans.title as name")
+            ->from('album_list')
+            ->join('album_list_trans as trans', 'album_list.id = trans.album_id')
+            ->join('album_category_map as map_any', 'album_list.id = map_any.album_id', 'left')
+            ->where('map_any.album_id IS NULL', null, false)
+            ->where('trans.language_code', $lang);
+        if ($status != 'all') {
+            $this->db->where('album_list.status', $status);
+        }
+        $res2 = $this->db->order_by('album_list.sort_id', 'ASC')->get()->result_array();
+
+        return array_merge($res, $res2);
     }
     public function get_video_list_map($status='1',$lang='tw'){
 

@@ -815,7 +815,15 @@ class Cms_website extends CMS_Controller
         $res = $this->common->get_data($sql,$filter_data,'MULTIPLE');
         $res = $res['result_data'];
 
-
+		// 與資料頁 upsert 寫入一致：依 url 校正 seo.type（舊資料未寫 type 時「產品」標籤會漏列）
+		foreach ($res as $k => $row) {
+			$correct_type = $this->website_common->seo_page_type_from_canonical_url(isset($row['url']) ? $row['url'] : '');
+			$cur_type = isset($row['type']) ? $row['type'] : '';
+			if ($cur_type !== $correct_type) {
+				$this->db->where('id', (int) $row['id'])->update('seo', array('type' => $correct_type));
+				$res[$k]['type'] = $correct_type;
+			}
+		}
 
 		// 整理資料
         foreach($res as $value){

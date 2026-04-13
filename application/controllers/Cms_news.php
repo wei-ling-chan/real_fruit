@@ -168,6 +168,14 @@ class Cms_news extends CMS_Controller
         // 取得最大排序
         $this->data['max_sort'] = $this->common->get_data_f1('ifnull(count(id),0) + 1','news_category', ' `status` > -2 ');
 
+        $this->data['form_list'] = array(
+            'meta_title' => '',
+            'meta_description' => '',
+            'meta_keyword' => '',
+            'head' => '',
+        );
+        $this->data['seo_page_hint'] = '/news/list/{path_name}';
+
         $this->load->view('/cms/news/news_category_add.html',$this->data);
     }
 
@@ -180,7 +188,7 @@ class Cms_news extends CMS_Controller
         $language_code= !empty($this->data['_language_all'])? array_keys($this->data['_language_all']): array();  
 
         // 輸入資料做XSS處理
-        $not_xss_clean_data = array();
+        $not_xss_clean_data = array('head');
         $post_data = muki_data_xssclean($this->input->post(), $not_xss_clean_data);
 
         // 強制移除最後1筆記錄
@@ -205,6 +213,9 @@ class Cms_news extends CMS_Controller
 
         $unset_data = array('id','sort','sort_value');
         $input_data_all = muki_data_arrange($post_data,$append_data,$unset_data);
+
+        $head_raw_cat_add = $this->input->post('head', false);
+        unset($input_data_all['meta_title'], $input_data_all['meta_description'], $input_data_all['meta_keyword'], $input_data_all['head']);
 
         $input_data_main= $this->cms_common->unset_unused_postcolumn($table_name, $input_data_all);
 
@@ -233,6 +244,25 @@ class Cms_news extends CMS_Controller
 
             $this->common->command('insert',$trans_table,$data);
 
+        }
+
+        $path_name_final = $this->common->get_data_f1('path_name', 'news_category', 'id = ?', array($category_id));
+        $seo_url = $this->website_common->seo_canonical_path('news/list', $path_name_final);
+        $seo_status = (isset($post_data['status']) && (int) $post_data['status'] > 0) ? 1 : 0;
+        foreach ($language_code as $code) {
+            $this->website_common->upsert_seo_page_row(
+                $seo_url,
+                $code,
+                array(
+                    'name' => isset($post_data['category_name']) ? $post_data['category_name'] : '',
+                    'title' => isset($post_data['meta_title']) ? $post_data['meta_title'] : '',
+                    'desc' => isset($post_data['meta_description']) ? $post_data['meta_description'] : '',
+                    'keyword' => isset($post_data['meta_keyword']) ? $post_data['meta_keyword'] : '',
+                    'analysis_code' => $head_raw_cat_add !== false ? $head_raw_cat_add : '',
+                    'status' => $seo_status,
+                ),
+                $_SESSION['admin_info']['account']
+            );
         }
 
         redirect($_SESSION['go_back_page']['url']);
@@ -272,6 +302,11 @@ class Cms_news extends CMS_Controller
         $this->data['form_list'] = $result_data;
         $this->data['form_list']['lang_code'] = $lang_code;
 
+        $pn_cat = isset($result_data['path_name']) ? $result_data['path_name'] : '';
+        $seo_url_cat = $this->website_common->seo_canonical_path('news/list', $pn_cat);
+        $this->data['seo_page_hint'] = $seo_url_cat !== '' ? $seo_url_cat : '/news/list/{path_name}';
+        $this->website_common->merge_seo_into_form_meta($this->data['form_list'], $seo_url_cat, $lang_code);
+
         $this->load->view('/cms/news/news_category_edit.html',$this->data);
     }
 
@@ -281,7 +316,7 @@ class Cms_news extends CMS_Controller
         $trans_table = 'news_category_trans';
 
         // 輸入資料做XSS處理
-        $not_xss_clean_data = array();
+        $not_xss_clean_data = array('head');
         $post_data = muki_data_xssclean($this->input->post(), $not_xss_clean_data);
 
         // 強制移除最後1筆記錄
@@ -290,6 +325,8 @@ class Cms_news extends CMS_Controller
         // 取得選單資料
         $menu_name_list = $this->cms_menu_generate->analysis_data($_SESSION['menu_name_list']);
         $menu_data = $menu_name_list[$_SESSION['left_list_main_class']][$_SESSION['left_list_sub_class']];
+
+        $old_path_name_cat = $this->common->get_data_f1('path_name', 'news_category', 'id = ?', array($post_data['id']));
 
         // 顯示順序處理
         $sort_radio = $post_data['sort'];
@@ -310,6 +347,9 @@ class Cms_news extends CMS_Controller
             array_push($unset_data,'path_name');
         }              
         $input_data_all = muki_data_arrange($post_data,$append_data,$unset_data);
+
+        $head_raw_cat_edit = $this->input->post('head', false);
+        unset($input_data_all['meta_title'], $input_data_all['meta_description'], $input_data_all['meta_keyword'], $input_data_all['head']);
 
         $input_data_main= $this->cms_common->unset_unused_postcolumn($table_name, $input_data_all);
 
@@ -335,6 +375,28 @@ class Cms_news extends CMS_Controller
 
         $this->common->command('update',$trans_table,$data);
 
+        $new_path_name_cat = isset($input_data_main['path_name']) ? $input_data_main['path_name'] : $old_path_name_cat;
+        if ($old_path_name_cat !== $new_path_name_cat && $old_path_name_cat !== '' && $new_path_name_cat !== '') {
+            $this->website_common->rewrite_seo_canonical_url_changed(
+                $this->website_common->seo_canonical_path('news/list', $old_path_name_cat),
+                $this->website_common->seo_canonical_path('news/list', $new_path_name_cat)
+            );
+        }
+        $seo_status_cat = (isset($post_data['status']) && (int) $post_data['status'] > 0) ? 1 : 0;
+        $this->website_common->upsert_seo_page_row(
+            $this->website_common->seo_canonical_path('news/list', $new_path_name_cat),
+            $post_data['lang_code'],
+            array(
+                'name' => isset($post_data['category_name']) ? $post_data['category_name'] : '',
+                'title' => isset($post_data['meta_title']) ? $post_data['meta_title'] : '',
+                'desc' => isset($post_data['meta_description']) ? $post_data['meta_description'] : '',
+                'keyword' => isset($post_data['meta_keyword']) ? $post_data['meta_keyword'] : '',
+                'analysis_code' => $head_raw_cat_edit !== false ? $head_raw_cat_edit : '',
+                'status' => $seo_status_cat,
+            ),
+            $_SESSION['admin_info']['account']
+        );
+
         //整理順序
         $this->sort->resort_command($table_name, ' `status` >-2 ');
 
@@ -359,12 +421,17 @@ class Cms_news extends CMS_Controller
         $menu_data = $menu_name_list[$_SESSION['left_list_main_class']][$_SESSION['left_list_sub_class']];
 
         // 取得要刪除的檔案
-        $sql = "SELECT news_category.id
+        $sql = "SELECT news_category.id, news_category.path_name
                 FROM news_category AS news_category
                 WHERE news_category.id IN ? ";
         $filter_data = array($id);
         $res = $this->common->get_data($sql,$filter_data);
         foreach ($res['result_data'] as $key => $value) {
+            if (isset($value['path_name']) && $value['path_name'] !== '' && $value['path_name'] !== null) {
+                $this->website_common->delete_seo_rows_by_canonical_url(
+                    $this->website_common->seo_canonical_path('news/list', $value['path_name'])
+                );
+            }
             $delete_data = array(
                 'filed_data' => array('status'=>-2),
                 'cond' => array('id' => $value['id'])
@@ -599,6 +666,14 @@ class Cms_news extends CMS_Controller
         // 取得麵包屑
         $this->data['bread_html'] = $this->history_page->getHistoryToBreadHTML();
 
+        $this->data['form_list'] = array(
+            'meta_title' => '',
+            'meta_description' => '',
+            'meta_keyword' => '',
+            'head' => '',
+        );
+        $this->data['seo_page_hint'] = '/news/detailed/{path_name}';
+
         $this->load->view('/cms/news/news_single_add.html', $this->data);
     }
 
@@ -634,8 +709,11 @@ class Cms_news extends CMS_Controller
         $unset_data = array('id', 'sort', 'sort_value');
         $input_data_all = muki_data_arrange($post_data, $append_data, $unset_data);
 
+        $head_raw_add = $this->input->post('head', false);
+        unset($input_data_all['meta_title'], $input_data_all['meta_description'], $input_data_all['meta_keyword'], $input_data_all['head']);
+
         //更新排序
-        $res= $this->cms_common->arrange_db_sort('news',$input_data['sort_id']);
+        $res= $this->cms_common->arrange_db_sort('news',$input_data_all['sort_id']);
      
         if(isset($_FILES["pic"]["tmp_name"])){
 
@@ -719,7 +797,25 @@ class Cms_news extends CMS_Controller
 
         }
 
-        redirect($_SESSION['go_back_page']['url']);
+        $path_name_final = $this->common->get_data_f1('path_name', 'news', 'id = ?', array($news_id));
+        $seo_status = (isset($post_data['status']) && (int) $post_data['status'] > 0) ? 1 : 0;
+        foreach ($language_code as $code) {
+            $this->website_common->upsert_news_detailed_seo_row(
+                $path_name_final,
+                $code,
+                array(
+                    'name' => isset($post_data['title']) ? $post_data['title'] : '',
+                    'title' => isset($post_data['meta_title']) ? $post_data['meta_title'] : '',
+                    'desc' => isset($post_data['meta_description']) ? $post_data['meta_description'] : '',
+                    'keyword' => isset($post_data['meta_keyword']) ? $post_data['meta_keyword'] : '',
+                    'analysis_code' => $head_raw_add !== false ? $head_raw_add : '',
+                    'status' => $seo_status,
+                ),
+                $_SESSION['admin_info']['account']
+            );
+        }
+
+        $this->redirect_news_single_after_save();
     }
 
     public function news_single_edit($id, $lang_code='')
@@ -778,6 +874,11 @@ class Cms_news extends CMS_Controller
         $this->data['form_list']['pic_src']      = ($this->data['form_list']['pic'] != '') ? "{$this->data['_upload_path']}/{$this->data['_pic_size_list']['news_pic']}/{$this->data['form_list']['pic']}" : '';
         $this->data['form_list']['lang_code'] = $lang_code;
 
+        $path_name = isset($result_data['path_name']) ? $result_data['path_name'] : '';
+        $news_seo_url = $this->website_common->news_detailed_seo_canonical_url($path_name);
+        $this->data['seo_page_hint'] = $news_seo_url !== '' ? $news_seo_url : '/news/detailed/{path_name}';
+        $this->website_common->merge_seo_into_form_meta($this->data['form_list'], $news_seo_url, $lang_code);
+
         $this->load->view('/cms/news/news_single_edit.html', $this->data);
     }
 
@@ -787,7 +888,7 @@ class Cms_news extends CMS_Controller
         $trans_table = 'news_trans';
 
         // 輸入資料做XSS處理
-        $not_xss_clean_data = array("content");
+        $not_xss_clean_data = array("content", "head");
         $post_data          = muki_data_xssclean($this->input->post(), $not_xss_clean_data);
 
         // 強制移除最後1筆記錄
@@ -796,6 +897,8 @@ class Cms_news extends CMS_Controller
         // 取得選單資料
         $menu_name_list = $this->cms_menu_generate->analysis_data($_SESSION['menu_name_list']);
         $menu_data      = $menu_name_list[$_SESSION['left_list_main_class']][$_SESSION['left_list_sub_class']];
+
+        $old_path_name = $this->common->get_data_f1('path_name', 'news', 'id = ?', array($post_data['id']));
 
         // 顯示順序處理
         $sort_radio = $post_data['sort'];
@@ -817,6 +920,9 @@ class Cms_news extends CMS_Controller
             array_push($unset_data,'path_name');
         }          
         $input_data_all = muki_data_arrange($post_data, $append_data, $unset_data);
+
+        $head_raw_edit = $this->input->post('head', false);
+        unset($input_data_all['meta_title'], $input_data_all['meta_description'], $input_data_all['meta_keyword'], $input_data_all['head']);
 
         //更新排序
         $res= $this->cms_common->arrange_db_sort('news',$input_data_all['sort_id']);
@@ -892,7 +998,26 @@ class Cms_news extends CMS_Controller
 
         $this->common->command('update',$trans_table,$data);
 
-        redirect($_SESSION['go_back_page']['url']);
+        $new_path_name = isset($input_data_main['path_name']) ? $input_data_main['path_name'] : $old_path_name;
+        if ($old_path_name !== $new_path_name && $old_path_name !== '' && $new_path_name !== '') {
+            $this->website_common->rewrite_seo_url_news_detailed_path_changed($old_path_name, $new_path_name);
+        }
+        $seo_status_edit = (isset($post_data['status']) && (int) $post_data['status'] > 0) ? 1 : 0;
+        $this->website_common->upsert_news_detailed_seo_row(
+            $new_path_name,
+            $post_data['lang_code'],
+            array(
+                'name' => isset($post_data['title']) ? $post_data['title'] : '',
+                'title' => isset($post_data['meta_title']) ? $post_data['meta_title'] : '',
+                'desc' => isset($post_data['meta_description']) ? $post_data['meta_description'] : '',
+                'keyword' => isset($post_data['meta_keyword']) ? $post_data['meta_keyword'] : '',
+                'analysis_code' => $head_raw_edit !== false ? $head_raw_edit : '',
+                'status' => $seo_status_edit,
+            ),
+            $_SESSION['admin_info']['account']
+        );
+
+        $this->redirect_news_single_after_save();
     }
 
     public function news_single_del($id)
@@ -901,7 +1026,8 @@ class Cms_news extends CMS_Controller
         $trans_table = 'news_trans';
 
         if ($id == '') {
-            redirect($_SESSION['go_back_page']['url']);
+            $this->redirect_news_single_or_session();
+            return;
         }
 
         // 不是陣列就轉為陣列
@@ -913,13 +1039,17 @@ class Cms_news extends CMS_Controller
         $menu_name_list = $this->cms_menu_generate->analysis_data($_SESSION['menu_name_list']);
         $menu_data      = $menu_name_list[$_SESSION['left_list_main_class']][$_SESSION['left_list_sub_class']];
 
-        // 取得要刪除的檔案
-        $sql         = "SELECT {$table_name}.id, {$trans_table}.pic FROM {$table_name} 
+        // 取得要刪除的檔案（含 path_name 以刪除對應 seo）
+        $sql         = "SELECT {$table_name}.id, {$table_name}.path_name, {$trans_table}.pic FROM {$table_name} 
                         LEFT JOIN {$trans_table} ON {$table_name}.id = {$trans_table}.news_id 
-                        WHERE {$table_name}.id IN ? ";        $filter_data = array($id);
+                        WHERE {$table_name}.id IN ? ";
+        $filter_data = array($id);
         $res         = $this->common->get_data($sql, $filter_data);
 
         foreach ($res['result_data'] as $key => $value) {
+            if (isset($value['path_name']) && $value['path_name'] !== '' && $value['path_name'] !== null) {
+                $this->website_common->delete_seo_rows_by_news_detailed_path($value['path_name']);
+            }
             $data = array(
                 'filed_data' => array(),
                 'cond'       => array('id' => $value['id']),
@@ -938,7 +1068,7 @@ class Cms_news extends CMS_Controller
         //整理順序
         $this->sort->resort_command($table_name, ' `status` >-2');
 
-        redirect($_SESSION['go_back_page']['url']);
+        $this->redirect_news_single_or_session();
     }
 
     // 多選刪除處理
@@ -959,6 +1089,38 @@ class Cms_news extends CMS_Controller
             $this->options_record->revome_options_data($page_name);
         }
 
-        redirect($_SESSION['go_back_page']['url']);
+        $this->redirect_news_single_or_session();
+    }
+
+    /**
+     * 送出新增／修改新聞後導向：有上一頁則用 session，否則回新聞列表（無 category_id，與 news_category 設定的 go_back 一致）。
+     */
+    private function redirect_news_single_after_save()
+    {
+        $url = '';
+        if (is_array($_SESSION['go_back_page'] ?? null) && isset($_SESSION['go_back_page']['url'])) {
+            $url = trim((string) $_SESSION['go_back_page']['url']);
+        }
+        if ($url !== '') {
+            redirect($url);
+            return;
+        }
+        redirect("/{$this->data['uri_first']}/news_single/");
+    }
+
+    /**
+     * 依 session 上一頁導向；無則回 CMS 後台根（避免空字串導到前台首頁）。
+     */
+    private function redirect_news_single_or_session()
+    {
+        $url = '';
+        if (is_array($_SESSION['go_back_page'] ?? null) && isset($_SESSION['go_back_page']['url'])) {
+            $url = trim((string) $_SESSION['go_back_page']['url']);
+        }
+        if ($url !== '') {
+            redirect($url);
+            return;
+        }
+        redirect('/' . $this->data['uri_first']);
     }
 }

@@ -1,0 +1,39 @@
+<?php
+defined('BASEPATH') or exit('No direct script access allowed');
+$seo_page_hint = isset($seo_page_hint) ? $seo_page_hint : '';
+$mt = (isset($form_list['meta_title']) ? $form_list['meta_title'] : '');
+$md = (isset($form_list['meta_description']) ? $form_list['meta_description'] : '');
+$mk = (isset($form_list['meta_keyword']) ? $form_list['meta_keyword'] : '');
+$hd = (isset($form_list['head']) ? $form_list['head'] : '');
+?>
+							<div class="form-group row">
+								<div class="col-md-9 offset-md-3">
+									<span class="text-muted">以下 SEO 寫入「網站 SEO」資料表<?php if ($seo_page_hint !== '') : ?>
+										，對應前台路徑：<strong><?= $seo_page_hint; ?></strong><?php endif; ?>。
+										亦可至「網站管理 → SEO 列表」編輯同一筆。</span>
+								</div>
+							</div>
+							<div class="form-group row">
+								<label class="col-3">Meta title</label>
+								<div class="col-9">
+									<input type="text" name="meta_title" value="<?= $mt; ?>" class="form-control" />
+								</div>
+							</div>
+							<div class="form-group row">
+								<label class="col-3">Meta description</label>
+								<div class="col-9">
+									<input type="text" name="meta_description" value="<?= $md; ?>" class="form-control" />
+								</div>
+							</div>
+							<div class="form-group row">
+								<label class="col-3">Meta keyword</label>
+								<div class="col-9">
+									<input type="text" name="meta_keyword" value="<?= $mk; ?>" class="form-control" />
+								</div>
+							</div>
+							<div class="form-group row">
+								<label class="col-3">Head 代碼區塊</label>
+								<div class="col-9">
+									<textarea id="head" class="form-control" name="head" rows="10"><?= $hd; ?></textarea>
+								</div>
+							</div>

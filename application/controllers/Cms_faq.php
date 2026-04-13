@@ -215,6 +215,11 @@ class Cms_faq extends CMS_Controller
             $result_data = $this->common->select_edit($sql, $filter_data);
             $this->data['form_list'] = $result_data;
             $this->data['form_list']['lang_code'] = $lang_code;
+
+            $pn_cat = isset($result_data['path_name']) ? $result_data['path_name'] : '';
+            $seo_url_cat = $this->website_common->seo_canonical_path('faq/list', $pn_cat);
+            $this->data['seo_page_hint'] = $seo_url_cat !== '' ? $seo_url_cat : '/faq/list/{path_name}';
+            $this->website_common->merge_seo_into_form_meta($this->data['form_list'], $seo_url_cat, $lang_code);
         } else {
             // 新增模式：初始化資料
             $this->data['form_list'] = array(
@@ -226,10 +231,15 @@ class Cms_faq extends CMS_Controller
                 'content' => '',
                 'status' => 1,
                 'sort_id' => $this->common->get_data_f1('ifnull(max(sort_id),0) + 1', 'faq_category'),
-                'lang_code' => $lang_code
+                'lang_code' => $lang_code,
+                'meta_title' => '',
+                'meta_description' => '',
+                'meta_keyword' => '',
+                'head' => '',
             );
             // 取得最大排序
             $this->data['max_sort'] = $this->common->get_data_f1('ifnull(count(id),0) + 1', 'faq_category', ' `status` > -2 ');
+            $this->data['seo_page_hint'] = '/faq/list/{path_name}';
         }
 
         $this->load->view('/cms/faq/faq_category_info.html', $this->data); // 加載統一的 HTML 頁面
@@ -244,7 +254,7 @@ class Cms_faq extends CMS_Controller
         $language_code = !empty($this->data['_language_all']) ? array_keys($this->data['_language_all']) : array();
 
         // 輸入資料做 XSS 處理
-        $not_xss_clean_data = array();
+        $not_xss_clean_data = array('content', 'head');
         $post_data = muki_data_xssclean($this->input->post(), $not_xss_clean_data);
 
         // 強制移除最後 1 筆記錄
@@ -255,6 +265,11 @@ class Cms_faq extends CMS_Controller
         $menu_data = $menu_name_list[$_SESSION['left_list_main_class']][$_SESSION['left_list_sub_class']];
 
         $id = isset($post_data['id']) ? $post_data['id'] : null;
+
+        $old_path_name_cat = '';
+        if ($id) {
+            $old_path_name_cat = $this->common->get_data_f1('path_name', $table_name, 'id = ?', array($id));
+        }
 
         if ($id) {
             // 修改模式
@@ -276,6 +291,10 @@ class Cms_faq extends CMS_Controller
             }
 
             $input_data_all = muki_data_arrange($post_data, $append_data, $unset_data);
+
+            $head_raw_cat_edit = $this->input->post('head', false);
+            unset($input_data_all['meta_title'], $input_data_all['meta_description'], $input_data_all['meta_keyword'], $input_data_all['head']);
+
             $input_data_main = $this->cms_common->unset_unused_postcolumn($table_name, $input_data_all);
 
             if ($post_data['lang_code'] != $this->data['_default_lang']) {
@@ -297,6 +316,28 @@ class Cms_faq extends CMS_Controller
             );
             $this->common->command('update', $trans_table, $data);
 
+            $new_path_name_cat = $this->common->get_data_f1('path_name', $table_name, 'id = ?', array($id));
+            if ($old_path_name_cat !== $new_path_name_cat && $old_path_name_cat !== '' && $new_path_name_cat !== '') {
+                $this->website_common->rewrite_seo_canonical_url_changed(
+                    $this->website_common->seo_canonical_path('faq/list', $old_path_name_cat),
+                    $this->website_common->seo_canonical_path('faq/list', $new_path_name_cat)
+                );
+            }
+            $seo_status_cat = (isset($post_data['status']) && (int) $post_data['status'] > 0) ? 1 : 0;
+            $this->website_common->upsert_seo_page_row(
+                $this->website_common->seo_canonical_path('faq/list', $new_path_name_cat),
+                $post_data['lang_code'],
+                array(
+                    'name' => isset($post_data['category_name']) ? $post_data['category_name'] : '',
+                    'title' => isset($post_data['meta_title']) ? $post_data['meta_title'] : '',
+                    'desc' => isset($post_data['meta_description']) ? $post_data['meta_description'] : '',
+                    'keyword' => isset($post_data['meta_keyword']) ? $post_data['meta_keyword'] : '',
+                    'analysis_code' => $head_raw_cat_edit !== false ? $head_raw_cat_edit : '',
+                    'status' => $seo_status_cat,
+                ),
+                $_SESSION['admin_info']['account']
+            );
+
             // 整理順序
             $this->sort->resort_command($table_name, ' `status` > -2 ');
         } else {
@@ -315,6 +356,10 @@ class Cms_faq extends CMS_Controller
 
             $unset_data = array('id', 'sort', 'sort_value');
             $input_data_all = muki_data_arrange($post_data, $append_data, $unset_data);
+
+            $head_raw_cat_add = $this->input->post('head', false);
+            unset($input_data_all['meta_title'], $input_data_all['meta_description'], $input_data_all['meta_keyword'], $input_data_all['head']);
+
             $input_data_main = $this->cms_common->unset_unused_postcolumn($table_name, $input_data_all);
 
             // 新增主表資料
@@ -338,6 +383,25 @@ class Cms_faq extends CMS_Controller
                     'cond' => array()
                 );
                 $this->common->command('insert', $trans_table, $data);
+            }
+
+            $path_name_final = $this->common->get_data_f1('path_name', $table_name, 'id = ?', array($category_id));
+            $seo_url = $this->website_common->seo_canonical_path('faq/list', $path_name_final);
+            $seo_status = (isset($post_data['status']) && (int) $post_data['status'] > 0) ? 1 : 0;
+            foreach ($language_code as $code) {
+                $this->website_common->upsert_seo_page_row(
+                    $seo_url,
+                    $code,
+                    array(
+                        'name' => isset($post_data['category_name']) ? $post_data['category_name'] : '',
+                        'title' => isset($post_data['meta_title']) ? $post_data['meta_title'] : '',
+                        'desc' => isset($post_data['meta_description']) ? $post_data['meta_description'] : '',
+                        'keyword' => isset($post_data['meta_keyword']) ? $post_data['meta_keyword'] : '',
+                        'analysis_code' => $head_raw_cat_add !== false ? $head_raw_cat_add : '',
+                        'status' => $seo_status,
+                    ),
+                    $_SESSION['admin_info']['account']
+                );
             }
         }
 
@@ -363,12 +427,17 @@ class Cms_faq extends CMS_Controller
         $menu_data = $menu_name_list[$_SESSION['left_list_main_class']][$_SESSION['left_list_sub_class']];
 
         // 取得要刪除的檔案
-        $sql = "SELECT faq_category.id
+        $sql = "SELECT faq_category.id, faq_category.path_name
                 FROM faq_category AS faq_category
                 WHERE faq_category.id IN ? ";
         $filter_data = array($id);
         $res = $this->common->get_data($sql,$filter_data);
         foreach ($res['result_data'] as $key => $value) {
+            if (isset($value['path_name']) && $value['path_name'] !== '' && $value['path_name'] !== null) {
+                $this->website_common->delete_seo_rows_by_canonical_url(
+                    $this->website_common->seo_canonical_path('faq/list', $value['path_name'])
+                );
+            }
             $delete_data = array(
                 'filed_data' => array('status'=>-2),
                 'cond' => array('id' => $value['id'])
@@ -623,11 +692,17 @@ class Cms_faq extends CMS_Controller
                 'pic_title' => '',
                 'category_id' => '',
                 'list_intro' => '',
-                'topic_tags'=> ''
+                'topic_tags'=> '',
+                'topic_tags_array' => array(),
+                'meta_title' => '',
+                'meta_description' => '',
+                'meta_keyword' => '',
+                'head' => '',
             );
 
             $this->data['category_data'] = $this->select_data->get_class_data('faq_category', 'category_name');
             $this->data['max_sort'] = $this->common->get_data_f1('ifnull(count(id),0) + 1', 'faq', ' `status` > -2 ');
+            $this->data['seo_page_hint'] = '/faq/detailed/{path_name}';
         } else {
             $sql = "SELECT faq_trans.*, faq.* FROM faq 
                     LEFT JOIN faq_trans ON faq.id = faq_trans.faq_id AND language_code = ?
@@ -640,6 +715,11 @@ class Cms_faq extends CMS_Controller
             $this->data['form_list']['topic_tags_array'] = json_decode($result_data['topic_tags'],TRUE);
 
             $this->data['category_data'] = $this->select_data->get_class_data('faq_category', 'category_name', $result_data['category_id']);
+
+            $pn_list = isset($result_data['path_name']) ? $result_data['path_name'] : '';
+            $seo_url_list = $this->website_common->seo_canonical_path('faq/detailed', $pn_list);
+            $this->data['seo_page_hint'] = $seo_url_list !== '' ? $seo_url_list : '/faq/detailed/{path_name}';
+            $this->website_common->merge_seo_into_form_meta($this->data['form_list'], $seo_url_list, $lang_code);
         }
 
         $this->load->view('/cms/faq/faq_list_info.html', $this->data);
@@ -650,8 +730,10 @@ class Cms_faq extends CMS_Controller
         $table_name = 'faq';
         $trans_table = 'faq_trans';
 
+        $language_code = !empty($this->data['_language_all']) ? array_keys($this->data['_language_all']) : array();
+
         // 輸入資料做XSS處理
-        $not_xss_clean_data = array("content");
+        $not_xss_clean_data = array('content', 'head');
         $post_data = muki_data_xssclean($this->input->post(), $not_xss_clean_data);
 
         // 強制移除最後1筆記錄
@@ -667,6 +749,11 @@ class Cms_faq extends CMS_Controller
 
         // 判斷是新增還是修改
         $is_add = empty($id);
+
+        $old_path_name_list = '';
+        if (!$is_add) {
+            $old_path_name_list = $this->common->get_data_f1('path_name', $table_name, 'id = ?', array($id));
+        }
 
         if ($is_add) {
             // 新增資料
@@ -684,6 +771,9 @@ class Cms_faq extends CMS_Controller
             );
             $unset_data = array('id', 'sort', 'sort_value');
             $input_data_all = muki_data_arrange($post_data, $append_data, $unset_data);
+
+            $head_raw_list_add = $this->input->post('head', false);
+            unset($input_data_all['meta_title'], $input_data_all['meta_description'], $input_data_all['meta_keyword'], $input_data_all['head']);
 
             $input_data_main = $this->cms_common->unset_unused_postcolumn($table_name, $input_data_all);
             $data = array(
@@ -709,6 +799,7 @@ class Cms_faq extends CMS_Controller
             $old_sort = $post_data['old_sort'];
             $new_sort = intval($post_data['sort_value']);
             $sort_id = $this->sort->sort_edit_command($table_name, ' `status` > -2 ', $sort_radio, $old_sort, $new_sort);
+            $submitted_path_name = isset($post_data['path_name']) ? trim((string) $post_data['path_name']) : '';
 
             $append_data = array(
                 'content' => $this->input->post('content', FALSE),
@@ -719,13 +810,20 @@ class Cms_faq extends CMS_Controller
                 'modifier' => $_SESSION['admin_info']['account'],
             );
             $unset_data = array('id', 'sort', 'old_sort', 'sort_value');
-            if ($post_data['path_name'] == '') {
+            if ($submitted_path_name === '') {
                 array_push($unset_data, 'path_name');
             }
             $input_data_all = muki_data_arrange($post_data, $append_data, $unset_data);
 
-            
+            $head_raw_list_edit = $this->input->post('head', false);
+            unset($input_data_all['meta_title'], $input_data_all['meta_description'], $input_data_all['meta_keyword'], $input_data_all['head']);
+
             $input_data_main = $this->cms_common->unset_unused_postcolumn($table_name, $input_data_all);
+            if ($submitted_path_name === '') {
+                $input_data_main['path_name'] = $old_path_name_list;
+            } else {
+                $input_data_main['path_name'] = $submitted_path_name;
+            }
             $data = array(
                 'filed_data' => $input_data_main,
                 'cond' => array('id' => $id)
@@ -736,7 +834,6 @@ class Cms_faq extends CMS_Controller
         }
 
         // 處理多語系資料
-        $language_code = !empty($this->data['_language_all']) ? array_keys($this->data['_language_all']) : array();
         $input_data_trans = $this->cms_common->unset_unused_postcolumn($trans_table, $input_data_all);
         foreach ($language_code as $code) {
             // 如果是修改且非修改指定語系則跳過
@@ -749,6 +846,52 @@ class Cms_faq extends CMS_Controller
                 'cond' => $is_add ? array() : array('faq_id' => $id, 'language_code' => $post_data['lang_code'])
             );
             $this->common->command($is_add ? 'insert' : 'update', $trans_table, $data);
+        }
+
+        if ($is_add) {
+            $path_name_final_list = $this->common->get_data_f1('path_name', $table_name, 'id = ?', array($faq_id));
+            $seo_url_list_add = $this->website_common->seo_canonical_path('faq/detailed', $path_name_final_list);
+            $seo_status_list_add = (isset($post_data['status']) && (int) $post_data['status'] > 0) ? 1 : 0;
+            foreach ($language_code as $code) {
+                $this->website_common->upsert_seo_page_row(
+                    $seo_url_list_add,
+                    $code,
+                    array(
+                        'name' => isset($post_data['title']) ? $post_data['title'] : '',
+                        'title' => isset($post_data['meta_title']) ? $post_data['meta_title'] : '',
+                        'desc' => isset($post_data['meta_description']) ? $post_data['meta_description'] : '',
+                        'keyword' => isset($post_data['meta_keyword']) ? $post_data['meta_keyword'] : '',
+                        'analysis_code' => $head_raw_list_add !== false ? $head_raw_list_add : '',
+                        'status' => $seo_status_list_add,
+                    ),
+                    $_SESSION['admin_info']['account']
+                );
+            }
+        } else {
+            $new_path_name_list = isset($submitted_path_name) && $submitted_path_name !== '' ? $submitted_path_name : $old_path_name_list;
+            if ($new_path_name_list === '') {
+                $new_path_name_list = $this->common->get_data_f1('path_name', $table_name, 'id = ?', array($id));
+            }
+            if ($old_path_name_list !== $new_path_name_list && $old_path_name_list !== '' && $new_path_name_list !== '') {
+                $this->website_common->rewrite_seo_canonical_url_changed(
+                    $this->website_common->seo_canonical_path('faq/detailed', $old_path_name_list),
+                    $this->website_common->seo_canonical_path('faq/detailed', $new_path_name_list)
+                );
+            }
+            $seo_status_list_edit = (isset($post_data['status']) && (int) $post_data['status'] > 0) ? 1 : 0;
+            $this->website_common->upsert_seo_page_row(
+                $this->website_common->seo_canonical_path('faq/detailed', $new_path_name_list),
+                $post_data['lang_code'],
+                array(
+                    'name' => isset($post_data['title']) ? $post_data['title'] : '',
+                    'title' => isset($post_data['meta_title']) ? $post_data['meta_title'] : '',
+                    'desc' => isset($post_data['meta_description']) ? $post_data['meta_description'] : '',
+                    'keyword' => isset($post_data['meta_keyword']) ? $post_data['meta_keyword'] : '',
+                    'analysis_code' => $head_raw_list_edit !== false ? $head_raw_list_edit : '',
+                    'status' => $seo_status_list_edit,
+                ),
+                $_SESSION['admin_info']['account']
+            );
         }
         redirect($_SESSION['go_back_page']['url']);
     }
@@ -772,12 +915,18 @@ class Cms_faq extends CMS_Controller
         $menu_data      = $menu_name_list[$_SESSION['left_list_main_class']][$_SESSION['left_list_sub_class']];
 
         // 取得要刪除的檔案
-        $sql         = "SELECT {$table_name}.id, {$trans_table}.pic_pc, {$trans_table}.pic_mobile FROM {$table_name} 
+        $sql         = "SELECT {$table_name}.id, {$table_name}.path_name, {$trans_table}.pic_pc, {$trans_table}.pic_mobile FROM {$table_name} 
                         LEFT JOIN {$trans_table} ON {$table_name}.id = {$trans_table}.faq_id 
-                        WHERE {$table_name}.id IN ? ";        $filter_data = array($id);
+                        WHERE {$table_name}.id IN ? ";
+        $filter_data = array($id);
         $res         = $this->common->get_data($sql, $filter_data);
 
         foreach ($res['result_data'] as $key => $value) {
+            if (isset($value['path_name']) && $value['path_name'] !== '' && $value['path_name'] !== null) {
+                $this->website_common->delete_seo_rows_by_canonical_url(
+                    $this->website_common->seo_canonical_path('faq/detailed', $value['path_name'])
+                );
+            }
             $data = array(
                 'filed_data' => array(),
                 'cond'       => array('id' => $value['id']),

@@ -247,13 +247,21 @@ class Cms_album extends CMS_Controller
         $filter_data = array($parent_id);
 		$this->data['max_sort'] = $this->common->get_data_f1('ifnull(count(id),0) + 1', $this->category_table, 'parent_id = ?', $parent_id);
 
+        $this->data['form_list'] = array(
+            'meta_title' => '',
+            'meta_description' => '',
+            'meta_keyword' => '',
+            'head' => '',
+        );
+        $this->data['seo_page_hint'] = '/album/list/{path_name}';
+
         $this->load->view("/cms/{$this->function_folder}/{$this->category_table}_add.html",$this->data);
 	}
 
 	public function album_category_add_check()
 	{
 		// 輸入資料做XSS處理
-        $not_xss_clean_data = array('content');
+        $not_xss_clean_data = array('content', 'head');
         $post_data = muki_data_xssclean($this->input->post(), $not_xss_clean_data);
 
 		// 強制移除最後1筆記錄
@@ -281,6 +289,9 @@ class Cms_album extends CMS_Controller
         );
         $unset_data = array('id', 'sort', 'sort_value');
         $input_data_all = muki_data_arrange($post_data,$append_data,$unset_data);
+
+        $head_raw_cat_add = $this->input->post('head', false);
+        unset($input_data_all['meta_title'], $input_data_all['meta_description'], $input_data_all['meta_keyword'], $input_data_all['head']);
 
         // $upload_files['pic_pc'] = [
         //     'files_elem_name' => 'pic_pc',
@@ -343,7 +354,25 @@ class Cms_album extends CMS_Controller
             $this->common->command('insert', $this->category_trans_table,$data);
 
         }
-        // muki_printr($input_data_trans);exit;
+
+        $path_name_final = $this->common->get_data_f1('path_name', $this->category_table, 'id = ?', array($category_id));
+        $seo_url = $this->website_common->seo_canonical_path('album/list', $path_name_final);
+        $seo_status = (isset($post_data['status']) && (int) $post_data['status'] > 0) ? 1 : 0;
+        foreach ($language_code as $code) {
+            $this->website_common->upsert_seo_page_row(
+                $seo_url,
+                $code,
+                array(
+                    'name' => isset($post_data['category_name']) ? $post_data['category_name'] : '',
+                    'title' => isset($post_data['meta_title']) ? $post_data['meta_title'] : '',
+                    'desc' => isset($post_data['meta_description']) ? $post_data['meta_description'] : '',
+                    'keyword' => isset($post_data['meta_keyword']) ? $post_data['meta_keyword'] : '',
+                    'analysis_code' => $head_raw_cat_add !== false ? $head_raw_cat_add : '',
+                    'status' => $seo_status,
+                ),
+                $_SESSION['admin_info']['account']
+            );
+        }
 
 		redirect($_SESSION['go_back_page']['url']);
 	}
@@ -402,6 +431,10 @@ class Cms_album extends CMS_Controller
 
         $this->data['form_list']['lang_code'] = $lang_code;
 
+        $pn_cat = isset($result_data['path_name']) ? $result_data['path_name'] : '';
+        $seo_url_cat = $this->website_common->seo_canonical_path('album/list', $pn_cat);
+        $this->data['seo_page_hint'] = $seo_url_cat !== '' ? $seo_url_cat : '/album/list/{path_name}';
+        $this->website_common->merge_seo_into_form_meta($this->data['form_list'], $seo_url_cat, $lang_code);
 
         $this->data['pic_size']          = isset($this->data['_pic_size_list']["{$this->category_table}_pic"])? $this->data['_pic_size_list']["{$this->category_table}_pic_pc"] : $this->data['_pic_size_list']["default_md_pic"] ;
         $this->data['pic_mobile_size']   = isset($this->data['_pic_size_list']["{$this->category_table}_pic"])? $this->data['_pic_size_list']["{$this->category_table}_pic_mobile"] : $this->data['_pic_size_list']["default_sm_pic"] ;
@@ -419,7 +452,7 @@ class Cms_album extends CMS_Controller
 	{
 
 		// 輸入資料做XSS處理
-        $not_xss_clean_data = array('content');
+        $not_xss_clean_data = array('content', 'head');
         $post_data = muki_data_xssclean($this->input->post(),$not_xss_clean_data);
 
         // ===========================================================
@@ -492,6 +525,8 @@ class Cms_album extends CMS_Controller
         $menu_name_list = $this->cms_menu_generate->analysis_data($_SESSION['menu_name_list']);
         $menu_data = $menu_name_list[$_SESSION['left_list_main_class']][$_SESSION['left_list_sub_class']];
 
+        $old_path_name_cat = $this->common->get_data_f1('path_name', $this->category_table, 'id = ?', array($post_data['id']));
+
 		// 顯示順序處理
 		$sort_radio = $post_data['sort'];
 		$old_sort = $post_data['old_sort'];
@@ -512,6 +547,9 @@ class Cms_album extends CMS_Controller
         }
 
         $input_data_all = muki_data_arrange($post_data,$append_data,$unset_data);
+
+        $head_raw_cat_edit = $this->input->post('head', false);
+        unset($input_data_all['meta_title'], $input_data_all['meta_description'], $input_data_all['meta_keyword'], $input_data_all['head']);
 
         // 定義電腦版舊上傳資料
         $filter_data   = array($id,$post_data['lang_code']);
@@ -566,6 +604,28 @@ class Cms_album extends CMS_Controller
 
         $this->common->command('update',$this->category_trans_table,$data);
 
+        $new_path_name_cat = isset($input_data_main['path_name']) ? $input_data_main['path_name'] : $old_path_name_cat;
+        if ($old_path_name_cat !== $new_path_name_cat && $old_path_name_cat !== '' && $new_path_name_cat !== '') {
+            $this->website_common->rewrite_seo_canonical_url_changed(
+                $this->website_common->seo_canonical_path('album/list', $old_path_name_cat),
+                $this->website_common->seo_canonical_path('album/list', $new_path_name_cat)
+            );
+        }
+        $seo_status_cat = (isset($post_data['status']) && (int) $post_data['status'] > 0) ? 1 : 0;
+        $this->website_common->upsert_seo_page_row(
+            $this->website_common->seo_canonical_path('album/list', $new_path_name_cat),
+            $post_data['lang_code'],
+            array(
+                'name' => isset($post_data['category_name']) ? $post_data['category_name'] : '',
+                'title' => isset($post_data['meta_title']) ? $post_data['meta_title'] : '',
+                'desc' => isset($post_data['meta_description']) ? $post_data['meta_description'] : '',
+                'keyword' => isset($post_data['meta_keyword']) ? $post_data['meta_keyword'] : '',
+                'analysis_code' => $head_raw_cat_edit !== false ? $head_raw_cat_edit : '',
+                'status' => $seo_status_cat,
+            ),
+            $_SESSION['admin_info']['account']
+        );
+
 		redirect($_SESSION['go_back_page']['url']);
 	}
 
@@ -592,6 +652,12 @@ class Cms_album extends CMS_Controller
             $res = $this->common->get_data($sql, $filter_data);
 
             foreach ($res['result_data'] as $key => $value) {
+                $pn_del = $this->common->get_data_f1('path_name', $this->category_table, 'id = ?', array($value['id']));
+                if ($pn_del !== '' && $pn_del !== null) {
+                    $this->website_common->delete_seo_rows_by_canonical_url(
+                        $this->website_common->seo_canonical_path('album/list', $pn_del)
+                    );
+                }
                 $data = array(
                     'filed_data' => array(),
                     'cond' => array('id' => $value['id'])
@@ -879,6 +945,7 @@ class Cms_album extends CMS_Controller
 
             // 設定預設欄位值
             $this->data['form_list']= [
+                'album_id' => '',
                 'path_name'=> $this->common->get_data_f1('ifnull(max(id),0) + 1',$this->list_table),
                 'topic_tags'=> '',
                 'topic_tags_array'=>'',
@@ -906,6 +973,8 @@ class Cms_album extends CMS_Controller
                 $this->data['form_list'][$val['name']]= '';
             }
 
+            $this->data['seo_page_hint'] = '/album/detailed/{path_name}';
+
         } else{ //編輯
 
             // 定義頁面參數
@@ -916,7 +985,6 @@ class Cms_album extends CMS_Controller
             $this->history_page->pushPage('/' . $this->uri->uri_string(), $this->data['own_pages_title']);
 
             $sql = "SELECT list_trans.*, list.path_name, list.status, list.sort_id, list.topic_tags, 
-                        list.meta_title, list.meta_description, list.meta_keyword, list.head, 
                         IF(list_trans.pic_pc IS NOT NULL, CONCAT('{$this->data['_upload_path']}/{$this->function_folder}/', list_trans.pic_pc), '') AS pic_src, 
                         IF(list_trans.pic_mobile IS NOT NULL, CONCAT('{$this->data['_upload_path']}/{$this->function_folder}/', list_trans.pic_mobile), '') AS pic_mobile_src 
 
@@ -960,6 +1028,11 @@ class Cms_album extends CMS_Controller
             $res= $this->cms_common->arrange_category_map($this->function_folder, array($this->list_foreign_id=> $id)); 
             $this->data['form_list']['category_map'] = $res;
 
+            $pn_list = isset($result_data['path_name']) ? $result_data['path_name'] : '';
+            $seo_url_list = $this->website_common->seo_canonical_path('album/detailed', $pn_list);
+            $this->data['seo_page_hint'] = $seo_url_list !== '' ? $seo_url_list : '/album/detailed/{path_name}';
+            $this->website_common->merge_seo_into_form_meta($this->data['form_list'], $seo_url_list, $lang_code);
+
             $send_data =array(
                 'album_id' => $id,
                 'lang_code' => $lang_code
@@ -979,7 +1052,7 @@ class Cms_album extends CMS_Controller
         $language_code= !empty($this->data['_language_all'])? array_keys($this->data['_language_all']): array();  
 
         // 輸入資料做XSS處理
-        $not_xss_clean_data = array('content');
+        $not_xss_clean_data = array('content', 'head');
         $post_data = muki_data_xssclean($this->input->post(), $not_xss_clean_data);
 
         
@@ -989,6 +1062,11 @@ class Cms_album extends CMS_Controller
         // 取得選單資料
         $menu_name_list = $this->cms_menu_generate->analysis_data($_SESSION['menu_name_list']);
         $menu_data = $menu_name_list[$_SESSION['left_list_main_class']][$_SESSION['left_list_sub_class']];
+
+        $old_path_name_list = '';
+        if ($post_data[$this->list_foreign_id] != '') {
+            $old_path_name_list = $this->common->get_data_f1('path_name', $this->list_table, 'id = ?', array($post_data[$this->list_foreign_id]));
+        }
 
         // // 取得舊圖檔, 沒有則設為空值
         // $old_file_pic_pc= $this->common->get_data_f1("ifnull(pic_pc,'')",$this->list_trans_table,"{$this->list_foreign_id} = ? ",$post_data[$this->list_foreign_id]);
@@ -1037,6 +1115,9 @@ class Cms_album extends CMS_Controller
             $unset_data = array('id','sort','sort_value');
             $input_data_all = muki_data_arrange($post_data,$append_data,$unset_data);
 
+            $head_raw_list_add = $this->input->post('head', false);
+            unset($input_data_all['meta_title'], $input_data_all['meta_description'], $input_data_all['meta_keyword'], $input_data_all['head']);
+
             $input_data_main= $this->cms_common->unset_unused_postcolumn($this->list_table, $input_data_all);
 
             
@@ -1075,6 +1156,25 @@ class Cms_album extends CMS_Controller
                 $this->common->command('insert',$this->list_trans_table,$data);
             }
 
+            $path_name_final_list = $this->common->get_data_f1('path_name', $this->list_table, 'id = ?', array($list_id));
+            $seo_url_list_add = $this->website_common->seo_canonical_path('album/detailed', $path_name_final_list);
+            $seo_status_list_add = (isset($post_data['status']) && (int) $post_data['status'] > 0) ? 1 : 0;
+            foreach ($language_code as $code) {
+                $this->website_common->upsert_seo_page_row(
+                    $seo_url_list_add,
+                    $code,
+                    array(
+                        'name' => isset($post_data['album_name']) ? $post_data['album_name'] : '',
+                        'title' => isset($post_data['meta_title']) ? $post_data['meta_title'] : '',
+                        'desc' => isset($post_data['meta_description']) ? $post_data['meta_description'] : '',
+                        'keyword' => isset($post_data['meta_keyword']) ? $post_data['meta_keyword'] : '',
+                        'analysis_code' => $head_raw_list_add !== false ? $head_raw_list_add : '',
+                        'status' => $seo_status_list_add,
+                    ),
+                    $_SESSION['admin_info']['account']
+                );
+            }
+
             //整理順序
             $this->sort->resort_command($this->list_table, ' `status` > -2 ');
 
@@ -1098,11 +1198,15 @@ class Cms_album extends CMS_Controller
                 'modifier' => $_SESSION['admin_info']['account']
             );
 
+            $submitted_path_name = isset($post_data['path_name']) ? trim((string) $post_data['path_name']) : '';
 	        $unset_data = array($this->list_foreign_id,'sort', 'old_sort' ,'sort_value','language_code','path_edit','category_map');
-            if($post_data['path_name']==''){
+            if($submitted_path_name === ''){
                 array_push($unset_data,'path_name');
             }
 	        $input_data_all = muki_data_arrange($post_data,$append_data,$unset_data);
+
+            $head_raw_list_edit = $this->input->post('head', false);
+            unset($input_data_all['meta_title'], $input_data_all['meta_description'], $input_data_all['meta_keyword'], $input_data_all['head']);
 
             //更新排序
             $res= $this->cms_common->arrange_db_sort($this->list_table,$input_data_all['sort_id']);
@@ -1111,6 +1215,12 @@ class Cms_album extends CMS_Controller
 
 
             if($post_data['language_code']== $this->data['_default_lang']){
+                // 路徑名稱屬於主表欄位；未開啟修改時必須保留舊值，避免被寫成空字串
+                if ($submitted_path_name === '') {
+                    $input_data_main['path_name'] = $old_path_name_list;
+                } else {
+                    $input_data_main['path_name'] = $submitted_path_name;
+                }
                 // 修改資料
                 $data = array(
                     'filed_data' => $input_data_main,
@@ -1128,6 +1238,64 @@ class Cms_album extends CMS_Controller
                 'cond' => array($this->list_foreign_id => $post_data[$this->list_foreign_id], 'language_code' => $post_data['language_code'])
             );
             $res = $this->common->command('update',$this->list_trans_table,$data);
+
+            // path_name 屬於主表欄位，SEO 改寫以本次送出的值為準，避免再查 DB 取值不一致
+            $new_path_name_list = $submitted_path_name !== '' ? $submitted_path_name : $old_path_name_list;
+            if ($new_path_name_list === '') {
+                $new_path_name_list = $this->common->get_data_f1('path_name', $this->list_table, 'id = ?', array($post_data[$this->list_foreign_id]));
+            }
+            if ($old_path_name_list !== $new_path_name_list && $old_path_name_list !== '' && $new_path_name_list !== '') {
+                $old_seo_url = $this->website_common->seo_canonical_path('album/detailed', $old_path_name_list);
+                $new_seo_url = $this->website_common->seo_canonical_path('album/detailed', $new_path_name_list);
+                // 主表 path_name 變更需同步所有語系 URL：直接批次改寫 seo.url
+                $parsed_old = $this->website_common->resolve_seo_url_variants($old_seo_url);
+                if (!empty($parsed_old['variants'])) {
+                    $this->db->where_in('url', $parsed_old['variants'])->update('seo', array(
+                        'url' => $new_seo_url,
+                        'type' => $this->website_common->seo_page_type_from_canonical_url($new_seo_url),
+                        'modify_time' => date('Y-m-d H:i:s'),
+                        'modifier' => $_SESSION['admin_info']['account']
+                    ));
+                }
+                // 若歷史資料是完整網址格式（含網域），再做一次片段替換，避免漏改
+                $old_simple = 'album/detailed/' . $old_path_name_list;
+                $new_simple = 'album/detailed/' . $new_path_name_list;
+                $this->db->query(
+                    "UPDATE seo SET url = REPLACE(url, ?, ?), type = ?, modify_time = ?, modifier = ? WHERE url LIKE ?",
+                    array($old_simple, $new_simple, $this->website_common->seo_page_type_from_canonical_url($new_seo_url), date('Y-m-d H:i:s'), $_SESSION['admin_info']['account'], '%' . $old_simple . '%')
+                );
+            }
+
+            // 補強同步：若 seo 仍停在初始 /album/detailed/{album_id}，強制改寫到目前 path_name
+            if ($new_path_name_list !== '') {
+                $target_seo_url = $this->website_common->seo_canonical_path('album/detailed', $new_path_name_list);
+                $legacy_id_url = $this->website_common->seo_canonical_path('album/detailed', $post_data[$this->list_foreign_id]);
+                if ($legacy_id_url !== '' && $legacy_id_url !== $target_seo_url) {
+                    $legacy_parsed = $this->website_common->resolve_seo_url_variants($legacy_id_url);
+                    if (!empty($legacy_parsed['variants'])) {
+                        $this->db->where_in('url', $legacy_parsed['variants'])->update('seo', array(
+                            'url' => $target_seo_url,
+                            'type' => $this->website_common->seo_page_type_from_canonical_url($target_seo_url),
+                            'modify_time' => date('Y-m-d H:i:s'),
+                            'modifier' => $_SESSION['admin_info']['account']
+                        ));
+                    }
+                }
+            }
+            $seo_status_list_edit = (isset($post_data['status']) && (int) $post_data['status'] > 0) ? 1 : 0;
+            $this->website_common->upsert_seo_page_row(
+                $this->website_common->seo_canonical_path('album/detailed', $new_path_name_list),
+                $post_data['language_code'],
+                array(
+                    'name' => isset($post_data['album_name']) ? $post_data['album_name'] : '',
+                    'title' => isset($post_data['meta_title']) ? $post_data['meta_title'] : '',
+                    'desc' => isset($post_data['meta_description']) ? $post_data['meta_description'] : '',
+                    'keyword' => isset($post_data['meta_keyword']) ? $post_data['meta_keyword'] : '',
+                    'analysis_code' => $head_raw_list_edit !== false ? $head_raw_list_edit : '',
+                    'status' => $seo_status_list_edit,
+                ),
+                $_SESSION['admin_info']['account']
+            );
 
         }
 
@@ -1190,11 +1358,16 @@ class Cms_album extends CMS_Controller
         $menu_data      = $menu_name_list[$_SESSION['left_list_main_class']][$_SESSION['left_list_sub_class']];
 
         // 取得要刪除的檔案
-        $sql         = "SELECT {$this->list_table}.id, {$this->pic_table}.pic FROM {$this->list_table} 
+        $sql         = "SELECT {$this->list_table}.id, {$this->list_table}.path_name, {$this->pic_table}.pic FROM {$this->list_table} 
                         LEFT JOIN {$this->pic_table} ON {$this->list_table}.id = {$this->pic_table}.album_id 
                         WHERE {$this->list_table}.id IN ? ";        $filter_data = array($id);
         $res         = $this->common->get_data($sql, $filter_data);
         foreach ($res['result_data'] as $key => $value) {
+            if (isset($value['path_name']) && $value['path_name'] !== '' && $value['path_name'] !== null) {
+                $this->website_common->delete_seo_rows_by_canonical_url(
+                    $this->website_common->seo_canonical_path('album/detailed', $value['path_name'])
+                );
+            }
             $data = array(
                 'filed_data' => array(),
                 'cond'       => array('id' => $value['id']),

@@ -235,6 +235,14 @@ class Cms_product extends CMS_Controller
         $filter_data = array($parent_id);
 		$this->data['max_sort'] = $this->common->get_data_f1('ifnull(count(id),0) + 1', 'product_category', 'parent_id = ?', $parent_id);
 
+        $this->data['form_list'] = array(
+            'meta_title' => '',
+            'meta_description' => '',
+            'meta_keyword' => '',
+            'head' => '',
+        );
+        $this->data['seo_page_hint'] = '/product/list/{path_name}';
+
 		$this->load->view('/cms/product/product_category_add.html',$this->data);
 	}
 
@@ -244,7 +252,7 @@ class Cms_product extends CMS_Controller
         $trans_table = 'product_category_trans';
 
 		// 輸入資料做XSS處理
-        $not_xss_clean_data = array('content');
+        $not_xss_clean_data = array('content', 'head');
         $post_data = muki_data_xssclean($this->input->post(), $not_xss_clean_data);
 
 		// 強制移除最後1筆記錄
@@ -314,6 +322,8 @@ class Cms_product extends CMS_Controller
         $unset_data = array('id', 'sort', 'sort_value');
         $input_data_all = muki_data_arrange($post_data,$append_data,$unset_data);
 
+        $head_raw_pc_add = $this->input->post('head', false);
+        unset($input_data_all['meta_title'], $input_data_all['meta_description'], $input_data_all['meta_keyword'], $input_data_all['head']);
 
         // 取得圖片寬高設定與路徑
         if ($post_data['parent_id'] > 0) {
@@ -432,6 +442,25 @@ class Cms_product extends CMS_Controller
 
         }
 
+        $path_name_pc_final = $this->common->get_data_f1('path_name', 'product_category', 'id = ?', array($category_id));
+        $seo_url_pc = $this->website_common->seo_canonical_path('product/list', $path_name_pc_final);
+        $seo_status_pc = (isset($post_data['status']) && (int) $post_data['status'] > 0) ? 1 : 0;
+        foreach ($language_code as $code) {
+            $this->website_common->upsert_seo_page_row(
+                $seo_url_pc,
+                $code,
+                array(
+                    'name' => isset($post_data['category_name']) ? $post_data['category_name'] : '',
+                    'title' => isset($post_data['meta_title']) ? $post_data['meta_title'] : '',
+                    'desc' => isset($post_data['meta_description']) ? $post_data['meta_description'] : '',
+                    'keyword' => isset($post_data['meta_keyword']) ? $post_data['meta_keyword'] : '',
+                    'analysis_code' => $head_raw_pc_add !== false ? $head_raw_pc_add : '',
+                    'status' => $seo_status_pc,
+                ),
+                $_SESSION['admin_info']['account']
+            );
+        }
+
 		redirect($_SESSION['go_back_page']['url']);
 	}
 
@@ -500,6 +529,11 @@ class Cms_product extends CMS_Controller
 
         $this->data['form_list']['lang_code'] = $lang_code;
 
+        $pn_pc_edit = isset($result_data['path_name']) ? $result_data['path_name'] : '';
+        $seo_url_pc_edit = $this->website_common->seo_canonical_path('product/list', $pn_pc_edit);
+        $this->data['seo_page_hint'] = $seo_url_pc_edit !== '' ? $seo_url_pc_edit : '/product/list/{path_name}';
+        $this->website_common->merge_seo_into_form_meta($this->data['form_list'], $seo_url_pc_edit, $lang_code);
+
         // 定義圖片路徑
         if($this->data['form_list']['parent_id']>0){
         /**
@@ -536,8 +570,10 @@ class Cms_product extends CMS_Controller
         $trans_table = 'product_category_trans';
 
 		// 輸入資料做XSS處理
-        $not_xss_clean_data = array('content');
+        $not_xss_clean_data = array('content', 'head');
         $post_data = muki_data_xssclean($this->input->post(),$not_xss_clean_data);
+
+        $old_path_name_pc = $this->common->get_data_f1('path_name', 'product_category', 'id = ?', array($post_data['id']));
 
         // ===========================================================
         $map_data = $this->cms_common->get_category_map_data($post_data['id'], $post_data['lang_code'],"product");
@@ -673,6 +709,9 @@ class Cms_product extends CMS_Controller
         }
         $input_data_all = muki_data_arrange($post_data,$append_data,$unset_data);
 
+        $head_raw_pc_edit = $this->input->post('head', false);
+        unset($input_data_all['meta_title'], $input_data_all['meta_description'], $input_data_all['meta_keyword'], $input_data_all['head']);
+
         // 取得圖片寬高設定與路徑
         if ($post_data['parent_id'] > 0) {
             $pic_size_pic             = $this->data['_phrase']['pic_size_list']['product_category2_pic'];
@@ -780,6 +819,28 @@ class Cms_product extends CMS_Controller
 
         $this->common->command('update',$trans_table,$data);
 
+        $new_path_name_pc = isset($input_data_main['path_name']) ? $input_data_main['path_name'] : $old_path_name_pc;
+        if ($old_path_name_pc !== $new_path_name_pc && $old_path_name_pc !== '' && $new_path_name_pc !== '') {
+            $this->website_common->rewrite_seo_canonical_url_changed(
+                $this->website_common->seo_canonical_path('product/list', $old_path_name_pc),
+                $this->website_common->seo_canonical_path('product/list', $new_path_name_pc)
+            );
+        }
+        $seo_status_pc_edit = (isset($post_data['status']) && (int) $post_data['status'] > 0) ? 1 : 0;
+        $this->website_common->upsert_seo_page_row(
+            $this->website_common->seo_canonical_path('product/list', $new_path_name_pc),
+            $post_data['lang_code'],
+            array(
+                'name' => isset($post_data['category_name']) ? $post_data['category_name'] : '',
+                'title' => isset($post_data['meta_title']) ? $post_data['meta_title'] : '',
+                'desc' => isset($post_data['meta_description']) ? $post_data['meta_description'] : '',
+                'keyword' => isset($post_data['meta_keyword']) ? $post_data['meta_keyword'] : '',
+                'analysis_code' => $head_raw_pc_edit !== false ? $head_raw_pc_edit : '',
+                'status' => $seo_status_pc_edit,
+            ),
+            $_SESSION['admin_info']['account']
+        );
+
 		redirect($_SESSION['go_back_page']['url']);
 	}
 
@@ -807,6 +868,12 @@ class Cms_product extends CMS_Controller
             $res = $this->common->get_data($sql, $filter_data);
 
             foreach ($res['result_data'] as $key => $value) {
+                $pn_del = $this->common->get_data_f1('path_name', 'product_category', 'id = ?', array($value['id']));
+                if ($pn_del !== '' && $pn_del !== null) {
+                    $this->website_common->delete_seo_rows_by_canonical_url(
+                        $this->website_common->seo_canonical_path('product/list', $pn_del)
+                    );
+                }
                 $data = array(
                     'filed_data' => array(),
                     'cond' => array('id' => $value['id'])
@@ -2993,6 +3060,10 @@ class Cms_product extends CMS_Controller
             if($this->data['lang_code']!=$this->data['_default_lang']){
                 $this->data['form_list']['path_name']= '';
             }
+            $pn_prod = isset($result_data['path_name']) ? $result_data['path_name'] : '';
+            $seo_url_prod = $this->website_common->seo_canonical_path('product/detailed', $pn_prod);
+            $this->data['seo_page_hint'] = $seo_url_prod !== '' ? $seo_url_prod : '/product/detailed/{path_name}';
+            $this->website_common->merge_seo_into_form_meta($this->data['form_list'], $seo_url_prod, $send_data['lang_code']);
             // 取得檔案資訊
             $res= $this->db->select('id,file_type,name,file_url')->from('product_files')
                 ->where('product_id', $this->data['product_id'])
@@ -3079,8 +3150,13 @@ class Cms_product extends CMS_Controller
 
                 // 'temperature_level' => 1,
                 'sort_id' => 0,
-                'status' => 1
+                'status' => 1,
+                'meta_title' => '',
+                'meta_description' => '',
+                'meta_keyword' => '',
+                'head' => '',
             );
+            $this->data['seo_page_hint'] = '/product/detailed/{path_name}';
 
             //給予指定欄位數的欄位預設空值
             foreach($json_col as $col){
@@ -3155,7 +3231,7 @@ class Cms_product extends CMS_Controller
 	public function product_info_check()
 	{    
 		// 輸入資料做XSS處理        
-        $not_xss_clean_data = array('brief_description','des1','des2','des3','des4','des5','des6','des7','des8','des9','des10');
+        $not_xss_clean_data = array('brief_description','des1','des2','des3','des4','des5','des6','des7','des8','des9','des10','head');
         $ori_post= $this->input->post();
 
         foreach($not_xss_clean_data as $key => $col){
@@ -3183,6 +3259,10 @@ class Cms_product extends CMS_Controller
 
         $product_id = $post_data['product_id'];
 
+        $old_path_name_product = '';
+        if ($product_id > 0) {
+            $old_path_name_product = $this->common->get_data_f1('path_name', 'product_list', 'id = ?', array($product_id));
+        }
 
         //取現有多語系
         $language_code= !empty($this->data['_language_all'])? array_keys($this->data['_language_all']): array();         
@@ -3465,6 +3545,8 @@ class Cms_product extends CMS_Controller
 	        $unset_data = array('product_id', 'is_forever', 'product_category_1', 'product_category_2','product_category_3','product_category_4','sort', 'sort_value','lang_code','path_edit','product_category_map');
 	        $input_data_all = muki_data_arrange($post_data,$append_data,$unset_data);
 
+            unset($input_data_all['meta_title'], $input_data_all['meta_description'], $input_data_all['meta_keyword'], $input_data_all['head']);
+
             //更新排序
             $res= $this->cms_common->arrange_db_sort('product_list',$input_data_all['sort_id']);
 
@@ -3522,6 +3604,24 @@ class Cms_product extends CMS_Controller
 
             }
 
+            $path_name_prod_final = $this->common->get_data_f1('path_name', 'product_list', 'id = ?', array($product_id));
+            $seo_url_new_prod = $this->website_common->seo_canonical_path('product/detailed', $path_name_prod_final);
+            $seo_status_prod = (isset($post_data['status']) && (int) $post_data['status'] > 0) ? 1 : 0;
+            foreach ($language_code as $code) {
+                $this->website_common->upsert_seo_page_row(
+                    $seo_url_new_prod,
+                    $code,
+                    array(
+                        'name' => isset($post_data['product_name']) ? $post_data['product_name'] : '',
+                        'title' => isset($post_data['meta_title']) ? $post_data['meta_title'] : '',
+                        'desc' => isset($post_data['meta_description']) ? $post_data['meta_description'] : '',
+                        'keyword' => isset($post_data['meta_keyword']) ? $post_data['meta_keyword'] : '',
+                        'analysis_code' => $this->input->post('head', false) !== false ? $this->input->post('head', false) : '',
+                        'status' => $seo_status_prod,
+                    ),
+                    $_SESSION['admin_info']['account']
+                );
+            }
 
         	$next_step_url = $this->_get_product_next_step('product_info', $product_id, 'edit', $post_data['lang_code']);
 
@@ -3621,6 +3721,8 @@ class Cms_product extends CMS_Controller
             }
 	        $input_data_all = muki_data_arrange($post_data,$append_data,$unset_data);
 
+            unset($input_data_all['meta_title'], $input_data_all['meta_description'], $input_data_all['meta_keyword'], $input_data_all['head']);
+
             //更新排序
             $res= $this->cms_common->arrange_db_sort('product_list',$input_data_all['sort_id']);
 
@@ -3648,7 +3750,27 @@ class Cms_product extends CMS_Controller
             );
             $res = $this->common->command('update','product_list_trans',$data);
 
-
+            $new_path_name_product = isset($input_data_main['path_name']) ? $input_data_main['path_name'] : $old_path_name_product;
+            if ($old_path_name_product !== $new_path_name_product && $old_path_name_product !== '' && $new_path_name_product !== '') {
+                $this->website_common->rewrite_seo_canonical_url_changed(
+                    $this->website_common->seo_canonical_path('product/detailed', $old_path_name_product),
+                    $this->website_common->seo_canonical_path('product/detailed', $new_path_name_product)
+                );
+            }
+            $seo_status_prod_edit = (isset($post_data['status']) && (int) $post_data['status'] > 0) ? 1 : 0;
+            $this->website_common->upsert_seo_page_row(
+                $this->website_common->seo_canonical_path('product/detailed', $new_path_name_product),
+                $post_data['lang_code'],
+                array(
+                    'name' => isset($post_data['product_name']) ? $post_data['product_name'] : '',
+                    'title' => isset($post_data['meta_title']) ? $post_data['meta_title'] : '',
+                    'desc' => isset($post_data['meta_description']) ? $post_data['meta_description'] : '',
+                    'keyword' => isset($post_data['meta_keyword']) ? $post_data['meta_keyword'] : '',
+                    'analysis_code' => $this->input->post('head', false) !== false ? $this->input->post('head', false) : '',
+                    'status' => $seo_status_prod_edit,
+                ),
+                $_SESSION['admin_info']['account']
+            );
 
             // 取得產品下一步驟網址
         	$next_step_url = $this->_get_product_next_step('product_info', $product_id, 'edit', $post_data['lang_code']);
@@ -6894,6 +7016,12 @@ class Cms_product extends CMS_Controller
         }
 
         foreach ($id as $key => $value) {
+            $pn_pdel = $this->common->get_data_f1('path_name', 'product_list', 'id = ?', array($value));
+            if ($pn_pdel !== '' && $pn_pdel !== null) {
+                $this->website_common->delete_seo_rows_by_canonical_url(
+                    $this->website_common->seo_canonical_path('product/detailed', $pn_pdel)
+                );
+            }
             $data = array(
                 'filed_data' => array(),
                 'cond' => array('id' => $value)

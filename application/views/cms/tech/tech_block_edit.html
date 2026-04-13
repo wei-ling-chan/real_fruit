@@ -171,43 +171,9 @@
                                     </div>
                                 </div>
                             </div>
-                            <!-- #form -->
-                            <div class="form-group row">
-                                <label class="col-3">Meta title</label>
-                                <div class="col-9">
-                                    <div class="clearfix">
-                                        <input type="text" name="meta_title" value="<?= $form_list['meta_title']; ?>" class="form-control" />
-                                    </div>
-                                </div>
-                            </div>
-                            <!-- #form -->
-                            <div class="form-group row">
-                                <label class="col-3">Meta description</label>
-                                <div class="col-9">
-                                    <div class="clearfix">
-                                        <input type="text" name="meta_description" value="<?= $form_list['meta_description']; ?>" class="form-control" />
-                                    </div>
-                                </div>
-                            </div>
-                            <!-- #form -->
-                            <div class="form-group row">
-                                <label class="col-3">Meta keyword</label>
-                                <div class="col-9">
-                                    <div class="clearfix">
-                                        <input type="text" name="meta_keyword" value="<?= $form_list['meta_keyword']; ?>" class="form-control" />
-                                    </div>
-                                </div>
-                            </div>
-                            <!-- #form -->
-                            <div class="form-group row">
-                                <label class="col-3">Head 代碼區塊</label>
-                                <div class="col-9">
-                                    <div class="clearfix">
-                                        <textarea id="head" class="form-control" name="head" rows="16">
-<?= $form_list['head']; ?></textarea>
-                                    </div>
-                                </div>
-                            </div>
+                            
+                            <?php $this->load->view('/cms/includes/seo_meta_fields_edit_block.html'); ?>
+
                             <!-- #form -->
                             <div class="form-group row">
                                 <label class="col-3">順序</label>
