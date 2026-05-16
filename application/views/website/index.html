@@ -1,166 +1,28 @@
 <?php $this->load->view($_header);?>
 <?php $this->load->view($_banner);?>
-    <?php if(isset($block_list['INTRO'])){ ?>    
-    <section id="section-about">
-        <div class="about-block d-flex flex-column flex-lg-row" 
-            style="background-image: url('<?= $block_list['INTRO']['intro-bg']['pic']; ?>');background-repeat: no-repeat;
-                    background-size: cover;background-position: center;">
-
-            <div class="image-wrap"><img src="<?= $block_list['INTRO']['intro-pic']['pic']; ?>"></div>
-
-            <div class="text-wrap">
-
-                <div class="text-block d-flex flex-column">
-  
-                    <h2 class="about-title"><?= $block_list['INTRO']['intro-title']['title']; ?></h2>
-                    <h3 class="about-subtitle"><?= $block_list['INTRO']['intro-title']['content']; ?></h3>
-                    <p class="about-content"><?= $block_list['INTRO']['intro-text']['content']; ?></p>
-
-                    <div class="btn-block">
-                        <a href="/about" class="btn more-btn">MORE</a>      
-                    </div>
+<div id="section-discount" class="container">
+    <div class="row">
+        <div class="col-sm-6">
+            <div class="dis-1 d-flex align-items-center justify-content-between">
+                <div>
+                    <div class="l-badge">揪團省更多</div>
+                    <div class="l-title">Group Buy</div>
+                    <div>買越多省越多，與朋友共享專屬甜甜價</div>
+                    <div class="btn">了解更多</div>
                 </div>
-            </div>
-        </div>        
-    </section>    
-    <?php } ?>
-
-    <?php if(isset($block_list['ARTICLE'])){ ?>    
-    <section id="section-article">
-        <div class="container">
-            <div class="row">
-                <?php foreach($block_list['ARTICLE'] as $val){ ?> 
-                <div class="col-md-4 article-item">
-                    <a href="/about">
-                        <div class="card border-0 text-center">
-
-                            <!-- <div class="card-img-top" 
-                                style="background-image: url('<?= $val['pic']; ?>'); width: 75%; padding-bottom:75%; border-radius:50%; background-size:cover; background-repeat: no-repeat;">
-
-                            </div> -->
-
-                            <img src="<?= $val['pic']; ?>" class="card-img-top " alt="<?= $val['title']; ?>">
-                            <div class="card-body">
-                                <h4 class="card-title"><?= $val['title']; ?></h4>
-                            </div>
-                        </div>
-                    </a>
-                </div>
-                <?php } ?>
-            </div>
-        </div>
-    </section>
-    <?php } ?>
-
-    <?php if(!empty($product_hot)){ ?> 
-    <section id="section-hot" class=" wow js-scroll-fade">
-
-        <div class="container">
-            <header class="wow js-scroll-fade">
-                <h2 class="title">
-                    <?= $website_page['index']['hot_title']; ?>
-                    <span class="en-title">Popular Product</span>
-                </h2>
-            </header>
-        </div>
-
-        <div class="hotSwiper swiper">
-            <div class="swiper-wrapper">
-
-                <?php if($product_hot!=''){ ?>                 
-                <?php foreach($product_hot as $product_id => $hot){ ?>
+                <img src="/assets/images/group.png" class="discount-icon" alt="">
                 
-                <div class="swiper-slide">
-                    <a href="<?= $hot['page_url']?>" class="swiper-slide-btn">
-                        <div class="img-card" style="background-image: url('<?= $product_picture_src;?><?= $hot['pic']?>');"></div>
-                        <h3 class="title-tw"><?= $hot["product_name"]?></h3>
-                    </a>
-                    <span class="line"></span>
-                </div>
-                <?php } ?>
-                <?php } ?>
+            </div>
+            
+        </div>
+        <div class="col-sm-6">
+            <div class="dis-2">
 
             </div>
-            <div class="swiper-button-next d-none"></div>
-            <div class="swiper-button-prev d-none"></div>
-
         </div>
-        <div class="swiper-arrow">
-            <a href="javascript:;" class="prev-btn" onclick="$('.swiper-button-prev').click()">
-                <i class="fa fa-chevron-left"></i></a>
-            <a href="javascript:;" class="next-btn" onclick="$('.swiper-button-next').click()">
-                <i class="fa fa-chevron-right"></i></a>
-        </div>
-
-    </section>
-    <?php } ?>
-
-
-
-    <?php if(!empty($news_index)){ ?>     
-        <section id="section-new">
-            <div class="container">
-                <header class="wow js-scroll-fade-left">
-                    <h2 class="title"><?= $website_page['index']['news_title']; ?><span class="en-title">Up To Date</span></h2>
-                </header>
-                <ul class="wow js-scroll-fade-left">
-                    <?php foreach($news_index as $news){ ?>
-                    <li class="d-flex flex-lg-row align-items-start flex-column">
-                        <span class="date en-title">
-                            <?=$news['public_date'];?></span><a href="/news/detailed/<?=$news['path_name'];?>" class="news-item"><span class="category title">
-                                <?=$news['category_name'];?>｜</span>
-                            <?=$news['title'];?>
-                        </a>
-                    </li>
-                    <?php }?>
-                </ul>
-            </div>
-        </section>
-    <?php } ?>
-
-
+    </div>
     
-    <?php if(isset($block_list['SERVICE'])){ ?>    
-    <section id="section-service" class="pb-0">
-        <div class="container">
-            <header class="wow js-scroll-fade">
-                <h2 class="title">
-                    <?= $website_page['index']['solution_title']; ?>
-                    <span class="en-title">Solutions</span>
-                </h2>
-            </header>
-        </div>
-
-            <div class="service-list">
-
-            <?php foreach($block_list['SERVICE'] as $block){ ?>
-                <div class="service-item wow js-scroll-fade">
-
-                    <a href="<?= $block['internal_link']!=''? $block['internal_link']: ($block['url_link']!=''? $block['url_link']: 'javascript:;'); ?>" class="info">
-
-                        <!-- <img src="<?= $block['pic']?>" alt="" class="img-cover" /> background-position: center;-->
-                        <div class="img-cover" style="background-image: url('<?= $block['pic']?>'); 
-                        width: 100%; padding-bottom: 100%; 
-                        background-size: cover;                        
-                        background-repeat: no-repeat;">
-
-                        </div>
-                        <div class="overlap">
-                            <div class="item-box">
-                                <h3 class="item-title-ch">
-                                    <?= $block['title']; ?>
-                                </h3>
-                                <span class="item-border"></span>
-                                <h3 class="item-title-en">
-                                    <?= $block['content']; ?>
-                                </h3>
-                            </div>
-                        </div>
-                    </a>
-                </div>
-            <?php } ?>            
-    </section>
-    <?php } ?>            
+</div>
 
 <?php $this->load->view($_footer);?>
 <?php $this->load->view($_footer_js);?>

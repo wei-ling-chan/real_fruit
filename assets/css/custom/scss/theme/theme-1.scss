@@ -3,4 +3,248 @@
 	Vars 變數
 *******************************************************************/
 @import '../_variable';
+/*共同設定*/
+*{
+  font-family: "Noto Serif TC", serif;
+  font-optical-sizing: auto;
+}
+.l-btn{
+    background: linear-gradient(to right, #FFDD4A, #FF914D);
+    color: #FFFFFF;
+    border-radius: 50px;
+    border: none;
+    padding: 8px 4vw;
+    font-size: 24px;
+}
+.l-badge{
+    padding: 24px;
+    width: fit-content;
+    padding: 2px 12px;
+    border-radius: 20px;
+}
+/*共同設定 end*/
+
+
+.navbar{
+    @media (max-width:992px) {
+        height: 80px;        
+    }
+    @media (max-width:576px) {
+        height: 60px;        
+    }
+}
+.mobile-nav .logo-img{
+    @media (max-width:992px) {
+        max-height: 70px;   
+    }    
+    @media (max-width:576px) {
+        height: 60px;        
+    }
+}
+
+main{
+    @media (max-width:992px) {
+        padding-top: 80px;
+    }
+    @media (max-width:576px) {
+        padding-top: 70px;
+    }
+}
+
+#section-bn{
+    .mobile-img{
+        @media (max-width:576px) {
+            height: 20vh;
+        }
+    }
+    .mySwiper {
+        // 視你的版面需求設定外層容器大小
+        // max-width: 800px; 
+        width: 51vw;
+        
+        .swiper-slide {
+            display: flex;
+            justify-content: center;
+
+            .blob-image {
+                width: 100%;
+                aspect-ratio: 2 / 1; 
+                object-fit: cover;
+                
+                // 套用遮罩
+                clip-path: url(#custom-blob);
+                -webkit-clip-path: url(#custom-blob);
+                @media (max-width:576px) {
+                    aspect-ratio: unset;
+                }
+            }
+        }
+    }   
+
+    .ex-mySwiper{
+        position: absolute;
+        top: 7%;
+        left: 3%;
+    }
+    .inner-bn{
+        position: absolute;
+        top: 50%;
+        left: 55%;
+        transform: translate(0,-70%);
+        @media (max-width:1920px) {
+            left: 60%;
+            transform: translate(0,-50%);
+        }
+    }
+    // .inner-bn-block{
+    //     padding-top: 60px;
+    //     @media (max-width:1200px) {
+    //         padding-top: 24px;
+    //     }
+    // }
+    .banner-title-groups{
+        width: fit-content;
+        // margin-left: auto;
+        // margin-right: 14vw;
+        // transform: translateY(50%);
+        letter-spacing: 8px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        color: $color-primary;
+        font-weight: 700;
+        @media (max-width:1920px) {
+            // margin-right: 12vmax;
+            // transform: translateY(25%);            
+        }
+        @media (max-width:1800px) {
+            // margin-right: 8vw;
+        }
+        @media (max-width:1600px) {
+            letter-spacing: 2px;
+            // margin-right: 48px;
+        }   
+        @media (max-width:992px) {
+            //  transform: translateY(5%);
+        }    
+        @media (max-width:768px) {
+            // margin-right: 16px;
+        }    
+      
+        .banner-title{
+            font-size: 2.5vw;    
+            @media (max-width:1920px) {
+                font-size: 48px;
+            }   
+            @media (max-width:1400px) {
+                font-size: 40px;
+            }    
+            @media (max-width:1200px) {
+                font-size: 36px;
+            }  
+            @media (max-width:992px) {
+                font-size: 28px;
+            }  
+            // @media (max-width:768px) {
+            //     font-size: 18px;
+            // }      
+            @media (max-width:576px) {
+                font-size: 16px;
+                letter-spacing: 0;
+            }    
+            
+        }
+        .banner-subtitle{
+            font-size: 1.1vw;
+            margin-bottom: 2vmax;
+            font-weight: 500;
+            @media (max-width:1920px) {
+                font-size: 22px;
+            }  
+            @media (max-width:1400px) {
+                font-size: 18px;
+            }   
+            @media (max-width:992px) {
+                font-size: 16px;
+            }    
+            @media (max-width:768px) {
+                font-size: 14px;
+                margin-bottom: 16px;
+            } 
+            @media (max-width:576px) {
+                font-size: 10px;
+                letter-spacing: 0;
+            }    
+        }
+        .l-btn{
+            @media (max-width:1400px) {
+                font-size: 16px;
+            }
+            @media (max-width:992px) {
+                font-size: 16px;
+                padding: 4px 6vw;
+            }   
+            @media (max-width:768px) {
+                font-size: 12px;
+                padding: 2px 6vw;
+            }   
+        }
+        .deco{
+            color: $color-sec;
+        }
+    }
+}
+
+#section-discount{
+    .dis-1,.dis-2{
+        padding: 48px;
+        border-radius: 24px;
+        overflow: hidden;
+    }
+    .discount-icon{
+        position: relative;
+        z-index: 5;
+        display: block;
+        width: 15%;
+        height: 15%;
+        object-fit: contain;
+        margin-top: -15%;
+    }
+    .dis-1{
+        position: relative;
+        background-color: #fce8e8;
+        &::after{
+            content: '';
+            position: absolute;
+            top: -100px;
+            right: -100px;
+            width: 220px;
+            height: 220px;
+            background-color: #f9d8d8;
+            border-radius: 50%;
+            border-top-right-radius: 24px;
+
+        }
+        .l-badge{
+            background-color: #e5a9a9;
+            color: white;
+            font-weight: 700;
+        }
+    }
+    .dis-2{
+        position: relative;
+        background-color: #ebf0da;
+        // &::after{
+        //     content: '';
+        //     position: absolute;
+        //     top: 0;
+        //     right: 0;
+        //     width: 5%;
+        //     height: 5%;
+        //     background-color: #f9d8d8;
+        // }
+    }
+}
+
+
 

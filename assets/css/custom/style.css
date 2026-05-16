@@ -10866,8 +10866,11 @@ a:hover .overlap {
   align-items: center;
   margin-bottom: 0;
 }
-#header-top .wrap-nav-list > li:hover .nav-btn::after {
-  transform: scaleX(1);
+#header-top .wrap-nav-list > li .icon {
+  transition: all 0.3s ease;
+}
+#header-top .wrap-nav-list > li:hover .icon {
+  transform: scale(1.1);
 }
 #header-top .wrap-nav-list > li:first-child .nav-btn:before {
   content: none;
@@ -12124,7 +12127,7 @@ a {
 }
 #header-top .nav-btn {
   padding-bottom: 0px;
-  padding: 0.375rem 0.75rem;
+  padding: 0;
 }
 #header-top .inquiry-gorup {
   position: relative;
@@ -12139,8 +12142,7 @@ a {
   justify-content: center;
 }
 #header-top .logo {
-  width: 350px;
-  max-height: 90px;
+  width: 100px;
   -o-object-fit: contain;
      object-fit: contain;
 }

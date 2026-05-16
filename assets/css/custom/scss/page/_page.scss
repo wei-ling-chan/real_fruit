@@ -155,12 +155,20 @@
   .wrap-nav-list {
     @include flex(flex-end, center);
     margin-bottom: 0;
-    & > li:hover {
-      .nav-btn {
-        &::after {
-          transform: scaleX(1);
-        }
+    & > li{
+      .icon{
+        transition: all 0.3s ease;
       }
+    }
+    & > li:hover {
+      .icon{
+        transform: scale(1.1);
+      }
+      // .nav-btn {
+      //   &::after {
+      //     transform: scaleX(1)
+      //   }
+      // }
     }
     & > li:first-child {
       .nav-btn:before {

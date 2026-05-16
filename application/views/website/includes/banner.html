@@ -5,11 +5,56 @@
             <div class="swiper-wrapper">
                 <?php foreach($banner['banner'] as $key =>$val){ ?>
                 <div class="swiper-slide">
-                    <a href="<?= $val['url_link']!=''? $val['url_link']: 'javascript:void(0)';?>" target="<?=($val['is_open_another']==1)?'_blank':'';?>" >
+                    <a href="<?= $val['url_link']!=''? $val['url_link']: 'javascript:void(0)';?>" class="position-relative" target="<?=($val['is_open_another']==1)?'_blank':'';?>" >
                         <img class="w-100 d-none d-lg-flex" src="<?=$banner_src.$val['pic_pc']?>" alt="<?= $val['pic_pc_alt']?>">
-                        <img class="w-100 d-lg-none d-flex" src="<?=$banner_src. (!empty($val['pic_mobile'])? $val['pic_mobile']: $val['pic_pc']) ?>" alt="<?= $val['pic_pc_alt']?>">
+                        <img class="mobile-img w-100 d-lg-none d-flex" src="<?=$banner_src. (!empty($val['pic_mobile'])? $val['pic_mobile']: $val['pic_pc']) ?>" alt="<?= $val['pic_pc_alt']?>">
 
-                        <!-- <div class="pro-img" style="background-image: url(<?=$banner_src.$val['pic_pc2']?>)"></div> -->
+                        <!-- <div class="pro-img" style="background-image: url(<?=$banner_src.$val['pic_pc2']?>)"></div> -->                        
+                         
+                       <svg width="0" height="0" style="position: absolute;">                            
+
+
+
+                            <defs>
+                                <!-- clipPathUnits="objectBoundingBox" 讓坐標支援 0~1 的相對比例 -->
+                                <clipPath id="custom-blob" clipPathUnits="objectBoundingBox">
+                                    <!-- 利用 transform 將你的絕對坐標縮放為 0~1 (scaleX = 1/824.5, scaleY = 1/409.5) -->
+                                   <path d="M 0.35,0.05 
+                                    C 0.10,0.10 0.00,0.30 0.00,0.55 
+                                    C 0.00,0.85 0.20,1.00 0.50,1.00 
+                                    C 0.80,1.00 1.00,0.85 1.00,0.55 
+                                    C 1.00,0.25 0.85,0.00 0.60,0.00 
+                                    C 0.50,0.00 0.45,0.03 0.35,0.05 Z"></path>
+                                </clipPath>
+                            </defs>
+                       </svg>
+
+                        <div class="ex-mySwiper">
+                            <div class="swiper mySwiper">
+                                <div class="swiper-wrapper w-100">
+                                    <div class="swiper-slide w-100">
+                                    <img src="/assets/images/ttt.png" class="blob-image d-block w-100" alt="slide 1">
+                                    </div>
+                                    <div class="swiper-slide">
+                                    <img src="/assets/images/ttt.png" class="blob-image d-block w-100" alt="slide 2">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="inner-bn">
+                            <div class="inner-bn-block">
+                                <div class="banner-title-groups">
+                                    <h1 class="banner-title mb-2 mb-sm-4">限時<span class="deco">9折</span> | 補貨趁現在</h1>
+                                    <div class="banner-subtitle">把整了禮拜的果乾一次準備好</div>
+                                    <div class="l-btn">立即補貨</div>  
+                                </div>                               
+                            </div>          
+                        </div>
+                        
+
+
+
                     </a>
                 </div>
                 <?php } ?>

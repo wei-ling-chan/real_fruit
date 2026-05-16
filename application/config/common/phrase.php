@@ -54,7 +54,7 @@ $config['phrase'] = array(
     //reCAPTCHA
     'captcha_v3_code' => array('front_end' =>'6LeJU64fAAAAAM0dXGYi2osVckAKu2r3UmG9jo2e', 
         'backend' =>'6LeJU64fAAAAAHMb1FLtnf3JbK22tsR8R43FiAuy',
-        'localvhost'=>'www.template.com', 'front_end_local' =>'6Lfu2WYpAAAAADAat9ZZAPx5hcisfxgrYMzgs42x', 
+        'localvhost'=>'www.real_fruit.com', 'front_end_local' =>'6Lfu2WYpAAAAADAat9ZZAPx5hcisfxgrYMzgs42x', 
         'backend_local' =>'6Lfu2WYpAAAAAL5BrFYrlvttm5Byoucblh3evPRw',
         'domain_name'=> 'ycseo.tw', 'user_account'=> 'ycb2bsem@gmail.com'),
 
